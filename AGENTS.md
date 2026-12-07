@@ -27,7 +27,8 @@
 ## Organização estrutural e sincronização
 
 - Seguir [organização do repositório e dos agentes](docs/architecture/organization.md): frontend feature-first, domínio domain-first, testes unitários próximos da feature/domínio e testes transversais isolados. Shared somente para reutilização efetiva. Não criar monorepo artificial no MVP.
-- Codex mantém o checkout principal na `main` integrada e atualizada; após concluir a branch atual, desenvolver em worktrees isoladas. Sincronizar via fetch/prune e fast-forward antes de cada tarefa, antes do merge e depois de merges próprios ou detectados do Claude. Claude atualiza a base da sua worktree nos mesmos checkpoints. Preservar alterações locais e worktrees ativas; sem reset destrutivo, force push ou limpeza de branches não integradas.
+- Vigente: Claude é o mantenedor exclusivo do checkout principal e único agente que escreve nele; não cria worktree, trabalha em uma branch de feature por vez no próprio checkout, volta à `main` limpa e executa `git pull --ff-only origin main` após cada merge e antes de cada tarefa. Antigravity atua somente no worktree `fs-12` já existente. Codex está pausado por limite de cota: não interagir, nem apagar sessão, branches ou worktrees. Nunca editar a `main` diretamente (branch e PR sempre); sem reset, force push ou limpeza de alterações de terceiros.
+- Histórico (superado pela regra vigente acima): Codex mantinha o checkout principal e usava worktrees isoladas. Sincronizar via fetch/prune e fast-forward antes de cada tarefa, antes do merge e depois de merges. Preservar alterações locais e worktrees ativas; sem reset destrutivo, force push ou limpeza de branches não integradas.
 - Aplicar aos novos arquivos imediatamente; reorganização física de código existente somente em PR separado, sem interromper entregas em andamento.
 
 ## Interação, iconografia e ajuda contextual
