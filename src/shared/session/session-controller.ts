@@ -1,4 +1,5 @@
 import { demoSnapshot } from "./demo-snapshot";
+import type { PublicConfigResult } from "./public-config";
 import type {
   AuthPort,
   PrivateConfig,
@@ -36,7 +37,25 @@ export class SessionController {
   private config: PrivateConfig | null = null;
   private epoch = 0;
 
-  constructor(private readonly services: SessionServices | null) {}
+  private readonly published: PrivateConfig | null;
+
+  /**
+   * `publicConfig` comes from the build. When it is valid it is the only configuration the
+   * session may use: runtime `configure()` can never override it, and sign-out/expiry/403 keep it
+   * so the user can sign in again. Config holds public identifiers only, never tokens or data.
+   */
+  constructor(
+    private readonly services: SessionServices | null,
+    readonly publicConfig: PublicConfigResult = { status: "absent" },
+  ) {
+    this.published =
+      publicConfig.status === "ok" ? { ...publicConfig.config } : null;
+    this.config = this.published;
+  }
+
+  get hasPublishedConfig(): boolean {
+    return this.published !== null;
+  }
 
   get privateAvailable(): boolean {
     return this.services !== null;
@@ -61,6 +80,7 @@ export class SessionController {
 
   /** Runtime configuration, kept in memory only. Does not contact Google. */
   configure(config: PrivateConfig): void {
+    if (this.published) return; // published configuration is never overridden
     this.reset();
     this.config = {
       clientId: config.clientId.trim(),
@@ -176,7 +196,7 @@ export class SessionController {
   private reset(): void {
     this.epoch++;
     this.dropAuth();
-    this.config = null;
+    this.config = this.published;
     this.state = IDLE;
   }
 

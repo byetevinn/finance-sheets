@@ -1,41 +1,19 @@
-import { useState, type FormEvent } from "react";
-import type { MessageKey } from "../../shared/i18n/messages";
 import { useT } from "../../shared/i18n/locale-context";
 import {
   useSession,
   useSessionController,
 } from "../../shared/session/session-context";
+import { LoginPanel } from "../../shared/session/LoginPanel";
 import { Button } from "../../shared/ui/Button";
-import { useGoogleIdentity } from "../../app/gis-loader";
-import { InstallGuide } from "./InstallGuide";
 import { SectionHeader } from "../../shared/ui/SectionHeader";
-
-const INPUT =
-  "min-h-11 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 text-sm";
+import { InstallGuide } from "./InstallGuide";
+import { ManualConfig } from "./ManualConfig";
 
 export function SettingsPage() {
   const t = useT();
   const controller = useSessionController();
   const session = useSession();
-  // Runtime configuration only: values live in component state and the controller, never in storage.
-  const [clientId, setClientId] = useState("");
-  const [spreadsheetId, setSpreadsheetId] = useState("");
-  const [saved, setSaved] = useState(false);
-  // GIS must be loaded BEFORE the click so the popup keeps the user gesture.
-  const gis = useGoogleIdentity(controller.privateAvailable);
-  const canConnect =
-    controller.privateAvailable &&
-    saved &&
-    gis.status === "ready" &&
-    session.phase !== "authorizing" &&
-    session.phase !== "loading";
-
-  function save(e: FormEvent) {
-    e.preventDefault();
-    controller.configure({ clientId, spreadsheetId });
-    setSaved(controller.isConfigured);
-  }
-
+  const signedIn = ["authorizing", "loading", "ready"].includes(session.phase);
   return (
     <section className="grid max-w-xl gap-6">
       <SectionHeader
@@ -45,113 +23,31 @@ export function SettingsPage() {
       <p className="text-sm text-[var(--color-muted)]">
         {t("settings.readOnly")}
       </p>
-
-      {!controller.privateAvailable ? (
+      {controller.hasPublishedConfig ? (
         <div className="grid gap-4">
-          <p role="status" className="text-sm">
-            {t("session.unavailable")}
+          <p role="note" className="text-sm">
+            {t("settings.published")}
           </p>
-          <div className="flex flex-wrap gap-2">
-            <Button type="button" onClick={() => controller.startDemo()}>
-              {t("session.demo")}
-            </Button>
-            {session.phase !== "idle" && (
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => controller.signOut()}
-              >
+          {signedIn ? (
+            <div>
+              <Button variant="secondary" onClick={() => controller.signOut()}>
                 {t("session.signOut")}
               </Button>
-            )}
-          </div>
+            </div>
+          ) : (
+            <LoginPanel />
+          )}
         </div>
       ) : (
-        <form onSubmit={save} className="grid gap-4" autoComplete="off">
-          <label className="grid gap-1 text-sm font-medium">
-            {t("settings.clientId")}
-            <input
-              className={INPUT}
-              value={clientId}
-              onChange={(e) => {
-                setClientId(e.target.value);
-                setSaved(false);
-              }}
-              spellCheck={false}
-              autoComplete="off"
-            />
-          </label>
-          <label className="grid gap-1 text-sm font-medium">
-            {t("settings.spreadsheetId")}
-            <input
-              className={INPUT}
-              value={spreadsheetId}
-              onChange={(e) => {
-                setSpreadsheetId(e.target.value);
-                setSaved(false);
-              }}
-              spellCheck={false}
-              autoComplete="off"
-            />
-          </label>
-          <p className="text-xs text-[var(--color-muted)]">
-            {t("settings.configHelp")}
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              type="submit"
-              variant="secondary"
-              disabled={!clientId.trim() || !spreadsheetId.trim()}
-            >
-              {t("settings.save")}
-            </Button>
-            <Button
-              type="button"
-              disabled={!canConnect}
-              onClick={() => void controller.connect()}
-            >
-              {t("session.connect")}
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => controller.startDemo()}
-            >
-              {t("session.demo")}
-            </Button>
-            {session.phase !== "idle" && (
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => {
-                  controller.signOut();
-                  setSaved(false);
-                }}
-              >
-                {t("session.signOut")}
-              </Button>
-            )}
-          </div>
-          <div role="status" className="grid gap-1 text-sm">
-            {saved && <p className="m-0">{t("settings.saved")}</p>}
-            {gis.status === "loading" && (
-              <p className="m-0">{t("gis.loading")}</p>
-            )}
-            {gis.status === "unavailable" && (
-              <p className="m-0 font-semibold text-[var(--color-expense)]">
-                {t("gis.unavailable")}{" "}
-                <button type="button" className="underline" onClick={gis.retry}>
-                  {t("state.retry")}
-                </button>
-              </p>
-            )}
-            {session.phase !== "idle" && (
-              <p className="m-0">
-                {t(`session.status.${session.phase}` as MessageKey)}
-              </p>
-            )}
-          </div>
-        </form>
+        <>
+          {controller.publicConfig.status === "invalid" && (
+            <p role="alert" className="text-sm font-semibold">
+              {t("config.invalid")}
+            </p>
+          )}
+          <h3 className="font-semibold">{t("settings.advanced")}</h3>
+          <ManualConfig />
+        </>
       )}
       <InstallGuide />
     </section>

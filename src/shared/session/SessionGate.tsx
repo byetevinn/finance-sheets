@@ -6,6 +6,7 @@ import { Button } from "../ui/Button";
 import { EmptyState } from "../ui/EmptyState";
 import { ErrorState } from "../ui/ErrorState";
 import { LoadingState } from "../ui/LoadingState";
+import { LoginPanel } from "./LoginPanel";
 import { useSession, useSessionController } from "./session-context";
 
 /** Private views render only from a ready snapshot; every other phase fails closed. */
@@ -53,6 +54,7 @@ export function SessionGate({
         />
       );
     case "signed-out":
+      if (controller.hasPublishedConfig) return <LoginPanel signedOut />;
       return (
         <EmptyState
           title={t("session.signedOutTitle")}
@@ -68,13 +70,16 @@ export function SessionGate({
         />
       );
     default:
+      if (controller.hasPublishedConfig) return <LoginPanel />;
       return (
         <EmptyState
           title={t("session.idleTitle")}
           description={t(
-            controller.privateAvailable
-              ? "session.idleBody"
-              : "session.idleBodyDemo",
+            controller.publicConfig.status === "invalid"
+              ? "config.invalid"
+              : controller.privateAvailable
+                ? "session.idleBody"
+                : "session.idleBodyDemo",
           )}
           action={
             <div className="flex flex-wrap justify-center gap-2">

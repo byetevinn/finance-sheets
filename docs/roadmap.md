@@ -15,7 +15,7 @@ Pós-MVP: #13–#18. Não integra a primeira entrega. Sem dados reais nos testes
 ## Andamento de engenharia
 
 - #1, #2, #3 e #5 concluídas (15 SP); contratos e adaptador integrados, inclusive referências especiais (#35).
-- #4: OAuth e interface integrados (#34); CSP (#41), dependências sem avisos na auditoria (#40), E2E simulado (#50). Login direto sem cadastro recorrente e homologação real pendentes.
+- #4: OAuth e interface integrados (#34); CSP (#41), dependências sem avisos na auditoria (#40), E2E simulado (#50). Login direto implementado com configuração pública do build (PR de #4/#11; testes com mocks e IDs sintéticos); adaptação do E2E, gate e homologação real pendentes.
 - #6: backups rotativos e recuperação simulada integrados (#24, #28); instalação e restauração controladas pelo proprietário pendentes.
 - #7, #8 e #9: interfaces financeiras integradas (#27, #29, #30, #34); conciliação/aceite final pendentes.
 - #10: PWA integrada (#31); validação offline, instalação e aceite final pendentes.
