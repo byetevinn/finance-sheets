@@ -23,3 +23,9 @@
 - Usar `.github/ISSUE_TEMPLATE/feature.md`, `.github/ISSUE_TEMPLATE/bug.md` e `.github/pull_request_template.md` como padrões. Issues: contexto, escopo, fora de escopo, dependências, governança (Fibonacci, responsável, onda, domínio, prioridade), requisitos, critérios de aceite, cenários de teste, entregáveis e Definition of Done.
 - PR: objetivo, assignee, issues, alterações, checklist específico, validações, segurança, governança, evidências, limitações e rollback. Marcar apenas o que foi comprovado. Usar Closes #N só se todos os critérios estiverem satisfeitos, Refs #N para entregas parciais. Atualizar o checklist da issue e status após comprovação, manter pendências explícitas.
 - Evidências visuais somente com fixtures. Duplicação de produção ≤ 3% quando houver medição configurada; não declarar métrica não medida. Não manipular cobertura, testes ou métricas para passar CI.
+
+## Organização estrutural e sincronização
+
+- Seguir [organização do repositório e dos agentes](docs/architecture/organization.md): frontend feature-first, domínio domain-first, testes unitários próximos da feature/domínio e testes transversais isolados. Shared somente para reutilização efetiva. Não criar monorepo artificial no MVP.
+- Codex mantém o checkout principal na `main` integrada e atualizada; após concluir a branch atual, desenvolver em worktrees isoladas. Sincronizar via fetch/prune e fast-forward antes de cada tarefa, antes do merge e depois de merges próprios ou detectados do Claude. Claude atualiza a base da sua worktree nos mesmos checkpoints. Preservar alterações locais e worktrees ativas; sem reset destrutivo, force push ou limpeza de branches não integradas.
+- Aplicar aos novos arquivos imediatamente; reorganização física de código existente somente em PR separado, sem interromper entregas em andamento.
