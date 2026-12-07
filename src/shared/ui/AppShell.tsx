@@ -1,9 +1,19 @@
 import type { ReactNode } from "react";
+import { HeaderControls, type Theme } from "./HeaderControls";
+import {
+  Home,
+  Plane,
+  Settings,
+  ArrowDownLeft,
+  ArrowUpRight,
+  type IconProps,
+} from "./icons";
+import type { ComponentType } from "react";
 import { translate, type Locale, type MessageKey } from "../i18n/messages";
 
 export type Section =
   "dashboard" | "receivables" | "payables" | "events" | "settings";
-export type Theme = "light" | "dark" | "system";
+export type { Theme };
 
 export interface AppShellProps {
   children: ReactNode;
@@ -15,22 +25,17 @@ export interface AppShellProps {
   onLocaleChange: (locale: Locale) => void;
 }
 
-const NAV: { id: Section; key: MessageKey; icon: string }[] = [
-  { id: "dashboard", key: "nav.dashboard", icon: "⌂" },
-  { id: "receivables", key: "nav.receivables", icon: "↓" },
-  { id: "payables", key: "nav.payables", icon: "↑" },
-  { id: "events", key: "nav.events", icon: "◈" },
-  { id: "settings", key: "nav.settings", icon: "⚙" },
+const NAV: {
+  id: Section;
+  key: MessageKey;
+  Icon: ComponentType<IconProps>;
+}[] = [
+  { id: "dashboard", key: "nav.dashboard", Icon: Home },
+  { id: "receivables", key: "nav.receivables", Icon: ArrowDownLeft },
+  { id: "payables", key: "nav.payables", Icon: ArrowUpRight },
+  { id: "events", key: "nav.events", Icon: Plane },
+  { id: "settings", key: "nav.settings", Icon: Settings },
 ];
-
-const THEMES: { id: Theme; key: MessageKey }[] = [
-  { id: "light", key: "theme.light" },
-  { id: "dark", key: "theme.dark" },
-  { id: "system", key: "theme.system" },
-];
-
-const SELECT =
-  "min-h-11 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-2 text-sm text-[var(--color-fg)]";
 
 export function AppShell(p: AppShellProps) {
   const t = (k: MessageKey) => translate(p.locale, k);
@@ -43,7 +48,7 @@ export function AppShell(p: AppShellProps) {
     const shape =
       layout === "side"
         ? "flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm font-semibold"
-        : "flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-semibold";
+        : "flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-0.5 text-[11px] font-semibold tracking-tight";
     return (
       <button
         key={item.id}
@@ -52,7 +57,7 @@ export function AppShell(p: AppShellProps) {
         onClick={() => p.onNavigate(item.id)}
         className={`${shape} ${base}`}
       >
-        <span aria-hidden="true">{item.icon}</span>
+        <item.Icon size={20} />
         {t(item.key)}
       </button>
     );
@@ -76,36 +81,17 @@ export function AppShell(p: AppShellProps) {
       </nav>
 
       <div className="flex min-w-0 flex-col">
-        <header className="flex items-center justify-between gap-3 border-b border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-3">
-          <h1 className="text-lg font-bold md:sr-only">{t("appName")}</h1>
+        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-3">
+          <h1 className="whitespace-nowrap text-lg font-bold md:sr-only">
+            {t("appName")}
+          </h1>
           <div className="ml-auto flex items-center gap-2">
-            <label className="sr-only" htmlFor="fs-theme">
-              {t("theme.label")}
-            </label>
-            <select
-              id="fs-theme"
-              className={SELECT}
-              value={p.theme}
-              onChange={(e) => p.onThemeChange(e.target.value as Theme)}
-            >
-              {THEMES.map((o) => (
-                <option key={o.id} value={o.id}>
-                  {t(o.key)}
-                </option>
-              ))}
-            </select>
-            <label className="sr-only" htmlFor="fs-locale">
-              {t("locale.label")}
-            </label>
-            <select
-              id="fs-locale"
-              className={SELECT}
-              value={p.locale}
-              onChange={(e) => p.onLocaleChange(e.target.value as Locale)}
-            >
-              <option value="pt-BR">PT-BR</option>
-              <option value="en">EN</option>
-            </select>
+            <HeaderControls
+              theme={p.theme}
+              onThemeChange={p.onThemeChange}
+              locale={p.locale}
+              onLocaleChange={p.onLocaleChange}
+            />
             <span
               role="img"
               aria-label={t("user.generic")}

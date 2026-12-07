@@ -1,0 +1,100 @@
+import { useLocale, useT } from "../../shared/i18n/locale-context";
+import { CurrencyText } from "../../shared/ui/CurrencyText";
+import { formatIsoDate } from "../../shared/ui/DueInfo";
+import { ResponsiveTable } from "../../shared/ui/ResponsiveTable";
+import { CategoryIcon, categoryLabelKey } from "./category-icon";
+import type { EventDetail, EventScope } from "./lib/event-model";
+
+export function EventExpenses({
+  detail,
+  scope,
+}: {
+  detail: EventDetail;
+  scope: EventScope;
+}) {
+  const t = useT();
+  const locale = useLocale();
+  const money = (c: number) => <CurrencyText cents={c} locale={locale} />;
+  const label = (cat: string | null) => {
+    const key = categoryLabelKey(cat);
+    return key ? t(key) : (cat ?? t("ev.noCategory"));
+  };
+  return (
+    <div className="grid gap-6">
+      <section aria-labelledby="ev-exp" className="grid gap-2">
+        <h3 id="ev-exp" className="font-semibold">
+          {t("ev.expenses")}
+        </h3>
+        <ResponsiveTable
+          caption={t("ev.expenses")}
+          rows={detail.expenses}
+          rowKey={(r) => r.expense.id}
+          columns={[
+            {
+              key: "d",
+              header: t("hist.date"),
+              render: (r) =>
+                formatIsoDate(r.expense.date, locale, t("date.unknown")),
+            },
+            {
+              key: "n",
+              header: t("ev.expense"),
+              render: (r) => (
+                <span className="inline-flex flex-wrap items-center gap-2">
+                  <CategoryIcon category={r.expense.category} />
+                  {r.expense.description}
+                  {r.expense.kind === "refund" && (
+                    <em className="text-xs">({t("ev.refund")})</em>
+                  )}
+                  {r.expense.installmentCount && (
+                    <span className="text-xs text-[var(--color-muted)]">
+                      {r.expense.installmentCount}×{" "}
+                      {money(r.expense.installmentCents ?? 0)}
+                    </span>
+                  )}
+                </span>
+              ),
+            },
+            { key: "p", header: t("ev.payer"), render: (r) => r.payerName },
+            {
+              key: "a",
+              header: t("hist.amount"),
+              align: "end",
+              render: (r) => money(r.expense.amountCents),
+            },
+            ...(scope === "mine"
+              ? [
+                  {
+                    key: "m",
+                    header: t("ev.yourShare"),
+                    align: "end" as const,
+                    render: (r: (typeof detail.expenses)[number]) =>
+                      money(r.ownerShareCents ?? 0),
+                  },
+                ]
+              : []),
+          ]}
+        />
+      </section>
+      <section aria-labelledby="ev-cat" className="grid gap-2">
+        <h3 id="ev-cat" className="font-semibold">
+          {t("ev.categories")}
+        </h3>
+        <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2">
+          {detail.categories.map((c) => (
+            <li
+              key={c.category ?? "none"}
+              className="flex items-center justify-between rounded-lg border border-[var(--color-border)] p-3 text-sm"
+            >
+              <span className="inline-flex items-center gap-2">
+                <CategoryIcon category={c.category} />
+                {label(c.category)} ({c.count})
+              </span>
+              <strong>{money(c.totalCents)}</strong>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}

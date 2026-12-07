@@ -1,10 +1,12 @@
-import type { ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
+import type { IconProps } from "./icons";
 
 export interface MetricCardProps {
   label: string;
   /** Pre-formatted value node, e.g. <CurrencyText />. */
   value: ReactNode;
   hint?: string;
+  icon?: ComponentType<IconProps>;
   tone?: "income" | "expense" | "neutral";
 }
 
@@ -18,6 +20,7 @@ export function MetricCard({
   label,
   value,
   hint,
+  icon: Icon,
   tone = "neutral",
 }: MetricCardProps) {
   return (
@@ -26,7 +29,10 @@ export function MetricCard({
         aria-hidden="true"
         className={`absolute inset-y-0 left-0 w-1.5 ${BAR[tone]}`}
       />
-      <h3 className="text-sm font-medium text-[var(--color-muted)]">{label}</h3>
+      <h3 className="flex items-center gap-2 text-sm font-medium text-[var(--color-muted)]">
+        {Icon && <Icon size={16} />}
+        {label}
+      </h3>
       <p className="mt-1 text-2xl font-bold">{value}</p>
       {hint && <p className="mt-1 text-xs text-[var(--color-muted)]">{hint}</p>}
     </section>
