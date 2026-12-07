@@ -5,6 +5,7 @@ import {
   useSessionController,
 } from "../../shared/session/session-context";
 import { Button } from "../../shared/ui/Button";
+import { InstallGuide } from "./InstallGuide";
 import { SectionHeader } from "../../shared/ui/SectionHeader";
 
 const INPUT =
@@ -128,6 +129,7 @@ export function SettingsPage() {
           </p>
         </form>
       )}
+      <InstallGuide />
     </section>
   );
 }

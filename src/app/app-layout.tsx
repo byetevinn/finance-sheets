@@ -1,6 +1,7 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { LocaleContext } from "../shared/i18n/locale-context";
 import { AppShell } from "../shared/ui/AppShell";
+import { PwaStatus } from "./pwa/PwaStatus";
 import { AppRoutes } from "./routes";
 import { SECTION_PATHS, sectionFromPath } from "./sections";
 import { usePreferences } from "./use-preferences";
@@ -20,6 +21,7 @@ export function AppLayout() {
         locale={locale}
         onLocaleChange={setLocale}
       >
+        <PwaStatus />
         <AppRoutes />
       </AppShell>
     </LocaleContext.Provider>
