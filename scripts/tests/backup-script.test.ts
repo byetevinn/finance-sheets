@@ -216,6 +216,14 @@ describe("Apps Script backup simulation", () => {
     expect(() => h.context.backupHourly()).toThrow("value validation");
     expect(h.trash).not.toHaveBeenCalled();
   });
+  it("never rotates when the copy operation fails", () => {
+    const h = harness();
+    h.source.makeCopy.mockImplementationOnce(() => {
+      throw new Error("copy failed");
+    });
+    expect(() => h.context.backupHourly()).toThrow("copy failed");
+    expect(h.trash).not.toHaveBeenCalled();
+  });
   it("never rotates when a copy fails validation", () => {
     const h = harness(true);
     expect(() => h.context.backupHourly()).toThrow("structure");
