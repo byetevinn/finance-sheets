@@ -1,6 +1,7 @@
 import type { FinancialSnapshot } from "../domain/financial-snapshot";
 import type { DataSource } from "./data-source";
 import { sheetSchemas } from "./sheets/schema";
+import { diagnoseSpecialReferences } from "./sheets/special-validation";
 import { mapRow } from "./sheets/mapping";
 import { validateRawGroups, validateSnapshot } from "./sheets/validation";
 
@@ -99,6 +100,7 @@ export function createGoogleSheetsDataSource(options: {
       const snapshot = result as unknown as FinancialSnapshot;
       validateSnapshot(snapshot);
       validateRawGroups(rawRows, snapshot);
+      snapshot.diagnostics = diagnoseSpecialReferences(snapshot);
       return snapshot;
     },
   };

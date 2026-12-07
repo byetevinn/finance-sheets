@@ -30,6 +30,7 @@ export const mappings: Record<string, readonly Field[]> = {
     ["eventSettlementId", 21, s],
   ],
   debtGroups: [
+    ["activeAgreementId", 13, s],
     ["personId", 1, s],
     ["name", 2, s],
     ["kind", 3, s],
@@ -173,6 +174,7 @@ export const mappings: Record<string, readonly Field[]> = {
     ["dueDate", 16, d],
   ],
   history: [
+    ["groupId", 15, s],
     ["recordedAt", 1, t],
     ["effectiveDate", 2, d],
     ["debtId", 3, s],
