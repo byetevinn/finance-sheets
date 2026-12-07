@@ -12,7 +12,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:e2e": "playwright test",
+    "test:e2e": "VITE_GOOGLE_CLIENT_ID=123456789012-00000000000000000000000000000000.apps.googleusercontent.com VITE_SPREADSHEET_ID=SYNTHETIC_finance_sheet_fixture_000000000001 vite build && playwright test",
     "ci": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build"
   },
   "dependencies": {

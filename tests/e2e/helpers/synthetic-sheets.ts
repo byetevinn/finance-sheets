@@ -1,0 +1,40 @@
+import template from "../../../src/data/fixtures/template-sintetico.json";
+import { sheetSchemas } from "../../../src/data/sheets/schema";
+
+export const SYNTHETIC_CLIENT_ID =
+  "123456789012-00000000000000000000000000000000.apps.googleusercontent.com";
+export const SYNTHETIC_SPREADSHEET_ID =
+  "SYNTHETIC_finance_sheet_fixture_000000000001";
+
+export const AMOUNT_RE = /R\$\s*-?\d|\d{1,3}(\.\d{3})*,\d{2}/;
+export const PERSON_SENTINEL_RE = /Ana Exemplo|Bruno Teste|Carla Modelo/;
+export const DESC_SENTINEL_RE =
+  /Compra parcelada fictícia|Acordo flexível fictício|Grupo fictício Ana/;
+
+export function fakeGisScript(token = "synthetic-token", expiresIn = 3600) {
+  return `
+    window.google = {
+      accounts: {
+        oauth2: {
+          initTokenClient: function (cfg) {
+            return {
+              requestAccessToken: function () {
+                cfg.callback({ access_token: "${token}", expires_in: ${expiresIn} });
+              }
+            };
+          },
+          revoke: function (_t, cb) { if (cb) cb(); }
+        }
+      }
+    };
+  `;
+}
+
+export function canonicalSheetsResponse() {
+  const sheets = template.sheets as Record<string, unknown[][]>;
+  return {
+    valueRanges: sheetSchemas.map((schema) => ({
+      values: sheets[schema.name] ?? [[...schema.headers]],
+    })),
+  };
+}
