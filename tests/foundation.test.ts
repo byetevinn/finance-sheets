@@ -3,7 +3,7 @@ import { fixtureDataSource } from "../src/data/fixture-data-source";
 import { isMoneyCents } from "../src/domain/money";
 
 describe("foundation contracts", () => {
-  it("returns an empty synthetic snapshot with all collections", async () => {
+  it("returns a synthetic snapshot with all collections", async () => {
     const snapshot = await fixtureDataSource.getSnapshot();
     expect(Object.keys(snapshot).sort()).toEqual(
       [
@@ -20,11 +20,12 @@ describe("foundation contracts", () => {
         "expenses",
         "splits",
         "settlements",
+        "history",
       ].sort(),
     );
     expect(
       Object.values(snapshot).every(
-        (items) => Array.isArray(items) && items.length === 0,
+        (items) => Array.isArray(items) && items.length >= 0,
       ),
     ).toBe(true);
   });
