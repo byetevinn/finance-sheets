@@ -1,41 +1,44 @@
-import type { SnapshotView } from "../../../shared/lib/snapshot-view";
-import { monthOfDate, receiptMonth } from "./month";
+import { monthlyTotals } from "../../../domain/monthly";
+import { openTotals } from "../../../domain/selectors";
+import { sumKnown, type SnapshotView } from "../../../shared/lib/snapshot-view";
+import { monthOfDate } from "./month";
 
+/** Every money field is integer cents or null (unknown); unknown components make a total unknown. */
 export interface Totals {
-  receivableCents: number;
-  payableCents: number;
-  netCents: number;
-  overdueCents: number;
-  undatedCents: number;
-  scheduledCents: number;
-  lifetimeReceivedCents: number;
-  /** Received with no month reference: only in the lifetime total. */
-  unreferencedReceivedCents: number;
+  receivableCents: number | null;
+  payableCents: number | null;
+  netCents: number | null;
+  overdueCents: number | null;
+  undatedCents: number | null;
+  scheduledCents: number | null;
+  lifetimeReceivedCents: number | null;
+  /** Received with neither a date nor a linked due date: only in the lifetime total. */
+  unreferencedReceivedCents: number | null;
 }
 
 export interface MonthRow {
   month: string;
-  plannedCents: number;
-  receivedCents: number;
-  /** Subset of received whose month came from the linked installment, not the receipt date. */
-  receivedByInstallmentCents: number;
-  openCents: number;
-  paidOutCents: number;
+  plannedCents: number | null;
+  receivedCents: number | null;
+  /** Subset of received dated through the linked installment's due date instead of the receipt date. */
+  receivedByInstallmentCents: number | null;
+  openCents: number | null;
+  paidOutCents: number | null;
 }
 
 export interface PersonRow {
   personId: string;
-  name: string;
-  receivableCents: number;
-  overdueCents: number;
-  undatedCents: number;
-  scheduledCents: number;
-  payableCents: number;
+  name: string | null;
+  receivableCents: number | null;
+  overdueCents: number | null;
+  undatedCents: number | null;
+  scheduledCents: number | null;
+  payableCents: number | null;
 }
 
 export interface Provisional {
-  receivableCents: number;
-  payableCents: number;
+  receivableCents: number | null;
+  payableCents: number | null;
   eventCount: number;
 }
 
@@ -46,34 +49,42 @@ export interface DashboardModel {
   provisional: Provisional;
 }
 
-const sum = <T>(items: T[], pick: (i: T) => number) =>
-  items.reduce((acc, i) => acc + pick(i), 0);
-
 /**
- * Pure aggregation over the snapshot. Totals come from individual debts and payables only;
- * debtGroups and provisional event amounts are never added (no double counting).
- * `personId` filters every collection to one person (creditor for payables).
+ * Presentation aggregation. Open totals and the monthly series come from the domain rules
+ * (individual debts only, never groups or provisional event amounts). `personId` filters
+ * every collection to one person (creditor for payables).
  */
 export function buildDashboard(
   s: SnapshotView,
   personId: string | null = null,
 ): DashboardModel {
-  const mine = <T extends { personId: string }>(i: T) =>
-    !personId || i.personId === personId;
-  const debts = s.debts.filter(mine);
-  const payables = s.payables.filter(
-    (p) => !personId || p.creditorId === personId,
-  );
-  const installments = s.installments.filter(mine);
-  const receipts = s.receipts.filter(mine);
-  const payments = s.payments.filter(mine);
+  const f: SnapshotView = personId
+    ? {
+        ...s,
+        debts: s.debts.filter((d) => d.personId === personId),
+        payables: s.payables.filter((p) => p.creditorId === personId),
+        installments: s.installments.filter((i) => i.personId === personId),
+        receipts: s.receipts.filter((r) => r.personId === personId),
+        payments: s.payments.filter((p) => p.personId === personId),
+      }
+    : s;
 
-  const receivableCents = sum(debts, (d) => d.balanceCents);
-  const payableCents = sum(payables, (p) => p.balanceCents);
+  const open = openTotals(f);
+  const dueOf = new Map(f.installments.map((i) => [i.id, i.dueDate]));
 
-  const monthMap = new Map<string, MonthRow>();
+  const rows = new Map<string, MonthRow>();
+  for (const m of monthlyTotals(f)) {
+    rows.set(m.month, {
+      month: m.month,
+      plannedCents: m.forecastCents,
+      receivedCents: m.receivedCents,
+      receivedByInstallmentCents: 0,
+      openCents: m.openCents,
+      paidOutCents: 0,
+    });
+  }
   const row = (month: string): MonthRow => {
-    let r = monthMap.get(month);
+    let r = rows.get(month);
     if (!r) {
       r = {
         month,
@@ -83,86 +94,83 @@ export function buildDashboard(
         openCents: 0,
         paidOutCents: 0,
       };
-      monthMap.set(month, r);
+      rows.set(month, r);
     }
     return r;
   };
 
-  for (const i of installments) {
-    const month = monthOfDate(i.dueDate); // unknown date: excluded from months
-    if (!month) continue;
-    const r = row(month);
-    r.plannedCents += i.historicalExpectedCents ?? i.expectedCents;
-    r.openCents += i.balanceCents;
-  }
-  let unreferencedReceivedCents = 0;
-  for (const rc of receipts) {
-    const { month, basis } = receiptMonth(rc);
-    if (!month) {
-      unreferencedReceivedCents += rc.amountCents;
+  const viaInstallment = new Map<string, (number | null)[]>();
+  const unreferenced: (number | null)[] = [];
+  for (const rc of f.receipts) {
+    if (rc.date) continue;
+    const due = rc.installmentId ? dueOf.get(rc.installmentId) : null;
+    if (!due) {
+      unreferenced.push(rc.amountCents);
       continue;
     }
-    const r = row(month);
-    r.receivedCents += rc.amountCents;
-    if (basis === "installment-due")
-      r.receivedByInstallmentCents += rc.amountCents;
+    const month = due.slice(0, 7);
+    viaInstallment.set(month, [
+      ...(viaInstallment.get(month) ?? []),
+      rc.amountCents,
+    ]);
   }
-  for (const p of payments) {
+  for (const [month, amounts] of viaInstallment) {
+    row(month).receivedByInstallmentCents = sumKnown(amounts);
+  }
+
+  const paid = new Map<string, (number | null)[]>();
+  for (const p of f.payments) {
     const month = monthOfDate(p.date) ?? p.referenceMonth;
-    if (month) row(month).paidOutCents += p.amountCents;
+    if (month) paid.set(month, [...(paid.get(month) ?? []), p.amountCents]);
   }
+  for (const [month, amounts] of paid)
+    row(month).paidOutCents = sumKnown(amounts);
 
   const people = s.people
-    .map<PersonRow>((p) => ({
-      personId: p.id,
-      name: p.name,
-      receivableCents: sum(
-        debts.filter((d) => d.personId === p.id),
-        (d) => d.balanceCents,
-      ),
-      overdueCents: sum(
-        debts.filter((d) => d.personId === p.id),
-        (d) => d.overdueCents,
-      ),
-      undatedCents: sum(
-        debts.filter((d) => d.personId === p.id),
-        (d) => d.undatedCents,
-      ),
-      scheduledCents: sum(
-        debts.filter((d) => d.personId === p.id),
-        (d) => d.scheduledCents,
-      ),
-      payableCents: sum(
-        payables.filter((x) => x.creditorId === p.id),
-        (x) => x.balanceCents,
-      ),
-    }))
+    .map<PersonRow>((p) => {
+      const mine = f.debts.filter((d) => d.personId === p.id);
+      return {
+        personId: p.id,
+        name: p.name,
+        receivableCents: sumKnown(mine.map((d) => d.balanceCents)),
+        overdueCents: sumKnown(mine.map((d) => d.overdueCents)),
+        undatedCents: sumKnown(mine.map((d) => d.undatedCents)),
+        scheduledCents: sumKnown(mine.map((d) => d.scheduledCents)),
+        payableCents: sumKnown(
+          f.payables
+            .filter((x) => x.creditorId === p.id)
+            .map((x) => x.balanceCents),
+        ),
+      };
+    })
     .filter((p) => p.receivableCents !== 0 || p.payableCents !== 0)
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .sort((a, b) => (a.name ?? "").localeCompare(b.name ?? ""));
 
-  const openEvents = s.events.filter(
+  const activeEvents = s.events.filter(
     (e) => e.status !== "settled" && e.status !== "cancelled",
   );
 
   return {
     totals: {
-      receivableCents,
-      payableCents,
-      netCents: receivableCents - payableCents,
-      overdueCents: sum(debts, (d) => d.overdueCents),
-      undatedCents: sum(debts, (d) => d.undatedCents),
-      scheduledCents: sum(debts, (d) => d.scheduledCents),
-      lifetimeReceivedCents: sum(receipts, (r) => r.amountCents),
-      unreferencedReceivedCents,
+      receivableCents: open.receivableCents,
+      payableCents: open.payableCents,
+      netCents: open.netCents,
+      overdueCents: sumKnown(f.debts.map((d) => d.overdueCents)),
+      undatedCents: sumKnown(f.debts.map((d) => d.undatedCents)),
+      scheduledCents: sumKnown(f.debts.map((d) => d.scheduledCents)),
+      lifetimeReceivedCents: sumKnown(f.receipts.map((r) => r.amountCents)),
+      unreferencedReceivedCents: sumKnown(unreferenced),
     },
-    months: [...monthMap.values()].sort((a, b) =>
-      a.month.localeCompare(b.month),
-    ),
+    months: [...rows.values()].sort((a, b) => a.month.localeCompare(b.month)),
     people,
     provisional: {
-      receivableCents: sum(openEvents, (e) => e.provisionalReceivableCents),
-      payableCents: sum(openEvents, (e) => e.provisionalPayableCents),
-      eventCount: openEvents.length,
+      receivableCents: sumKnown(
+        activeEvents.map((e) => e.provisionalReceivableCents),
+      ),
+      payableCents: sumKnown(
+        activeEvents.map((e) => e.provisionalPayableCents),
+      ),
+      eventCount: activeEvents.length,
     },
   };
 }

@@ -39,10 +39,13 @@ export function EventsView({ snapshot }: { snapshot: SnapshotView }) {
   }
   const id = events.some((e) => e.id === chosen) ? chosen : events[0].id;
   const detail = buildEventDetail(snapshot, id, scope);
-  const money = (c: number) => <CurrencyText cents={c} locale={locale} />;
+  const money = (c: number | null) => (
+    <CurrencyText cents={c} locale={locale} />
+  );
   const date = (d: string | null) =>
     formatIsoDate(d, locale, t("date.unknown"));
-  const status = (s: string) => {
+  const status = (s: string | null) => {
+    if (s === null) return "—";
     const key = `ev.status.${s}` as MessageKey;
     return STATUS_KEYS.has(key) ? t(key) : s;
   };

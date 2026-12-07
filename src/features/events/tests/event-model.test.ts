@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { demoSnapshot } from "../../../shared/session/demo-snapshot";
 import { allocate } from "../../../shared/session/demo-events";
 import { buildEventDetail, eventsOf } from "../lib/event-model";
-import { suggestSettlements } from "../lib/suggest-settlements";
+import { suggestSettlements } from "../../../domain/settlement";
 
 describe("evento com 12 participantes (fixture fictícia)", () => {
   const d = buildEventDetail(demoSnapshot, "ev1")!;
@@ -38,7 +38,9 @@ describe("evento com 12 participantes (fixture fictícia)", () => {
 
   it("múltiplos pagadores somam o custo", () => {
     expect(d.payers.length).toBeGreaterThan(3);
-    expect(d.payers.reduce((a, p) => a + p.advancedCents, 0)).toBe(d.costCents);
+    expect(d.payers.reduce((a, p) => a + (p.advancedCents ?? 0), 0)).toBe(
+      d.costCents,
+    );
   });
 
   it("sugestões são provisórias e zeram todos os saldos", () => {
@@ -91,7 +93,7 @@ describe("evento com 12 participantes (fixture fictícia)", () => {
 
   it("divergência de saldo e rateio é exibida sem correção", () => {
     const x = structuredClone(demoSnapshot);
-    x.participants[0].balanceCents += 1;
+    x.participants[0].balanceCents = (x.participants[0].balanceCents ?? 0) + 1;
     const bad = buildEventDetail(x, "ev1")!;
     expect(bad.reconciles).toBe(false);
     expect(bad.suggestions).toEqual([]);

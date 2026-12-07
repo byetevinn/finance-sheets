@@ -167,4 +167,17 @@ export const ptBR = {
   "pwa.installPrivacy":
     "Só a casca pública do aplicativo é guardada para abrir mais rápido. Dados e tokens ficam apenas em memória e somem ao sair ou recarregar.",
   "pwa.installAction": "Instalar agora",
+  "value.unknown": "Valor desconhecido",
+  "gis.loading": "Carregando o serviço de login do Google…",
+  "gis.unavailable":
+    "Não foi possível carregar o login do Google (bloqueio de rede ou extensão?). O login fica desativado.",
+  "session.status.authorizing": "Aguardando autorização do Google…",
+  "session.status.loading": "Lendo a planilha…",
+  "session.status.ready": "Conectado. Os dados estão só na memória desta aba.",
+  "session.status.forbidden":
+    "Acesso negado pela conta Google. Nenhum dado foi carregado.",
+  "session.status.error": "Não foi possível concluir. Nenhum dado foi mantido.",
+  "session.status.signed-out": "Sessão encerrada; dados removidos da memória.",
+  "settings.originNote":
+    "O login Google só funciona na origem autorizada pelo proprietário do projeto.",
 } as const;

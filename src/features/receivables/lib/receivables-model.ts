@@ -1,4 +1,5 @@
 import { monthOf } from "../../../shared/lib/due-kind";
+import { sumKnown } from "../../../shared/lib/snapshot-view";
 import type {
   AgreementView,
   DebtGroupView,
@@ -19,14 +20,14 @@ export interface ReceivableFilters {
 
 export interface DebtRow {
   debt: DebtView;
-  personName: string;
+  personName: string | null;
   group: DebtGroupView | null;
   installments: InstallmentView[];
   receipts: ReceiptView[];
   agreements: AgreementView[];
   history: HistoryView[];
   /** Expected balance = original + adjustment - received. Divergences are shown, never corrected. */
-  expectedBalanceCents: number;
+  expectedBalanceCents: number | null;
   diverges: boolean;
   overpaidCents: number;
 }
@@ -34,10 +35,10 @@ export interface DebtRow {
 export interface ReceivablesModel {
   rows: DebtRow[];
   totals: {
-    balanceCents: number;
-    overdueCents: number;
-    undatedCents: number;
-    scheduledCents: number;
+    balanceCents: number | null;
+    overdueCents: number | null;
+    undatedCents: number | null;
+    scheduledCents: number | null;
   };
   months: string[];
 }
@@ -50,15 +51,13 @@ export const NO_FILTERS: ReceivableFilters = {
 
 export function debtBuckets(d: DebtView): DebtBucket[] {
   const out: DebtBucket[] = [];
-  if (d.overdueCents > 0) out.push("overdue");
-  if (d.undatedCents > 0) out.push("undated");
-  if (d.scheduledCents > 0) out.push("scheduled");
-  if (d.balanceCents <= 0) out.push("paid");
+  // Unknown (null) amounts never place a debt in a bucket; they stay visible as unknown values.
+  if (d.overdueCents !== null && d.overdueCents > 0) out.push("overdue");
+  if (d.undatedCents !== null && d.undatedCents > 0) out.push("undated");
+  if (d.scheduledCents !== null && d.scheduledCents > 0) out.push("scheduled");
+  if (d.balanceCents !== null && d.balanceCents <= 0) out.push("paid");
   return out;
 }
-
-const sum = <T>(xs: T[], f: (x: T) => number) =>
-  xs.reduce((a, x) => a + f(x), 0);
 
 export function buildReceivables(
   s: SnapshotView,
@@ -69,23 +68,37 @@ export function buildReceivables(
   const all: DebtRow[] = s.debts.map((debt) => {
     const installments = s.installments
       .filter((i) => i.debtId === debt.id)
-      .sort((a, b) => a.version - b.version || a.number - b.number);
+      .sort(
+        (a, b) =>
+          (a.version ?? 0) - (b.version ?? 0) ||
+          (a.number ?? 0) - (b.number ?? 0),
+      );
     const agreements = s.agreements
       .filter((a) => a.obligationId === debt.id)
-      .sort((a, b) => a.version - b.version);
+      .sort((a, b) => (a.version ?? 0) - (b.version ?? 0));
     const expected =
-      debt.originalCents + debt.adjustmentCents - debt.receivedCents;
+      debt.originalCents === null ||
+      debt.adjustmentCents === null ||
+      debt.receivedCents === null
+        ? null
+        : debt.originalCents + debt.adjustmentCents - debt.receivedCents;
     return {
       debt,
-      personName: names.get(debt.personId) ?? debt.personId,
+      personName: (debt.personId && names.get(debt.personId)) || null,
       group: debt.groupId ? (groups.get(debt.groupId) ?? null) : null,
       installments,
       receipts: s.receipts.filter((r) => r.debtId === debt.id),
       agreements,
       history: s.history.filter((h) => h.debtId === debt.id),
       expectedBalanceCents: expected,
-      diverges: expected !== debt.balanceCents,
-      overpaidCents: debt.balanceCents < 0 ? -debt.balanceCents : 0,
+      diverges:
+        expected !== null &&
+        debt.balanceCents !== null &&
+        expected !== debt.balanceCents,
+      overpaidCents:
+        debt.balanceCents !== null && debt.balanceCents < 0
+          ? -debt.balanceCents
+          : 0,
     };
   });
 
@@ -108,10 +121,10 @@ export function buildReceivables(
     rows,
     months,
     totals: {
-      balanceCents: sum(rows, (r) => r.debt.balanceCents),
-      overdueCents: sum(rows, (r) => r.debt.overdueCents),
-      undatedCents: sum(rows, (r) => r.debt.undatedCents),
-      scheduledCents: sum(rows, (r) => r.debt.scheduledCents),
+      balanceCents: sumKnown(rows.map((r) => r.debt.balanceCents)),
+      overdueCents: sumKnown(rows.map((r) => r.debt.overdueCents)),
+      undatedCents: sumKnown(rows.map((r) => r.debt.undatedCents)),
+      scheduledCents: sumKnown(rows.map((r) => r.debt.scheduledCents)),
     },
   };
 }

@@ -1,14 +1,15 @@
-import type { Locale } from "../i18n/messages";
+import { translate, type Locale } from "../i18n/messages";
 
 export interface CurrencyTextProps {
-  /** Integer centavos. Never floats. */
-  cents: number;
+  /** Integer centavos, or null when unknown (never shown as zero). */
+  cents: number | null;
   locale: Locale;
   /** Colors by sign: income green, expense red. */
   tone?: "auto" | "neutral";
 }
 
-export function formatCents(cents: number, locale: Locale): string {
+export function formatCents(cents: number | null, locale: Locale): string {
+  if (cents === null) return "—";
   if (!Number.isSafeInteger(cents))
     throw new RangeError("cents must be a safe integer");
   const abs = Math.abs(cents);
@@ -25,6 +26,14 @@ export function CurrencyText({
   locale,
   tone = "neutral",
 }: CurrencyTextProps) {
+  if (cents === null) {
+    return (
+      <span className="tabular whitespace-nowrap text-[var(--color-muted)]">
+        <span aria-hidden="true">—</span>
+        <span className="sr-only">{translate(locale, "value.unknown")}</span>
+      </span>
+    );
+  }
   const color =
     tone === "auto" && cents !== 0
       ? cents > 0

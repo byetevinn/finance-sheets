@@ -45,7 +45,7 @@ export function DashboardView({
   const { totals, months, people, provisional } = model;
   const month =
     months.find((m) => m.month === chosenMonth) ?? defaultMonth(months, today);
-  const money = (cents: number) => (
+  const money = (cents: number | null) => (
     <CurrencyText cents={cents} locale={locale} />
   );
 
@@ -176,7 +176,8 @@ export function DashboardView({
             </p>
             <p className="text-sm">
               {t("dash.lifetime")}: {money(totals.lifetimeReceivedCents)}
-              {totals.unreferencedReceivedCents > 0 && (
+              {(totals.unreferencedReceivedCents === null ||
+                totals.unreferencedReceivedCents > 0) && (
                 <>
                   {" "}
                   · {t("dash.unreferenced")}:{" "}

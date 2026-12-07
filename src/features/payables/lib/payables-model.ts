@@ -4,6 +4,7 @@ import {
   monthOf,
   type DueKind,
 } from "../../../shared/lib/due-kind";
+import { sumKnown } from "../../../shared/lib/snapshot-view";
 import type {
   PayableView,
   PaymentView,
@@ -20,11 +21,11 @@ export interface PayableFilters {
 
 export interface PayableRow {
   payable: PayableView;
-  creditorName: string;
+  creditorName: string | null;
   payments: PaymentView[];
   kind: DueKind;
   bucket: PayableBucket;
-  expectedBalanceCents: number;
+  expectedBalanceCents: number | null;
   diverges: boolean;
   overpaidCents: number;
 }
@@ -44,9 +45,15 @@ export function buildPayables(
   const all: PayableRow[] = s.payables.map((payable) => {
     const kind = dueKind(payable.dueDate, payable.datePrecision);
     const expected =
-      payable.originalCents + payable.adjustmentCents - payable.paidCents;
+      payable.originalCents === null ||
+      payable.adjustmentCents === null ||
+      payable.paidCents === null
+        ? null
+        : payable.originalCents + payable.adjustmentCents - payable.paidCents;
+    const bal = payable.balanceCents;
+    // Unknown balance (null) is never classified as paid; it stays open/unknown.
     const bucket: PayableBucket =
-      payable.balanceCents <= 0
+      bal !== null && bal <= 0
         ? "paid"
         : isLate(kind, payable.dueDate, today)
           ? "late"
@@ -55,13 +62,14 @@ export function buildPayables(
             : "open";
     return {
       payable,
-      creditorName: names.get(payable.creditorId) ?? payable.creditorId,
+      creditorName:
+        (payable.creditorId && names.get(payable.creditorId)) || null,
       payments: s.payments.filter((p) => p.payableId === payable.id),
       kind,
       bucket,
       expectedBalanceCents: expected,
-      diverges: expected !== payable.balanceCents,
-      overpaidCents: payable.balanceCents < 0 ? -payable.balanceCents : 0,
+      diverges: expected !== null && bal !== null && expected !== bal,
+      overpaidCents: bal !== null && bal < 0 ? -bal : 0,
     };
   });
   const monthsOf = (r: PayableRow) => [
@@ -81,8 +89,8 @@ export function buildPayables(
     rows,
     months,
     totals: {
-      balanceCents: rows.reduce((a, r) => a + r.payable.balanceCents, 0),
-      paidCents: rows.reduce((a, r) => a + r.payable.paidCents, 0),
+      balanceCents: sumKnown(rows.map((r) => r.payable.balanceCents)),
+      paidCents: sumKnown(rows.map((r) => r.payable.paidCents)),
     },
   };
 }

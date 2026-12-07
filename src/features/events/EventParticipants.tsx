@@ -6,7 +6,7 @@ import type { EventDetail } from "./lib/event-model";
 export function EventParticipants({ detail }: { detail: EventDetail }) {
   const t = useT();
   const locale = useLocale();
-  const money = (c: number, tone: "auto" | "neutral" = "neutral") => (
+  const money = (c: number | null, tone: "auto" | "neutral" = "neutral") => (
     <CurrencyText cents={c} locale={locale} tone={tone} />
   );
   return (
@@ -48,7 +48,11 @@ export function EventParticipants({ detail }: { detail: EventDetail }) {
             align: "end",
             render: (r) =>
               money(
-                r.participant.transferredCents - r.participant.receivedCents,
+                r.participant.transferredCents === null ||
+                  r.participant.receivedCents === null
+                  ? null
+                  : r.participant.transferredCents -
+                      r.participant.receivedCents,
               ),
           },
           {
