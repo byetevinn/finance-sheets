@@ -155,4 +155,18 @@ export const en: Record<MessageKey, string> = {
   "ev.cat.tours": "Tours",
   "ev.cat.shopping": "Shopping",
   "ev.cat.flight": "Flights",
+  "pwa.offline":
+    "You are offline. No financial data is stored on this device; reconnect to view your data.",
+  "pwa.update": "A new version of the app is available.",
+  "pwa.updateAction": "Update now",
+  "pwa.installTitle": "Install the app",
+  "pwa.installAndroid":
+    "Android (Chrome): menu ⋮ → Install app or Add to Home screen.",
+  "pwa.installIos":
+    "iPhone/iPad (Safari): Share → Add to Home Screen. Other iOS browsers cannot install it.",
+  "pwa.installDesktop":
+    "Desktop (Chrome or Edge): install icon in the address bar or menu → Install Finance Sheets.",
+  "pwa.installPrivacy":
+    "Only the public app shell is stored so it opens faster. Data and tokens stay in memory only and disappear on sign-out or reload.",
+  "pwa.installAction": "Install now",
 };
