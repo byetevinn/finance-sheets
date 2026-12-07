@@ -168,6 +168,18 @@ export const ptBR = {
     "Só a casca pública do aplicativo é guardada para abrir mais rápido. Dados e tokens ficam apenas em memória e somem ao sair ou recarregar.",
   "pwa.installAction": "Instalar agora",
   "value.unknown": "Valor desconhecido",
+  "login.title": "Entrar para ver seus dados",
+  "login.body":
+    "Entre com sua conta Google. O aplicativo lê somente a planilha configurada, em modo leitura, e mantém os dados apenas na memória desta aba.",
+  "login.demoHint": "A demonstração usa somente dados fictícios.",
+  "config.invalid":
+    "A configuração publicada do login é inválida; use a demonstração ou informe a configuração técnica em Configurações.",
+  "settings.published":
+    "Este aplicativo já está configurado. Não é preciso digitar nenhum identificador: use Entrar com Google.",
+  "settings.invalidSheet":
+    "ID ou endereço de planilha inválido. Cole o ID ou o endereço https://docs.google.com/spreadsheets/d/…",
+  "settings.advanced":
+    "Configuração técnica opcional (forks e demonstração técnica)",
   "privacy.hide": "Ocultar valores",
   "privacy.show": "Mostrar valores",
   "privacy.stateHidden": "Valores ocultos no momento.",
