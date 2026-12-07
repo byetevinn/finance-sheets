@@ -3,12 +3,18 @@ import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { AppLayout } from "../../src/app/app-layout";
 import { sectionFromPath } from "../../src/app/sections";
+import { SessionProvider } from "../../src/shared/session/session-context";
+import { SessionController } from "../../src/shared/session/session-controller";
 
-function render(path: string): string {
+function render(path: string, demo = false): string {
+  const controller = new SessionController(null);
+  if (demo) controller.startDemo();
   return renderToString(
-    <MemoryRouter initialEntries={[path]}>
-      <AppLayout />
-    </MemoryRouter>,
+    <SessionProvider controller={controller}>
+      <MemoryRouter initialEntries={[path]}>
+        <AppLayout />
+      </MemoryRouter>
+    </SessionProvider>,
   );
 }
 
@@ -38,7 +44,15 @@ describe("rotas e shell", () => {
     expect(sectionFromPath("/inexistente")).toBe("dashboard");
   });
 
-  it("mostra a prévia fictícia no início", () => {
-    expect(render("/")).toContain("5.200,00");
+  it("sem fonte escolhida, o início não mostra dados e oferece a demonstração", () => {
+    const html = render("/");
+    expect(html).toContain("Escolha uma fonte de dados");
+    expect(html).not.toContain("R$");
+  });
+
+  it("com a demonstração ativa, o início mostra o dashboard fictício", () => {
+    const html = render("/", true).replace(/&nbsp;|\u00a0/g, " ");
+    expect(html).toContain("R$ 4.100,00");
+    expect(html).toContain("Demonstração com dados fictícios");
   });
 });
