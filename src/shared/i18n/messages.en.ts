@@ -84,4 +84,6 @@ export const en: Record<MessageKey, string> = {
   "dash.helpLabel": "How the month is calculated",
   "dash.helpText":
     "Planned comes from installment due dates; received from the effective receipt date.",
+  "session.idleBodyDemo":
+    "See the demo with fictional data. Google sign-in is not available in this version yet.",
 };

@@ -82,4 +82,6 @@ export const ptBR = {
   "dash.helpLabel": "Como o mês é calculado",
   "dash.helpText":
     "Previsto vem do vencimento das parcelas; recebido, da data efetiva do recebimento.",
+  "session.idleBodyDemo":
+    "Veja a demonstração com dados fictícios. O login Google ainda não está disponível nesta versão.",
 } as const;
