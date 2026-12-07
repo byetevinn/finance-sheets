@@ -15,7 +15,7 @@ Pós-MVP: #13–#18. Não integra a primeira entrega. Sem dados reais nos testes
 ## Andamento de engenharia
 
 - #4: adaptador OAuth integrado; conexão com interface, expiração e acesso negado ponta a ponta aguardam homologação.
-- #5: contratos, leitura e fixture sintética integrados parcialmente. Referências polimórficas sem regra definida falham fechado; alinhamento com a interface e aceite final pendentes.
+- #5: contratos, leitura e fixture sintética integrados parcialmente. Regras de referências especiais publicadas; implementação, alinhamento com a interface e aceite final pendentes.
 - #6: script e testes sintéticos em revisão; depende da conclusão da #5 e da validação de recuperação.
 - #11: CI integrada; publicação Pages permanece desativada até integração e validação das dependências.
 - #12: guias e testes em preparação; homologação final e E2E dependem das entregas anteriores.
