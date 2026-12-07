@@ -147,4 +147,10 @@ export const ptBR = {
   "ev.status.cancelled": "Cancelado",
   "session.idleBodyDemo":
     "Veja a demonstração com dados fictícios. O login Google ainda não está disponível nesta versão.",
+  "ev.cat.lodging": "Hospedagem",
+  "ev.cat.transport": "Transporte",
+  "ev.cat.food": "Alimentação",
+  "ev.cat.tours": "Passeios",
+  "ev.cat.shopping": "Compras",
+  "ev.cat.flight": "Passagens",
 } as const;

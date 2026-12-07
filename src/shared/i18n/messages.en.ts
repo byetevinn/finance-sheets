@@ -149,4 +149,10 @@ export const en: Record<MessageKey, string> = {
   "ev.status.cancelled": "Cancelled",
   "session.idleBodyDemo":
     "See the demo with fictional data. Google sign-in is not available in this version yet.",
+  "ev.cat.lodging": "Lodging",
+  "ev.cat.transport": "Transport",
+  "ev.cat.food": "Food",
+  "ev.cat.tours": "Tours",
+  "ev.cat.shopping": "Shopping",
+  "ev.cat.flight": "Flights",
 };

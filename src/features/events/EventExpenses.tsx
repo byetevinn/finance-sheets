@@ -2,7 +2,7 @@ import { useLocale, useT } from "../../shared/i18n/locale-context";
 import { CurrencyText } from "../../shared/ui/CurrencyText";
 import { formatIsoDate } from "../../shared/ui/DueInfo";
 import { ResponsiveTable } from "../../shared/ui/ResponsiveTable";
-import { CategoryIcon } from "./category-icon";
+import { CategoryIcon, categoryLabelKey } from "./category-icon";
 import type { EventDetail, EventScope } from "./lib/event-model";
 
 export function EventExpenses({
@@ -15,6 +15,10 @@ export function EventExpenses({
   const t = useT();
   const locale = useLocale();
   const money = (c: number) => <CurrencyText cents={c} locale={locale} />;
+  const label = (cat: string | null) => {
+    const key = categoryLabelKey(cat);
+    return key ? t(key) : (cat ?? t("ev.noCategory"));
+  };
   return (
     <div className="grid gap-6">
       <section aria-labelledby="ev-exp" className="grid gap-2">
@@ -84,7 +88,7 @@ export function EventExpenses({
             >
               <span className="inline-flex items-center gap-2">
                 <CategoryIcon category={c.category} />
-                {c.category ?? t("ev.noCategory")} ({c.count})
+                {label(c.category)} ({c.count})
               </span>
               <strong>{money(c.totalCents)}</strong>
             </li>

@@ -1,3 +1,4 @@
+import type { MessageKey } from "../../shared/i18n/messages";
 import type { ComponentType } from "react";
 import {
   Bus,
@@ -29,4 +30,11 @@ export function CategoryIcon({
 }) {
   const Icon = (category && ICONS[category]) || Tag;
   return <Icon size={size} />;
+}
+
+const LABELS = new Set(Object.keys(ICONS));
+export function categoryLabelKey(category: string | null): MessageKey | null {
+  return category && LABELS.has(category)
+    ? (`ev.cat.${category}` as MessageKey)
+    : null;
 }
