@@ -153,4 +153,18 @@ export const ptBR = {
   "ev.cat.tours": "Passeios",
   "ev.cat.shopping": "Compras",
   "ev.cat.flight": "Passagens",
+  "pwa.offline":
+    "Você está offline. Nenhum dado financeiro fica guardado neste dispositivo; reconecte-se para ver seus dados.",
+  "pwa.update": "Há uma nova versão do aplicativo.",
+  "pwa.updateAction": "Atualizar agora",
+  "pwa.installTitle": "Instalar o aplicativo",
+  "pwa.installAndroid":
+    "Android (Chrome): menu ⋮ → Instalar aplicativo ou Adicionar à tela inicial.",
+  "pwa.installIos":
+    "iPhone/iPad (Safari): Compartilhar → Adicionar à Tela de Início. Outros navegadores no iOS não instalam.",
+  "pwa.installDesktop":
+    "Computador (Chrome ou Edge): ícone de instalar na barra de endereço ou menu → Instalar Finance Sheets.",
+  "pwa.installPrivacy":
+    "Só a casca pública do aplicativo é guardada para abrir mais rápido. Dados e tokens ficam apenas em memória e somem ao sair ou recarregar.",
+  "pwa.installAction": "Instalar agora",
 } as const;
