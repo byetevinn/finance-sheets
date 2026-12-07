@@ -1,0 +1,70 @@
+import { useLocale, useT } from "../../shared/i18n/locale-context";
+import { CurrencyText } from "../../shared/ui/CurrencyText";
+import { StatusBadge } from "../../shared/ui/StatusBadge";
+import type { EventDetail } from "./lib/event-model";
+
+export function EventSettlements({ detail }: { detail: EventDetail }) {
+  const t = useT();
+  const locale = useLocale();
+  const money = (c: number) => <CurrencyText cents={c} locale={locale} />;
+  const name = (id: string) => detail.names.get(id) ?? id;
+  return (
+    <div className="grid gap-6">
+      <section
+        aria-labelledby="ev-sug"
+        className="grid gap-2 rounded-xl border border-dashed border-[var(--color-warning)] p-4"
+      >
+        <h3
+          id="ev-sug"
+          className="flex flex-wrap items-center gap-2 font-semibold"
+        >
+          {t("ev.suggestions")}{" "}
+          <StatusBadge status="provisional" label={t("status.provisional")} />
+        </h3>
+        <p className="m-0 text-sm text-[var(--color-muted)]">
+          {t("ev.suggestionsNote")}
+        </p>
+        {detail.suggestions.length === 0 ? (
+          <p className="m-0 text-sm">{t("ev.noSuggestions")}</p>
+        ) : (
+          <ul className="m-0 grid list-none gap-2 p-0 text-sm">
+            {detail.suggestions.map((s) => (
+              <li key={`${s.debtorId}-${s.creditorId}`}>
+                {name(s.debtorId)} → {name(s.creditorId)}:{" "}
+                <strong>{money(s.amountCents)}</strong>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      <section aria-labelledby="ev-fin" className="grid gap-2">
+        <h3 id="ev-fin" className="font-semibold">
+          {t("ev.formalized")}
+        </h3>
+        {detail.formalized.length === 0 ? (
+          <p className="m-0 text-sm">{t("ev.noFormalized")}</p>
+        ) : (
+          <ul className="m-0 grid list-none gap-2 p-0 text-sm">
+            {detail.formalized.map((x) => (
+              <li
+                key={x.id}
+                className="rounded-lg border border-[var(--color-border)] p-3"
+              >
+                {name(x.debtorId)} → {name(x.creditorId)}:{" "}
+                <strong>{money(x.amountCents)}</strong> · {t("pay.paid")}:{" "}
+                {money(x.paidCents)} · {t("rec.balance")}:{" "}
+                {money(x.balanceCents)}
+                {x.obligationId && (
+                  <>
+                    {" "}
+                    · {t("ev.linked")}: {x.obligationId}
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+}
