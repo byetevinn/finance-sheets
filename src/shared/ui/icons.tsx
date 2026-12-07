@@ -16,6 +16,8 @@ export {
   CircleCheck as CheckCircle,
   CircleHelp,
   Clock,
+  Eye,
+  EyeOff,
   Hotel,
   House as Home,
   Luggage,

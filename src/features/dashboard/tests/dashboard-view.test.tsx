@@ -2,12 +2,15 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { LocaleContext } from "../../../shared/i18n/locale-context";
 import { demoSnapshot } from "../../../shared/session/demo-snapshot";
+import { VisibleValues } from "../../../../tests/helpers/privacy";
 import { DashboardView } from "../DashboardView";
 
 const render = (locale: "pt-BR" | "en") =>
   renderToString(
     <LocaleContext.Provider value={locale}>
-      <DashboardView snapshot={demoSnapshot} today="2026-12" />
+      <VisibleValues>
+        <DashboardView snapshot={demoSnapshot} today="2026-12" />
+      </VisibleValues>
     </LocaleContext.Provider>,
   );
 

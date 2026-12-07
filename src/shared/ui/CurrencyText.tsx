@@ -1,4 +1,8 @@
 import { translate, type Locale } from "../i18n/messages";
+import { usePrivacy } from "../privacy/privacy-context";
+
+/** Fixed-length mask: independent of the amount, never derived from it. */
+export const MASK = "R$ •••••";
 
 export interface CurrencyTextProps {
   /** Integer centavos, or null when unknown (never shown as zero). */
@@ -26,11 +30,22 @@ export function CurrencyText({
   locale,
   tone = "neutral",
 }: CurrencyTextProps) {
+  const { hidden } = usePrivacy();
   if (cents === null) {
     return (
       <span className="tabular whitespace-nowrap text-[var(--color-muted)]">
         <span aria-hidden="true">—</span>
         <span className="sr-only">{translate(locale, "value.unknown")}</span>
+      </span>
+    );
+  }
+  if (hidden) {
+    return (
+      <span className="tabular whitespace-nowrap">
+        <span aria-hidden="true">{MASK}</span>
+        <span className="sr-only">
+          {translate(locale, "privacy.hiddenValue")}
+        </span>
       </span>
     );
   }
@@ -45,4 +60,11 @@ export function CurrencyText({
       {formatCents(cents, locale)}
     </span>
   );
+}
+
+/** Plain-text variant for strings that embed an amount (hints). Returns the mask while hidden. */
+export function useMoneyText(locale: Locale): (cents: number | null) => string {
+  const { hidden } = usePrivacy();
+  return (cents) =>
+    hidden && cents !== null ? MASK : formatCents(cents, locale);
 }

@@ -168,6 +168,40 @@ export const ptBR = {
     "Só a casca pública do aplicativo é guardada para abrir mais rápido. Dados e tokens ficam apenas em memória e somem ao sair ou recarregar.",
   "pwa.installAction": "Instalar agora",
   "value.unknown": "Valor desconhecido",
+  "privacy.hide": "Ocultar valores",
+  "privacy.show": "Mostrar valores",
+  "privacy.stateHidden": "Valores ocultos no momento.",
+  "privacy.stateVisible": "Valores visíveis no momento.",
+  "privacy.hiddenValue": "Valor oculto",
+  "privacy.chartHidden":
+    "Gráfico oculto para proteger os valores. Use o botão Mostrar valores no topo para exibi-lo.",
+  "privacy.historyHidden": "Detalhe oculto",
+  "diag.title": "Avisos de consistência dos dados",
+  "diag.intro":
+    "A leitura continuou, mas alguns registros têm referências inválidas ou incompatíveis. Nenhum cálculo foi alterado; corrija na planilha.",
+  "diag.count": "ocorrência(s)",
+  "diag.code.defined_settlement_has_parent": "Acerto definido com acerto-pai",
+  "diag.code.group_active_agreement_incompatible":
+    "Acordo ativo do grupo incompatível",
+  "diag.code.group_active_agreement_missing":
+    "Grupo sem acordo ativo informado",
+  "diag.code.group_multiple_active_agreements":
+    "Grupo com vários acordos ativos",
+  "diag.code.history_debt_missing": "Histórico aponta dívida inexistente",
+  "diag.code.history_group_missing": "Histórico aponta grupo inexistente",
+  "diag.code.history_reference_incompatible":
+    "Histórico com referência incompatível",
+  "diag.code.history_reference_missing": "Histórico com referência inexistente",
+  "diag.code.settlement_backlink_incompatible":
+    "Acerto com vínculo de retorno incompatível",
+  "diag.code.settlement_missing_formal_obligation":
+    "Acerto sem obrigação formal",
+  "diag.code.settlement_reference_incompatible":
+    "Acerto com referência incompatível",
+  "diag.code.transfer_paid_mismatch": "Transferência com valor pago divergente",
+  "diag.code.transfer_parent_incompatible":
+    "Transferência com acerto-pai incompatível",
+  "diag.unknown": "Aviso de dados não catalogado",
   "gis.loading": "Carregando o serviço de login do Google…",
   "gis.unavailable":
     "Não foi possível carregar o login do Google (bloqueio de rede ou extensão?). O login fica desativado.",
