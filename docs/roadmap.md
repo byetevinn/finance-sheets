@@ -17,7 +17,7 @@ Pós-MVP: #13–#18. Não integra a primeira entrega. Sem dados reais nos testes
 - #4: adaptador OAuth integrado e conectado à interface (PR #34); expiração e acesso negado validados com mocks; homologação real pendente.
 - #5: contratos, leitura e fixture sintética integrados parcialmente. Regras de referências especiais publicadas; implementação, alinhamento com a interface e aceite final pendentes.
 - #6: script e testes sintéticos em revisão; depende da conclusão da #5 e da validação de recuperação.
-- #11: CI integrada; publicação Pages permanece desativada até integração e validação das dependências.
+- #11: CI integrada; publicação manual via workflow Pages executada em 2026-12-07 (SHA 618470b) com HTTP 200 verificado nas rotas e recursos; instalação PWA e offline em dispositivo reais não validados.
 - #12: guias e testes em preparação; homologação final e E2E dependem das entregas anteriores.
 
-Status comprovado: 15 de 52 SP encerrados (#1, #2, #3, #5, #23, #34, #35, #24 integrados). #36 em implementação; #12 e #28 com Antigravity. Nenhuma homologação real realizada.
+Status comprovado: 15 de 52 SP encerrados (#1, #2, #3, #5, #23, #34, #35, #24 integrados). #36: entrega funcional integrada (PR #38), sem validação manual em dispositivo; segue aberta até a homologação. #12 com Antigravity (PR #28 integrado). Nenhuma homologação real realizada.
