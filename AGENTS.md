@@ -1,0 +1,11 @@
+# Engineering rules
+
+- Work feature by feature, one scoped branch per issue; coordinate shared contracts before parallel implementation.
+- Read the issue, dependencies and relevant skills before coding. Reuse generic skills only after review of licensing, confidentiality and project-specific references. Never copy private repository content into public commits without approval.
+- Prefer modular TypeScript, pure domain rules, typed adapters and accessible reusable UI. Production files <=300 lines, test files <=400 lines; split by responsibility. EditorConfig and Prettier; lowercase documentation filenames (standard root files excepted).
+- Local CI is mandatory before PR: format check, lint, typecheck, unit/integration tests and build; E2E for critical flows. No merge with failing checks. PR must link issue, include checklist and evidence, and have maintainer assigned. Delete feature branches after merge. Never claim tests not run.
+- Use synthetic fixtures exclusively. No production IDs, names, balances, credentials, personal photos, logs or backups in git, CI, public artifacts, demo, screenshots or issues. Never connect a development agent to live data.
+- MVP web is read-only. Use least-privilege Google authorization; private Sheets permissions are the data boundary, not a client-side login screen. No custom MFA promises: Google account 2SV is managed by Google and may reuse an authenticated session. Tokens in memory only; no sensitive service-worker cache or offline data by default.
+- Google Sheets is source of truth. Use stable IDs, typed schema, centavo integer arithmetic, explicit unknown dates, receipt competence fallback, nonduplicated aggregates, validation and history. Provisional event balances never enter finalized totals. No automatic netting of unrelated obligations.
+- Production changes: confirm exact canonical file ID, never write backups, snapshot before structural edits, preserve history, no hard deletion of financial records, verify after writes. Backups are not immutable against their owner; document the limitation.
+- No paid services, new servers, custom MCP or scope expansion without approval. Respect free quotas and stop on unexpected costs. Use issue acceptance criteria and document blockers.

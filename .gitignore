@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+*.local
+credentials*.json
+service-account*.json
+backups/
+private/
+playwright-report/
+test-results/
