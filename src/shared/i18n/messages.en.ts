@@ -169,4 +169,17 @@ export const en: Record<MessageKey, string> = {
   "pwa.installPrivacy":
     "Only the public app shell is stored so it opens faster. Data and tokens stay in memory only and disappear on sign-out or reload.",
   "pwa.installAction": "Install now",
+  "value.unknown": "Unknown value",
+  "gis.loading": "Loading Google sign-in…",
+  "gis.unavailable":
+    "Google sign-in could not be loaded (network or extension block?). Sign-in stays disabled.",
+  "session.status.authorizing": "Waiting for Google authorization…",
+  "session.status.loading": "Reading the spreadsheet…",
+  "session.status.ready": "Connected. Data lives only in this tab's memory.",
+  "session.status.forbidden":
+    "Access denied by the Google account. No data was loaded.",
+  "session.status.error": "Could not complete. No data was kept.",
+  "session.status.signed-out": "Signed out; data removed from memory.",
+  "settings.originNote":
+    "Google sign-in only works on the origin authorized by the project owner.",
 };

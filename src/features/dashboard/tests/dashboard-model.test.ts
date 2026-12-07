@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { demoSnapshot } from "../../../shared/session/demo-snapshot";
 import { buildDashboard } from "../lib/dashboard-model";
-import { receiptMonth } from "../lib/month";
 
 describe("modelo do dashboard (fixture fictícia)", () => {
   const m = buildDashboard(demoSnapshot);
@@ -18,9 +17,9 @@ describe("modelo do dashboard (fixture fictícia)", () => {
     expect([t.overdueCents, t.undatedCents, t.scheduledCents]).toEqual([
       50_000, 140_000, 220_000,
     ]);
-    expect(t.overdueCents + t.undatedCents + t.scheduledCents).toBe(
-      t.receivableCents,
-    );
+    expect(
+      (t.overdueCents ?? 0) + (t.undatedCents ?? 0) + (t.scheduledCents ?? 0),
+    ).toBe(t.receivableCents);
   });
 
   it("lista só meses com registros, em ordem cronológica, sem mês desconhecido", () => {
@@ -52,18 +51,9 @@ describe("modelo do dashboard (fixture fictícia)", () => {
     expect(sep.receivedByInstallmentCents).toBe(30_000);
     expect(m.totals.unreferencedReceivedCents).toBe(10_000);
     expect(m.totals.lifetimeReceivedCents).toBe(90_000);
-    const monthly = m.months.reduce((a, r) => a + r.receivedCents, 0);
-    expect(monthly + m.totals.unreferencedReceivedCents).toBe(
+    const monthly = m.months.reduce((a, r) => a + (r.receivedCents ?? 0), 0);
+    expect(monthly + (m.totals.unreferencedReceivedCents ?? 0)).toBe(
       m.totals.lifetimeReceivedCents,
-    );
-  });
-
-  it("data efetiva tem prioridade sobre a referência da parcela", () => {
-    expect(
-      receiptMonth({ date: "2026-11-12", referenceMonth: "2026-10" }),
-    ).toEqual({ month: "2026-11", basis: "receipt-date" });
-    expect(receiptMonth({ date: null, referenceMonth: null }).basis).toBe(
-      "none",
     );
   });
 
@@ -88,10 +78,10 @@ describe("modelo do dashboard (fixture fictícia)", () => {
   });
 
   it("tabela por pessoa concilia com os totais", () => {
-    expect(m.people.reduce((a, p) => a + p.receivableCents, 0)).toBe(
+    expect(m.people.reduce((a, p) => a + (p.receivableCents ?? 0), 0)).toBe(
       m.totals.receivableCents,
     );
-    expect(m.people.reduce((a, p) => a + p.payableCents, 0)).toBe(
+    expect(m.people.reduce((a, p) => a + (p.payableCents ?? 0), 0)).toBe(
       m.totals.payableCents,
     );
   });

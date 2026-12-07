@@ -41,7 +41,9 @@ export function ReceivablesView({ snapshot }: { snapshot: SnapshotView }) {
   );
   const set = (patch: Partial<ReceivableFilters>) =>
     setFilters((f) => ({ ...f, ...patch }));
-  const money = (c: number) => <CurrencyText cents={c} locale={locale} />;
+  const money = (c: number | null) => (
+    <CurrencyText cents={c} locale={locale} />
+  );
 
   // Rows sharing a group are shown together; group totals are informational and never added.
   const grouped = new Map<string, typeof model.rows>();
@@ -59,7 +61,10 @@ export function ReceivablesView({ snapshot }: { snapshot: SnapshotView }) {
           allLabel={t("dash.allPeople")}
           value={filters.personId}
           onChange={(v) => set({ personId: v })}
-          options={snapshot.people.map((p) => ({ value: p.id, label: p.name }))}
+          options={snapshot.people.map((p) => ({
+            value: p.id,
+            label: p.name ?? p.id,
+          }))}
         />
         <FilterSelect
           label={t("filter.status")}
@@ -115,7 +120,9 @@ export function ReceivablesView({ snapshot }: { snapshot: SnapshotView }) {
           {[...grouped.entries()].map(([key, rows]) => (
             <section
               key={key}
-              aria-label={rows[0].group?.name ?? rows[0].debt.description}
+              aria-label={
+                rows[0].group?.name ?? rows[0].debt.description ?? undefined
+              }
               className="grid gap-2"
             >
               {rows[0].group && (

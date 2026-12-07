@@ -1,10 +1,12 @@
 import { useState, type FormEvent } from "react";
+import type { MessageKey } from "../../shared/i18n/messages";
 import { useT } from "../../shared/i18n/locale-context";
 import {
   useSession,
   useSessionController,
 } from "../../shared/session/session-context";
 import { Button } from "../../shared/ui/Button";
+import { useGoogleIdentity } from "../../app/gis-loader";
 import { InstallGuide } from "./InstallGuide";
 import { SectionHeader } from "../../shared/ui/SectionHeader";
 
@@ -19,7 +21,14 @@ export function SettingsPage() {
   const [clientId, setClientId] = useState("");
   const [spreadsheetId, setSpreadsheetId] = useState("");
   const [saved, setSaved] = useState(false);
-  const canConnect = controller.privateAvailable && saved;
+  // GIS must be loaded BEFORE the click so the popup keeps the user gesture.
+  const gis = useGoogleIdentity(controller.privateAvailable);
+  const canConnect =
+    controller.privateAvailable &&
+    saved &&
+    gis.status === "ready" &&
+    session.phase !== "authorizing" &&
+    session.phase !== "loading";
 
   function save(e: FormEvent) {
     e.preventDefault();
@@ -123,10 +132,25 @@ export function SettingsPage() {
               </Button>
             )}
           </div>
-          <p role="status" className="text-sm">
-            {saved ? t("settings.saved") : ""}
-            {!controller.privateAvailable ? t("session.unavailable") : ""}
-          </p>
+          <div role="status" className="grid gap-1 text-sm">
+            {saved && <p className="m-0">{t("settings.saved")}</p>}
+            {gis.status === "loading" && (
+              <p className="m-0">{t("gis.loading")}</p>
+            )}
+            {gis.status === "unavailable" && (
+              <p className="m-0 font-semibold text-[var(--color-expense)]">
+                {t("gis.unavailable")}{" "}
+                <button type="button" className="underline" onClick={gis.retry}>
+                  {t("state.retry")}
+                </button>
+              </p>
+            )}
+            {session.phase !== "idle" && (
+              <p className="m-0">
+                {t(`session.status.${session.phase}` as MessageKey)}
+              </p>
+            )}
+          </div>
         </form>
       )}
       <InstallGuide />

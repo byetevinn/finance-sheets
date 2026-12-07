@@ -8,7 +8,9 @@ import type { DebtRow } from "./lib/receivables-model";
 export function DebtDetails({ row }: { row: DebtRow }) {
   const t = useT();
   const locale = useLocale();
-  const money = (c: number) => <CurrencyText cents={c} locale={locale} />;
+  const money = (c: number | null) => (
+    <CurrencyText cents={c} locale={locale} />
+  );
   const date = (d: string | null) =>
     formatIsoDate(d, locale, t("date.unknown"));
   return (

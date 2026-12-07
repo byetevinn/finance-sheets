@@ -10,9 +10,9 @@ describe("modelo de recebíveis (fixture fictícia)", () => {
     expect(all.totals.balanceCents).toBe(410_000);
     expect(all.rows.filter((r) => r.group).length).toBe(2);
     expect(
-      all.totals.overdueCents +
-        all.totals.undatedCents +
-        all.totals.scheduledCents,
+      (all.totals.overdueCents ?? 0) +
+        (all.totals.undatedCents ?? 0) +
+        (all.totals.scheduledCents ?? 0),
     ).toBe(all.totals.balanceCents);
   });
 
