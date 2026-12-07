@@ -159,3 +159,11 @@ it("does not retry an access denial", async () => {
   await expect(source.getSnapshot()).rejects.toThrow("403");
   expect(fetchMock).toHaveBeenCalledTimes(1);
 });
+
+it("fails closed for polymorphic references with unspecified representations", async () => {
+  const m = setup();
+  m.row("history", { 0: "h", 14: "unknown-target" });
+  await expect(m.source.getSnapshot()).rejects.toThrow(
+    "Unresolved polymorphic history reference",
+  );
+});
