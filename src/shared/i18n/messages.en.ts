@@ -147,4 +147,6 @@ export const en: Record<MessageKey, string> = {
   "ev.status.awaiting-settlement": "Awaiting settlement",
   "ev.status.settled": "Settled",
   "ev.status.cancelled": "Cancelled",
+  "session.idleBodyDemo":
+    "See the demo with fictional data. Google sign-in is not available in this version yet.",
 };

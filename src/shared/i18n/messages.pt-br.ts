@@ -145,4 +145,6 @@ export const ptBR = {
   "ev.status.awaiting-settlement": "Aguardando acerto",
   "ev.status.settled": "Acertado",
   "ev.status.cancelled": "Cancelado",
+  "session.idleBodyDemo":
+    "Veja a demonstração com dados fictícios. O login Google ainda não está disponível nesta versão.",
 } as const;
