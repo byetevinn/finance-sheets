@@ -2,12 +2,12 @@
 
 Meta: primeira versão gratuita, responsiva, somente leitura, com dados privados no Google Sheets.
 
-| Onda | Entregas | SP |
-| --- | --- | ---: |
-| 1 | Fundação (#1), skills (#2), design system (#3) | 10 |
-| 2 | OAuth (#4), Sheets (#5), backups (#6) | 13 |
-| 3 | Dashboard (#7), dívidas e pagamentos (#8), eventos (#9) | 15 |
-| 4 | PWA (#10), CI/CD (#11), homologação e documentação (#12) | 11 |
-| Total | 12 issues | 49 |
+| Onda  | Entregas                                                 |  SP |
+| ----- | -------------------------------------------------------- | --: |
+| 1     | Fundação (#1), skills (#2), design system (#3)           |  10 |
+| 2     | OAuth (#4), Sheets (#5), backups (#6)                    |  13 |
+| 3     | Dashboard (#7), dívidas e pagamentos (#8), eventos (#9)  |  15 |
+| 4     | PWA (#10), CI/CD (#11), homologação e documentação (#12) |  11 |
+| Total | 12 issues                                                |  49 |
 
 Pós-MVP: #13–#18. Não integra a primeira entrega. Sem dados reais nos testes, sem infraestrutura paga.
