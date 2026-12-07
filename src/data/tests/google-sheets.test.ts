@@ -1,0 +1,132 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { createGoogleSheetsDataSource } from "../google-sheets-data-source";
+import { sheetSchemas } from "../sheets/schema";
+import { cents, date, month } from "../sheets/convert";
+
+function setup() {
+  const tables = sheetSchemas.map((schema) => ({
+    values: [[...schema.headers]] as unknown[][],
+  }));
+  const table = (key: string) =>
+    tables[sheetSchemas.findIndex((schema) => schema.key === key)];
+  function row(key: string, cells: Record<number, unknown>) {
+    const values: unknown[] = [];
+    for (const [index, value] of Object.entries(cells))
+      values[Number(index)] = value;
+    table(key).values.push(values);
+  }
+  const fetchMock = vi.fn(
+    async () =>
+      new Response(JSON.stringify({ valueRanges: tables }), { status: 200 }),
+  );
+  vi.stubGlobal("fetch", fetchMock);
+  const source = createGoogleSheetsDataSource({
+    spreadsheetId: "synthetic-id",
+    getAccessToken: async () => "synthetic-token",
+  });
+  return { tables, table, row, fetchMock, source };
+}
+
+afterEach(() => vi.unstubAllGlobals());
+describe("Google Sheets adapter", () => {
+  it("maps synthetic rows using exact headers and ignores rows without IDs", async () => {
+    const m = setup();
+    m.row("people", { 0: "p1", 1: "Pessoa fictícia" });
+    m.row("debts", { 0: "d1", 2: "p1", 6: 45292, 7: 10.25, 10: 8.25 });
+    m.row("receipts", {
+      0: "r1",
+      1: "d1",
+      3: "p1",
+      5: 2,
+      11: 45292,
+      12: "Competência da parcela",
+    });
+    m.row("debts", { 10: 123 });
+    const snapshot = await m.source.getSnapshot();
+    expect(snapshot.debts).toHaveLength(1);
+    expect(snapshot.debts[0]).toMatchObject({
+      originalCents: 1025,
+      balanceCents: 825,
+      originDate: "2024-01-01",
+    });
+    expect(snapshot.receipts[0]).toMatchObject({
+      date: null,
+      referenceMonth: "2024-01",
+      amountCents: 200,
+    });
+    const [url, options] = m.fetchMock.mock.calls[0] as unknown as [
+      string,
+      RequestInit,
+    ];
+    const query = new URL(url).searchParams;
+    expect(query.getAll("ranges")).toHaveLength(14);
+    expect(query.get("valueRenderOption")).toBe("UNFORMATTED_VALUE");
+    expect(
+      query
+        .getAll("ranges")
+        .find((range) => range.includes("Grupos de dívidas")),
+    ).toContain("A1:P1500");
+    expect(options.cache).toBe("no-store");
+  });
+  it("rejects incompatible headers, duplicates and missing references", async () => {
+    let m = setup();
+    m.table("people").values[0][0] = "wrong";
+    await expect(m.source.getSnapshot()).rejects.toThrow("Incompatible header");
+    m = setup();
+    m.row("people", { 0: "same" });
+    m.row("people", { 0: "same" });
+    await expect(m.source.getSnapshot()).rejects.toThrow("Duplicate ID");
+    m = setup();
+    m.row("debts", { 0: "debt", 2: "absent" });
+    await expect(m.source.getSnapshot()).rejects.toThrow("Invalid reference");
+  });
+  it("validates scopes and calculated split totals", async () => {
+    const m = setup();
+    m.row("people", { 0: "p" });
+    m.row("events", { 0: "e", 11: "p" });
+    m.row("expenses", { 0: "x", 1: "e", 5: "p", 9: 10 });
+    m.row("splits", { 0: "s", 1: "x", 2: "p", 5: "e", 6: 9 });
+    await expect(m.source.getSnapshot()).rejects.toThrow(
+      "Split total mismatch",
+    );
+  });
+  it("validates cent precision and civil dates without timezone shifts", () => {
+    expect(cents(12.34)).toBe(1234);
+    expect(cents(-0.01)).toBe(-1);
+    expect(() => cents(1.001)).toThrow();
+    expect(date(45292)).toBe("2024-01-01");
+    expect(() => date("2024-02-30")).toThrow();
+    expect(month(45292)).toBe("2024-01");
+    expect(date(null)).toBeNull();
+  });
+});
+
+it("loads the 17-sheet synthetic template with grouped and event scenarios", async () => {
+  const { readFileSync } = await import("node:fs");
+  const template = JSON.parse(
+    readFileSync("tests/fixtures/template-sintetico.json", "utf8"),
+  ) as { sheets: Record<string, unknown[][]> };
+  expect(Object.keys(template.sheets)).toHaveLength(17);
+  const ranges = sheetSchemas.map((schema) => ({
+    values: template.sheets[schema.name],
+  }));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(
+      async () =>
+        new Response(JSON.stringify({ valueRanges: ranges }), { status: 200 }),
+    ),
+  );
+  const source = createGoogleSheetsDataSource({
+    spreadsheetId: "synthetic-id",
+    getAccessToken: async () => "synthetic-token",
+  });
+  const snapshot = await source.getSnapshot();
+  expect(snapshot.debtGroups).toHaveLength(1);
+  expect(snapshot.agreements[0].modality).toBe("Flexível");
+  expect(snapshot.receipts[0].date).toBeNull();
+  expect(snapshot.payables).toHaveLength(1);
+  expect(
+    snapshot.participants.filter((item) => item.eventId === "e2"),
+  ).toHaveLength(11);
+});
