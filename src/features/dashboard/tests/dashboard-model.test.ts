@@ -68,11 +68,13 @@ describe("modelo do dashboard (fixture fictícia)", () => {
   });
 
   it("mantém provisórios de eventos fora dos totais", () => {
+    const ev = demoSnapshot.events[0];
     expect(m.provisional).toEqual({
-      receivableCents: 40_000,
-      payableCents: 15_000,
+      receivableCents: ev.provisionalReceivableCents,
+      payableCents: ev.provisionalPayableCents,
       eventCount: 1,
     });
+    expect(ev.provisionalReceivableCents).toBeGreaterThan(0);
     expect(m.totals.receivableCents).toBe(410_000);
   });
 

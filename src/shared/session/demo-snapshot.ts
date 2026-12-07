@@ -1,4 +1,12 @@
 import type { SnapshotView } from "../lib/snapshot-view";
+import {
+  demoEventPeople,
+  demoEvents,
+  demoExpenses,
+  demoParticipants,
+  demoSettlements,
+  demoSplits,
+} from "./demo-events";
 import { demoAgreements, demoHistory } from "./demo-history";
 import { debt, inst, payable, person, receipt } from "./demo-builders";
 
@@ -11,6 +19,7 @@ export const demoSnapshot: SnapshotView = {
     person("p-carla", "Carla Modelo"),
     person("p-davi", "Davi Fictício"),
     person("p-elisa", "Elisa Demo"),
+    ...demoEventPeople,
   ],
   debts: [
     debt({
@@ -200,45 +209,10 @@ export const demoSnapshot: SnapshotView = {
       monthBasis: "receipt-date",
     },
   ],
-  events: [
-    {
-      id: "ev1",
-      name: "Viagem fictícia de verão",
-      kind: "trip",
-      status: "review",
-      origin: "Cidade A",
-      destination: "Cidade B",
-      startDate: "2027-01-05",
-      endDate: "2027-01-09",
-      itinerary: null,
-      ownerId: "p-ana",
-      totalCents: 300_000,
-      ownerBalanceCents: 40_000,
-      provisionalReceivableCents: 40_000,
-      provisionalPayableCents: 15_000,
-      notes: null,
-    },
-    {
-      id: "ev2",
-      name: "Jantar de teste",
-      kind: "dinner",
-      status: "settled",
-      origin: null,
-      destination: null,
-      startDate: "2026-10-03",
-      endDate: "2026-10-03",
-      itinerary: null,
-      ownerId: "p-ana",
-      totalCents: 40_000,
-      ownerBalanceCents: 0,
-      provisionalReceivableCents: 0,
-      provisionalPayableCents: 0,
-      notes: null,
-    },
-  ],
-  participants: [],
-  expenses: [],
-  splits: [],
-  settlements: [],
+  events: demoEvents,
+  participants: demoParticipants,
+  expenses: demoExpenses,
+  splits: demoSplits,
+  settlements: demoSettlements,
   history: demoHistory,
 };
