@@ -1,0 +1,136 @@
+import { readFileSync } from "node:fs";
+import { createContext, runInContext } from "node:vm";
+import { describe, expect, it, vi } from "vitest";
+
+type FakeFile = {
+  content: string[][];
+  getId: () => string;
+  getMimeType: () => string;
+  getDescription: () => string;
+  setDescription: (s: string) => void;
+  setTrashed: (value: boolean) => void;
+};
+
+function harness(failValidation = false) {
+  const files: FakeFile[] = [];
+  const trash = vi.fn();
+  const protect = vi.fn(() => ({
+    setDescription: vi.fn(),
+    setWarningOnly: vi.fn(),
+  }));
+  function file(id: string, initial = "", content: string[][] = []): FakeFile {
+    let description = initial;
+    return {
+      content: structuredClone(content),
+      getId: () => id,
+      getMimeType: () => "sheet",
+      getDescription: () => description,
+      setDescription: (s) => {
+        description = s;
+      },
+      setTrashed: trash,
+    };
+  }
+  for (let i = 0; i < 5; i++)
+    files.push(
+      file(
+        `old-${i}`,
+        "finance-sheets-backup-v1:" +
+          JSON.stringify({
+            version: 1,
+            sourceId: "synthetic-source",
+            tier: "recent",
+            period: `old-${i}`,
+            revision: "older",
+            createdAt: i,
+          }),
+      ),
+    );
+  files.push(file("unmanaged", "unrelated"));
+  const folder = {
+    getFiles: () => {
+      let index = 0;
+      return {
+        hasNext: () => index < files.length,
+        next: () => files[index++],
+      };
+    },
+  };
+  const source = {
+    ...file("synthetic-source", "", [
+      ["ID", "Valor"],
+      ["ficticio", "10"],
+    ]),
+    getLastUpdated: () => new Date("2024-01-02T00:00:00Z"),
+    makeCopy: vi.fn(() => {
+      const copy = file(`copy-${files.length}`, "", source.content);
+      files.push(copy);
+      return copy;
+    }),
+  };
+  const lock = { tryLock: () => true, releaseLock: vi.fn() };
+  const context = createContext({
+    LockService: { getScriptLock: () => lock },
+    PropertiesService: {
+      getScriptProperties: () => ({
+        getProperty: (key: string) =>
+          ({
+            SOURCE_FILE_ID: "synthetic-source",
+            BACKUP_FOLDER_ID: "synthetic-folder",
+          })[key],
+      }),
+    },
+    DriveApp: { getFileById: () => source, getFolderById: () => folder },
+    SpreadsheetApp: {
+      openById: (id: string) => ({
+        getSheets: () => [
+          {
+            getName: () =>
+              failValidation && id !== "synthetic-source" ? "wrong" : "sheet",
+            protect,
+          },
+        ],
+      }),
+    },
+    MimeType: { GOOGLE_SHEETS: "sheet" },
+    Session: { getScriptTimeZone: () => "UTC" },
+    Utilities: {
+      formatDate: (_date: Date, _zone: string, pattern: string) => pattern,
+    },
+  });
+  runInContext(readFileSync("scripts/backup/Code.gs", "utf8"), context);
+  return { context, source, files, trash, protect, lock };
+}
+
+describe("Apps Script backup simulation", () => {
+  it("copies, validates and protects before rotating only managed copies", () => {
+    const h = harness();
+    expect(h.context.backupHourly().created).toBe(4);
+    expect(h.protect).toHaveBeenCalledTimes(4);
+    expect(h.trash).toHaveBeenCalledTimes(2);
+    expect(h.context.backupHourly().created).toBe(0);
+    expect(h.lock.releaseLock).toHaveBeenCalledTimes(2);
+    expect(
+      h.files.find((f) => f.getId() === "unmanaged")?.getDescription(),
+    ).toBe("unrelated");
+  });
+  it("restores synthetic contents by copying a simulated backup", () => {
+    const h = harness();
+    h.context.backupHourly();
+    const backup = h.files.find((entry) => entry.getId().startsWith("copy-"));
+    expect(backup).toBeDefined();
+    const restored = structuredClone(backup!.content);
+    h.source.content[1][1] = "99";
+    expect(restored).toEqual([
+      ["ID", "Valor"],
+      ["ficticio", "10"],
+    ]);
+    expect(backup!.content[1][1]).toBe("10");
+  });
+  it("never rotates when a copy fails validation", () => {
+    const h = harness(true);
+    expect(() => h.context.backupHourly()).toThrow("structure");
+    expect(h.trash).not.toHaveBeenCalled();
+    expect(h.lock.releaseLock).toHaveBeenCalledOnce();
+  });
+});
