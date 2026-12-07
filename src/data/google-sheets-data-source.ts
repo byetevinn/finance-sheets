@@ -2,7 +2,7 @@ import type { FinancialSnapshot } from "../domain/financial-snapshot";
 import type { DataSource } from "./data-source";
 import { sheetSchemas } from "./sheets/schema";
 import { mapRow } from "./sheets/mapping";
-import { validateSnapshot } from "./sheets/validation";
+import { validateRawGroups, validateSnapshot } from "./sheets/validation";
 
 export function createGoogleSheetsDataSource(options: {
   spreadsheetId: string;
@@ -51,6 +51,7 @@ export function createGoogleSheetsDataSource(options: {
         throw new Error("Incompatible Sheets response");
       const valueRanges = payload.valueRanges;
       const result: Record<string, unknown> = {};
+      const rawRows: Record<string, unknown[][]> = {};
       sheetSchemas.forEach((schema, index) => {
         const range: unknown = valueRanges[index];
         if (
@@ -62,6 +63,7 @@ export function createGoogleSheetsDataSource(options: {
         )
           throw new Error(`Missing header: ${schema.name}`);
         const rows: unknown[][] = range.values;
+        rawRows[schema.key] = rows.slice(1);
         if (
           schema.headers.some(
             (header, position) => rows[0][position] !== header,
@@ -96,6 +98,7 @@ export function createGoogleSheetsDataSource(options: {
       });
       const snapshot = result as unknown as FinancialSnapshot;
       validateSnapshot(snapshot);
+      validateRawGroups(rawRows, snapshot);
       return snapshot;
     },
   };

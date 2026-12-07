@@ -174,3 +174,24 @@ function validateBasis(basis: string | null, id: string) {
   )
     throw new Error(`Invalid month basis: ${id}`);
 }
+
+/** Validates documented references retained only in the source rows. */
+export function validateRawGroups(
+  rows: Record<string, unknown[][]>,
+  snapshot: FinancialSnapshot,
+) {
+  for (const [key, column] of [
+    ["installments", 16],
+    ["receipts", 9],
+    ["history", 15],
+  ] as const) {
+    for (const row of rows[key] ?? []) {
+      if (!row[0]) continue;
+      const value = row[column];
+      if (value === undefined || value === null || value === "") continue;
+      if (typeof value !== "string")
+        throw new Error(`Invalid group reference: ${key}`);
+      reference(value, snapshot.debtGroups, `${key} ${String(row[0])} group`);
+    }
+  }
+}

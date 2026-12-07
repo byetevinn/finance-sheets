@@ -5,6 +5,8 @@ import { monthlyTotals } from "../monthly";
 
 it("prioritizes payment date, falls back to installment due date and excludes unknown months", async () => {
   const s = await fixtureDataSource.getSnapshot();
+  s.installments = [];
+  s.receipts = [];
   s.installments.push({
     id: "i",
     dueDate: "2024-01-10",
@@ -33,4 +35,31 @@ it("prioritizes payment date, falls back to installment due date and excludes un
     { month: "2024-01", forecastCents: 100, openCents: 25, receivedCents: 25 },
     { month: "2024-02", forecastCents: 0, openCents: 0, receivedCents: 50 },
   ]);
+});
+
+it("preserves missing values and negative reversals in the monthly series", async () => {
+  const s = await fixtureDataSource.getSnapshot();
+  s.installments = [];
+  s.receipts = [
+    {
+      id: "a",
+      date: "2024-03-01",
+      amountCents: 123,
+      installmentId: null,
+    } as Receipt,
+    {
+      id: "b",
+      date: "2024-03-02",
+      amountCents: -23,
+      installmentId: null,
+    } as Receipt,
+  ];
+  expect(monthlyTotals(s)[0].receivedCents).toBe(100);
+  s.receipts.push({
+    id: "c",
+    date: "2024-03-03",
+    amountCents: null,
+    installmentId: null,
+  } as Receipt);
+  expect(monthlyTotals(s)[0].receivedCents).toBeNull();
 });

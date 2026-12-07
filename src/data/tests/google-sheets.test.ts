@@ -104,7 +104,7 @@ describe("Google Sheets adapter", () => {
 it("loads the 17-sheet synthetic template with grouped and event scenarios", async () => {
   const { readFileSync } = await import("node:fs");
   const template = JSON.parse(
-    readFileSync("tests/fixtures/template-sintetico.json", "utf8"),
+    readFileSync("src/data/fixtures/template-sintetico.json", "utf8"),
   ) as { sheets: Record<string, unknown[][]> };
   expect(Object.keys(template.sheets)).toHaveLength(17);
   const ranges = sheetSchemas.map((schema) => ({
@@ -129,4 +129,33 @@ it("loads the 17-sheet synthetic template with grouped and event scenarios", asy
   expect(
     snapshot.participants.filter((item) => item.eventId === "e2"),
   ).toHaveLength(11);
+});
+
+it("retries temporary errors and stops after three failures", async () => {
+  vi.useFakeTimers();
+  try {
+    const fetchMock = vi.fn(async () => new Response(null, { status: 503 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const source = createGoogleSheetsDataSource({
+      spreadsheetId: "synthetic-id",
+      getAccessToken: async () => "synthetic-token",
+    });
+    const pending = expect(source.getSnapshot()).rejects.toThrow("503");
+    await vi.runAllTimersAsync();
+    await pending;
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it("does not retry an access denial", async () => {
+  const fetchMock = vi.fn(async () => new Response(null, { status: 403 }));
+  vi.stubGlobal("fetch", fetchMock);
+  const source = createGoogleSheetsDataSource({
+    spreadsheetId: "synthetic-id",
+    getAccessToken: async () => "synthetic-token",
+  });
+  await expect(source.getSnapshot()).rejects.toThrow("403");
+  expect(fetchMock).toHaveBeenCalledTimes(1);
 });

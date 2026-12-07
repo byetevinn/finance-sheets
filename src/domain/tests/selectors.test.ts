@@ -4,6 +4,8 @@ import { openTotals } from "../selectors";
 
 it("uses individual debts, excludes groups and preserves missing balances", async () => {
   const snapshot = await fixtureDataSource.getSnapshot();
+  snapshot.debts = [];
+  snapshot.payables = [];
   expect(openTotals(snapshot)).toEqual({
     receivableCents: 0,
     payableCents: 0,
