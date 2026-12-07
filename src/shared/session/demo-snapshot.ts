@@ -1,4 +1,5 @@
 import type { SnapshotView } from "../lib/snapshot-view";
+import { demoAgreements, demoHistory } from "./demo-history";
 import { debt, inst, payable, person, receipt } from "./demo-builders";
 
 /** Fully synthetic demo data. Names, values and dates are invented; never derived from real records. */
@@ -63,7 +64,7 @@ export const demoSnapshot: SnapshotView = {
       scheduledCents: 100_000,
     },
   ],
-  agreements: [],
+  agreements: demoAgreements,
   installments: [
     inst({
       id: "i1",
@@ -239,5 +240,5 @@ export const demoSnapshot: SnapshotView = {
   expenses: [],
   splits: [],
   settlements: [],
-  history: [],
+  history: demoHistory,
 };
