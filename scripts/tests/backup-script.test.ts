@@ -139,6 +139,52 @@ describe("Apps Script backup simulation", () => {
     ]);
     expect(backup!.content[1][1]).toBe("10");
   });
+  it("rotates excess managed copies in every tier and keeps critical snapshots", () => {
+    const h = harness();
+    const marker = "finance-sheets-backup-v1:";
+    const make = (tier: string, index: number) => {
+      const description =
+        marker +
+        JSON.stringify({
+          version: 1,
+          sourceId: "synthetic-source",
+          tier,
+          period: `${tier}-${index}`,
+          revision: "old",
+          createdAt: index,
+        });
+      return {
+        content: [],
+        getId: () => `${tier}-${index}`,
+        getMimeType: () => "sheet",
+        getDescription: () => description,
+        setDescription() {},
+        setTrashed: h.trash,
+      };
+    };
+    for (const [tier, count] of [
+      ["daily", 4],
+      ["weekly", 3],
+      ["monthly", 2],
+      ["critical", 2],
+    ] as const) {
+      for (let index = 0; index < count; index++)
+        h.files.push(make(tier, index));
+    }
+    h.context.rotateManaged_(
+      {
+        getFiles: () => {
+          let index = 0;
+          return {
+            hasNext: () => index < h.files.length,
+            next: () => h.files[index++],
+          };
+        },
+      },
+      "synthetic-source",
+    );
+    expect(h.trash).toHaveBeenCalledTimes(4);
+  });
   it("never rotates the source even if it has a managed-looking marker", () => {
     const h = harness();
     h.source.setDescription(
