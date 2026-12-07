@@ -1,0 +1,33 @@
+/**
+ * Single icon entry point: Lucide React with individual named imports (tree-shaken).
+ * Aliases keep call sites stable across Lucide renames. Icons are decorative by default
+ * (aria-hidden); icon-only controls must provide an aria-label.
+ */
+import type { LucideProps } from "lucide-react";
+
+export type IconProps = LucideProps;
+
+export {
+  ArrowDownLeft,
+  ArrowUpRight,
+  Bus,
+  CalendarClock,
+  CalendarDays,
+  CircleCheck as CheckCircle,
+  CircleHelp,
+  Clock,
+  Hotel,
+  House as Home,
+  Luggage,
+  Monitor,
+  Moon,
+  Plane,
+  Settings,
+  ShoppingBag,
+  Sun,
+  Tag,
+  TriangleAlert as AlertTriangle,
+  Users,
+  Utensils,
+  Wallet,
+} from "lucide-react";
