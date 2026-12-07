@@ -71,18 +71,24 @@ export function SessionGate({
       return (
         <EmptyState
           title={t("session.idleTitle")}
-          description={t("session.idleBody")}
+          description={t(
+            controller.privateAvailable
+              ? "session.idleBody"
+              : "session.idleBodyDemo",
+          )}
           action={
             <div className="flex flex-wrap justify-center gap-2">
               <Button onClick={() => controller.startDemo()}>
                 {t("session.demo")}
               </Button>
-              <Link
-                to="/settings"
-                className="inline-flex min-h-11 items-center rounded-lg border border-[var(--color-border)] px-4 text-sm font-semibold"
-              >
-                {t("session.goSettings")}
-              </Link>
+              {controller.privateAvailable && (
+                <Link
+                  to="/settings"
+                  className="inline-flex min-h-11 items-center rounded-lg border border-[var(--color-border)] px-4 text-sm font-semibold"
+                >
+                  {t("session.goSettings")}
+                </Link>
+              )}
             </div>
           }
         />

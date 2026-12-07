@@ -113,4 +113,6 @@ export const en: Record<MessageKey, string> = {
   "pay.payments": "Payments",
   "pay.overpaid": "Overpaid",
   "date.unknown": "Date unknown",
+  "session.idleBodyDemo":
+    "See the demo with fictional data. Google sign-in is not available in this version yet.",
 };

@@ -55,4 +55,11 @@ describe("rotas e shell", () => {
     expect(html).toContain("R$ 4.100,00");
     expect(html).toContain("Demonstração com dados fictícios");
   });
+
+  it("sem serviços privados, configurações não expõe login nem campos de ID", () => {
+    const html = render("/settings");
+    expect(html).toContain("ainda não disponível");
+    expect(html).not.toContain("<input");
+    expect(html).not.toContain("Entrar com Google");
+  });
 });
