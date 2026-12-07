@@ -1,6 +1,7 @@
 import template from "./fixtures/template-sintetico.json";
 import type { FinancialSnapshot } from "../domain/financial-snapshot";
 import type { DataSource } from "./data-source";
+import { diagnoseSpecialReferences } from "./sheets/special-validation";
 import { mapRow } from "./sheets/mapping";
 import { sheetSchemas } from "./sheets/schema";
 import { validateSnapshot } from "./sheets/validation";
@@ -17,6 +18,7 @@ export const fixtureDataSource: DataSource = {
     }
     const snapshot = result as unknown as FinancialSnapshot;
     validateSnapshot(snapshot);
+    snapshot.diagnostics = diagnoseSpecialReferences(snapshot);
     return snapshot;
   },
 };

@@ -14,6 +14,7 @@ function reference(
 
 export function validateSnapshot(s: FinancialSnapshot) {
   for (const [name, records] of Object.entries(s)) {
+    if (name === "diagnostics") continue;
     const ids = new Set<string>();
     for (const record of records as Ref[]) {
       if (ids.has(record.id))
@@ -135,10 +136,6 @@ export function validateSnapshot(s: FinancialSnapshot) {
       throw new Error(`Split event mismatch: ${item.id}`);
   }
   for (const item of s.settlements) {
-    if (item.obligationId !== null)
-      throw new Error(
-        `Unresolved polymorphic settlement reference: ${item.id}`,
-      );
     reference(item.eventId, s.events, `settlement ${item.id} event`);
     reference(item.debtorId, s.people, `settlement ${item.id} debtor`);
     reference(item.creditorId, s.people, `settlement ${item.id} creditor`);
@@ -152,11 +149,6 @@ export function validateSnapshot(s: FinancialSnapshot) {
       throw new Error(`Invalid settlement kind: ${item.id}`);
     if (item.status && !["Ativo", "Cancelado"].includes(item.status))
       throw new Error(`Invalid settlement status: ${item.id}`);
-  }
-  for (const item of s.history) {
-    if (item.relatedId !== null)
-      throw new Error(`Unresolved polymorphic history reference: ${item.id}`);
-    reference(item.debtId, s.debts, `history ${item.id} debt`, false);
   }
   for (const expense of s.expenses) {
     const shares = s.splits.filter((split) => split.expenseId === expense.id);
@@ -187,16 +179,9 @@ export function validateRawGroups(
   rows: Record<string, unknown[][]>,
   snapshot: FinancialSnapshot,
 ) {
-  for (const row of rows.debtGroups ?? []) {
-    if (row[0] && row[13] !== undefined && row[13] !== null && row[13] !== "")
-      throw new Error(
-        `Unresolved active agreement representation: ${String(row[0])}`,
-      );
-  }
   for (const [key, column] of [
     ["installments", 16],
     ["receipts", 9],
-    ["history", 15],
   ] as const) {
     for (const row of rows[key] ?? []) {
       if (!row[0]) continue;
