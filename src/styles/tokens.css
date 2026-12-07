@@ -63,3 +63,18 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Interaction affordances: pointer only on enabled interactive controls. */
+button:not(:disabled),
+select:not(:disabled),
+summary,
+a[href],
+[role="button"]:not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+
+button:disabled,
+select:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
