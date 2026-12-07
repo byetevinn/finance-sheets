@@ -11,7 +11,7 @@ type FakeFile = {
   setTrashed: (value: boolean) => void;
 };
 
-function harness(failValidation = false) {
+function harness(failValidation = false, corruptCopy = false) {
   const files: FakeFile[] = [];
   const trash = vi.fn();
   const protect = vi.fn(() => ({
@@ -64,10 +64,12 @@ function harness(failValidation = false) {
     getLastUpdated: () => new Date("2024-01-02T00:00:00Z"),
     makeCopy: vi.fn(() => {
       const copy = file(`copy-${files.length}`, "", source.content);
+      if (corruptCopy) copy.content[1][1] = "changed";
       files.push(copy);
       return copy;
     }),
   };
+  const hSourceValues = () => source.content;
   const lock = { tryLock: () => true, releaseLock: vi.fn() };
   const context = createContext({
     LockService: { getScriptLock: () => lock },
@@ -88,6 +90,16 @@ function harness(failValidation = false) {
             getName: () =>
               failValidation && id !== "synthetic-source" ? "wrong" : "sheet",
             protect,
+            getDataRange: () => ({
+              getValues: () =>
+                id === "synthetic-source"
+                  ? hSourceValues()
+                  : files.find((entry) => entry.getId() === id)?.content,
+              getFormulas: () => [
+                ["", ""],
+                ["", ""],
+              ],
+            }),
           },
         ],
       }),
@@ -151,6 +163,11 @@ describe("Apps Script backup simulation", () => {
       .mockReturnValueOnce(new Date("2024-01-02T00:00:00Z"))
       .mockReturnValue(new Date("2024-01-03T00:00:00Z"));
     expect(() => h.context.backupHourly()).toThrow("Source changed");
+    expect(h.trash).not.toHaveBeenCalled();
+  });
+  it("never rotates when copied values differ", () => {
+    const h = harness(false, true);
+    expect(() => h.context.backupHourly()).toThrow("value validation");
     expect(h.trash).not.toHaveBeenCalled();
   });
   it("never rotates when a copy fails validation", () => {

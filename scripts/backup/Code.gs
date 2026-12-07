@@ -99,21 +99,40 @@ function validateCopy_(source, copy) {
     copy.getMimeType() !== MimeType.GOOGLE_SHEETS
   )
     throw new Error("Invalid backup copy");
-  var originalSheets = SpreadsheetApp.openById(source.getId())
-    .getSheets()
-    .map(function (sheet) {
-      return sheet.getName();
-    });
-  var backupSheets = SpreadsheetApp.openById(copy.getId())
-    .getSheets()
-    .map(function (sheet) {
-      return sheet.getName();
-    });
-  if (
-    !originalSheets.length ||
-    JSON.stringify(originalSheets) !== JSON.stringify(backupSheets)
-  )
+  var originalSheets = SpreadsheetApp.openById(source.getId()).getSheets();
+  var backupSheets = SpreadsheetApp.openById(copy.getId()).getSheets();
+  if (!originalSheets.length || originalSheets.length !== backupSheets.length)
     throw new Error("Backup structure validation failed");
+  originalSheets.forEach(function (original, index) {
+    var backup = backupSheets[index];
+    if (original.getName() !== backup.getName())
+      throw new Error("Backup structure validation failed");
+    var sourceRange = original.getDataRange();
+    var backupRange = backup.getDataRange();
+    var sourceValues = sourceRange.getValues();
+    var backupValues = backupRange.getValues();
+    var sourceFormulas = sourceRange.getFormulas();
+    var backupFormulas = backupRange.getFormulas();
+    if (JSON.stringify(sourceFormulas) !== JSON.stringify(backupFormulas))
+      throw new Error("Backup formula validation failed");
+    if (sourceValues.length !== backupValues.length)
+      throw new Error("Backup value validation failed");
+    sourceValues.forEach(function (row, rowIndex) {
+      if (
+        !backupValues[rowIndex] ||
+        row.length !== backupValues[rowIndex].length
+      )
+        throw new Error("Backup value validation failed");
+      row.forEach(function (value, columnIndex) {
+        if (
+          !sourceFormulas[rowIndex][columnIndex] &&
+          JSON.stringify(value) !==
+            JSON.stringify(backupValues[rowIndex][columnIndex])
+        )
+          throw new Error("Backup value validation failed");
+      });
+    });
+  });
 }
 
 function protectCopy_(copy) {
