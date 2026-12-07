@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createGoogleAuth } from "../src/auth/google-auth";
+import { createGoogleAuth } from "../google-auth";
 
 describe("Google auth", () => {
   afterEach(() => {
