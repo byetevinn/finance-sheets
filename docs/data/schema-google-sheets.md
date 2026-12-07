@@ -341,13 +341,13 @@ A aba de referência ainda não contém registros de acertos; portanto, não há
 
 Confirmado na leitura da coluna E/O: referência polimórfica opcional, não FK uniforme. Histórico.A identifica a linha de auditoria; D = dívida opcional e P = grupo opcional. E = tipo de evento. Casos estruturais observados (sem valores de produção):
 
-| Tipo E | Referências O observadas |
-| --- | --- |
-| Criação | ACD (acordo), EVE (evento/viagem), vazio |
-| Agrupamento | ACD, vazio; vínculo ao grupo está em P |
-| Recebimento | REC (recebimento) |
-| Correção | PES (pessoa), DES (despesa) |
-| Divisão de despesa | DES (despesa) |
+| Tipo E             | Referências O observadas                 |
+| ------------------ | ---------------------------------------- |
+| Criação            | ACD (acordo), EVE (evento/viagem), vazio |
+| Agrupamento        | ACD, vazio; vínculo ao grupo está em P   |
+| Recebimento        | REC (recebimento)                        |
+| Correção           | PES (pessoa), DES (despesa)              |
+| Divisão de despesa | DES (despesa)                            |
 
 Tipos existentes no dropdown, mas sem ocorrências observadas nesta leitura: Definição de prazo, Renegociação, Ajuste de principal, Perdão, Cancelamento. Não estabelecer uma tabela de FK obrigatória por E apenas a partir desses exemplos. Instruções permitem registrar renegociações, ajustes, correções, pagamentos consolidados e reabertura preservando referências e histórico; para registros futuros podem aparecer ACD, REC, EVE, DES, ACE e outros IDs internos. A validação de leitura deve usar o seguinte contrato:
 

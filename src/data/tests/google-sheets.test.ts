@@ -160,10 +160,30 @@ it("does not retry an access denial", async () => {
   expect(fetchMock).toHaveBeenCalledTimes(1);
 });
 
-it("fails closed for polymorphic references with unspecified representations", async () => {
+it("preserves opaque optional history references", async () => {
   const m = setup();
   m.row("history", { 0: "h", 14: "unknown-target" });
-  await expect(m.source.getSnapshot()).rejects.toThrow(
-    "Unresolved polymorphic history reference",
-  );
+  const snapshot = await m.source.getSnapshot();
+  expect(snapshot.history[0].relatedId).toBe("unknown-target");
+});
+
+it("returns diagnostics without rejecting optional historical references", async () => {
+  const m = setup();
+  m.row("people", { 0: "PES-1" });
+  m.row("debtGroups", { 0: "GRP-1", 1: "PES-1", 13: "ACD-1" });
+  m.row("agreements", {
+    0: "ACD-1",
+    1: "GRP-1",
+    3: "Sem acordo",
+    4: "Ativo",
+    13: "Grupo",
+  });
+  m.row("history", { 0: "EVT-1", 4: "Criação", 14: "ACD-1", 15: "GRP-1" });
+  m.row("history", { 0: "EVT-2", 4: "Criação", 14: "EVE-404" });
+  const snapshot = await m.source.getSnapshot();
+  expect(snapshot.debtGroups[0].activeAgreementId).toBe("ACD-1");
+  expect(snapshot.history).toHaveLength(2);
+  expect(snapshot.diagnostics).toEqual([
+    { code: "history_reference_missing", recordId: "EVT-2" },
+  ]);
 });
