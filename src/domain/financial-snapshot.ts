@@ -28,7 +28,7 @@ export interface Debt {
 
 export interface DebtGroup {
   id: string;
-  activeAgreementId: string | null;
+  activeAgreementId?: string | null;
   personId: string | null;
   name: string | null;
   kind: string | null;
@@ -194,7 +194,7 @@ export interface Settlement {
 
 export interface History {
   id: string;
-  groupId: string | null;
+  groupId?: string | null;
   recordedAt: string | null;
   effectiveDate: IsoDate;
   debtId: string | null;

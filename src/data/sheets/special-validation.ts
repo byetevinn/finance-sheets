@@ -54,10 +54,10 @@ export function diagnoseSpecialReferences(
         a.status === "Ativo",
     );
     if (active.length > 1) report("group_multiple_active_agreements", group.id);
-    if (group.activeAgreementId === null && active.length)
+    if (group.activeAgreementId == null && active.length)
       report("group_active_agreement_missing", group.id);
     if (
-      group.activeAgreementId !== null &&
+      group.activeAgreementId != null &&
       !active.some((a) => a.id === group.activeAgreementId)
     )
       report("group_active_agreement_incompatible", group.id);
