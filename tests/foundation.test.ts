@@ -20,6 +20,7 @@ describe("foundation contracts", () => {
         "expenses",
         "splits",
         "settlements",
+        "history",
       ].sort(),
     );
     expect(

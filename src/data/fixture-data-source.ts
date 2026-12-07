@@ -16,6 +16,7 @@ export const fixtureDataSource: DataSource = {
       expenses: [],
       splits: [],
       settlements: [],
+      history: [],
     };
   },
 };
