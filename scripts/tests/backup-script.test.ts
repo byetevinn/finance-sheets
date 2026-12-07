@@ -127,6 +127,24 @@ describe("Apps Script backup simulation", () => {
     ]);
     expect(backup!.content[1][1]).toBe("10");
   });
+  it("never rotates the source even if it has a managed-looking marker", () => {
+    const h = harness();
+    h.source.setDescription(
+      "finance-sheets-backup-v1:" +
+        JSON.stringify({
+          version: 1,
+          sourceId: "synthetic-source",
+          tier: "recent",
+          period: "old-source",
+          revision: "old",
+          createdAt: 0,
+        }),
+    );
+    h.source.setTrashed = vi.fn();
+    h.files.push(h.source);
+    h.context.backupHourly();
+    expect(h.source.setTrashed).not.toHaveBeenCalled();
+  });
   it("does not rotate when the source changes while copying", () => {
     const h = harness();
     vi.spyOn(h.source, "getLastUpdated")
