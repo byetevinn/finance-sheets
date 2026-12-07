@@ -79,4 +79,7 @@ export const ptBR = {
     "Os IDs ficam só em memória nesta aba e são pedidos de novo ao recarregar.",
   "settings.save": "Salvar configuração",
   "settings.saved": "Configuração salva em memória.",
+  "dash.helpLabel": "Como o mês é calculado",
+  "dash.helpText":
+    "Previsto vem do vencimento das parcelas; recebido, da data efetiva do recebimento.",
 } as const;

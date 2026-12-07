@@ -37,7 +37,7 @@ export function MonthlyChart({
           <XAxis dataKey="month" stroke="var(--color-muted)" />
           <YAxis
             stroke="var(--color-muted)"
-            width={56}
+            width={64}
             tickFormatter={(v: number) => formatTick(v)}
           />
           <Tooltip

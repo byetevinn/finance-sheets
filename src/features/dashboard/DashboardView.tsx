@@ -1,6 +1,18 @@
 import { useMemo, useState } from "react";
 import { useLocale, useT } from "../../shared/i18n/locale-context";
 import type { SnapshotView } from "../../shared/lib/snapshot-view";
+import {
+  AlertTriangle,
+  ArrowDownLeft,
+  ArrowUpRight,
+  CalendarClock,
+  CalendarDays,
+  CheckCircle,
+  CircleHelp,
+  Clock,
+  Wallet,
+} from "../../shared/ui/icons";
+import { HelpTip } from "../../shared/ui/Tooltip";
 import { CurrencyText, formatCents } from "../../shared/ui/CurrencyText";
 import { EmptyState } from "../../shared/ui/EmptyState";
 import { MetricCard } from "../../shared/ui/MetricCard";
@@ -8,6 +20,7 @@ import { ResponsiveTable } from "../../shared/ui/ResponsiveTable";
 import { SectionHeader } from "../../shared/ui/SectionHeader";
 import { buildDashboard, defaultMonth } from "./lib/dashboard-model";
 import { formatMonth } from "./lib/month";
+import { PeopleSection, ProvisionalSection } from "./DashboardSections";
 import { MonthlyChart } from "./MonthlyChart";
 
 const SELECT =
@@ -83,27 +96,36 @@ export function DashboardView({
         <div className="grid gap-4 sm:grid-cols-3">
           <MetricCard
             tone="income"
+            icon={ArrowDownLeft}
             label={t("dash.receivable")}
             value={money(totals.receivableCents)}
           />
           <MetricCard
             tone="expense"
+            icon={ArrowUpRight}
             label={t("dash.payable")}
             value={money(totals.payableCents)}
           />
-          <MetricCard label={t("dash.net")} value={money(totals.netCents)} />
+          <MetricCard
+            icon={Wallet}
+            label={t("dash.net")}
+            value={money(totals.netCents)}
+          />
         </div>
         <div className="grid gap-4 sm:grid-cols-3">
           <MetricCard
             tone="expense"
+            icon={AlertTriangle}
             label={t("dash.overdue")}
             value={money(totals.overdueCents)}
           />
           <MetricCard
+            icon={CircleHelp}
             label={t("dash.undated")}
             value={money(totals.undatedCents)}
           />
           <MetricCard
+            icon={CalendarClock}
             label={t("dash.scheduled")}
             value={money(totals.scheduledCents)}
           />
@@ -111,19 +133,24 @@ export function DashboardView({
       </section>
 
       <section aria-labelledby="dash-month" className="grid gap-4">
-        <h3 id="dash-month" className="font-semibold">
-          {t("dash.monthTitle")}
-          {month ? ` · ${formatMonth(month.month, locale)}` : ""}
-        </h3>
+        <div className="flex items-center gap-1">
+          <h3 id="dash-month" className="font-semibold">
+            {t("dash.monthTitle")}
+            {month ? ` · ${formatMonth(month.month, locale)}` : ""}
+          </h3>
+          <HelpTip label={t("dash.helpLabel")} text={t("dash.helpText")} />
+        </div>
         {month ? (
           <>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <MetricCard
+                icon={CalendarDays}
                 label={t("dash.planned")}
                 value={money(month.plannedCents)}
               />
               <MetricCard
                 tone="income"
+                icon={CheckCircle}
                 label={t("dash.received")}
                 value={money(month.receivedCents)}
                 hint={
@@ -133,11 +160,13 @@ export function DashboardView({
                 }
               />
               <MetricCard
+                icon={Clock}
                 label={t("dash.open")}
                 value={money(month.openCents)}
               />
               <MetricCard
                 tone="expense"
+                icon={ArrowUpRight}
                 label={t("dash.paidOut")}
                 value={money(month.paidOutCents)}
               />
@@ -223,71 +252,9 @@ export function DashboardView({
         </section>
       )}
 
-      <section aria-labelledby="dash-people" className="grid gap-3">
-        <h3 id="dash-people" className="font-semibold">
-          {t("dash.people")}
-        </h3>
-        <ResponsiveTable
-          caption={t("dash.people")}
-          rows={people}
-          rowKey={(r) => r.personId}
-          columns={[
-            { key: "n", header: t("dash.col.person"), render: (r) => r.name },
-            {
-              key: "a",
-              header: t("dash.receivable"),
-              align: "end",
-              render: (r) => money(r.receivableCents),
-            },
-            {
-              key: "v",
-              header: t("dash.overdue"),
-              align: "end",
-              render: (r) => money(r.overdueCents),
-            },
-            {
-              key: "u",
-              header: t("dash.undated"),
-              align: "end",
-              render: (r) => money(r.undatedCents),
-            },
-            {
-              key: "s",
-              header: t("dash.scheduled"),
-              align: "end",
-              render: (r) => money(r.scheduledCents),
-            },
-            {
-              key: "p",
-              header: t("dash.payable"),
-              align: "end",
-              render: (r) => money(r.payableCents),
-            },
-          ]}
-        />
-      </section>
+      <PeopleSection people={people} />
 
-      <section
-        aria-labelledby="dash-prov"
-        className="grid gap-3 rounded-xl border border-dashed border-[var(--color-warning)] p-4"
-      >
-        <h3 id="dash-prov" className="font-semibold">
-          {t("dash.provisional")} ({provisional.eventCount})
-        </h3>
-        <p className="text-sm text-[var(--color-muted)]">
-          {t("dash.provisionalNote")}
-        </p>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <MetricCard
-            label={t("dash.receivable")}
-            value={money(provisional.receivableCents)}
-          />
-          <MetricCard
-            label={t("dash.payable")}
-            value={money(provisional.payableCents)}
-          />
-        </div>
-      </section>
+      <ProvisionalSection provisional={provisional} />
     </div>
   );
 }

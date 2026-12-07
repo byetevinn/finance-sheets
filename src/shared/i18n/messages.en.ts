@@ -81,4 +81,7 @@ export const en: Record<MessageKey, string> = {
     "IDs are kept in memory in this tab only and requested again on reload.",
   "settings.save": "Save configuration",
   "settings.saved": "Configuration saved in memory.",
+  "dash.helpLabel": "How the month is calculated",
+  "dash.helpText":
+    "Planned comes from installment due dates; received from the effective receipt date.",
 };
