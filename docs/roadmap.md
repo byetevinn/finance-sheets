@@ -5,7 +5,7 @@ Meta: primeira versão gratuita, responsiva, somente leitura, com dados privados
 | Onda  | Entregas                                                                    |  SP |
 | ----- | --------------------------------------------------------------------------- | --: |
 | 1     | Fundação (#1), skills (#2), design system (#3)                              |  10 |
-| 2     | OAuth e login direto (#4), Sheets (#5), backups (#6)                         |  13 |
+| 2     | OAuth e login direto (#4), Sheets (#5), backups (#6)                        |  13 |
 | 3     | Dashboard (#7), dívidas e pagamentos (#8), eventos (#9)                     |  15 |
 | 4     | PWA (#10), CI/CD (#11), privacidade (#36), homologação e documentação (#12) |  16 |
 | Total | 13 issues                                                                   |  54 |
