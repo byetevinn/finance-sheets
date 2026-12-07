@@ -1,6 +1,9 @@
-import type { ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { useT } from "../i18n/locale-context";
+import { useLocale, useT } from "../i18n/locale-context";
+import { translate, type MessageKey } from "../i18n/messages";
+import { usePersonalPrivacy } from "../privacy/privacy-context";
+import { anonymizeSnapshot, padAlias } from "../privacy/anonymize-snapshot";
 import type { SnapshotView } from "../lib/snapshot-view";
 import { Button } from "../ui/Button";
 import { EmptyState } from "../ui/EmptyState";
@@ -18,6 +21,20 @@ export function SessionGate({
   const t = useT();
   const controller = useSessionController();
   const session = useSession();
+  const locale = useLocale();
+  const { hidden: personalHidden } = usePersonalPrivacy();
+  // Presentation projection only: pseudonyms live in memory for this render, never in storage.
+  const view = useMemo(
+    () =>
+      session.snapshot && personalHidden
+        ? anonymizeSnapshot(
+            session.snapshot,
+            (kind, n) =>
+              `${translate(locale, `alias.${kind}` as MessageKey)} ${padAlias(n)}`,
+          )
+        : session.snapshot,
+    [session.snapshot, personalHidden, locale],
+  );
 
   switch (session.phase) {
     case "ready":
@@ -31,7 +48,7 @@ export function SessionGate({
               {t("session.demoBanner")}
             </p>
           )}
-          {session.snapshot ? children(session.snapshot) : null}
+          {view ? children(view) : null}
         </>
       );
     case "authorizing":

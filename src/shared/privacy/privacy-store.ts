@@ -1,9 +1,11 @@
 /**
- * Global "hide financial values" preference.
- * Only a boolean is persisted (namespaced key). Never values, tokens, IDs or snapshots.
+ * Two independent global presentation preferences: hide financial values and hide personal
+ * identification. Each persists only a boolean under a namespaced key. Never values, names, tokens,
+ * IDs, pseudonym maps or snapshots.
  * Unknown storage state fails closed: values stay hidden.
  */
 export const PRIVACY_KEY = "fs.hideFinancialValues";
+export const PERSONAL_KEY = "fs.hidePersonalDetails";
 
 export interface PrivacyStorage {
   getItem(key: string): string | null;
@@ -26,10 +28,13 @@ export interface PrivacyStore {
 }
 
 /** Missing key → visible (approved prototype default). Read failure or garbage → hidden. */
-export function readHidden(storage: PrivacyStorage | null): boolean {
+export function readHidden(
+  storage: PrivacyStorage | null,
+  key: string = PRIVACY_KEY,
+): boolean {
   if (!storage) return true;
   try {
-    const raw = storage.getItem(PRIVACY_KEY);
+    const raw = storage.getItem(key);
     if (raw === null) return false;
     return raw !== "0";
   } catch {
@@ -40,13 +45,14 @@ export function readHidden(storage: PrivacyStorage | null): boolean {
 export function createPrivacyStore(
   storage: PrivacyStorage | null,
   events: StorageEventSource | null = null,
+  key: string = PRIVACY_KEY,
 ): PrivacyStore {
-  let hidden = readHidden(storage);
+  let hidden = readHidden(storage, key);
   const listeners = new Set<() => void>();
   const emit = () => listeners.forEach((l) => l());
   const onStorage = (e: StorageEvent) => {
-    if (e.key !== PRIVACY_KEY && e.key !== null) return;
-    const next = readHidden(storage);
+    if (e.key !== key && e.key !== null) return;
+    const next = readHidden(storage, key);
     if (next !== hidden) {
       hidden = next;
       emit();
@@ -55,7 +61,7 @@ export function createPrivacyStore(
   const setHidden = (value: boolean) => {
     hidden = value;
     try {
-      storage?.setItem(PRIVACY_KEY, value ? "1" : "0");
+      storage?.setItem(key, value ? "1" : "0");
     } catch {
       /* storage blocked: preference lives in memory for this session */
     }
@@ -86,11 +92,11 @@ function browserStorage(): PrivacyStorage | null {
 }
 
 /** Created lazily so the first read happens before the first render that needs it. */
-let appStore: PrivacyStore | null = null;
-export function getAppPrivacyStore(): PrivacyStore {
-  appStore ??= createPrivacyStore(
+const appStores: Partial<Record<string, PrivacyStore>> = {};
+export function getAppPrivacyStore(key: string = PRIVACY_KEY): PrivacyStore {
+  return (appStores[key] ??= createPrivacyStore(
     browserStorage(),
     typeof window === "undefined" ? null : window,
-  );
-  return appStore;
+    key,
+  ));
 }

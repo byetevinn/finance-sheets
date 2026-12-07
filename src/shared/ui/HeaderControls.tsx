@@ -1,8 +1,17 @@
 import type { ComponentType } from "react";
 import { translate, type Locale, type MessageKey } from "../i18n/messages";
 import { BrazilFlag, UsFlag } from "./flags";
-import { usePrivacy } from "../privacy/privacy-context";
-import { Eye, EyeOff, Monitor, Moon, Sun, type IconProps } from "./icons";
+import { usePersonalPrivacy, usePrivacy } from "../privacy/privacy-context";
+import {
+  Eye,
+  EyeOff,
+  Monitor,
+  Moon,
+  Sun,
+  UserRound,
+  UserRoundX,
+  type IconProps,
+} from "./icons";
 import { Tooltip } from "./Tooltip";
 
 export type Theme = "light" | "dark" | "system";
@@ -33,8 +42,21 @@ export function HeaderControls(p: HeaderControlsProps) {
   const { hidden, toggle } = usePrivacy();
   const action = t(hidden ? "privacy.show" : "privacy.hide");
   const PrivacyIcon = hidden ? EyeOff : Eye;
+  const personal = usePersonalPrivacy();
+  const personalAction = t(personal.hidden ? "personal.show" : "personal.hide");
+  const PersonalIcon = personal.hidden ? UserRoundX : UserRound;
   return (
     <>
+      <Tooltip text={personalAction}>
+        <button
+          type="button"
+          aria-label={`${personalAction}. ${t(personal.hidden ? "personal.stateHidden" : "personal.stateVisible")}`}
+          onClick={personal.toggle}
+          className={`${ITEM} rounded-lg border border-[var(--color-border)]`}
+        >
+          <PersonalIcon size={18} />
+        </button>
+      </Tooltip>
       <Tooltip text={action}>
         <button
           type="button"

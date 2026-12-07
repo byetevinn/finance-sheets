@@ -19,3 +19,17 @@ The eye button in the header (desktop and mobile) toggles **Hide values** / **Sh
 - Persistence: a single boolean in `localStorage` (`fs.hideFinancialValues`), per origin/profile/device. It survives route changes, reloads, logout and PWA reopening; open tabs sync via the `storage` event. It never stores values, tokens, IDs or spreadsheet data.
 - Limits: protects against casual screen viewing. It does not replace OAuth, Google permissions or logout, and does not protect against DevTools, extensions, memory or earlier recordings. Revealing needs no new sign-in but does not bypass an expired session.
 - Snapshot consistency warnings appear on Home, grouped by type, without record IDs.
+
+## Identificação pessoal / Personal identification (PT-BR / EN)
+
+**PT-BR.** Um segundo botão no cabeçalho (ícone de usuário) alterna **Ocultar identificação** / **Mostrar identificação**, independente do botão de valores. Quatro modos: tudo visível; só valores ocultos; só identificação oculta; ambos ocultos.
+
+- Oculta nomes e apelidos de pessoas, participantes, grupos e eventos (substituídos por pseudônimos estáveis em memória: Pessoa 01, Evento 01, Grupo 01…), descrições de dívidas, contas e despesas, notas, origem/destino/roteiro e textos livres do histórico. Datas, estados, contagens, categorias padronizadas e valores permanecem conforme o outro botão.
+- Persistência: um booleano em `fs.hidePersonalDetails` (sem valor salvo = visível; armazenamento indisponível ou inválido = oculto). Nenhum nome, mapeamento de pseudônimos, ID ou token é gravado. Funciona só como projeção de apresentação: domínio e cálculos não mudam.
+- Limites: IDs técnicos internos continuam em atributos `value` de filtros; não promete proteção contra DevTools, extensões, gravação de tela ou inferência pelo contexto.
+
+**EN.** A second header button (user icon) toggles **Hide identification** / **Show identification**, independent from the values button. Four modes: all visible; values hidden only; identification hidden only; both hidden.
+
+- Hides names and nicknames of people, participants, groups and events (replaced by stable in-memory pseudonyms: Person 01, Event 01, Group 01…), debt, bill and expense descriptions, notes, origin/destination/itinerary and free-text history. Dates, statuses, counts, standard categories and values follow the other button.
+- Persistence: one boolean in `fs.hidePersonalDetails` (no saved value = visible; unavailable or invalid storage = hidden). No names, pseudonym maps, IDs or tokens are stored. Presentation projection only: domain and calculations are unchanged.
+- Limits: internal technical IDs remain in filter `value` attributes; no protection against DevTools, extensions, screen recording or inference from context.

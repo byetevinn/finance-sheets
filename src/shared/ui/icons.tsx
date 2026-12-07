@@ -29,6 +29,8 @@ export {
   Sun,
   Tag,
   TriangleAlert as AlertTriangle,
+  UserRound,
+  UserRoundX,
   Users,
   Utensils,
   Wallet,
