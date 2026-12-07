@@ -1,0 +1,63 @@
+/* Slate & Indigo tokens (FS-03). Theme = `dark` class on <html>; light is default. */
+:root {
+  --color-bg: #ffffff;
+  --color-surface: #f8fafc;
+  --color-border: #cbd5e1;
+  --color-border-subtle: #e2e8f0;
+  --color-fg: #0f172a;
+  --color-muted: #334155;
+  --color-primary: #4338ca;
+  --color-on-primary: #ffffff;
+  --color-income: #047857;
+  --color-expense: #b91c1c;
+  --color-warning: #92400e;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  color-scheme: light;
+}
+
+.dark {
+  --color-bg: #0f172a;
+  --color-surface: #1e293b;
+  --color-border: #475569;
+  --color-border-subtle: #334155;
+  --color-fg: #f1f5f9;
+  --color-muted: #cbd5e1;
+  --color-primary: #818cf8;
+  --color-on-primary: #0f172a;
+  --color-income: #34d399;
+  --color-expense: #fca5a5;
+  --color-warning: #fcd34d;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
