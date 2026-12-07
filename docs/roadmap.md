@@ -14,8 +14,10 @@ Pós-MVP: #13–#18. Não integra a primeira entrega. Sem dados reais nos testes
 
 ## Andamento de engenharia
 
-- #4: adaptador OAuth integrado; conexão com interface, expiração e acesso negado ponta a ponta aguardam homologação.
+- #4: adaptador OAuth integrado e conectado à interface (PR #34); expiração e acesso negado validados com mocks; homologação real pendente.
 - #5: contratos, leitura e fixture sintética integrados parcialmente. Regras de referências especiais publicadas; implementação, alinhamento com a interface e aceite final pendentes.
 - #6: script e testes sintéticos em revisão; depende da conclusão da #5 e da validação de recuperação.
 - #11: CI integrada; publicação Pages permanece desativada até integração e validação das dependências.
 - #12: guias e testes em preparação; homologação final e E2E dependem das entregas anteriores.
+
+Status comprovado: 15 de 52 SP encerrados (#1, #2, #3, #5, #23, #34, #35, #24 integrados). #36 em implementação; #12 e #28 com Antigravity. Nenhuma homologação real realizada.
