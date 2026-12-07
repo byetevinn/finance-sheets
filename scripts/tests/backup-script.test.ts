@@ -127,6 +127,14 @@ describe("Apps Script backup simulation", () => {
     ]);
     expect(backup!.content[1][1]).toBe("10");
   });
+  it("does not rotate when the source changes while copying", () => {
+    const h = harness();
+    vi.spyOn(h.source, "getLastUpdated")
+      .mockReturnValueOnce(new Date("2024-01-02T00:00:00Z"))
+      .mockReturnValue(new Date("2024-01-03T00:00:00Z"));
+    expect(() => h.context.backupHourly()).toThrow("Source changed");
+    expect(h.trash).not.toHaveBeenCalled();
+  });
   it("never rotates when a copy fails validation", () => {
     const h = harness(true);
     expect(() => h.context.backupHourly()).toThrow("structure");
