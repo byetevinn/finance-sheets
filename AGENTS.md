@@ -9,3 +9,17 @@
 - Google Sheets is source of truth. Use stable IDs, typed schema, centavo integer arithmetic, explicit unknown dates, receipt competence fallback, nonduplicated aggregates, validation and history. Provisional event balances never enter finalized totals. No automatic netting of unrelated obligations.
 - Production changes: confirm exact canonical file ID, never write backups, snapshot before structural edits, preserve history, no hard deletion of financial records, verify after writes. Backups are not immutable against their owner; document the limitation.
 - No paid services, new servers, custom MCP or scope expansion without approval. Respect free quotas and stop on unexpected costs. Use issue acceptance criteria and document blockers.
+
+## Idioma e governança
+
+- Issues, PRs, commits, comentários, roadmap, milestones e relatórios em português brasileiro. README e manuais públicos bilíngues; código e identificadores técnicos podem permanecer em inglês.
+- Conventional Commits com descrição em português: feat, fix, docs, test, refactor, chore, ci, style, perf, build. Branch curta por feature.
+- Usuário e orquestrador definem decisões de produto e arquitetura. Agentes executam tarefas prescritas, sem pesquisa exploratória, sem improvisar regras, sem acessar outros projetos ou dados reais. Verificações técnicas necessárias são permitidas.
+- Missão autorizada pode abranger várias issues: continuar sem parar entre marcos. Reportar bloqueios reais e não contornar segurança. Merge somente sob autorização explícita do orquestrador, inclusive autorização condicional de uma missão, com revisão do diff, CI verde e dependências integradas. Squash com mensagem em português. GitHub remove branch remota após merge; atualizar/prune local, limpar apenas branches comprovadamente integradas e nunca apagar worktrees ativos.
+- PR com responsável byetevinn, issue vinculada, resumo, checklist e evidências reais. Executar `pnpm run ci` (não `pnpm ci`).
+
+## Critérios de entrega
+
+- Usar `.github/ISSUE_TEMPLATE/feature.md`, `.github/ISSUE_TEMPLATE/bug.md` e `.github/pull_request_template.md` como padrões. Issues: contexto, escopo, fora de escopo, dependências, governança (Fibonacci, responsável, onda, domínio, prioridade), requisitos, critérios de aceite, cenários de teste, entregáveis e Definition of Done.
+- PR: objetivo, assignee, issues, alterações, checklist específico, validações, segurança, governança, evidências, limitações e rollback. Marcar apenas o que foi comprovado. Usar Closes #N só se todos os critérios estiverem satisfeitos, Refs #N para entregas parciais. Atualizar o checklist da issue e status após comprovação, manter pendências explícitas.
+- Evidências visuais somente com fixtures. Duplicação de produção ≤ 3% quando houver medição configurada; não declarar métrica não medida. Não manipular cobertura, testes ou métricas para passar CI.
