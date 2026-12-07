@@ -1,35 +1,36 @@
-import type {
-  EventView,
-  ExpenseView,
-  ParticipantView,
-  SettlementView,
-  SnapshotView,
-} from "../../../shared/lib/snapshot-view";
 import {
   suggestSettlements,
   type SuggestedSettlement,
-} from "./suggest-settlements";
+} from "../../../domain/settlement";
+import {
+  sumKnown,
+  type EventView,
+  type ExpenseView,
+  type ParticipantView,
+  type SettlementView,
+  type SnapshotView,
+} from "../../../shared/lib/snapshot-view";
 
 export type EventScope = "all" | "mine";
 
 export interface ParticipantRow {
   participant: ParticipantView;
-  /** advanced - share + transferred - received; a mismatch is shown, never corrected. */
-  expectedBalanceCents: number;
+  /** advanced - share + transferred - received; null when any component is unknown. */
+  expectedBalanceCents: number | null;
   diverges: boolean;
 }
 
 export interface ExpenseRow {
   expense: ExpenseView;
-  payerName: string;
-  splitTotalCents: number;
+  payerName: string | null;
+  splitTotalCents: number | null;
   splitMismatch: boolean;
   ownerShareCents: number | null;
 }
 
 export interface CategoryRow {
   category: string | null;
-  totalCents: number;
+  totalCents: number | null;
   count: number;
 }
 
@@ -39,15 +40,20 @@ export interface EventDetail {
   participants: ParticipantRow[];
   expenses: ExpenseRow[];
   categories: CategoryRow[];
-  payers: { personId: string; name: string; advancedCents: number }[];
-  costCents: number;
-  balanceSumCents: number;
+  payers: {
+    personId: string;
+    name: string | null;
+    advancedCents: number | null;
+  }[];
+  costCents: number | null;
+  balanceSumCents: number | null;
+  /** True only when every balance is known and they sum to exactly zero. */
   reconciles: boolean;
-  /** Provisional: computed from remaining balances, never persisted or treated as a debt. */
+  /** Provisional (domain rule): computed from remaining balances, never persisted or treated as a debt. */
   suggestions: SuggestedSettlement[];
   /** Definitive or partial records from the settlements collection. */
   formalized: SettlementView[];
-  names: Map<string, string>;
+  names: Map<string, string | null>;
 }
 
 const CLOSED = new Set(["settled", "cancelled"]);
@@ -56,6 +62,18 @@ export function eventsOf(s: SnapshotView): EventView[] {
   return [...s.events].sort((a, b) =>
     (b.startDate ?? "").localeCompare(a.startDate ?? ""),
   );
+}
+
+function expected(p: ParticipantView): number | null {
+  const {
+    advancedCents: a,
+    shareCents: sh,
+    transferredCents: t,
+    receivedCents: r,
+  } = p;
+  return a === null || sh === null || t === null || r === null
+    ? null
+    : a - sh + t - r;
 }
 
 export function buildEventDetail(
@@ -72,64 +90,77 @@ export function buildEventDetail(
   const splits = s.splits.filter((x) => x.eventId === eventId);
 
   const participantRows = allParticipants.map<ParticipantRow>((participant) => {
-    const expected =
-      participant.advancedCents -
-      participant.shareCents +
-      participant.transferredCents -
-      participant.receivedCents;
+    const exp = expected(participant);
     return {
       participant,
-      expectedBalanceCents: expected,
-      diverges: expected !== participant.balanceCents,
+      expectedBalanceCents: exp,
+      diverges:
+        exp !== null &&
+        participant.balanceCents !== null &&
+        exp !== participant.balanceCents,
     };
   });
-  const balanceSumCents = allParticipants.reduce(
-    (a, p) => a + p.balanceCents,
-    0,
-  );
+  const balanceSumCents = sumKnown(allParticipants.map((p) => p.balanceCents));
   const reconciles = balanceSumCents === 0;
 
   const expenseRows = expensesAll.map<ExpenseRow>((expense) => {
     const mine = splits.filter((x) => x.expenseId === expense.id);
-    const splitTotalCents = mine.reduce((a, x) => a + x.shareCents, 0);
+    const splitTotalCents = sumKnown(mine.map((x) => x.shareCents));
     return {
       expense,
-      payerName: names.get(expense.payerId) ?? expense.payerId,
+      payerName: (expense.payerId && names.get(expense.payerId)) || null,
       splitTotalCents,
-      splitMismatch: mine.length > 0 && splitTotalCents !== expense.amountCents,
+      splitMismatch:
+        mine.length > 0 &&
+        splitTotalCents !== null &&
+        expense.amountCents !== null &&
+        splitTotalCents !== expense.amountCents,
       ownerShareCents: owner
-        ? (mine.find((x) => x.personId === owner)?.shareCents ?? 0)
+        ? (mine.find((x) => x.personId === owner)?.shareCents ?? null)
         : null,
     };
   });
 
-  const catMap = new Map<string | null, CategoryRow>();
+  const byCategory = new Map<string | null, ExpenseView[]>();
+  for (const x of expensesAll)
+    byCategory.set(x.category, [...(byCategory.get(x.category) ?? []), x]);
+  const categories = [...byCategory.entries()]
+    .map<CategoryRow>(([category, xs]) => ({
+      category,
+      totalCents: sumKnown(xs.map((x) => x.amountCents)), // refunds are negative and reduce the total
+      count: xs.length,
+    }))
+    .sort((a, b) => (b.totalCents ?? 0) - (a.totalCents ?? 0));
+
+  const byPayer = new Map<string, ExpenseView[]>();
   for (const x of expensesAll) {
-    const row = catMap.get(x.category) ?? {
-      category: x.category,
-      totalCents: 0,
-      count: 0,
-    };
-    row.totalCents += x.amountCents; // refunds are negative and reduce the category
-    row.count += 1;
-    catMap.set(x.category, row);
+    if (x.payerId)
+      byPayer.set(x.payerId, [...(byPayer.get(x.payerId) ?? []), x]);
   }
 
-  const payerMap = new Map<string, number>();
-  for (const x of expensesAll)
-    payerMap.set(x.payerId, (payerMap.get(x.payerId) ?? 0) + x.amountCents);
-
-  const open = !CLOSED.has(event.status);
-  const suggestionsAll =
-    open && reconciles
-      ? suggestSettlements(
-          allParticipants.map((p) => ({
-            id: p.personId,
-            balanceCents: p.balanceCents,
-          })),
-        )
-      : [];
-  const involves = (a: string, b: string) =>
+  const open = !CLOSED.has(event.status ?? "");
+  const ids = allParticipants.map((p) => ({
+    id: p.personId,
+    balanceCents: p.balanceCents,
+  }));
+  const canSuggest =
+    open &&
+    reconciles &&
+    ids.every(
+      (p): p is { id: string; balanceCents: number } =>
+        p.id !== null && p.balanceCents !== null,
+    );
+  let suggestionsAll: SuggestedSettlement[] = [];
+  if (canSuggest) {
+    try {
+      suggestionsAll = suggestSettlements(
+        ids as { id: string; balanceCents: number }[],
+      );
+    } catch {
+      suggestionsAll = []; // invalid participant data (e.g. duplicate IDs): no suggestion, data shown as is
+    }
+  }
+  const involves = (a: string | null, b: string | null) =>
     !!owner && (a === owner || b === owner);
   const formalizedAll = s.settlements.filter(
     (x) => x.eventId === eventId && x.status !== "suggested",
@@ -143,15 +174,13 @@ export function buildEventDetail(
       ? participantRows.filter((r) => r.participant.personId === owner)
       : participantRows,
     expenses: expenseRows,
-    categories: [...catMap.values()].sort(
-      (a, b) => b.totalCents - a.totalCents,
-    ),
-    payers: [...payerMap.entries()].map(([personId, advancedCents]) => ({
+    categories,
+    payers: [...byPayer.entries()].map(([personId, xs]) => ({
       personId,
-      name: names.get(personId) ?? personId,
-      advancedCents,
+      name: names.get(personId) ?? null,
+      advancedCents: sumKnown(xs.map((x) => x.amountCents)),
     })),
-    costCents: expensesAll.reduce((a, x) => a + x.amountCents, 0),
+    costCents: sumKnown(expensesAll.map((x) => x.amountCents)),
     balanceSumCents,
     reconciles,
     suggestions: mineOnly
