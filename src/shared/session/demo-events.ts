@@ -64,7 +64,7 @@ const exp = (
   category: null,
   date: "2027-01-06",
   currency: "BRL",
-  originalAmount: p.amountCents / 100,
+  originalAmount: (p.amountCents ?? 0) / 100,
   exchangeRate: null,
   method: "pix",
   installmentCount: null,
@@ -125,7 +125,7 @@ export const demoExpenses: ExpenseView[] = [
 export const demoSplits: SplitView[] = demoExpenses.flatMap((x) => {
   const weighted = x.id === "x1";
   const weights = ids.map((id) => (weighted ? weightOf(id) : 1));
-  const shares = allocate(x.amountCents, weights);
+  const shares = allocate(x.amountCents ?? 0, weights);
   return ids.map<SplitView>((id, i) => ({
     id: `${x.id}-${id}`,
     expenseId: x.id,
@@ -142,10 +142,10 @@ const TRANSFER = { from: "p-f1", to: "p-ana", cents: 5_000 };
 export const demoParticipants: ParticipantView[] = ids.map((id) => {
   const advancedCents = demoExpenses
     .filter((x) => x.payerId === id)
-    .reduce((a, x) => a + x.amountCents, 0);
+    .reduce((a, x) => a + (x.amountCents ?? 0), 0);
   const shareCents = demoSplits
     .filter((s) => s.personId === id)
-    .reduce((a, s) => a + s.shareCents, 0);
+    .reduce((a, s) => a + (s.shareCents ?? 0), 0);
   const transferredCents = id === TRANSFER.from ? TRANSFER.cents : 0;
   const receivedCents = id === TRANSFER.to ? TRANSFER.cents : 0;
   return {
@@ -180,9 +180,8 @@ export const demoSettlements: SettlementView[] = [
   },
 ];
 
-const ownerBalance = demoParticipants.find(
-  (p) => p.personId === "p-ana",
-)!.balanceCents;
+const ownerBalance =
+  demoParticipants.find((p) => p.personId === "p-ana")!.balanceCents ?? 0;
 
 export const demoEvents: EventView[] = [
   {
@@ -197,7 +196,7 @@ export const demoEvents: EventView[] = [
     itinerary:
       "Dia 1: chegada e hospedagem. Dia 2: passeios. Dia 3: retorno (roteiro fictício).",
     ownerId: "p-ana",
-    totalCents: demoExpenses.reduce((a, x) => a + x.amountCents, 0),
+    totalCents: demoExpenses.reduce((a, x) => a + (x.amountCents ?? 0), 0),
     ownerBalanceCents: ownerBalance,
     provisionalReceivableCents: Math.max(ownerBalance, 0),
     provisionalPayableCents: Math.max(-ownerBalance, 0),

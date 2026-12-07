@@ -10,8 +10,10 @@ export interface AuthPort {
   authorize(): Promise<void>;
   getAccessToken(): Promise<string>;
   signOut(): void;
+  /** Drops the token after a 401/403 from the data API. */
+  invalidate?(status: number): void;
   getState(): AuthState;
-  subscribe(listener: () => void): () => void;
+  subscribe(listener: (state: AuthState) => void): () => void;
 }
 
 /** Mirrors DataSource.getSnapshot() from src/data/data-source.ts. */

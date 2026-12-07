@@ -10,7 +10,8 @@ import { SessionController } from "../session-controller";
 
 class FakeAuth implements AuthPort {
   state: AuthState = { status: "signed-out" };
-  listeners = new Set<() => void>();
+  listeners = new Set<(state: AuthState) => void>();
+  invalidated: number[] = [];
   signedOut = 0;
   async authorize() {
     this.state = { status: "authorized" };
@@ -24,13 +25,16 @@ class FakeAuth implements AuthPort {
   getState() {
     return this.state;
   }
-  subscribe(l: () => void) {
+  invalidate(status: number) {
+    this.invalidated.push(status);
+  }
+  subscribe(l: (state: AuthState) => void) {
     this.listeners.add(l);
     return () => this.listeners.delete(l);
   }
   emit(state: AuthState) {
     this.state = state;
-    this.listeners.forEach((l) => l());
+    this.listeners.forEach((l) => l(state));
   }
 }
 
@@ -87,6 +91,18 @@ describe("sessão em memória", () => {
       },
     });
     await c.connect();
+    expect(c.getState()).toMatchObject({ phase: "forbidden", snapshot: null });
+  });
+
+  it("403 também invalida o token em memória e mantém o estado de acesso negado", async () => {
+    const { c, auth } = setup({
+      getSnapshot: async () => {
+        throw new Error("Sheets request failed (403)");
+      },
+    });
+    await c.connect();
+    auth.emit({ status: "error", error: "Access denied (403)" });
+    expect(auth.invalidated).toEqual([403]);
     expect(c.getState()).toMatchObject({ phase: "forbidden", snapshot: null });
   });
 

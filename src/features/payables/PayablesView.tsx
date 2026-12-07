@@ -42,7 +42,9 @@ export function PayablesView({
   );
   const set = (patch: Partial<PayableFilters>) =>
     setFilters((f) => ({ ...f, ...patch }));
-  const money = (c: number) => <CurrencyText cents={c} locale={locale} />;
+  const money = (c: number | null) => (
+    <CurrencyText cents={c} locale={locale} />
+  );
   const creditors = snapshot.people.filter((p) =>
     snapshot.payables.some((x) => x.creditorId === p.id),
   );
@@ -56,7 +58,10 @@ export function PayablesView({
           allLabel={t("dash.allPeople")}
           value={filters.creditorId}
           onChange={(v) => set({ creditorId: v })}
-          options={creditors.map((p) => ({ value: p.id, label: p.name }))}
+          options={creditors.map((p) => ({
+            value: p.id,
+            label: p.name ?? p.id,
+          }))}
         />
         <FilterSelect
           label={t("filter.status")}

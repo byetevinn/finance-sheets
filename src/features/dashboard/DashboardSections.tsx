@@ -8,7 +8,7 @@ import type { PersonRow, Provisional } from "./lib/dashboard-model";
 export function PeopleSection({ people }: { people: PersonRow[] }) {
   const t = useT();
   const locale = useLocale();
-  const money = (cents: number) => (
+  const money = (cents: number | null) => (
     <CurrencyText cents={cents} locale={locale} />
   );
   return (
@@ -65,7 +65,7 @@ export function ProvisionalSection({
 }) {
   const t = useT();
   const locale = useLocale();
-  const money = (cents: number) => (
+  const money = (cents: number | null) => (
     <CurrencyText cents={cents} locale={locale} />
   );
   return (

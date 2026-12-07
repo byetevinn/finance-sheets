@@ -1,10 +1,10 @@
 import { HashRouter } from "react-router-dom";
 import { SessionController } from "../shared/session/session-controller";
 import { SessionProvider } from "../shared/session/session-context";
+import { createSessionServices } from "./session-services";
 import { AppLayout } from "./app-layout";
 
-// Private services (Google auth + Sheets adapter) are connected here once the engineering modules land.
-const controller = new SessionController(null);
+const controller = new SessionController(createSessionServices());
 
 export function App() {
   return (

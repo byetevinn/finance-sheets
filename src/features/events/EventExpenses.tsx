@@ -14,7 +14,9 @@ export function EventExpenses({
 }) {
   const t = useT();
   const locale = useLocale();
-  const money = (c: number) => <CurrencyText cents={c} locale={locale} />;
+  const money = (c: number | null) => (
+    <CurrencyText cents={c} locale={locale} />
+  );
   const label = (cat: string | null) => {
     const key = categoryLabelKey(cat);
     return key ? t(key) : (cat ?? t("ev.noCategory"));
