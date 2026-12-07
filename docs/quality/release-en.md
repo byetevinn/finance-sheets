@@ -1,15 +1,16 @@
 # Acceptance and release checklist
 
-This checklist records the factual acceptance status using synthetic data only. Pending items remain unchecked until objectively verified.
+This checklist records the factual acceptance status using synthetic data only. Pending items remain unchecked until objectively verified by the owner.
 
-- [x] Run `pnpm run ci` on the synced branch (`feat/fs-12-release` + `main`): formatting, lint, typecheck, unit/integration tests, and build.
-- [x] Validate denied access (`403`), in-memory token, expiration/sign-out, and snapshot cleanup with mocked services (`tests/integration/auth-sheets.test.ts` and session/PWA suites).
-- [x] Verify private data and tokens are neither persisted in `localStorage`/SW nor bundled in `dist/` (see [security audit](../security/audit-en.md)).
-- [x] Reconcile amounts, reference months, reversals, event balances, and reference validations using synthetic fixtures (domain and data suites).
-- [x] Simulate copy failure, `4/3/2/1` retention, critical snapshots, and selective recovery on synthetic copies (`scripts/tests/backup-script.test.ts`), keeping owner real-world validation separate.
+- [x] Run `pnpm run ci` on the synced branch: formatting, lint, typecheck, **30 files / 164 tests** (Vitest 4.1.12), and `vite build`.
+- [x] Run `pnpm audit --json` after Vitest upgrade: **0** vulnerabilities.
+- [x] Run Gitleaks `v8.30.1` (`--redact=100`) across full history (`65` commits) and `dist/`: **0** leaks; `security.yml`, `codeql.yml`, and `dependabot.yml` workflows integrated.
+- [x] Run `pnpm test:e2e` (Chromium, 1 worker, no retry): **4/4** critical flows passed in **5.2s** (demo/routes/refresh/i18n/theme, global privacy `#36`/`#38` with boolean-only storage, simulated OAuth 403/200/logout, and mobile/keyboard/PWA offline).
+- [x] Validate denied access (`403`), in-memory token, expiration/sign-out, and snapshot cleanup with mocked services.
+- [x] Reconcile amounts, reference months, reversals, event balances, and reference validations using synthetic fixtures.
+- [x] Simulate copy failure, `4/3/2/1` retention, critical snapshots, and selective recovery on synthetic copies (`scripts/tests/backup-script.test.ts`, 8/8 tests).
 - [x] Review bilingual installation, OAuth, Sheets, backup, Pages, and PWA guides and record limitations.
-- [ ] Confirm integration and acceptance of issue `#36` (global privacy mode, charts/tooltips, and boolean-only storage).
-- [ ] Validate critical flows in a real browser/E2E (public demo, hash routes, refresh, offline/PWA, and simulated login) — browser tooling unavailable in this environment.
-- [ ] Update GitHub Pages deployment to include `#34` integration (current deploy at `04f9209` predates `d927498`) and perform owner-controlled real validation (OAuth/Sheets/Apps Script).
+- [x] Confirm updated Pages deployment (`47943718223` at commit `618470b`, including `#34` and `#38`).
+- [ ] Perform owner-controlled real validation (Google OAuth, private real spreadsheet, Apps Script `#6` setup/trigger/recovery, and branch protection setup).
 
 No test was performed with real Google Drive, Google Sheets, or a real Google account; Google authentication, account 2SV, and file permissions are the platform's and owner's responsibilities.
