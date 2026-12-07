@@ -1,19 +1,10 @@
-import { HashRouter, Route, Routes } from "react-router-dom";
+import { HashRouter } from "react-router-dom";
+import { AppLayout } from "./app-layout";
 
 export function App() {
   return (
     <HashRouter>
-      <Routes>
-        <Route
-          path="/"
-          element={
-            <main>
-              <h1>Finance Sheets</h1>
-              <p>Aplicação em construção.</p>
-            </main>
-          }
-        />
-      </Routes>
+      <AppLayout />
     </HashRouter>
   );
 }

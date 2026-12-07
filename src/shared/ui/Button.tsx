@@ -1,18 +1,25 @@
-import type { ButtonHTMLAttributes } from 'react';
+import type { ButtonHTMLAttributes } from "react";
 
-type Variant = 'primary' | 'secondary' | 'ghost';
+type Variant = "primary" | "secondary" | "ghost";
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-[var(--color-primary)] text-[var(--color-on-primary)] border-transparent',
-  secondary: 'bg-[var(--color-bg)] text-[var(--color-fg)] border-[var(--color-border)]',
-  ghost: 'bg-transparent text-[var(--color-fg)] border-transparent',
+  primary:
+    "bg-[var(--color-primary)] text-[var(--color-on-primary)] border-transparent",
+  secondary:
+    "bg-[var(--color-bg)] text-[var(--color-fg)] border-[var(--color-border)]",
+  ghost: "bg-transparent text-[var(--color-fg)] border-transparent",
 };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant;
 }
 
-export function Button({ variant = 'primary', className = '', type = 'button', ...rest }: ButtonProps) {
+export function Button({
+  variant = "primary",
+  className = "",
+  type = "button",
+  ...rest
+}: ButtonProps) {
   return (
     <button
       type={type}

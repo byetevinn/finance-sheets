@@ -1,10 +1,10 @@
-import type { ReactNode } from 'react';
+import type { ReactNode } from "react";
 
 export interface Column<T> {
   key: string;
   header: string;
   render: (row: T) => ReactNode;
-  align?: 'start' | 'end';
+  align?: "start" | "end";
 }
 
 export interface ResponsiveTableProps<T> {
@@ -15,7 +15,12 @@ export interface ResponsiveTableProps<T> {
 }
 
 /** Table from md up; stacked label/value cards below md. Same data, same semantics. */
-export function ResponsiveTable<T>({ caption, columns, rows, rowKey }: ResponsiveTableProps<T>) {
+export function ResponsiveTable<T>({
+  caption,
+  columns,
+  rows,
+  rowKey,
+}: ResponsiveTableProps<T>) {
   return (
     <>
       <div className="hidden overflow-x-auto md:block">
@@ -24,7 +29,11 @@ export function ResponsiveTable<T>({ caption, columns, rows, rowKey }: Responsiv
           <thead>
             <tr className="border-b border-[var(--color-border)]">
               {columns.map((c) => (
-                <th key={c.key} scope="col" className={`p-3 font-semibold ${c.align === 'end' ? 'text-right' : ''}`}>
+                <th
+                  key={c.key}
+                  scope="col"
+                  className={`p-3 font-semibold ${c.align === "end" ? "text-right" : ""}`}
+                >
                   {c.header}
                 </th>
               ))}
@@ -32,9 +41,15 @@ export function ResponsiveTable<T>({ caption, columns, rows, rowKey }: Responsiv
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={rowKey(r)} className="border-b border-[var(--color-border-subtle)]">
+              <tr
+                key={rowKey(r)}
+                className="border-b border-[var(--color-border-subtle)]"
+              >
                 {columns.map((c) => (
-                  <td key={c.key} className={`p-3 ${c.align === 'end' ? 'text-right' : ''}`}>
+                  <td
+                    key={c.key}
+                    className={`p-3 ${c.align === "end" ? "text-right" : ""}`}
+                  >
                     {c.render(r)}
                   </td>
                 ))}
@@ -43,13 +58,21 @@ export function ResponsiveTable<T>({ caption, columns, rows, rowKey }: Responsiv
           </tbody>
         </table>
       </div>
-      <ul aria-label={caption} className="m-0 grid list-none gap-3 p-0 md:hidden">
+      <ul
+        aria-label={caption}
+        className="m-0 grid list-none gap-3 p-0 md:hidden"
+      >
         {rows.map((r) => (
-          <li key={rowKey(r)} className="rounded-xl border border-[var(--color-border)] p-3">
+          <li
+            key={rowKey(r)}
+            className="rounded-xl border border-[var(--color-border)] p-3"
+          >
             <dl className="m-0 grid gap-2">
               {columns.map((c) => (
                 <div key={c.key} className="flex justify-between gap-4">
-                  <dt className="text-sm text-[var(--color-muted)]">{c.header}</dt>
+                  <dt className="text-sm text-[var(--color-muted)]">
+                    {c.header}
+                  </dt>
                   <dd className="m-0 text-right text-sm">{c.render(r)}</dd>
                 </div>
               ))}

@@ -1,4 +1,4 @@
-import { Button } from './Button';
+import { Button } from "./Button";
 
 export interface ErrorStateProps {
   title: string;
@@ -7,9 +7,17 @@ export interface ErrorStateProps {
   onRetry?: () => void;
 }
 
-export function ErrorState({ title, description, retryLabel, onRetry }: ErrorStateProps) {
+export function ErrorState({
+  title,
+  description,
+  retryLabel,
+  onRetry,
+}: ErrorStateProps) {
   return (
-    <div role="alert" className="rounded-xl border border-[var(--color-expense)] p-6">
+    <div
+      role="alert"
+      className="rounded-xl border border-[var(--color-expense)] p-6"
+    >
       <p className="font-semibold text-[var(--color-expense)]">{title}</p>
       {description && <p className="mt-1 text-sm">{description}</p>}
       {onRetry && retryLabel && (

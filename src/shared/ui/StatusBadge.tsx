@@ -1,11 +1,11 @@
-export type Status = 'paid' | 'pending' | 'overdue' | 'undated' | 'provisional';
+export type Status = "paid" | "pending" | "overdue" | "undated" | "provisional";
 
 const STYLE: Record<Status, { icon: string; cls: string }> = {
-  paid: { icon: '✓', cls: 'text-[var(--color-income)]' },
-  pending: { icon: '◷', cls: 'text-[var(--color-muted)]' },
-  overdue: { icon: '!', cls: 'text-[var(--color-expense)]' },
-  undated: { icon: '?', cls: 'text-[var(--color-warning)]' },
-  provisional: { icon: '~', cls: 'text-[var(--color-warning)]' },
+  paid: { icon: "✓", cls: "text-[var(--color-income)]" },
+  pending: { icon: "◷", cls: "text-[var(--color-muted)]" },
+  overdue: { icon: "!", cls: "text-[var(--color-expense)]" },
+  undated: { icon: "?", cls: "text-[var(--color-warning)]" },
+  provisional: { icon: "~", cls: "text-[var(--color-warning)]" },
 };
 
 export interface StatusBadgeProps {
