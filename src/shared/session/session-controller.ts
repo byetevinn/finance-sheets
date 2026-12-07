@@ -13,11 +13,16 @@ const IDLE: SessionState = {
   error: null,
 };
 
-export function isForbidden(error: unknown): boolean {
+/** 401/403 status from an error object or from adapter messages like "Sheets request failed (403)". */
+export function forbiddenStatus(error: unknown): 401 | 403 | null {
   const e = error as { status?: number; message?: string } | null;
-  if (e?.status === 401 || e?.status === 403) return true;
-  return /\b(401|403)\b/.test(e?.message ?? "");
+  if (e?.status === 401 || e?.status === 403) return e.status;
+  const m = /\b(401|403)\b/.exec(e?.message ?? "");
+  return m ? (Number(m[1]) as 401 | 403) : null;
 }
+
+export const isForbidden = (error: unknown): boolean =>
+  forbiddenStatus(error) !== null;
 
 /**
  * Holds the only copy of private data, in memory. Never writes tokens, IDs or snapshots to storage.
@@ -127,6 +132,7 @@ export class SessionController {
 
   private onAuthChange(auth: AuthPort): void {
     if (auth !== this.auth || this.state.mode !== "private") return;
+    if (this.state.phase === "forbidden") return; // keep the clearer access-denied state
     const { status, error } = auth.getState();
     if (status === "expired" || status === "signed-out") {
       this.epoch++;
@@ -148,8 +154,12 @@ export class SessionController {
   }
 
   private failFrom(error: unknown): void {
-    const phase = isForbidden(error) ? "forbidden" : "error";
-    this.fail(phase, error instanceof Error ? error.message : "unknown");
+    const status = forbiddenStatus(error);
+    this.fail(
+      status ? "forbidden" : "error",
+      error instanceof Error ? error.message : "unknown",
+    );
+    if (status) this.auth?.invalidate?.(status); // revoke the in-memory token too
   }
 
   private fail(phase: "error" | "forbidden", error: string): void {

@@ -6,8 +6,10 @@ import type { EventDetail } from "./lib/event-model";
 export function EventSettlements({ detail }: { detail: EventDetail }) {
   const t = useT();
   const locale = useLocale();
-  const money = (c: number) => <CurrencyText cents={c} locale={locale} />;
-  const name = (id: string) => detail.names.get(id) ?? id;
+  const money = (c: number | null) => (
+    <CurrencyText cents={c} locale={locale} />
+  );
+  const name = (id: string | null) => (id && detail.names.get(id)) || id || "—";
   return (
     <div className="grid gap-6">
       <section

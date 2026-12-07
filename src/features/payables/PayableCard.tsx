@@ -8,7 +8,9 @@ import type { PayableRow } from "./lib/payables-model";
 export function PayableCard({ row }: { row: PayableRow }) {
   const t = useT();
   const locale = useLocale();
-  const money = (c: number) => <CurrencyText cents={c} locale={locale} />;
+  const money = (c: number | null) => (
+    <CurrencyText cents={c} locale={locale} />
+  );
   const p = row.payable;
   return (
     <details className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
