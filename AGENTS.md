@@ -31,6 +31,13 @@
 - Histórico (superado pela regra vigente acima): Codex mantinha o checkout principal e usava worktrees isoladas. Sincronizar via fetch/prune e fast-forward antes de cada tarefa, antes do merge e depois de merges. Preservar alterações locais e worktrees ativas; sem reset destrutivo, force push ou limpeza de branches não integradas.
 - Aplicar aos novos arquivos imediatamente; reorganização física de código existente somente em PR separado, sem interromper entregas em andamento.
 
+## Política de testes eficientes
+
+- Reutilizar testes existentes; durante o desenvolvimento, testar pontualmente a alteração. Executar `pnpm run ci` completo uma única vez no HEAD final de cada PR, repetindo somente se falhar ou houver alteração posterior.
+- Aguardar a CI remota automática do PR; não disparar outra execução para o mesmo SHA. Sem watch/polling contínuo e sem servidores órfãos.
+- Não duplicar testes unitários em E2E. E2E apenas para jornadas críticas: Chromium, 1 worker, sem matriz, até 4 fluxos consolidados, sob demanda na homologação, não a cada commit/PR. Medir e registrar a duração.
+- Nunca remover testes válidos nem reduzir proteção para economizar tempo.
+
 ## Interação, iconografia e ajuda contextual
 
 - Todo controle interativo habilitado (botões, links, filtros, selects, abas, cards/linhas clicáveis) deve ter cursor pointer quando fizer sentido; campos de texto mantêm cursor de texto, itens estáticos não simulam interação e controles desabilitados têm estado visual e cursor apropriados. Preservar foco visível e navegação por teclado.

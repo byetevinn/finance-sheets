@@ -45,3 +45,7 @@ Factual report based on static inspection of the repository, Git history, depend
 
 - **Published deploy**: the latest recorded `pages.yml` run (`47940284360`) built commit `04f9209` (prior to the `#34` OAuth/Sheets integration in `d927498` and current `main`). Thus, the currently published site does not yet include the integrated login flow.
 - **Headless browser**: `playwright`, `chromium`, `google-chrome`, and `firefox` are not installed in this environment; real-browser E2E validation and acceptance of issue `#36` (still open and not yet integrated) remain pending.
+
+## Production shell CSP
+
+Applied through a `<meta http-equiv="Content-Security-Policy">` injected at build time (`scripts/checks/csp-policy.ts`) before any resource. It allows only the same origin, the Google Identity Services script, `sheets.googleapis.com`, `oauth2.googleapis.com` and the GIS frame/style. Documented exception: `style-src 'unsafe-inline'` because React/Recharts emit `style` attributes; scripts allow neither `unsafe-inline` nor `unsafe-eval`. Limits: `<meta>` supports neither `frame-ancestors` nor report-only and does not isolate projects served from the same origin. Source: <https://developers.google.com/identity/oauth2/web/guides/get-google-api-clientid>. Browser E2E validation pending.

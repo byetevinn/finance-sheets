@@ -45,3 +45,7 @@ Relatório factual baseado em inspeção estática do repositório, histórico G
 
 - **Deploy publicado**: última execução registrada do workflow `pages.yml` (`47940284360`) ocorreu no commit `04f9209` (anterior à integração OAuth/Sheets `#34` em `d927498` e à `main` atual). Portanto, o site publicado ainda não contém o fluxo de login integrado.
 - **Navegador headless**: `playwright`, `chromium`, `google-chrome` e `firefox` não estão instalados neste ambiente; a validação de fluxo em navegador real/E2E e a homologação da issue `#36` (ainda aberta e sem implementação integrada) permanecem pendentes.
+
+## CSP do shell de produção
+
+Aplicada por `<meta http-equiv="Content-Security-Policy">` injetada no build (`scripts/checks/csp-policy.ts`), antes de qualquer recurso. Permite apenas a própria origem, o script do Google Identity Services, `sheets.googleapis.com`, `oauth2.googleapis.com` e o frame/estilo do GIS. Exceção documentada: `style-src 'unsafe-inline'` porque React/Recharts usam atributos `style`; scripts não permitem `unsafe-inline` nem `unsafe-eval`. Limites: `<meta>` não suporta `frame-ancestors` nem report-only e não isola projetos servidos na mesma origem. Fonte: <https://developers.google.com/identity/oauth2/web/guides/get-google-api-clientid>. Validação em navegador com E2E pendente.
