@@ -3,6 +3,7 @@ import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { AppLayout } from "../../src/app/app-layout";
 import { sectionFromPath } from "../../src/app/sections";
+import { VisibleValues } from "../helpers/privacy";
 import { SessionProvider } from "../../src/shared/session/session-context";
 import { SessionController } from "../../src/shared/session/session-controller";
 
@@ -10,11 +11,13 @@ function render(path: string, demo = false): string {
   const controller = new SessionController(null);
   if (demo) controller.startDemo();
   return renderToString(
-    <SessionProvider controller={controller}>
-      <MemoryRouter initialEntries={[path]}>
-        <AppLayout />
-      </MemoryRouter>
-    </SessionProvider>,
+    <VisibleValues>
+      <SessionProvider controller={controller}>
+        <MemoryRouter initialEntries={[path]}>
+          <AppLayout />
+        </MemoryRouter>
+      </SessionProvider>
+    </VisibleValues>,
   );
 }
 

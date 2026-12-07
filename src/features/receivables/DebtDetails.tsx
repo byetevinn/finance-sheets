@@ -1,5 +1,6 @@
 import { useLocale, useT } from "../../shared/i18n/locale-context";
 import { dueKind } from "../../shared/lib/due-kind";
+import { usePrivacy } from "../../shared/privacy/privacy-context";
 import { CurrencyText } from "../../shared/ui/CurrencyText";
 import { DueInfo, formatIsoDate } from "../../shared/ui/DueInfo";
 import { ResponsiveTable } from "../../shared/ui/ResponsiveTable";
@@ -8,6 +9,10 @@ import type { DebtRow } from "./lib/receivables-model";
 export function DebtDetails({ row }: { row: DebtRow }) {
   const t = useT();
   const locale = useLocale();
+  const { hidden } = usePrivacy();
+  // Free text may embed amounts: shown only while values are visible.
+  const sensitive = (text: string) =>
+    hidden ? t("privacy.historyHidden") : text;
   const money = (c: number | null) => (
     <CurrencyText cents={c} locale={locale} />
   );
@@ -135,7 +140,7 @@ export function DebtDetails({ row }: { row: DebtRow }) {
                 )}
                 {a.notes && (
                   <p className="m-0 mt-1 text-[var(--color-muted)]">
-                    {a.notes}
+                    {sensitive(a.notes)}
                   </p>
                 )}
               </li>
@@ -157,12 +162,15 @@ export function DebtDetails({ row }: { row: DebtRow }) {
                 {(h.before || h.after) && (
                   <>
                     {" "}
-                    · {h.before ?? "—"} → {h.after ?? "—"}
+                    ·{" "}
+                    {hidden
+                      ? t("privacy.historyHidden")
+                      : `${h.before ?? "—"} → ${h.after ?? "—"}`}
                   </>
                 )}
                 {h.notes && (
                   <p className="m-0 mt-1 text-[var(--color-muted)]">
-                    {h.notes}
+                    {sensitive(h.notes)}
                   </p>
                 )}
               </li>

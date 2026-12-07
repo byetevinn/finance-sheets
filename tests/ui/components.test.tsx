@@ -2,6 +2,7 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { messages } from "../../src/shared/i18n/messages";
 import { CurrencyText, formatCents } from "../../src/shared/ui/CurrencyText";
+import { VisibleValues } from "../helpers/privacy";
 import { EmptyState } from "../../src/shared/ui/EmptyState";
 import { ErrorState } from "../../src/shared/ui/ErrorState";
 import { LoadingState } from "../../src/shared/ui/LoadingState";
@@ -18,7 +19,11 @@ describe("componentes base", () => {
     expect(formatCents(-1, "pt-BR").replace(nbsp, " ")).toBe("-R$ 0,01");
     expect(() => formatCents(1.5, "pt-BR")).toThrow(RangeError);
     expect(
-      renderToString(<CurrencyText cents={-5} locale="en" tone="auto" />),
+      renderToString(
+        <VisibleValues>
+          <CurrencyText cents={-5} locale="en" tone="auto" />
+        </VisibleValues>,
+      ),
     ).toContain("expense");
   });
 

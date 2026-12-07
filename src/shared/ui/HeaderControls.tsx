@@ -1,7 +1,8 @@
 import type { ComponentType } from "react";
 import { translate, type Locale, type MessageKey } from "../i18n/messages";
 import { BrazilFlag, UsFlag } from "./flags";
-import { Monitor, Moon, Sun, type IconProps } from "./icons";
+import { usePrivacy } from "../privacy/privacy-context";
+import { Eye, EyeOff, Monitor, Moon, Sun, type IconProps } from "./icons";
 import { Tooltip } from "./Tooltip";
 
 export type Theme = "light" | "dark" | "system";
@@ -29,8 +30,21 @@ export interface HeaderControlsProps {
 /** Icon-only theme buttons carry aria-label; tooltips repeat the label but never replace it. */
 export function HeaderControls(p: HeaderControlsProps) {
   const t = (k: MessageKey) => translate(p.locale, k);
+  const { hidden, toggle } = usePrivacy();
+  const action = t(hidden ? "privacy.show" : "privacy.hide");
+  const PrivacyIcon = hidden ? EyeOff : Eye;
   return (
     <>
+      <Tooltip text={action}>
+        <button
+          type="button"
+          aria-label={`${action}. ${t(hidden ? "privacy.stateHidden" : "privacy.stateVisible")}`}
+          onClick={toggle}
+          className={`${ITEM} rounded-lg border border-[var(--color-border)]`}
+        >
+          <PrivacyIcon size={18} />
+        </button>
+      </Tooltip>
       <div role="group" aria-label={t("theme.label")} className={GROUP}>
         {THEMES.map(({ id, key, Icon }) => (
           <Tooltip key={id} text={t(key)}>

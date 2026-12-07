@@ -13,13 +13,14 @@ import {
   Wallet,
 } from "../../shared/ui/icons";
 import { HelpTip } from "../../shared/ui/Tooltip";
-import { CurrencyText, formatCents } from "../../shared/ui/CurrencyText";
+import { CurrencyText, useMoneyText } from "../../shared/ui/CurrencyText";
 import { EmptyState } from "../../shared/ui/EmptyState";
 import { MetricCard } from "../../shared/ui/MetricCard";
 import { ResponsiveTable } from "../../shared/ui/ResponsiveTable";
 import { SectionHeader } from "../../shared/ui/SectionHeader";
 import { buildDashboard, defaultMonth } from "./lib/dashboard-model";
 import { formatMonth } from "./lib/month";
+import { DiagnosticsPanel } from "./DiagnosticsPanel";
 import { PeopleSection, ProvisionalSection } from "./DashboardSections";
 import { MonthlyChart } from "./MonthlyChart";
 
@@ -45,6 +46,7 @@ export function DashboardView({
   const { totals, months, people, provisional } = model;
   const month =
     months.find((m) => m.month === chosenMonth) ?? defaultMonth(months, today);
+  const moneyText = useMoneyText(locale);
   const money = (cents: number | null) => (
     <CurrencyText cents={cents} locale={locale} />
   );
@@ -88,6 +90,8 @@ export function DashboardView({
           </div>
         }
       />
+
+      <DiagnosticsPanel diagnostics={snapshot.diagnostics} />
 
       <section aria-labelledby="dash-balances" className="grid gap-4">
         <h3 id="dash-balances" className="font-semibold">
@@ -155,7 +159,7 @@ export function DashboardView({
                 value={money(month.receivedCents)}
                 hint={
                   month.receivedByInstallmentCents
-                    ? `${t("dash.byInstallment")}: ${formatCents(month.receivedByInstallmentCents, locale)}`
+                    ? `${t("dash.byInstallment")}: ${moneyText(month.receivedByInstallmentCents)}`
                     : undefined
                 }
               />
@@ -201,7 +205,7 @@ export function DashboardView({
           </p>
           <MonthlyChart
             rows={months}
-            formatValue={(c) => formatCents(c, locale)}
+            formatValue={(c) => moneyText(c)}
             formatTick={(c) =>
               new Intl.NumberFormat(locale, { notation: "compact" }).format(
                 c / 100,

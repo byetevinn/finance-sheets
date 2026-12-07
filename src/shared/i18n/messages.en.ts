@@ -170,6 +170,41 @@ export const en: Record<MessageKey, string> = {
     "Only the public app shell is stored so it opens faster. Data and tokens stay in memory only and disappear on sign-out or reload.",
   "pwa.installAction": "Install now",
   "value.unknown": "Unknown value",
+  "privacy.hide": "Hide values",
+  "privacy.show": "Show values",
+  "privacy.stateHidden": "Values are currently hidden.",
+  "privacy.stateVisible": "Values are currently visible.",
+  "privacy.hiddenValue": "Hidden value",
+  "privacy.chartHidden":
+    "Chart hidden to protect values. Use the Show values button at the top to display it.",
+  "privacy.historyHidden": "Detail hidden",
+  "diag.title": "Data consistency warnings",
+  "diag.intro":
+    "Reading continued, but some records have invalid or incompatible references. No calculation was changed; fix them in the spreadsheet.",
+  "diag.count": "occurrence(s)",
+  "diag.code.defined_settlement_has_parent":
+    "Defined settlement has a parent settlement",
+  "diag.code.group_active_agreement_incompatible":
+    "Group active agreement is incompatible",
+  "diag.code.group_active_agreement_missing":
+    "Group is missing its active agreement",
+  "diag.code.group_multiple_active_agreements":
+    "Group has multiple active agreements",
+  "diag.code.history_debt_missing": "History points to a missing debt",
+  "diag.code.history_group_missing": "History points to a missing group",
+  "diag.code.history_reference_incompatible":
+    "History has an incompatible reference",
+  "diag.code.history_reference_missing": "History has a missing reference",
+  "diag.code.settlement_backlink_incompatible":
+    "Settlement has an incompatible back-link",
+  "diag.code.settlement_missing_formal_obligation":
+    "Settlement is missing its formal obligation",
+  "diag.code.settlement_reference_incompatible":
+    "Settlement has an incompatible reference",
+  "diag.code.transfer_paid_mismatch": "Transfer has a mismatched paid amount",
+  "diag.code.transfer_parent_incompatible":
+    "Transfer has an incompatible parent settlement",
+  "diag.unknown": "Uncatalogued data warning",
   "gis.loading": "Loading Google sign-in…",
   "gis.unavailable":
     "Google sign-in could not be loaded (network or extension block?). Sign-in stays disabled.",

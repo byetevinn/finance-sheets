@@ -2,6 +2,7 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { LocaleContext } from "../../../shared/i18n/locale-context";
 import { demoSnapshot } from "../../../shared/session/demo-snapshot";
+import { VisibleValues } from "../../../../tests/helpers/privacy";
 import { PayablesView } from "../../payables/PayablesView";
 import { ReceivablesView } from "../ReceivablesView";
 
@@ -10,7 +11,9 @@ const plain = (h: string) =>
 const wrap = (node: React.ReactNode, locale: "pt-BR" | "en" = "pt-BR") =>
   plain(
     renderToString(
-      <LocaleContext.Provider value={locale}>{node}</LocaleContext.Provider>,
+      <LocaleContext.Provider value={locale}>
+        <VisibleValues>{node}</VisibleValues>
+      </LocaleContext.Provider>,
     ),
   );
 
