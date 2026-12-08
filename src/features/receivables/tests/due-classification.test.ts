@@ -46,11 +46,12 @@ describe("classificação conservadora de data (precisão ≠ natureza da previs
 
   it("rótulos desconhecidos (precisão ou natureza) e sem prefixo/aproximação", () => {
     for (const label of [
-      "Exata",
+      "Exato",
       "confirmado",
       "exact-ish",
       "approx",
-      "aproximada",
+      "aproximado",
+      "Somente o mês",
       "x",
     ]) {
       expect(c(D, label, null)).toEqual({ kind: "unknown" });
@@ -95,7 +96,7 @@ describe("integração: isolamento e totais", () => {
     const s = snap(
       [d("d1", "Rótulo novo", 10_000), d("d2", "Ok", 5_000)],
       [
-        p("i1", "d1", 1, "2026-12-10", 10_000, { datePrecision: "Exata" }),
+        p("i1", "d1", 1, "2026-12-10", 10_000, { datePrecision: "Exato" }),
         p("i2", "d2", 1, "2026-12-10", 5_000),
       ],
     );

@@ -7,6 +7,12 @@ export type SummaryPeriod =
   | { kind: "next" }
   | { kind: "all" };
 
+/**
+ * `monthly`: a monthly commitment by competence (precision "month only"). Its stored date is a
+ * technical cut-off used only to find the month; it is never shown as a due day and never late.
+ */
+export type SummaryDueKind = DueKind | "monthly";
+
 /** One open obligation slice (an active installment or an undetailed debt balance). */
 export interface SummaryItem {
   debtId: string;
@@ -14,7 +20,7 @@ export interface SummaryItem {
   /** Installment number, shown only when the plan has more than one active installment. */
   number: number | null;
   dueDate: Iso;
-  dueKind: DueKind;
+  dueKind: SummaryDueKind;
   late: boolean;
   /** Open (still owed) amount in integer centavos; always > 0. */
   amountCents: number;
@@ -39,6 +45,8 @@ export interface SummaryWarning {
 export interface OtherPending {
   overdue: SummaryItem[];
   approximate: SummaryItem[];
+  /** Monthly commitments of past competence months (not confirmed as overdue). */
+  monthly: SummaryItem[];
   undated: SummaryItem[];
 }
 
@@ -66,6 +74,8 @@ export interface DebtSummary {
   months: MonthSection[];
   /** Approximate dates inside the period: estimated, never confirmed. */
   estimated: SummaryItem[];
+  /** Monthly flexible commitments inside the period, by competence month (own subtotal each). */
+  monthly: MonthSection[];
   /** Pertinent other pending items; empty unless `includeOthers`. */
   others: OtherPending;
   includeOthers: boolean;
@@ -73,6 +83,7 @@ export interface DebtSummary {
   othersAvailable: boolean;
   confirmedCents: number;
   estimatedCents: number;
+  monthlyCents: number;
   othersCents: number;
   /** confirmed + estimated + included others. Never called "month total" in text. */
   combinedCents: number;

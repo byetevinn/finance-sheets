@@ -111,6 +111,12 @@
       "objective": "Correção da cópia de resumo de débitos (patch de manutenção de #95)",
       "milestone": 13,
       "issues": [116]
+    },
+    {
+      "version": "2.0.2",
+      "objective": "Compatibilização de datas e previsões da cópia de resumo com o vocabulário real da planilha (patch de manutenção de #95/#116)",
+      "milestone": 14,
+      "issues": [120]
     }
   ]
 }
