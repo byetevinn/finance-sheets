@@ -22,7 +22,7 @@ export function EventSettlements({ detail }: { detail: EventDetail }) {
   // The obligation reference is free/polymorphic text: it may carry names or amounts.
   const hideRef = personalHidden || valuesHidden;
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
       <section
         aria-labelledby="ev-sug"
         className="grid gap-2 rounded-xl border border-dashed border-[var(--color-warning)] p-4"

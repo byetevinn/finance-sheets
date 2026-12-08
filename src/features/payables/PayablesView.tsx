@@ -50,7 +50,7 @@ export function PayablesView({
   );
 
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
       <SectionHeader title={t("nav.payables")} />
       <div className="flex flex-wrap gap-3">
         <FilterSelect

@@ -27,7 +27,7 @@ export function EventExpenses({
     return personalHidden ? t("ev.catOther") : cat;
   };
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
       <section aria-labelledby="ev-exp" className="grid gap-2">
         <h3 id="ev-exp" className="font-semibold">
           {t("ev.expenses")}
