@@ -2,11 +2,13 @@
 export const sessionPtBR = {
   "login.remember": "Lembrar esta conta neste dispositivo",
   "login.rememberHelp":
-    "Guarda só uma preferência neste navegador (sem senha, token ou dados da planilha). Você pode esquecer quando quiser.",
-  "login.hintLabel": "E-mail da conta Google (opcional)",
-  "login.hintHelp":
-    "Ajuda o Google a sugerir a conta. Não é verificado: o acesso é sempre decidido pelo Google e pelas permissões da planilha.",
-  "login.hintInvalid": "Informe um e-mail válido ou deixe em branco.",
+    "Guarda só uma preferência neste navegador (identificador da conta verificado pelo Google; sem senha, token ou dados da planilha). Você pode esquecer quando quiser.",
+  "notice.accountMismatch":
+    "A conta que autorizou é diferente da conta lembrada, então nenhum dado foi exibido. Use “Usar outra conta” para trocar de conta ou tente de novo com a conta lembrada.",
+  "notice.identityUnavailable":
+    "Acesso concedido, mas não foi possível identificar a conta (consentimento parcial ou falha temporária). Ela não será lembrada neste dispositivo.",
+  "session.scopeDenied":
+    "A permissão de leitura da planilha não foi concedida. Autorize novamente e mantenha a permissão de planilhas marcada.",
   "login.continue": "Continuar com Google",
   "login.otherAccount": "Usar outra conta",
   "login.remembered": "Conta lembrada",

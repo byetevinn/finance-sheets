@@ -20,6 +20,7 @@ describe("CSP do shell de produção", () => {
       "https://accounts.google.com/gsi/",
       "https://sheets.googleapis.com",
       "https://oauth2.googleapis.com",
+      "https://openidconnect.googleapis.com/v1/userinfo",
     ]);
     expect(CSP).toContain("worker-src 'self'");
     expect(CSP).toContain("manifest-src 'self'");

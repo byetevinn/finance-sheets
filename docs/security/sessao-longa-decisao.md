@@ -4,6 +4,8 @@ Aprovada pelo proprietário em 08/12/2026. Complementa (não substitui) o relat�
 
 _Short English summary:_ the owner approved the **no-backend** architecture for #60: remember the Google account hint on this device (non-credential), attempt a single controlled recovery on reload when the Google token model allows it, fall back to a one-click gesture ("Continue with Google"), explicit switch/forget/sign-out, in-app data refresh with a "last updated" indicator, and a build-derived version indicator. Tokens and financial data stay in memory only; no backend, no new OAuth client, no scope expansion. Real behaviour of Google (silent recovery, session length) is **not guaranteed** and must be measured by the owner.
 
+> **Atualização de escopo, 08/12/2026:** o proprietário aprovou `openid` e `https://www.googleapis.com/auth/userinfo.email` além de `spreadsheets.readonly`, e a identificação via UserInfo com o mesmo token. As afirmações abaixo sobre escopo único, campo manual e decisão pendente são históricas e foram substituídas por essa autorização. O `sub` verificado e um rótulo mascarado podem ser lembrados após leitura bem-sucedida; a preferência não comprova autorização. A tentativa automática tem orçamento de 5 segundos até o token, seguido de verificação de identidade e leitura separadas. Homologação real continua pendente.
+
 ## 1. Decisões aprovadas
 
 1. **Sem backend, sem novo OAuth client, sem custo, sem ampliar escopos.** Continua `spreadsheets.readonly` em token model. A opção C (code flow + refresh token no servidor) fica descartada para esta entrega.

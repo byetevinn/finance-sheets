@@ -213,6 +213,18 @@ test.describe("critical synthetic flows", () => {
 
     let callCount = 0;
     const canonicalPayload = canonicalSheetsResponse();
+    await page.route(
+      "https://openidconnect.googleapis.com/v1/userinfo",
+      async (route) => {
+        await route.fulfill({
+          json: {
+            sub: "synthetic-sub",
+            email: "fixture@example.com",
+            email_verified: true,
+          },
+        });
+      },
+    );
     await page.route("https://sheets.googleapis.com/**", async (route) => {
       sheetsRequests.push(route.request().url());
       callCount++;
@@ -294,6 +306,18 @@ test.describe("critical synthetic flows", () => {
       },
     );
     const canonicalPayload = canonicalSheetsResponse();
+    await page.route(
+      "https://openidconnect.googleapis.com/v1/userinfo",
+      async (route) => {
+        await route.fulfill({
+          json: {
+            sub: "synthetic-sub",
+            email: "fixture@example.com",
+            email_verified: true,
+          },
+        });
+      },
+    );
     await page.route("https://sheets.googleapis.com/**", async (route) => {
       await route.fulfill({
         status: 200,

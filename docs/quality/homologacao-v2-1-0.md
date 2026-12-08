@@ -6,7 +6,7 @@ _Short English summary:_ owner-only script to measure real Google behaviour (rel
 
 ## Pré-requisitos
 
-- Origem OAuth autorizada já existente (a de produção). Nenhuma alteração de OAuth/escopo é necessária.
+- Origens OAuth locais já autorizadas; os três escopos aprovados podem exigir novo consentimento.
 - Um navegador desktop, o PWA instalado e (opcional) Android/iOS.
 
 ## Roteiro
@@ -31,3 +31,13 @@ _Short English summary:_ owner-only script to measure real Google behaviour (rel
 ## Como relatar
 
 Para cada passo: ok / diferente, navegador + versão, PWA ou aba, e o que apareceu (categoria). Informe se a duração da "lembrança" (preferência) sobreviveu a 7 dias; isso **não** é a validade do token.
+
+## Ambiente local e medição real
+
+O proprietário configura `.env.local` com `VITE_GOOGLE_CLIENT_ID` e `VITE_SPREADSHEET_ID`, sem compartilhar os valores. O arquivo é ignorado pelo Git. Nesta retomada ele está ausente. Não usar client secret.
+
+- Desenvolvimento real: `pnpm homolog:real:dev`, em `http://localhost:5173`.
+- Build preview real: `pnpm homolog:real:preview`, em `http://localhost:4173`.
+- `pnpm homolog:preview` continua exclusivamente sintético. Os comandos reais escutam somente `127.0.0.1` com porta estrita; `localhost` no celular se refere ao próprio celular. Não abrir portas nem usar túneis.
+
+Para medição opcional, abra a URL com `?bench=1` e consulte `__fsBench.report()` no console. São marcas e agregados em memória, sem telemetria; F5/reabertura descarta o histórico, então registre apenas tempos e categorias anonimizadas após cada tentativa. Faça 10 tentativas por cenário disponível: frio, quente, F5, reabertura do navegador e PWA; sessão Google ativa/inativa e múltiplas contas, desktop/mobile quando houver ambiente seguro. Registre mediana/P95 ou mínimo/máximo, cliques, sucessos e limitações. Marcas são tempos transcorridos desde o início da tentativa, não medições independentes de duração. Não registre dados financeiros, identidade, tokens ou IDs. Nenhuma medição real foi executada nesta retomada.

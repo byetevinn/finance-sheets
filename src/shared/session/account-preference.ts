@@ -1,13 +1,21 @@
 /**
- * Minimal, non-credential account preference. Never holds tokens, IDs of accounts or financial data.
- * `hint` is an optional e-mail typed by the user to pre-select the Google account (login_hint);
- * it is NOT verified and is never derived from a TokenResponse.
+ * Minimal, non-credential account preference. Never holds tokens, ID tokens, the UserInfo response
+ * or financial data. `sub` (Google's stable account ID) comes only from a VERIFIED identity, i.e.
+ * UserInfo called with the same bearer that read the spreadsheet; `label` is the masked e-mail for
+ * display. `legacyHint` is a migrated, unverified e-mail from the first #60 build: a hint, never an identity.
  */
 export const ACCOUNT_KEY = "finance-sheets:account:v1";
 
 export type AccountRecord =
-  | { v: 1; kind: "remember"; hint?: string; noAuto?: true }
-  | { v: 1; kind: "signedOut" };
+  | {
+      v: 2;
+      kind: "remember";
+      sub?: string;
+      label?: string;
+      legacyHint?: string;
+      noAuto?: true;
+    }
+  | { v: 2; kind: "signedOut" };
 
 export interface AccountStorage {
   getItem(key: string): string | null;
@@ -24,6 +32,8 @@ export interface AccountStore {
 }
 
 const EMAIL = /^[^\s@<>"']{1,64}@[^\s@<>"']{1,190}\.[A-Za-z]{2,}$/;
+const SUB = /^[\w.-]{1,128}$/;
+const LABEL = /^[^\s@•]•••@[^\s@]{1,190}$/;
 
 export const normalizeHint = (
   value: string | null | undefined,
@@ -32,22 +42,45 @@ export const normalizeHint = (
   return v.length <= 254 && EMAIL.test(v) ? v : null;
 };
 
-/** Strict validation; anything unexpected is treated as absent. */
+/** a•••@domain: enough to recognise the account, never the full address. */
+export function maskEmail(email: string): string {
+  const at = email.lastIndexOf("@");
+  if (at < 1) return "•••";
+  return `${email[0]}•••${email.slice(at)}`;
+}
+
+/** Strict validation; v1 records are migrated (their e-mail becomes an unverified legacy hint). */
 export function parseRecord(raw: string | null): AccountRecord | null {
-  if (!raw || raw.length > 600) return null;
+  if (!raw || raw.length > 800) return null;
   try {
     const o = JSON.parse(raw) as Record<string, unknown> | null;
-    if (!o || typeof o !== "object" || o.v !== 1) return null;
-    if (o.kind === "signedOut") return { v: 1, kind: "signedOut" };
+    if (!o || typeof o !== "object" || (o.v !== 1 && o.v !== 2)) return null;
+    if (o.kind === "signedOut") return { v: 2, kind: "signedOut" };
     if (o.kind !== "remember") return null;
-    const hint =
-      o.hint === undefined ? undefined : normalizeHint(String(o.hint));
-    if (o.hint !== undefined && !hint) return null;
+    const noAuto = o.noAuto === true ? { noAuto: true as const } : {};
+    if (o.v === 1) {
+      if (o.hint === undefined) return { v: 2, kind: "remember", ...noAuto };
+      const legacy = normalizeHint(String(o.hint));
+      return legacy
+        ? { v: 2, kind: "remember", legacyHint: legacy, ...noAuto }
+        : null;
+    }
+    const sub = o.sub === undefined ? undefined : String(o.sub);
+    const label = o.label === undefined ? undefined : String(o.label);
+    const legacy =
+      o.legacyHint === undefined
+        ? undefined
+        : normalizeHint(String(o.legacyHint));
+    if (sub !== undefined && !SUB.test(sub)) return null;
+    if (label !== undefined && !LABEL.test(label)) return null;
+    if (o.legacyHint !== undefined && !legacy) return null;
     return {
-      v: 1,
+      v: 2,
       kind: "remember",
-      ...(hint ? { hint } : {}),
-      ...(o.noAuto === true ? { noAuto: true as const } : {}),
+      ...(sub ? { sub } : {}),
+      ...(label ? { label } : {}),
+      ...(legacy ? { legacyHint: legacy } : {}),
+      ...noAuto,
     };
   } catch {
     return null;
@@ -110,10 +143,3 @@ export function createAccountStore(
 }
 
 export const memoryAccountStore = (): AccountStore => createAccountStore(null);
-
-/** a***@domain: enough to recognise the account, never the full address. */
-export function maskEmail(email: string): string {
-  const at = email.lastIndexOf("@");
-  if (at < 1) return "•••";
-  return `${email[0]}•••${email.slice(at)}`;
-}

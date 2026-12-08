@@ -30,6 +30,7 @@ export class Refresher {
     this.inflight = null;
     this.failures = 0;
     this.backoffUntil = 0;
+    this.lastAttemptAt = -Infinity; // a new session never inherits the old one's pacing
   }
 
   run(reason: "manual" | "focus"): Promise<void> {

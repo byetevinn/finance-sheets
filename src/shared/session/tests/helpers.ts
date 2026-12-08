@@ -6,6 +6,7 @@ import {
   type AccountStore,
 } from "../account-preference";
 import type {
+  AccountIdentity,
   AuthFailure,
   AuthPort,
   AuthState,
@@ -25,7 +26,16 @@ export class AuthFail extends Error {
 }
 
 /** Scriptable auth double. `script` decides each authorize() outcome; never a real Google call. */
+export const IDENT: AccountIdentity = {
+  sub: "sub-111",
+  email: "pessoa.ficticia@example.com",
+};
+
 export class FakeAuth implements AuthPort {
+  identityOf: () => Promise<AccountIdentity | null> = async () => IDENT;
+  async identity() {
+    return this.identityOf();
+  }
   state: AuthState = { status: "signed-out" };
   listeners = new Set<(s: AuthState) => void>();
   calls: AuthorizeOptions[] = [];
@@ -86,6 +96,8 @@ export interface Rig {
   clock: { now: number };
   env: { online: boolean; visible: boolean };
   source: { getSnapshot: ReturnType<typeof vi.fn> };
+  /** What UserInfo "returns" for the next authorizations (null = unavailable). */
+  ident: { value: AccountIdentity | null; hang: boolean };
 }
 
 export function rig(
@@ -104,12 +116,15 @@ export function rig(
     createAuth: () => {
       const a = new FakeAuth();
       a.script = script;
+      a.identityOf = () =>
+        ident.hang ? new Promise(() => {}) : Promise.resolve(ident.value);
       auths.push(a);
       return a;
     },
     createSource: () => opts.source ?? source,
     prepare: async () => {},
   };
+  const ident = { value: IDENT as AccountIdentity | null, hang: false };
   const clock = { now: 1_000_000 };
   const env = { online: true, visible: true };
   const c = new SessionController(
@@ -128,8 +143,14 @@ export function rig(
       visible: () => env.visible,
     },
   );
-  return { c, auths, storage, store, clock, env, source };
+  return { c, auths, storage, store, clock, env, source, ident };
 }
 
 export const flush = () => new Promise((r) => setTimeout(r, 0));
 export const HINT = "pessoa.ficticia@example.com";
+export const VERIFIED = {
+  v: 2,
+  kind: "remember",
+  sub: IDENT.sub,
+  label: "p•••@example.com",
+};

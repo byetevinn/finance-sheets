@@ -35,7 +35,7 @@ export function fakeGisScript(token = "synthetic-token", expiresIn = 3600) {
                 var mode = window.__gisMode || "grant";
                 if (mode === "blocked") cfg.error_callback({ type: "popup_failed_to_open" });
                 else if (mode === "interaction") cfg.callback({ error: "interaction_required" });
-                else cfg.callback({ access_token: "${token}", expires_in: ${expiresIn} });
+                else cfg.callback({ scope: "https://www.googleapis.com/auth/spreadsheets.readonly openid https://www.googleapis.com/auth/userinfo.email", access_token: "${token}", expires_in: ${expiresIn} });
               }
             };
           },

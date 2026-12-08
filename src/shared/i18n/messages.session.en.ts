@@ -2,11 +2,13 @@
 export const sessionEn = {
   "login.remember": "Remember this account on this device",
   "login.rememberHelp":
-    "Stores only a preference in this browser (no password, token or spreadsheet data). You can forget it any time.",
-  "login.hintLabel": "Google account e-mail (optional)",
-  "login.hintHelp":
-    "Helps Google suggest the account. It is not verified: access is always decided by Google and the spreadsheet permissions.",
-  "login.hintInvalid": "Enter a valid e-mail or leave it blank.",
+    "Stores only a preference in this browser (an account identifier verified by Google; no password, token or spreadsheet data). You can forget it any time.",
+  "notice.accountMismatch":
+    "The account that authorized is not the remembered one, so no data was shown. Use “Use another account” to switch, or try again with the remembered account.",
+  "notice.identityUnavailable":
+    "Access was granted, but the account could not be identified (partial consent or a temporary failure). It will not be remembered on this device.",
+  "session.scopeDenied":
+    "The spreadsheet read permission was not granted. Authorize again and keep the spreadsheets permission ticked.",
   "login.continue": "Continue with Google",
   "login.otherAccount": "Use another account",
   "login.remembered": "Remembered account",

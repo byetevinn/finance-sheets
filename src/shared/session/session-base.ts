@@ -1,9 +1,14 @@
 import { type AccountRecord, type AccountStore } from "./account-preference";
+import { maskEmail } from "./account-preference";
+import type { SessionBench } from "./session-bench";
 import { rememberOf } from "./session-account";
 import type { AuthPort, SessionState } from "./ports";
 
-/** One automatic recovery attempt may not hang the login screen longer than this. */
-export const RECOVERY_TIMEOUT_MS = 15_000;
+/**
+ * Budget of the automatic attempt: from its start (GIS load + authorization) to a usable token.
+ * Identity (own 5 s bound) and the Sheets read are NOT part of it and are never cut by it.
+ */
+export const RECOVERY_TIMEOUT_MS = 5_000;
 
 export type Core = Pick<SessionState, "phase" | "mode" | "snapshot" | "error"> &
   Partial<SessionState>;
@@ -18,8 +23,12 @@ export abstract class SessionBase {
   protected recovery: SessionState["recovery"] = "idle";
   protected recoveryTimer: ReturnType<typeof setTimeout> | undefined;
   protected pref: AccountRecord | null;
+  protected notice: SessionState["notice"] = null;
 
-  constructor(protected readonly accounts: AccountStore) {
+  constructor(
+    protected readonly accounts: AccountStore,
+    protected readonly bench: SessionBench | null = null,
+  ) {
     this.pref = accounts.read();
     this.state = this.build({
       phase: "idle",
@@ -52,6 +61,7 @@ export abstract class SessionBase {
     this.epoch++;
     clearTimeout(this.recoveryTimer);
     this.recovery = "idle";
+    this.notice = null;
     this.onCancel();
   }
   protected onCancel(): void {}
@@ -69,6 +79,7 @@ export abstract class SessionBase {
 
   protected recoveryFailed(stopTrying: boolean): void {
     this.recovery = "failed";
+    this.bench?.finish("fallback");
     const saved = rememberOf(this.pref);
     // The browser blocks gestureless popups: do not poke it again on every reload.
     if (stopTrying && saved) this.setPref({ ...saved, noAuto: true });
@@ -102,7 +113,15 @@ export abstract class SessionBase {
       syncError: null,
       ...next,
       recovery: this.recovery,
-      account: saved ? { hint: saved.hint ?? null } : null,
+      notice: this.notice,
+      account: saved
+        ? {
+            label:
+              saved.label ??
+              (saved.legacyHint ? maskEmail(saved.legacyHint) : null),
+            verified: !!saved.sub,
+          }
+        : null,
     };
   }
 

@@ -16,9 +16,9 @@ describe("preferência de conta", () => {
     expect(normalizeHint(`${"a".repeat(300)}@example.com`)).toBeNull();
   });
 
-  it("aceita só registros v1 conhecidos e descarta o resto", () => {
+  it("migra registros v1 e valida registros v2", () => {
     expect(parseRecord('{"v":1,"kind":"remember"}')).toEqual({
-      v: 1,
+      v: 2,
       kind: "remember",
     });
     expect(
@@ -26,20 +26,19 @@ describe("preferência de conta", () => {
         `{"v":1,"kind":"remember","hint":"${HINT}","noAuto":true,"token":"x"}`,
       ),
     ).toEqual({
-      v: 1,
+      v: 2,
       kind: "remember",
-      hint: HINT,
+      legacyHint: HINT,
       noAuto: true,
     });
     expect(parseRecord('{"v":1,"kind":"signedOut"}')).toEqual({
-      v: 1,
+      v: 2,
       kind: "signedOut",
     });
     for (const bad of [
       "x",
       "[]",
       "null",
-      '{"v":2,"kind":"remember"}',
       '{"v":1,"kind":"x"}',
       '{"v":1,"kind":"remember","hint":"nao-e-email"}',
       "{".repeat(700),
@@ -50,12 +49,22 @@ describe("preferência de conta", () => {
   it("grava, lê e esquece; registro corrompido é removido", () => {
     const storage = new MemoryStorage();
     const store = createAccountStore(storage);
-    store.write({ v: 1, kind: "remember", hint: HINT });
-    expect(store.read()).toEqual({ v: 1, kind: "remember", hint: HINT });
+    store.write({
+      v: 2,
+      kind: "remember",
+      sub: "sub-111",
+      label: "p•••@example.com",
+    });
+    expect(store.read()).toEqual({
+      v: 2,
+      kind: "remember",
+      sub: "sub-111",
+      label: "p•••@example.com",
+    });
     storage.data.set(ACCOUNT_KEY, "lixo{");
     expect(store.read()).toBeNull();
     expect(storage.data.has(ACCOUNT_KEY)).toBe(false);
-    store.write({ v: 1, kind: "signedOut" });
+    store.write({ v: 2, kind: "signedOut" });
     store.clear();
     expect(store.read()).toBeNull();
   });
@@ -74,8 +83,8 @@ describe("preferência de conta", () => {
     };
     const store = createAccountStore(blocked);
     expect(store.read()).toBeNull();
-    store.write({ v: 1, kind: "remember" });
-    expect(store.read()).toEqual({ v: 1, kind: "remember" });
+    store.write({ v: 2, kind: "remember" });
+    expect(store.read()).toEqual({ v: 2, kind: "remember" });
     store.clear();
     expect(store.read()).toBeNull();
     expect(createAccountStore(null).read()).toBeNull();
@@ -83,7 +92,12 @@ describe("preferência de conta", () => {
 
   it("não persiste nada além da preferência (sem token, dados ou conta derivada)", () => {
     const storage = new MemoryStorage();
-    createAccountStore(storage).write({ v: 1, kind: "remember", hint: HINT });
+    createAccountStore(storage).write({
+      v: 2,
+      kind: "remember",
+      sub: "sub-111",
+      label: "p•••@example.com",
+    });
     expect([...storage.data.keys()]).toEqual([ACCOUNT_KEY]);
     expect(storage.data.get(ACCOUNT_KEY)).not.toMatch(
       /token|access|saldo|planilha/i,
@@ -107,7 +121,7 @@ describe("preferência de conta", () => {
     fire("outra.chave", "x");
     fire(ACCOUNT_KEY, "lixo");
     fire(null, null);
-    expect(seen).toEqual([{ v: 1, kind: "signedOut" }, null, null]);
+    expect(seen).toEqual([{ v: 2, kind: "signedOut" }, null, null]);
     off();
     expect(handlers.size).toBe(0);
   });

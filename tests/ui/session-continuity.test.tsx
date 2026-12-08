@@ -25,6 +25,7 @@ const services: SessionServices = {
   createAuth: () => ({
     authorize: async () => {},
     getAccessToken: async () => "t",
+    identity: async () => ({ sub: "sub-111", email: HINT }),
     signOut: () => {},
     getState: () => ({ status: "authorized" as const }),
     subscribe: () => () => {},
@@ -34,7 +35,13 @@ const services: SessionServices = {
 
 function loginHtml(remembered: boolean, personalHidden = false): string {
   const store = createAccountStore(null);
-  if (remembered) store.write({ v: 1, kind: "remember", hint: HINT });
+  if (remembered)
+    store.write({
+      v: 2,
+      kind: "remember",
+      sub: "sub-111",
+      label: "p•••@example.com",
+    });
   const c = new SessionController(
     services,
     parsePublicConfig({ clientId: CLIENT, spreadsheetId: SHEET }),
@@ -52,12 +59,12 @@ function loginHtml(remembered: boolean, personalHidden = false): string {
 }
 
 describe("login com conta lembrada", () => {
-  it("primeiro acesso: seletor padrão, lembrar marcado por padrão e dica opcional", () => {
+  it("primeiro acesso: seletor padrão e lembrar marcado por padrão", () => {
     const html = loginHtml(false);
     expect(html).toContain("Entrar com Google");
     expect(html).toContain("Lembrar esta conta neste dispositivo");
     expect(html).toMatch(/type="checkbox"[^>]*checked/);
-    expect(html).toContain("E-mail da conta Google (opcional)");
+    expect(html).not.toContain("E-mail da conta Google (opcional)");
     expect(html).not.toContain("Usar outra conta");
   });
 
@@ -94,7 +101,7 @@ describe("sessão pronta: atualizar, conta e versão", () => {
       status: "ok",
       config: { clientId: CLIENT, spreadsheetId: SHEET },
     });
-    await c.connect({ remember: true, hint: HINT });
+    await c.connect({ remember: true });
     const html = renderToString(
       <Privacy values={false} personal={false}>
         <LocaleContext.Provider value="en">

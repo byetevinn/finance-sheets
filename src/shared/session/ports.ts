@@ -13,11 +13,18 @@ export type AuthFailure =
   | "popup-blocked"
   | "interaction-required"
   | "denied"
+  | "scope-denied"
   | "unavailable"
   | "unknown";
 
+/** Minimal identity of the account that actually authorized the token (from OIDC UserInfo). */
+export interface AccountIdentity {
+  sub: string;
+  email: string;
+}
+
 export interface AuthorizeOptions {
-  /** Optional, unverified e-mail used as GIS login_hint. */
+  /** GIS login_hint: a verified `sub` (preferred) or a legacy unverified e-mail. A preference, not proof. */
   hint?: string;
   /** GIS prompt: 'none' never shows UI; '' only the first time; 'select_account' always asks. */
   prompt?: "none" | "" | "select_account";
@@ -26,6 +33,8 @@ export interface AuthorizeOptions {
 export interface AuthPort {
   authorize(options?: AuthorizeOptions): Promise<void>;
   getAccessToken(): Promise<string>;
+  /** Verified identity of the CURRENT token; null when unavailable (partial consent, failure, timeout). */
+  identity?(): Promise<AccountIdentity | null>;
   /** `revoke: false` drops the in-memory token without revoking the Google grant (account switch). */
   signOut(options?: { revoke?: boolean }): void;
   /** Drops the token after a 401/403 from the data API. */
@@ -77,6 +86,8 @@ export interface SessionState {
   syncStatus: SyncStatus;
   syncError: string | null;
   recovery: RecoveryState;
-  /** Remembered-account preference; `hint` is the optional unverified e-mail. Null when none. */
-  account: { hint: string | null } | null;
+  /** Remembered account: `label` is the masked e-mail; `verified` false for a migrated legacy hint. */
+  account: { label: string | null; verified: boolean } | null;
+  /** Non-blocking explanation shown with the sign-in panel or the data. */
+  notice: "identityUnavailable" | "accountMismatch" | null;
 }

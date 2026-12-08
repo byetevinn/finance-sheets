@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ACCOUNT_KEY } from "../account-preference";
 import { RECOVERY_TIMEOUT_MS } from "../session-controller";
-import { HINT, MemoryStorage, flush, rig } from "./helpers";
+import { IDENT, VERIFIED, MemoryStorage, flush, rig } from "./helpers";
 
 const saved = (s: MemoryStorage) => {
   const raw = s.data.get(ACCOUNT_KEY);
@@ -12,7 +12,7 @@ const withPref = (record: object) => {
   s.data.set(ACCOUNT_KEY, JSON.stringify(record));
   return s;
 };
-const REMEMBERED = { v: 1, kind: "remember", hint: HINT };
+const REMEMBERED = VERIFIED;
 
 describe("primeiro acesso e lembrança da conta", () => {
   it("só grava a preferência depois de autorizar E ler a planilha", async () => {
@@ -21,20 +21,23 @@ describe("primeiro acesso e lembrança da conta", () => {
     r.source.getSnapshot.mockImplementationOnce(
       () => new Promise((res) => (release = () => res(undefined as never))),
     );
-    const done = r.c.connect({ remember: true, hint: HINT });
+    const done = r.c.connect({ remember: true });
     await flush();
     expect(r.c.getState().phase).toBe("loading");
     expect(saved(r.storage)).toBeNull();
     release();
     await done;
     expect(saved(r.storage)).toEqual(REMEMBERED);
-    expect(r.c.getState().account).toEqual({ hint: HINT });
-    expect(r.auths[0].calls[0]).toEqual({ hint: HINT });
+    expect(r.c.getState().account).toEqual({
+      label: "p•••@example.com",
+      verified: true,
+    });
+    expect(r.auths[0].calls[0]).toEqual({});
   });
 
   it("opt-out não grava nada e remove preferência anterior", async () => {
     const r = rig();
-    await r.c.connect({ remember: false, hint: HINT });
+    await r.c.connect({ remember: false });
     expect(r.c.getState().phase).toBe("ready");
     expect(r.storage.data.size).toBe(0);
     const r2 = rig(() => "ok", { storage: withPref(REMEMBERED) });
@@ -43,9 +46,9 @@ describe("primeiro acesso e lembrança da conta", () => {
     expect(r2.c.getState().account).toBeNull();
   });
 
-  it("e-mail inválido nunca vira dica; cancelamento não grava", async () => {
+  it("cancelamento não grava preferência", async () => {
     const r = rig(() => "cancelled");
-    await r.c.connect({ remember: true, hint: "nao-e-email" });
+    await r.c.connect({ remember: true });
     expect(r.auths[0].calls[0]).toEqual({});
     expect(r.c.getState()).toMatchObject({
       phase: "signed-out",
@@ -73,7 +76,7 @@ describe("primeiro acesso e lembrança da conta", () => {
   it("com preferência o botão usa dica + prompt vazio", async () => {
     const r = rig(() => "ok", { storage: withPref(REMEMBERED) });
     await r.c.connect({ remember: true });
-    expect(r.auths[0].calls[0]).toEqual({ hint: HINT, prompt: "" });
+    expect(r.auths[0].calls[0]).toEqual({ hint: IDENT.sub, prompt: "" });
   });
 });
 
@@ -88,7 +91,7 @@ describe("recuperação controlada ao reabrir", () => {
     r.c.bootstrap(); // StrictMode: sem segunda tentativa
     await flush();
     expect(r.auths).toHaveLength(1);
-    expect(r.auths[0].calls).toEqual([{ hint: HINT, prompt: "none" }]);
+    expect(r.auths[0].calls).toEqual([{ hint: IDENT.sub, prompt: "none" }]);
     expect(phases[0]).toBe("authorizing:trying");
     expect(phases).not.toContain("ready:trying");
     expect(r.c.getState()).toMatchObject({ phase: "ready", recovery: "idle" });
@@ -144,7 +147,7 @@ describe("recuperação controlada ao reabrir", () => {
   it("sem preferência, após Sair ou com storage vazio: nenhuma tentativa", async () => {
     for (const storage of [
       new MemoryStorage(),
-      withPref({ v: 1, kind: "signedOut" }),
+      withPref({ v: 2, kind: "signedOut" }),
     ]) {
       const r = rig(() => "ok", { storage });
       r.c.bootstrap();
@@ -177,7 +180,7 @@ describe("recuperação controlada ao reabrir", () => {
     expect(r.c.getState().snapshot).toBeNull();
     await flush();
     expect(r.auths).toHaveLength(2);
-    expect(r.auths[1].calls[0]).toEqual({ hint: HINT, prompt: "none" });
+    expect(r.auths[1].calls[0]).toEqual({ hint: IDENT.sub, prompt: "none" });
     expect(r.c.getState().phase).toBe("ready");
 
     const hidden = rig(() => "ok", { storage: withPref(REMEMBERED) });

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { ACCOUNT_KEY } from "../account-preference";
-import { HINT, MemoryStorage, flush, rig } from "./helpers";
+import { VERIFIED, MemoryStorage, flush, rig } from "./helpers";
 
-const REMEMBERED = { v: 1, kind: "remember", hint: HINT };
+const REMEMBERED = VERIFIED;
 const withPref = (record: object) => {
   const s = new MemoryStorage();
   s.data.set(ACCOUNT_KEY, JSON.stringify(record));
@@ -38,7 +38,7 @@ describe("trocar conta", () => {
     expect(r.auths[0].signOuts).toEqual([{ revoke: false }]);
     expect(r.auths[1].calls).toEqual([{ prompt: "select_account" }]);
     expect(r.c.getState().phase).toBe("ready");
-    expect(saved(r.storage)).toEqual({ v: 1, kind: "remember" }); // sem a dica antiga
+    expect(saved(r.storage)).toEqual(VERIFIED); // identidade da nova conta, sem a antiga
   });
 
   it("cancelar a troca volta ao login: sem dados antigos e sem preferência antiga", async () => {
@@ -54,7 +54,7 @@ describe("trocar conta", () => {
       error: null,
       account: null,
     });
-    expect(saved(r.storage)).toEqual({ v: 1, kind: "signedOut" });
+    expect(saved(r.storage)).toEqual({ v: 2, kind: "signedOut" });
     await r.c.connect({ remember: true }); // caminho de retorno por gesto
     expect(r.c.getState().phase).toBe("ready");
   });
@@ -70,7 +70,7 @@ describe("trocar conta", () => {
       phase: "forbidden",
       snapshot: null,
     });
-    expect(r.storage.data.size).toBe(0);
+    expect(saved(r.storage)).toEqual({ v: 2, kind: "signedOut" }); // só a marca, sem a conta rejeitada
   });
 
   it("resposta tardia da sessão anterior não restaura dados", async () => {
@@ -86,7 +86,7 @@ describe("trocar conta", () => {
     await first;
     expect(r.c.getState()).toMatchObject({ phase: "signed-out" });
     expect(r.c.getState().snapshot).toBeNull();
-    expect(saved(r.storage)).toEqual({ v: 1, kind: "signedOut" });
+    expect(saved(r.storage)).toEqual({ v: 2, kind: "signedOut" });
   });
 
   it("autorização tardia de uma troca cancelada é ignorada", async () => {
@@ -122,7 +122,7 @@ describe("esquecer e sair", () => {
       phase: "signed-out",
       snapshot: null,
     });
-    expect(saved(storage)).toEqual({ v: 1, kind: "signedOut" });
+    expect(saved(storage)).toEqual({ v: 2, kind: "signedOut" });
     expect(JSON.stringify([...storage.data.values()])).not.toContain(
       "example.com",
     );
@@ -134,12 +134,12 @@ describe("esquecer e sair", () => {
 
   it("login explícito depois de sair remove a marca e, com opt-out, não lembra", async () => {
     const r = rig(() => "ok", {
-      storage: withPref({ v: 1, kind: "signedOut" }),
+      storage: withPref({ v: 2, kind: "signedOut" }),
     });
     await r.c.connect({ remember: false });
     expect(r.storage.data.size).toBe(0);
     const r2 = rig(() => "ok", {
-      storage: withPref({ v: 1, kind: "signedOut" }),
+      storage: withPref({ v: 2, kind: "signedOut" }),
     });
     await r2.c.connect();
     expect(r2.storage.data.size).toBe(0);
@@ -160,7 +160,7 @@ describe("várias abas", () => {
     const t = tabs();
     const r = rig(() => "ok", { storage: t.storage, events: t.events });
     await r.c.connect();
-    t.fire(JSON.stringify({ v: 1, kind: "signedOut" }));
+    t.fire(JSON.stringify({ v: 2, kind: "signedOut" }));
     expect(r.c.getState()).toMatchObject({
       phase: "signed-out",
       snapshot: null,

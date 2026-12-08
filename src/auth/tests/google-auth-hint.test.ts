@@ -6,6 +6,7 @@ type Cfg = {
   prompt?: string;
   scope: string;
   callback: (r: {
+    scope?: string;
     access_token?: string;
     expires_in?: number;
     error?: string;
@@ -36,13 +37,13 @@ function setup() {
 describe("Google auth: dica, prompt e motivos de falha", () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it("mantém escopo único readonly e só envia login_hint/prompt quando informados", () => {
+  it("solicita somente os três escopos aprovados e só envia login_hint/prompt quando informados", () => {
     const m = setup();
     void createGoogleAuth("cliente")
       .authorize()
       .catch(() => {});
     expect(m.cfgs[0].scope).toBe(
-      "https://www.googleapis.com/auth/spreadsheets.readonly",
+      "https://www.googleapis.com/auth/spreadsheets.readonly openid https://www.googleapis.com/auth/userinfo.email",
     );
     expect(m.cfgs[0]).not.toHaveProperty("login_hint");
     expect(m.cfgs[0]).not.toHaveProperty("prompt");
@@ -120,12 +121,20 @@ describe("Google auth: dica, prompt e motivos de falha", () => {
     const m = setup();
     const auth = createGoogleAuth("cliente");
     const p = auth.authorize();
-    m.cfgs[0].callback({ access_token: "t1", expires_in: 3600 });
+    m.cfgs[0].callback({
+      scope: "https://www.googleapis.com/auth/spreadsheets.readonly",
+      access_token: "t1",
+      expires_in: 3600,
+    });
     await p;
     auth.signOut({ revoke: false });
     expect(m.revoke).not.toHaveBeenCalled();
     const p2 = auth.authorize();
-    m.cfgs[1].callback({ access_token: "t2", expires_in: 3600 });
+    m.cfgs[1].callback({
+      scope: "https://www.googleapis.com/auth/spreadsheets.readonly",
+      access_token: "t2",
+      expires_in: 3600,
+    });
     await p2;
     auth.signOut();
     expect(m.revoke).toHaveBeenCalledWith("t2", expect.any(Function));

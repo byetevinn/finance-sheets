@@ -1,4 +1,21 @@
+import { fetchUserInfo, type VerifiedIdentity } from "./userinfo";
+
 const READ_ONLY_SCOPE = "https://www.googleapis.com/auth/spreadsheets.readonly";
+const EMAIL_SCOPE = "https://www.googleapis.com/auth/userinfo.email";
+/** Only the three approved scopes (no `profile`). Identity scopes are optional for access. */
+const SCOPES = `${READ_ONLY_SCOPE} openid ${EMAIL_SCOPE}`;
+
+/** Granular consent: the user may untick scopes, so what was GRANTED is read from the response. */
+export function parseScopes(scope: string | undefined): {
+  sheets: boolean;
+  identity: boolean;
+} {
+  const set = new Set((scope ?? "").split(/\s+/).filter(Boolean));
+  return {
+    sheets: set.has(READ_ONLY_SCOPE),
+    identity: set.has("openid") && (set.has(EMAIL_SCOPE) || set.has("email")),
+  };
+}
 
 type AuthStatus =
   "signed-out" | "authorizing" | "authorized" | "expired" | "error";
@@ -7,6 +24,7 @@ type AuthFailure =
   | "popup-blocked"
   | "interaction-required"
   | "denied"
+  | "scope-denied"
   | "unavailable"
   | "unknown";
 export type AuthState = {
@@ -42,6 +60,7 @@ function reasonFromCallback(type: string | undefined): AuthFailure {
   return type === "popup_failed_to_open" ? "popup-blocked" : "unknown";
 }
 type TokenResponse = {
+  scope?: string;
   access_token?: string;
   expires_in?: number;
   error?: string;
@@ -75,6 +94,8 @@ export function createGoogleAuth(clientId: string) {
   let expiresAt = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let generation = 0;
+  let identityGranted = false;
+  let abort: AbortController | undefined;
   let pendingReject: ((error: Error) => void) | undefined;
   const listeners = new Set<(state: AuthState) => void>();
 
@@ -84,6 +105,7 @@ export function createGoogleAuth(clientId: string) {
   }
   function clear(next: AuthState) {
     token = undefined;
+    identityGranted = false;
     expiresAt = 0;
     if (timer !== undefined) clearTimeout(timer);
     timer = undefined;
@@ -91,6 +113,8 @@ export function createGoogleAuth(clientId: string) {
   }
   function cancelPending() {
     generation++;
+    abort?.abort();
+    abort = undefined;
     pendingReject?.(new Error("Authorization cancelled"));
     pendingReject = undefined;
   }
@@ -126,7 +150,7 @@ export function createGoogleAuth(clientId: string) {
           );
         const client = window.google.accounts.oauth2.initTokenClient({
           client_id: clientId,
-          scope: READ_ONLY_SCOPE,
+          scope: SCOPES,
           ...(options.hint ? { login_hint: options.hint } : {}),
           ...(options.prompt !== undefined ? { prompt: options.prompt } : {}),
           callback(response) {
@@ -143,7 +167,13 @@ export function createGoogleAuth(clientId: string) {
               );
               return;
             }
+            const granted = parseScopes(response.scope);
+            if (!granted.sheets) {
+              fail("Spreadsheet scope not granted", "scope-denied");
+              return;
+            }
             pendingReject = undefined;
+            identityGranted = granted.identity;
             token = response.access_token;
             expiresAt = Date.now() + response.expires_in * 1000;
             timer = setTimeout(expire, response.expires_in * 1000);
@@ -171,6 +201,15 @@ export function createGoogleAuth(clientId: string) {
     if (!token) throw new Error("No valid access token");
     return token;
   }
+  /** Identity of the account behind the CURRENT token (same bearer as Sheets); null if unavailable. */
+  async function identity(): Promise<VerifiedIdentity | null> {
+    expire();
+    if (!token || !identityGranted) return null;
+    const current = generation;
+    abort = new AbortController();
+    const result = await fetchUserInfo(token, { signal: abort.signal });
+    return current === generation ? result : null;
+  }
   function signOut(options: { revoke?: boolean } = {}) {
     const previous = token;
     cancelPending();
@@ -187,6 +226,7 @@ export function createGoogleAuth(clientId: string) {
   return {
     authorize,
     getAccessToken,
+    identity,
     signOut,
     invalidate,
     getState() {
