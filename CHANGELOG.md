@@ -2,14 +2,20 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [Versionamento Semântico](https://semver.org/lang/pt-BR/). / Format based on Keep a Changelog and Semantic Versioning.
 
-## [Não publicado] — candidata 2.0.2 (#120)
+## [2.0.2] — 2026-12-08
 
-Candidata a patch: **não publicada**; `package.json` permanece 2.0.1 até a autorização do proprietário. Candidate, unpublished.
+Patch de manutenção da cópia de resumo de débitos (#120, relacionada a #95 e #116). Maintenance patch to the debt summary copy.
 
 ### Corrigido / Fixed
 
 - **Vocabulário real da planilha:** a cópia de débitos bloqueava obrigações válidas por rótulos em português. Passam a ser aceitos "Vencimento confirmado"+"Exata" (confirmada), "Previsão aproximada"+"Aproximada" (estimativa) e "Mínimo mensal flexível"+"Somente mês" (compromisso por competência); combinações contraditórias ou desconhecidas continuam isolando a obrigação. / Real sheet labels are now recognised.
 - **Mínimo mensal flexível:** seção e subtotal próprios por mês, sem dia de vencimento (o último dia é só corte técnico), nunca atraso; total combinado nomeia os componentes. / Monthly commitments get their own per-month section and subtotal; never overdue.
+
+### Homologação e ressalvas / Homologation and caveats
+
+- Testes automatizados usam apenas fixtures sintéticas. **A conferência real do proprietário em produção é pendente** após a publicação; #116 e #120 permanecem abertas (In review). / Only synthetic fixtures were tested; the owner's real check is pending.
+- Rótulos fora dos observados continuam bloqueando a cópia por segurança. / Other labels still block copy.
+- **Rollback:** re-publicar o SHA anterior `07b3fe55e5bcf66f60d848bf9a91f8d1ec995f35` (v2.0.1) pelo workflow Pages; tags não são reescritas.
 
 ## [2.0.1] — 2026-12-08
 
