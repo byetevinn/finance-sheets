@@ -93,10 +93,8 @@ export function createGoogleSheetsDataSource(options: {
           }
           try {
             records.push(mapRow(schema.key, row));
-          } catch (error) {
-            throw new Error(`Invalid row: ${schema.name} ${rowIndex + 1}`, {
-              cause: error,
-            });
+          } catch {
+            throw new Error(`Invalid row: ${schema.name} ${rowIndex + 1}`);
           }
         }
         result[schema.key] = records;

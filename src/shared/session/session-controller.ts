@@ -153,7 +153,7 @@ export class SessionController {
   private onAuthChange(auth: AuthPort): void {
     if (auth !== this.auth || this.state.mode !== "private") return;
     if (this.state.phase === "forbidden") return; // keep the clearer access-denied state
-    const { status, error } = auth.getState();
+    const { status } = auth.getState();
     if (status === "expired" || status === "signed-out") {
       this.epoch++;
       this.set({
@@ -168,7 +168,7 @@ export class SessionController {
         phase: "error",
         mode: "private",
         snapshot: null,
-        error: error ?? "auth",
+        error: "auth",
       });
     }
   }
@@ -177,7 +177,7 @@ export class SessionController {
     const status = forbiddenStatus(error);
     this.fail(
       status ? "forbidden" : "error",
-      error instanceof Error ? error.message : "unknown",
+      status ? "authorization" : "unknown",
     );
     if (status) this.auth?.invalidate?.(status); // revoke the in-memory token too
   }

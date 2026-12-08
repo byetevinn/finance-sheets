@@ -114,6 +114,22 @@ describe("sessão em memória", () => {
     expect(c.getState()).toMatchObject({ phase: "error", snapshot: null });
   });
 
+  it("não publica mensagens privadas de falha da fonte ou autenticação", async () => {
+    const { c, auth } = setup({
+      getSnapshot: async () => {
+        throw new Error("valor-ficticio-privado");
+      },
+    });
+    await c.connect();
+    expect(JSON.stringify(c.getState())).not.toContain(
+      "valor-ficticio-privado",
+    );
+    auth.emit({ status: "error", error: "token-ficticio-privado" });
+    expect(JSON.stringify(c.getState())).not.toContain(
+      "token-ficticio-privado",
+    );
+  });
+
   it("token expirado limpa o snapshot", async () => {
     const { c, auth } = setup(ok);
     await c.connect();
