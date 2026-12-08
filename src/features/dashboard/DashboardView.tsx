@@ -22,7 +22,9 @@ import { buildDashboard, defaultMonth } from "./lib/dashboard-model";
 import { formatMonth } from "./lib/month";
 import { DiagnosticsPanel } from "./DiagnosticsPanel";
 import { PeopleSection, ProvisionalSection } from "./DashboardSections";
+import { ChartHidden } from "./ChartHidden";
 import { MonthlyChart } from "./MonthlyChart";
+import { usePrivacy } from "../../shared/privacy/privacy-context";
 
 const SELECT =
   "min-h-11 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-2 text-sm";
@@ -47,6 +49,7 @@ export function DashboardView({
   const month =
     months.find((m) => m.month === chosenMonth) ?? defaultMonth(months, today);
   const moneyText = useMoneyText(locale);
+  const { hidden: valuesHidden } = usePrivacy();
   const money = (cents: number | null) => (
     <CurrencyText cents={cents} locale={locale} />
   );
@@ -201,23 +204,30 @@ export function DashboardView({
             <h3 id="dash-chart" className="font-semibold">
               {t("dash.chart")}
             </h3>
-            <HelpTip label={t("dash.helpLabel")} text={t("dash.chartHint")} />
+            <HelpTip
+              label={t("dash.chartHelpLabel")}
+              text={t("dash.chartHint")}
+            />
           </div>
-          <MonthlyChart
-            rows={months}
-            formatValue={(c) => moneyText(c)}
-            formatTick={(c) =>
-              new Intl.NumberFormat(locale, { notation: "compact" }).format(
-                c / 100,
-              )
-            }
-            labels={{
-              title: t("dash.chart"),
-              planned: t("dash.planned"),
-              received: t("dash.received"),
-              open: t("dash.open"),
-            }}
-          />
+          {valuesHidden ? (
+            <ChartHidden />
+          ) : (
+            <MonthlyChart
+              rows={months}
+              formatValue={(c) => moneyText(c)}
+              formatTick={(c) =>
+                new Intl.NumberFormat(locale, { notation: "compact" }).format(
+                  c / 100,
+                )
+              }
+              labels={{
+                title: t("dash.chart"),
+                planned: t("dash.planned"),
+                received: t("dash.received"),
+                open: t("dash.open"),
+              }}
+            />
+          )}
           <ResponsiveTable
             caption={t("dash.chart")}
             rows={months}

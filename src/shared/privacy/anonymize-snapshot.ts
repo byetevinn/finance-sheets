@@ -1,4 +1,5 @@
 import type { FinancialSnapshot } from "../../domain/financial-snapshot";
+import { mentionsMoney } from "./money-mention";
 import { isStandardEventCategory } from "../lib/event-categories";
 import {
   recognizedAgreementState,
@@ -22,11 +23,14 @@ export function anonymizeSnapshot(
   snapshot: FinancialSnapshot,
   label: (kind: AliasKind, n: number) => string,
   /**
-   * `names: false` keeps person, participant, group and event names (hidden-values projection):
-   * only free text that could embed amounts is neutralized.
+   * `names: false` (hidden-values projection) keeps person, participant, group and event names
+   * unless they mention money (amount, currency symbol/code/unit word): those get the same stable
+   * pseudonym as in the identification-hidden mode. Free text is neutralized either way.
    */
-  { names: keepNames = true }: { names?: boolean } = {},
+  { names: pseudonymizeNames = true }: { names?: boolean } = {},
 ): FinancialSnapshot {
+  const keepName = (name: string | null) =>
+    !pseudonymizeNames && !mentionsMoney(name);
   const alias = <T extends { id: string }>(items: T[], kind: AliasKind) =>
     new Map(items.map((x, i) => [x.id, label(kind, i + 1)]));
   const people = alias(snapshot.people, "person");
@@ -46,7 +50,7 @@ export function anonymizeSnapshot(
     ...snapshot,
     people: snapshot.people.map((x) => ({
       ...x,
-      name: keepNames ? of(people, x.id) : x.name,
+      name: keepName(x.name) ? x.name : of(people, x.id),
       nickname: null,
       notes: null,
     })),
@@ -71,7 +75,7 @@ export function anonymizeSnapshot(
     })),
     events: snapshot.events.map((x) => ({
       ...x,
-      name: keepNames ? of(events, x.id) : x.name,
+      name: keepName(x.name) ? x.name : of(events, x.id),
       origin: null,
       destination: null,
       itinerary: null,
@@ -79,7 +83,7 @@ export function anonymizeSnapshot(
     })),
     participants: snapshot.participants.map((x, i) => ({
       ...x,
-      name: keepNames ? participantAlias(x, i) : x.name,
+      name: keepName(x.name) ? x.name : participantAlias(x, i),
     })),
     expenses: snapshot.expenses.map((x) => ({
       ...x,

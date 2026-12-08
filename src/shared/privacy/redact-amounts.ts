@@ -1,22 +1,19 @@
 import type { FinancialSnapshot } from "../../domain/financial-snapshot";
-import { MASK } from "../ui/CurrencyText";
 import { anonymizeSnapshot, type AliasKind } from "./anonymize-snapshot";
+import { redactAmounts } from "./money-mention";
 
-/** "R$ 1.234,56", "1.234,56", "12,50" or "12.50" fragments. Best effort only, see below. */
-const AMOUNT =
-  /R\$\s*-?\d[\d.,]*|\b\d{1,3}(?:\.\d{3})+(?:,\d{2})?\b|\b\d+[.,]\d{2}\b/g;
-
-export const redactAmounts = (text: string | null): string | null =>
-  text === null ? null : text.replace(AMOUNT, MASK);
+export { redactAmounts };
 
 /**
  * Presentation projection for hidden financial values. Free text cannot be reliably scanned for
- * amounts (written out in words, in any language), so instead of pretending to detect them the
- * free-text fields are neutralized wholesale: descriptions become numbered labels, notes,
- * routes and free history text are dropped, free categories and out-of-vocabulary kinds are
- * generalized. Structured names (people, participants, groups, events) stay for navigation, with
- * only numeric-looking fragments masked as a last line of defense. A name that spells out an
- * amount in words is therefore NOT covered: hide identification to neutralize names too.
+ * amounts (written out in words, in any language), so free-text fields are neutralized wholesale:
+ * descriptions become numbered labels; notes, routes and free history text are dropped; free
+ * categories and out-of-vocabulary kinds are generalized.
+ * Structured names (people, participants, groups, events) stay visible for navigation, EXCEPT names
+ * that mention money (amount, currency symbol/code/unit word), which get the stable pseudonym
+ * used when identification is hidden (Evento 01...). Intrinsic limit: a name that spells an amount
+ * without any currency indication ("Viagem mil", "Trip five hundred") cannot be told from a normal
+ * name; hide identification to neutralize every name.
  */
 export function redactSnapshotAmounts(
   s: FinancialSnapshot,

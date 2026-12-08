@@ -8,9 +8,6 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { useT } from "../../shared/i18n/locale-context";
-import { usePrivacy } from "../../shared/privacy/privacy-context";
-import { EyeOff } from "../../shared/ui/icons";
 import type { MonthRow } from "./lib/dashboard-model";
 
 export interface MonthlyChartProps {
@@ -26,20 +23,6 @@ export function MonthlyChart({
   formatValue,
   formatTick,
 }: MonthlyChartProps) {
-  const { hidden } = usePrivacy();
-  const t = useT();
-  // Hidden: neutral state. No series, scales or proportions are rendered or passed down.
-  if (hidden) {
-    return (
-      <div
-        role="note"
-        className="flex h-64 w-full items-center justify-center gap-3 rounded-xl border border-dashed border-[var(--color-border)] p-4 text-sm text-[var(--color-muted)]"
-      >
-        <EyeOff size={20} />
-        {t("privacy.chartHidden")}
-      </div>
-    );
-  }
   const data = rows.map((r) => ({
     month: r.month,
     planned: r.plannedCents,

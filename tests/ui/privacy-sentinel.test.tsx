@@ -1,15 +1,9 @@
-import { renderToString } from "react-dom/server";
-import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
-import { AppLayout } from "../../src/app/app-layout";
 import { buildEventDetail } from "../../src/features/events/lib/event-model";
 import { anonymizeSnapshot } from "../../src/shared/privacy/anonymize-snapshot";
 import { redactAmounts } from "../../src/shared/privacy/redact-amounts";
+import { renderPage } from "../helpers/session-page";
 import { demoSnapshot } from "../../src/shared/session/demo-snapshot";
-import type { SessionServices } from "../../src/shared/session/ports";
-import { SessionProvider } from "../../src/shared/session/session-context";
-import { SessionController } from "../../src/shared/session/session-controller";
-import { Privacy } from "../helpers/privacy";
 
 // Valores sentinela sintéticos: nenhum dado real.
 const S = {
@@ -56,32 +50,8 @@ const snapshot = {
   ),
 };
 
-async function page(path: string, values: boolean, personal: boolean) {
-  const services = {
-    createAuth: () => ({
-      authorize: async () => {},
-      getAccessToken: async () => "t",
-      signOut: () => {},
-      getState: () => ({ status: "authorized" as const }),
-      subscribe: () => () => {},
-    }),
-    createSource: () => ({ getSnapshot: async () => snapshot }),
-  } satisfies SessionServices;
-  const controller = new SessionController(services, {
-    status: "ok",
-    config: { clientId: "c", spreadsheetId: "s" },
-  });
-  await controller.connect();
-  return renderToString(
-    <Privacy values={values} personal={personal}>
-      <SessionProvider controller={controller}>
-        <MemoryRouter initialEntries={[path]}>
-          <AppLayout />
-        </MemoryRouter>
-      </SessionProvider>
-    </Privacy>,
-  );
-}
+const page = (path: string, values: boolean, personal: boolean) =>
+  renderPage(snapshot, path, values, personal);
 const text = (h: string) => h.replace(/<!-- -->/g, "");
 
 describe("privacidade: campos livres (sentinelas)", () => {
