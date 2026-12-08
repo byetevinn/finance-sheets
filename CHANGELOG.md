@@ -2,7 +2,7 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [Versionamento Semântico](https://semver.org/lang/pt-BR/). / Format based on Keep a Changelog and Semantic Versioning.
 
-## [2.0.1] — candidata, NÃO publicada (aguarda aceite real do proprietário) / candidate, NOT released
+## [2.0.1] — 2026-12-08
 
 Correção da cópia de resumo de débitos introduzida na 2.0.0 (#116, relacionada à #95). Fix to the debt summary copy introduced in 2.0.0.
 
@@ -16,9 +16,16 @@ Correção da cópia de resumo de débitos introduzida na 2.0.0 (#116, relaciona
 - **Saldo sem parcelas:** componentes negativos, não inteiros ou decomposição que não fecha exatamente isolam a obrigação; versões de plano coexistentes e linhas duplicadas também. / Debt-level fallback rejects negative or non-reconciling components.
 - **Clipboard:** a seleção manual após falha só ocorre se a prévia ainda mostrar exatamente o texto tentado. / Manual-copy fallback never selects a different summary.
 
+### Homologação e ressalvas / Homologation and caveats
+
+- **Homologação sintética e visual aprovada** pelo proprietário na demonstração local (fixtures). **A conferência privada com a planilha real fica pendente e será feita após a publicação**; sem nova configuração OAuth. / Synthetic and visual homologation approved on the local demo; private check against the real sheet is pending after release.
+- **Vocabulário H/N/P não confirmado:** rótulos de `Estado do plano`, `Natureza da previsão` e `Precisão da data` fora da lista canônica (ver `docs/quality/homologacao-v2-0-1.md`) isolam a obrigação e bloqueiam a cópia, por segurança. Se isso ocorrer com dados reais, será corrigido em patch posterior, sem contornar a validação. / Unrecognized H/N/P labels isolate the obligation and block copy; to be fixed in a later patch.
+- **Rollback:** re-publicar o SHA anterior `9910e67618abab4427ba54b8781826685f2b3a7d` (v2.0.0) pelo workflow Pages; tags não são reescritas.
+- A sessão segue em memória (#60, v2.1.0, não iniciada). / Session still in memory (#60).
+
 ### Pendente / Pending
 
-- Aceite real do proprietário e confirmação do vocabulário de `Estado do plano`, `Natureza da previsão` e `Precisão da data` (ver docs/quality/homologacao-v2-0-1.md).
+- Conferência privada real pós-publicação e confirmação do vocabulário de `Estado do plano`, `Natureza da previsão` e `Precisão da data` (ver docs/quality/homologacao-v2-0-1.md).
 
 ## [2.0.0] — 2026-12-08
 
