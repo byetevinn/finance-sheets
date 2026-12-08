@@ -131,7 +131,8 @@ export function DebtDetails({ row }: { row: DebtRow }) {
                 key={a.id}
                 className="rounded-lg border border-[var(--color-border)] p-3"
               >
-                <strong>v{a.version}</strong> · {a.modality} · {a.status}
+                <strong>v{a.version}</strong> · {a.modality ?? "—"} ·{" "}
+                {a.status ?? "—"}
                 {a.monthlyMinimumCents !== null && (
                   <>
                     {" "}
@@ -158,7 +159,7 @@ export function DebtDetails({ row }: { row: DebtRow }) {
                 key={h.id}
                 className="rounded-lg border border-[var(--color-border)] p-3"
               >
-                {date(h.effectiveDate)} · {h.kind}
+                {date(h.effectiveDate)} · {h.kind ?? "—"}
                 {(h.before || h.after) && (
                   <>
                     {" "}

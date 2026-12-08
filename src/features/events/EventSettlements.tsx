@@ -1,4 +1,8 @@
 import { useLocale, useT } from "../../shared/i18n/locale-context";
+import {
+  usePersonalPrivacy,
+  usePrivacy,
+} from "../../shared/privacy/privacy-context";
 import { CurrencyText } from "../../shared/ui/CurrencyText";
 import { StatusBadge } from "../../shared/ui/StatusBadge";
 import type { EventDetail } from "./lib/event-model";
@@ -9,7 +13,14 @@ export function EventSettlements({ detail }: { detail: EventDetail }) {
   const money = (c: number | null) => (
     <CurrencyText cents={c} locale={locale} />
   );
-  const name = (id: string | null) => (id && detail.names.get(id)) || id || "—";
+  const { hidden: personalHidden } = usePersonalPrivacy();
+  const { hidden: valuesHidden } = usePrivacy();
+  // Unknown people never fall back to the raw ID while identification is hidden.
+  const name = (id: string | null) =>
+    (id && detail.names.get(id)) ||
+    (id ? (personalHidden ? t("ev.unknownPerson") : id) : "—");
+  // The obligation reference is free/polymorphic text: it may carry names or amounts.
+  const hideRef = personalHidden || valuesHidden;
   return (
     <div className="grid gap-6">
       <section
@@ -59,7 +70,10 @@ export function EventSettlements({ detail }: { detail: EventDetail }) {
                 {x.obligationId && (
                   <>
                     {" "}
-                    · {t("ev.linked")}: {x.obligationId}
+                    ·{" "}
+                    {hideRef
+                      ? t("ev.linkedHidden")
+                      : `${t("ev.linked")}: ${x.obligationId}`}
                   </>
                 )}
               </li>

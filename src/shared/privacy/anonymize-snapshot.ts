@@ -1,4 +1,13 @@
 import type { FinancialSnapshot } from "../../domain/financial-snapshot";
+import { isStandardEventCategory } from "../lib/event-categories";
+import {
+  recognizedAgreementState,
+  recognizedHistoryKind,
+  recognizedModality,
+} from "./vocabulary";
+
+/** Single neutral bucket for non-standard (free text) categories; sums per event are unchanged. */
+export const OTHER_CATEGORY = "other";
 
 export type AliasKind =
   "person" | "event" | "group" | "debt" | "payable" | "expense" | "participant";
@@ -45,7 +54,12 @@ export function anonymizeSnapshot(
       ...x,
       name: of(groups, x.id),
     })),
-    agreements: snapshot.agreements.map((x) => ({ ...x, notes: null })),
+    agreements: snapshot.agreements.map((x) => ({
+      ...x,
+      notes: null,
+      modality: recognizedModality(x.modality),
+      status: recognizedAgreementState(x.status),
+    })),
     payables: snapshot.payables.map((x) => ({
       ...x,
       description: of(payables, x.id),
@@ -65,9 +79,14 @@ export function anonymizeSnapshot(
     expenses: snapshot.expenses.map((x) => ({
       ...x,
       description: of(expenses, x.id),
+      category:
+        x.category === null || isStandardEventCategory(x.category)
+          ? x.category
+          : OTHER_CATEGORY,
     })),
     history: snapshot.history.map((x) => ({
       ...x,
+      kind: recognizedHistoryKind(x.kind),
       before: null,
       after: null,
       notes: null,
