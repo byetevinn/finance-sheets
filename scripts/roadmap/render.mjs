@@ -109,7 +109,7 @@ export function markdown(plan) {
         t.done +
         "/" +
         t.scope +
-        " SP). A entrega original permanece registrada; o aceite funcional depende da homologação do proprietário.",
+        " SP). A entrega original permanece registrada; o aceite funcional é registrado após homologação do proprietário.",
       "",
       "| Versão | Issue | Entrega | Status |",
       "| --- | --- | --- | --- |",

@@ -73,7 +73,7 @@ Gerado pela configuração versionada. [Governança](governance/roadmap-governan
 
 ## Manutenção (fora do denominador)
 
-Patches de correção sem peso e sem alteração do histórico (61/191 SP). A entrega original permanece registrada; o aceite funcional depende da homologação do proprietário.
+Patches de correção sem peso e sem alteração do histórico (61/191 SP). A entrega original permanece registrada; o aceite funcional é registrado após homologação do proprietário.
 
 | Versão                                                             | Issue                                                          | Entrega                                                                                                | Status |
 | ------------------------------------------------------------------ | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------ |
