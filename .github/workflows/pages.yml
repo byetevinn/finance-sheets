@@ -22,12 +22,17 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm run ci
       # Publication build. FINANCE_* are PUBLIC identifiers (they ship in the bundle), never secrets.
-      # Unset variables produce the demo-only build. Values are not echoed by this workflow.
+      # Stored in GitHub Actions Secrets exclusively for log masking; unset pair produces the demo-only build.
       - name: Build de publicação com configuração pública
-        run: pnpm build
         env:
-          VITE_GOOGLE_CLIENT_ID: ${{ vars.FINANCE_GOOGLE_CLIENT_ID }}
-          VITE_SPREADSHEET_ID: ${{ vars.FINANCE_SPREADSHEET_ID }}
+          VITE_GOOGLE_CLIENT_ID: ${{ secrets.FINANCE_GOOGLE_CLIENT_ID }}
+          VITE_SPREADSHEET_ID: ${{ secrets.FINANCE_SPREADSHEET_ID }}
+        run: |
+          if { [ -n "${VITE_GOOGLE_CLIENT_ID:-}" ] && [ -z "${VITE_SPREADSHEET_ID:-}" ]; } || { [ -z "${VITE_GOOGLE_CLIENT_ID:-}" ] && [ -n "${VITE_SPREADSHEET_ID:-}" ]; }; then
+            echo "Configuração incompleta: informe o par completo FINANCE_* ou mantenha ambos vazios para modo demo." >&2
+            exit 1
+          fi
+          pnpm build
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
           path: dist
