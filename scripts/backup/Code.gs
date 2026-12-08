@@ -1,17 +1,51 @@
-/* Finance Sheets: standalone Apps Script. Configuration is supplied by the owner. */
+/* Finance Sheets: standalone Apps Script (V8). Configuration is supplied by the owner. */
 var BACKUP_MARKER = "finance-sheets-backup-v1:";
+var BACKUP_TIMEZONE = "America/Sao_Paulo";
 var BACKUP_LIMITS = { recent: 4, daily: 3, weekly: 2, monthly: 1 };
 
 function backupHourly() {
-  return withBackupLock_(function () {
-    return runBackups_(false);
+  return executeWithSummary_("hourly", function () {
+    return withBackupLock_(function () {
+      return runBackups_(false);
+    });
   });
 }
 
 function createCriticalSnapshot() {
-  return withBackupLock_(function () {
-    return runBackups_(true);
+  return executeWithSummary_("critical", function () {
+    return withBackupLock_(function () {
+      return runBackups_(true);
+    });
   });
+}
+
+function executeWithSummary_(actionName, fn) {
+  var startedAt = Date.now();
+  try {
+    var result = fn();
+    Logger.log(
+      JSON.stringify({
+        action: actionName,
+        status: "ok",
+        created: result.created,
+        trashed: result.trashed,
+        tiers: result.tiers,
+        durationMs: Date.now() - startedAt,
+      }),
+    );
+    return result;
+  } catch (error) {
+    var msg = error instanceof Error ? error.message : String(error);
+    Logger.log(
+      JSON.stringify({
+        action: actionName,
+        status: "error",
+        message: msg,
+        durationMs: Date.now() - startedAt,
+      }),
+    );
+    throw error;
+  }
 }
 
 function withBackupLock_(action) {
@@ -24,25 +58,36 @@ function withBackupLock_(action) {
   }
 }
 
-function runBackups_(critical) {
+function readConfig_() {
   var properties = PropertiesService.getScriptProperties();
-  var sourceId = properties.getProperty("SOURCE_FILE_ID");
-  var folderId = properties.getProperty("BACKUP_FOLDER_ID");
+  var sourceId = (properties.getProperty("SOURCE_FILE_ID") || "").trim();
+  var folderId = (properties.getProperty("BACKUP_FOLDER_ID") || "").trim();
+  var env = (properties.getProperty("BACKUP_ENV") || "default").trim();
   if (!sourceId || !folderId) throw new Error("Backup configuration missing");
-  var source = DriveApp.getFileById(sourceId);
+  if (sourceId === folderId)
+    throw new Error("Source and backup folder IDs must differ");
+  return { sourceId: sourceId, folderId: folderId, env: env };
+}
+
+function runBackups_(critical) {
+  var cfg = readConfig_();
+  var source = DriveApp.getFileById(cfg.sourceId);
+  if (source.isTrashed && source.isTrashed())
+    throw new Error("Source spreadsheet is trashed");
   if (source.getMimeType() !== MimeType.GOOGLE_SHEETS)
     throw new Error("Source must be a Google spreadsheet");
-  var folder = DriveApp.getFolderById(folderId);
-  var timezone = Session.getScriptTimeZone();
+  var folder = DriveApp.getFolderById(cfg.folderId);
+  if (folder.isTrashed && folder.isTrashed())
+    throw new Error("Backup folder is trashed");
   var now = new Date();
   var revision = String(source.getLastUpdated().getTime());
   var periods = {
-    recent: Utilities.formatDate(now, timezone, "yyyy-MM-dd-HH"),
-    daily: Utilities.formatDate(now, timezone, "yyyy-MM-dd"),
-    weekly: Utilities.formatDate(now, timezone, "YYYY-'W'ww"),
-    monthly: Utilities.formatDate(now, timezone, "yyyy-MM"),
+    recent: Utilities.formatDate(now, BACKUP_TIMEZONE, "yyyy-MM-dd-HH"),
+    daily: Utilities.formatDate(now, BACKUP_TIMEZONE, "yyyy-MM-dd"),
+    weekly: Utilities.formatDate(now, BACKUP_TIMEZONE, "YYYY-'W'ww"),
+    monthly: Utilities.formatDate(now, BACKUP_TIMEZONE, "yyyy-MM"),
   };
-  var existing = listManaged_(folder, sourceId);
+  var existing = listManaged_(folder, cfg.sourceId);
   var latestRecent = existing
     .filter(function (item) {
       return item.meta.tier === "recent";
@@ -53,7 +98,7 @@ function runBackups_(critical) {
   var tiers = critical
     ? ["critical"]
     : ["recent", "daily", "weekly", "monthly"];
-  var created = [];
+  var createdTiers = [];
   tiers.forEach(function (tier) {
     var period = tier === "critical" ? String(now.getTime()) : periods[tier];
     if (
@@ -70,27 +115,55 @@ function runBackups_(critical) {
       return;
     var meta = {
       version: 1,
-      sourceId: sourceId,
+      sourceId: cfg.sourceId,
+      env: cfg.env,
       tier: tier,
       period: period,
       revision: revision,
       createdAt: now.getTime(),
     };
-    var copy = source.makeCopy(
-      "Finance Sheets backup " + tier + " " + period,
-      folder,
-    );
+    createVerifiedCopy_(source, folder, cfg.sourceId, meta);
+    createdTiers.push(tier);
+  });
+  var trashed =
+    !critical && createdTiers.length ? rotateManaged_(folder, cfg.sourceId) : 0;
+  return {
+    created: createdTiers.length,
+    trashed: trashed,
+    tiers: createdTiers,
+  };
+}
+
+function createVerifiedCopy_(source, folder, sourceId, meta) {
+  var copy = source.makeCopy(
+    "Finance Sheets backup " + meta.tier + " " + meta.period,
+    folder,
+  );
+  try {
     validateCopy_(source, copy);
-    if (String(source.getLastUpdated().getTime()) !== revision)
+    if (String(source.getLastUpdated().getTime()) !== meta.revision)
       throw new Error("Source changed during backup");
     protectCopy_(copy);
-    copy.setDescription(BACKUP_MARKER + JSON.stringify(meta));
-    if (copy.getDescription() !== BACKUP_MARKER + JSON.stringify(meta))
+    var marker = BACKUP_MARKER + JSON.stringify(meta);
+    copy.setDescription(marker);
+    if (copy.getDescription() !== marker)
       throw new Error("Backup marker validation failed");
-    created.push(copy.getId());
-  });
-  if (!critical && created.length) rotateManaged_(folder, sourceId);
-  return { created: created.length };
+  } catch (primaryError) {
+    if (copy && copy.getId && copy.getId() !== sourceId) {
+      try {
+        copy.setTrashed(true);
+      } catch (cleanupError) {
+        var msg =
+          primaryError instanceof Error
+            ? primaryError.message
+            : String(primaryError);
+        throw new Error(
+          msg + " (cleanup failed; remove unverified copy manually)",
+        );
+      }
+    }
+    throw primaryError;
+  }
 }
 
 function validateCopy_(source, copy) {
@@ -153,6 +226,8 @@ function listManaged_(folder, sourceId) {
   while (iterator.hasNext()) {
     var file = iterator.next();
     if (file.getId() === sourceId) continue;
+    if (file.isTrashed && file.isTrashed()) continue;
+    if (file.getMimeType() !== MimeType.GOOGLE_SHEETS) continue;
     var description = file.getDescription() || "";
     if (description.indexOf(BACKUP_MARKER) !== 0) continue;
     try {
@@ -175,6 +250,7 @@ function listManaged_(folder, sourceId) {
 
 function rotateManaged_(folder, sourceId) {
   var existing = listManaged_(folder, sourceId);
+  var trashedCount = 0;
   Object.keys(BACKUP_LIMITS).forEach(function (tier) {
     existing
       .filter(function (item) {
@@ -189,14 +265,24 @@ function rotateManaged_(folder, sourceId) {
       .slice(BACKUP_LIMITS[tier])
       .forEach(function (item) {
         item.file.setTrashed(true);
+        trashedCount++;
       });
   });
+  return trashedCount;
 }
 
 function installHourlyTrigger() {
-  var exists = ScriptApp.getProjectTriggers().some(function (trigger) {
+  var triggers = ScriptApp.getProjectTriggers().filter(function (trigger) {
     return trigger.getHandlerFunction() === "backupHourly";
   });
-  if (!exists)
-    ScriptApp.newTrigger("backupHourly").timeBased().everyHours(1).create();
+  if (triggers.length > 1) {
+    throw new Error(
+      "Duplicate backupHourly triggers detected (" +
+        triggers.length +
+        "); remove extras manually in Apps Script Triggers",
+    );
+  }
+  if (triggers.length === 1) return { installed: false, total: 1 };
+  ScriptApp.newTrigger("backupHourly").timeBased().everyHours(1).create();
+  return { installed: true, total: 1 };
 }

@@ -14,13 +14,8 @@ Pós-MVP: #60–#64 (21 SP, bloqueadas até o encerramento da #12) e #13–#18. 
 
 ## Andamento de engenharia
 
-- #1, #2, #3, #5 e #11 concluídas (18 SP); contratos, adaptador (#35) e publicação Pages com `secrets.FINANCE_*` mascarados (`532d4ab`, run `47964755149`) integrados.
-- #4: OAuth, CSP (#41) e login direto (#55) integrados; E2E simulado aprovado (`47964562126`). Proprietário confirmou login real no desktop e na PWA instalada; restam logout/relogin físico e tentativa de conta sem permissão.
-- #6: backups rotativos, lock, proteção de aviso e recuperação simulada integrados (#24, #28, 8/8 testes); instalação, gatilho único e recuperação real pelo proprietário pendentes.
-- #7, #8 e #9: interfaces financeiras integradas (#27, #29, #30, #34); conciliação centavo a centavo com planilha real pendente pelo proprietário.
-- #10: PWA integrada (#31) e instalada no celular do proprietário; correções mobile (#67, #71) integradas e publicadas em `532d4ab`, E2E `320px`/`390px` sem overflow aprovado (`47964562126`); resta reteste físico mobile/offline pelo proprietário.
-- #11: **concluída** (3 SP) no SHA `532d4ab` (run `47964755149` `SUCCESS`, PR `#68` com `secrets.FINANCE_*` mascarados no log, HTTP 200 e validação Chromium pública sem valores expostos).
-- #36: quatro modos independentes, mascaramento de texto livre/referências e gráfico neutro integrados (#56, #58, #67, #69) e validados em unitários/E2E (`#72`, run `47964562126`); aceite real nos quatro modos pendente pelo proprietário.
-- #12: Gitleaks (`47964567083`), CodeQL (`47964552406`), Dependabot (`#53`, 0 vulnerabilidades no `pnpm audit`), E2E (`47964562126`, 4/4 em 5.9s) e roteiro do proprietário (`#70`) integrados; aguarda homologação real pelo proprietário e proteção da branch `main`.
+- #1, #2, #3, #4, #5, #7, #8, #9, #10, #11 e #36 **concluídas** (**46 de 54 SP**, 11 de 13 issues) após homologação pública pelo proprietário na versão `532d4ab` (run `47964755149`, `secrets.FINANCE_*` mascarados no log).
+- #6 (3 SP): script `scripts/backup/Code.gs`, limpeza segura de cópia falha, observabilidade sanitizada, detecção de gatilho duplicado, 11 testes sintéticos e guias bilíngues (`docs/guides/backup-pt-br.md`/`en.md`) prontos; instalação, autorização Google, gatilho único e recuperação real pelo proprietário pendentes.
+- #12 (5 SP): auditoria gratuita (`0` vulnerabilidades no `pnpm audit`, Gitleaks, CodeQL), E2E (`4/4` em 5.9s) e roteiro do proprietário integrados; aguarda conclusão da `#6` e configuração de proteção da branch `main` pelo proprietário.
 
-Status comprovado: 18 de 54 SP encerrados (5 de 13 issues). Backlog pós-MVP #60–#64 (21 SP) separado e bloqueado por #12.
+Status comprovado: 46 de 54 SP encerrados (11 de 13 issues). Backlog pós-MVP #60–#64 (21 SP) separado e bloqueado por #12.
