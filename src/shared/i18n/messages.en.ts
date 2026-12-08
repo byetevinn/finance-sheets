@@ -1,3 +1,4 @@
+import { copyEn } from "./messages.copy.en";
 import type { MessageKey } from "./messages";
 
 export const en: Record<MessageKey, string> = {
@@ -249,4 +250,5 @@ export const en: Record<MessageKey, string> = {
   "session.status.signed-out": "Signed out; data removed from memory.",
   "settings.originNote":
     "Google sign-in only works on the origin authorized by the project owner.",
+  ...copyEn,
 };

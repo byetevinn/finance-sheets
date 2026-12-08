@@ -15,6 +15,7 @@ export {
   CalendarDays,
   CircleCheck as CheckCircle,
   CircleHelp,
+  Copy,
   Clock,
   Eye,
   EyeOff,
@@ -36,4 +37,5 @@ export {
   Users,
   Utensils,
   Wallet,
+  X,
 } from "lucide-react";
