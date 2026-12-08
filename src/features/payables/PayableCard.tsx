@@ -51,7 +51,7 @@ export function PayableCard({ row }: { row: PayableRow }) {
             </>
           )}
         </p>
-        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <dl className="detail-grid text-sm">
           {[
             [t("rec.original"), p.originalCents],
             [t("rec.adjustment"), p.adjustmentCents],

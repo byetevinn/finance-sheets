@@ -59,11 +59,15 @@ export function MonthlyChart({
           />
           <Tooltip
             formatter={(v) => formatValue(Number(v))}
+            cursor={{ fill: "var(--color-border-subtle)", fillOpacity: 0.6 }}
             contentStyle={{
               background: "var(--color-surface)",
               border: "1px solid var(--color-border)",
+              borderRadius: 8,
               color: "var(--color-fg)",
             }}
+            labelStyle={{ color: "var(--color-fg)", fontWeight: 600 }}
+            itemStyle={{ color: "var(--color-fg)" }}
           />
           <Legend
             formatter={(v) => (

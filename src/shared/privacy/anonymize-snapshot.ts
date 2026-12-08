@@ -21,6 +21,11 @@ export type AliasKind =
 export function anonymizeSnapshot(
   snapshot: FinancialSnapshot,
   label: (kind: AliasKind, n: number) => string,
+  /**
+   * `names: false` keeps person, participant, group and event names (hidden-values projection):
+   * only free text that could embed amounts is neutralized.
+   */
+  { names: keepNames = true }: { names?: boolean } = {},
 ): FinancialSnapshot {
   const alias = <T extends { id: string }>(items: T[], kind: AliasKind) =>
     new Map(items.map((x, i) => [x.id, label(kind, i + 1)]));
@@ -41,7 +46,7 @@ export function anonymizeSnapshot(
     ...snapshot,
     people: snapshot.people.map((x) => ({
       ...x,
-      name: of(people, x.id),
+      name: keepNames ? of(people, x.id) : x.name,
       nickname: null,
       notes: null,
     })),
@@ -66,7 +71,7 @@ export function anonymizeSnapshot(
     })),
     events: snapshot.events.map((x) => ({
       ...x,
-      name: of(events, x.id),
+      name: keepNames ? of(events, x.id) : x.name,
       origin: null,
       destination: null,
       itinerary: null,
@@ -74,7 +79,7 @@ export function anonymizeSnapshot(
     })),
     participants: snapshot.participants.map((x, i) => ({
       ...x,
-      name: participantAlias(x, i),
+      name: keepNames ? participantAlias(x, i) : x.name,
     })),
     expenses: snapshot.expenses.map((x) => ({
       ...x,

@@ -1,5 +1,9 @@
 export const ptBR = {
   appName: "Finance Sheets",
+  "nav.more": "Mais",
+  "nav.moreTitle": "Mais opções",
+  "nav.receivablesShort": "Receber",
+  "nav.payablesShort": "Pagar",
   "nav.primary": "Navegação principal",
   "nav.skip": "Ir para o conteúdo",
   "nav.dashboard": "Início",

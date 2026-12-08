@@ -20,7 +20,7 @@ export function DebtDetails({ row }: { row: DebtRow }) {
     formatIsoDate(d, locale, t("date.unknown"));
   return (
     <div className="grid gap-5 pt-3">
-      <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+      <dl className="detail-grid text-sm">
         {[
           [t("rec.original"), row.debt.originalCents],
           [t("rec.adjustment"), row.debt.adjustmentCents],

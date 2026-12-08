@@ -97,7 +97,7 @@ export function DashboardView({
         <h3 id="dash-balances" className="font-semibold">
           {t("dash.balances")}
         </h3>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="metric-grid">
           <MetricCard
             tone="income"
             icon={ArrowDownLeft}
@@ -116,7 +116,7 @@ export function DashboardView({
             value={money(totals.netCents)}
           />
         </div>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="metric-grid">
           <MetricCard
             tone="expense"
             icon={AlertTriangle}
@@ -146,7 +146,7 @@ export function DashboardView({
         </div>
         {month ? (
           <>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="metric-grid">
               <MetricCard
                 icon={CalendarDays}
                 label={t("dash.planned")}
@@ -197,12 +197,12 @@ export function DashboardView({
 
       {months.length > 0 && (
         <section aria-labelledby="dash-chart" className="grid gap-3">
-          <h3 id="dash-chart" className="font-semibold">
-            {t("dash.chart")}
-          </h3>
-          <p className="text-sm text-[var(--color-muted)]">
-            {t("dash.chartHint")}
-          </p>
+          <div className="flex items-center gap-2">
+            <h3 id="dash-chart" className="font-semibold">
+              {t("dash.chart")}
+            </h3>
+            <HelpTip label={t("dash.helpLabel")} text={t("dash.chartHint")} />
+          </div>
           <MonthlyChart
             rows={months}
             formatValue={(c) => moneyText(c)}

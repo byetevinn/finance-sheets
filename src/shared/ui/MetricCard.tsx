@@ -24,7 +24,7 @@ export function MetricCard({
   tone = "neutral",
 }: MetricCardProps) {
   return (
-    <section className="relative overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 pl-5">
+    <section className="relative min-w-0 overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 pl-5">
       <span
         aria-hidden="true"
         className={`absolute inset-y-0 left-0 w-1.5 ${BAR[tone]}`}
@@ -33,7 +33,7 @@ export function MetricCard({
         {Icon && <Icon size={16} />}
         {label}
       </h3>
-      <p className="mt-1 text-2xl font-bold">{value}</p>
+      <p className="mt-1 break-words text-xl font-bold sm:text-2xl">{value}</p>
       {hint && <p className="mt-1 text-xs text-[var(--color-muted)]">{hint}</p>}
     </section>
   );
