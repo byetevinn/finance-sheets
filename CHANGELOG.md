@@ -2,6 +2,20 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [Versionamento Semântico](https://semver.org/lang/pt-BR/). / Format based on Keep a Changelog and Semantic Versioning.
 
+## [2.0.1] — candidata, NÃO publicada (aguarda aceite real do proprietário) / candidate, NOT released
+
+Correção da cópia de resumo de débitos introduzida na 2.0.0 (#116, relacionada à #95). Fix to the debt summary copy introduced in 2.0.0.
+
+### Corrigido / Fixed
+
+- **Período estrito:** "Este mês", mês específico e "Próximos meses" mostram só a competência escolhida; atrasos anteriores, sem prazo e datas aproximadas antigas ficam em "outras pendências" opcionais (desmarcadas), com total combinado rotulado; datas aproximadas da competência em subtotal estimado separado. / Strict period; optional, unchecked "other pending items"; separate estimated subtotal.
+- **Estado vazio:** dados desconhecidos ou inconsistentes nunca mais aparecem como "nenhum saldo"; exibem saldo indeterminado e bloqueiam a cópia. / Unknown data is shown as an indeterminate balance, never as "no balance".
+- **Conciliação:** parcelas só entram se a soma das parcelas ativas for igual ao saldo da dívida; estados de plano por valores canônicos exatos (sem prefixos), desconhecidos isolam a obrigação; obrigações não conciliadas ficam fora dos totais e bloqueiam a cópia. / Obligations whose active installments do not sum to the debt balance, or with unrecognized plan states, are isolated and block copy.
+
+### Pendente / Pending
+
+- Aceite real do proprietário e confirmação do vocabulário de `Estado do plano`, `Natureza da previsão` e `Precisão da data` (ver docs/quality/homologacao-v2-0-1.md).
+
 ## [2.0.0] — 2026-12-08
 
 ### Licenciamento / Licensing (#86)

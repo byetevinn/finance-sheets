@@ -75,6 +75,39 @@ export function validate(plan, { snapshots = true } = {}) {
       );
     }
   }
+  const maint = config.maintenance ?? [];
+  const maintListed = maint.flatMap((v) => v.issues);
+  check(
+    new Set(maintListed).size === maintListed.length,
+    "Issue de manutenção duplicada",
+  );
+  check(
+    new Set([...config.versions, ...maint].map((v) => v.milestone)).size ===
+      config.versions.length + maint.length,
+    "Milestone de manutenção duplicada",
+  );
+  check(
+    maint.every((v) => !versionMap.has(v.version)),
+    "Versão de manutenção duplicada",
+  );
+  for (const v of maint)
+    for (const n of v.issues)
+      check(
+        map.get(n)?.maintenance === v.version,
+        "Manutenção divergente #" + n,
+      );
+  for (const i of items) {
+    const entry = maint.find((v) => v.issues.includes(i.number));
+    check(
+      (i.maintenance ?? null) === (entry?.version ?? null),
+      "Manutenção divergente #" + i.number,
+    );
+    if (entry)
+      check(
+        !i.counted && i.sp === null,
+        "Manutenção não pode ter peso nem entrar no denominador #" + i.number,
+      );
+  }
   const statuses = [
     "Backlog",
     "Todo",

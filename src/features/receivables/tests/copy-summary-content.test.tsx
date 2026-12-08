@@ -6,14 +6,11 @@ import { CopySummaryContent } from "../copy/CopySummaryContent";
 import { CopySummaryAction, localToday } from "../copy/CopySummaryDialog";
 import { d, p, snap, TODAY } from "./debt-summary-fixture";
 
-const s = snap(
+const ok = snap(
+  [d("d1", "Parcela de equipamento", 35_000), d("d2", "Atraso antigo", 20_000)],
   [
-    d("d1", "Parcela de equipamento", 35_000),
-    d("d2", "Despesa compartilhada", 8_550),
-  ],
-  [
-    p("i1", "d1", 1, "2026-12-10", 35_000),
-    p("i2", "d2", 1, "2026-12-20", 8_550),
+    p("i1", "d1", 1, "2026-12-20", 35_000),
+    p("i2", "d2", 1, "2026-10-10", 20_000),
   ],
 );
 const render = (
@@ -21,7 +18,7 @@ const render = (
   personal: boolean,
   locale: "pt-BR" | "en" = "pt-BR",
   who = "pa",
-  snapshot = s,
+  snapshot = ok,
 ) =>
   renderToString(
     <LocaleContext.Provider value={locale}>
@@ -34,15 +31,16 @@ const render = (
     .replace(/&nbsp;|&#x27;/g, " ");
 
 describe("painel de cópia do resumo", () => {
-  it("visível: mostra prévia, botão de cópia, aviso de clipboard e período padrão", () => {
+  it("padrão: período estrito, outras pendências desmarcadas, prévia e botão", () => {
     const h = render(false, false);
-    expect(h).toContain("Pessoa Exemplo");
-    expect(h).toContain("Total em aberto no período R$ 435,50");
+    expect(h).toContain("Total confirmado do período R$ 350,00");
+    expect(h).not.toContain("Atraso antigo");
+    expect(h).not.toContain("Total combinado");
+    expect(h).toContain("Incluir outras pendências");
+    expect(h).not.toMatch(/type="checkbox"[^>]*checked/);
+    expect(h).toContain("Há outras pendências fora deste período");
     expect(h).toContain("Copiar texto");
     expect(h).toContain("área de transferência deste dispositivo");
-    expect(h).toContain('type="radio"');
-    expect(h).toContain("Este mês");
-    expect(h).not.toContain("Cópia copiada");
   });
 
   it.each([
@@ -54,35 +52,107 @@ describe("painel de cópia do resumo", () => {
     (v, pe) => {
       const h = render(v, pe);
       expect(h).toContain("Cópia indisponível");
-      expect(h).not.toContain("Pessoa Exemplo");
-      expect(h).not.toContain("Parcela de equipamento");
-      expect(h).not.toMatch(/435|350,00|85,50/);
+      for (const secret of [
+        "Pessoa Exemplo",
+        "Parcela de equipamento",
+        "Atraso antigo",
+        "350,00",
+        "200,00",
+      ])
+        expect(h).not.toContain(secret);
       expect(h).not.toContain("<textarea");
       expect(h).not.toContain("Copiar texto");
     },
   );
 
-  it("inglês e isolamento de pessoa: outra pessoa não vê dados da primeira", () => {
+  it("inglês e isolamento de pessoa", () => {
     const en = render(false, false, "en");
     expect(en).toContain("Copy text");
-    expect(en).toContain("Total outstanding in the period");
+    expect(en).toContain("Include other pending items");
     const other = render(false, false, "pt-BR", "pb");
-    expect(other).toContain("Nenhum saldo em aberto neste recorte.");
+    expect(other).toContain("Nenhum saldo em aberto para esta pessoa.");
     expect(other).not.toContain("Parcela de equipamento");
     expect(other).not.toContain("<textarea");
   });
 
-  it("saldo vazio não oferece cópia", () => {
-    expect(render(false, false, "pt-BR", "pa", snap([], []))).not.toContain(
-      "Copiar texto",
+  it("recorte vazio com saldo existente não afirma ausência de saldo da pessoa", () => {
+    const s = snap(
+      [d("d1", "Futura", 1_000)],
+      [p("i1", "d1", 1, "2027-05-10", 1_000)],
     );
+    const h = render(false, false, "pt-BR", "pa", s);
+    expect(h).toContain("Nenhum saldo atribuível a este período.");
+    expect(h).not.toContain("Nenhum saldo em aberto para esta pessoa");
+    expect(h).not.toContain("Copiar texto");
+  });
+
+  it("saldo nulo sem itens: indeterminado, nunca 'nenhum saldo', sem cópia", () => {
+    const h = render(
+      false,
+      false,
+      "pt-BR",
+      "pa",
+      snap([d("d1", "Nulo", null)], []),
+    );
+    expect(h).toContain("Saldo indeterminado");
+    expect(h).toContain("valor desconhecido");
+    expect(h).not.toContain("Nenhum saldo");
+    expect(h).not.toContain("<textarea");
+    expect(h).not.toContain("Copiar texto");
+  });
+
+  it.each([
+    [
+      "parcela nula",
+      snap([d("d1", "X", 1_000)], [p("i1", "d1", 1, "2026-12-10", null)]),
+    ],
+    [
+      "saldo sem detalhe",
+      snap([d("d1", "X", 1_000, { scheduledCents: 1_000 })], []),
+    ],
+    [
+      "quitada com parcela positiva",
+      snap([d("d1", "X", 0)], [p("i1", "d1", 1, "2026-12-10", 500)]),
+    ],
+    [
+      "soma divergente",
+      snap([d("d1", "X", 9_000)], [p("i1", "d1", 1, "2026-12-10", 100)]),
+    ],
+    [
+      "estado desconhecido",
+      snap(
+        [d("d1", "X", 1_000)],
+        [p("i1", "d1", 1, "2026-12-10", 1_000, { planState: "Novo" })],
+      ),
+    ],
+  ])("%s: indeterminado e cópia bloqueada", (_n, s) => {
+    const h = render(false, false, "pt-BR", "pa", s);
+    expect(h).toContain("Saldo indeterminado");
+    expect(h).not.toContain("Nenhum saldo");
+    expect(h).not.toContain("Copiar texto");
+  });
+
+  it("parcial: mostra só o comprovado com aviso, sem botão de cópia", () => {
+    const s = snap(
+      [d("d1", "Nulo", null), d("d2", "Comprovada", 1_000)],
+      [p("i2", "d2", 1, "2026-12-10", 1_000)],
+    );
+    const h = render(false, false, "pt-BR", "pa", s);
+    expect(h).not.toContain("<textarea");
+    expect(h).toContain("<pre");
+    expect(h).toContain("select-none");
+    expect(h).toContain("ATENÇÃO: subtotal parcial comprovado");
+    expect(h).toContain("Cópia bloqueada");
+    expect(h).toContain("valor desconhecido");
+    expect(h).not.toContain("Copiar texto");
+    expect(h).not.toContain("Total confirmado");
   });
 
   it("ação fecha por padrão e não renderiza conteúdo até abrir", () => {
     const h = renderToString(
       <LocaleContext.Provider value="pt-BR">
         <Privacy values={false} personal={false}>
-          <CopySummaryAction snapshot={s} personId="pa" today={TODAY} />
+          <CopySummaryAction snapshot={ok} personId="pa" today={TODAY} />
         </Privacy>
       </LocaleContext.Provider>,
     );

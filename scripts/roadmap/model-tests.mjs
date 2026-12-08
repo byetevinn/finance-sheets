@@ -15,7 +15,7 @@ test("rejeita ciclo", () => {
 });
 test("rejeita peso em épico", () => {
   const p = readPlan();
-  p.items.find((i) => !i.counted).sp = 5;
+  p.items.find((i) => !i.counted && !i.maintenance).sp = 5;
   assert.throws(() => validate(p), /Peso de épico/);
 });
 test("somente aceite formal conta", () => {
@@ -29,4 +29,31 @@ test("somente aceite formal conta", () => {
   assert.equal(accepted({ ...i, stateReason: "NOT_PLANNED" }), false);
   assert.equal(accepted({ ...i, counted: false }), false);
   assert.equal(accepted({ ...i, status: "In review" }), false);
+});
+test("manutenção fica fora do denominador e não aceita peso", () => {
+  const p = readPlan();
+  const before = validate(p);
+  assert.equal(p.config.maintenance.length, 1);
+  assert.equal(
+    before.issues,
+    p.config.versions.flatMap((v) => v.issues).length,
+  );
+  const item = p.items.find((i) => i.maintenance);
+  item.sp = 3;
+  assert.throws(() => validate(p), /Manutenção|Peso/);
+});
+test("manutenção exige registro na configuração", () => {
+  const p = readPlan();
+  p.config.maintenance = [];
+  assert.throws(() => validate(p), /Manutenção divergente/);
+});
+test("manutenção não pode reutilizar milestone planejada", () => {
+  const p = readPlan();
+  p.config.maintenance[0].milestone = p.config.versions[0].milestone;
+  assert.throws(() => validate(p), /Milestone de manutenção duplicada/);
+});
+test("manutenção listada na configuração exige item correspondente", () => {
+  const p = readPlan();
+  p.config.maintenance[0].issues.push(999999);
+  assert.throws(() => validate(p), /Manutenção divergente #999999/);
 });

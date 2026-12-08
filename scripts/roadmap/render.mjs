@@ -95,10 +95,43 @@ export function markdown(plan) {
     "| Issue | Entrega | Status |",
     "| --- | --- | --- |",
   );
-  for (const i of plan.items.filter((r) => !r.counted))
+  for (const i of plan.items.filter((r) => !r.counted && !r.maintenance))
     lines.push(
       "| " + issueLink(i) + " | " + escape(i.title) + " | " + i.status + " |",
     );
+  const maintenance = plan.config.maintenance ?? [];
+  if (maintenance.length) {
+    lines.push(
+      "",
+      "## Manutenção (fora do denominador)",
+      "",
+      "Patches de correção sem peso e sem alteração do histórico (" +
+        t.done +
+        "/" +
+        t.scope +
+        " SP). A entrega original permanece registrada; o aceite funcional depende da homologação do proprietário.",
+      "",
+      "| Versão | Issue | Entrega | Status |",
+      "| --- | --- | --- | --- |",
+    );
+    for (const v of maintenance)
+      for (const n of v.issues) {
+        const i = map.get(n);
+        lines.push(
+          "| [v" +
+            v.version +
+            "](https://github.com/byetevinn/finance-sheets/milestone/" +
+            v.milestone +
+            ") | " +
+            issueLink(i) +
+            " | " +
+            escape(i.title) +
+            " | " +
+            i.status +
+            " |",
+        );
+      }
+  }
   lines.push(
     "",
     "## Indicadores",

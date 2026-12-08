@@ -15,6 +15,9 @@ export function sync(plan, date) {
   const versionMap = new Map(
     plan.config.versions.map((v) => [v.version, v.milestone]),
   );
+  const maintenanceMap = new Map(
+    (plan.config.maintenance ?? []).map((v) => [v.version, v.milestone]),
+  );
   const live = [];
   for (let page = 1; ; page++) {
     const batch = api([
@@ -66,7 +69,11 @@ export function sync(plan, date) {
       r.blockedBy.pageInfo.hasNextPage ||
       r.issueType?.name !== i.type ||
       (r.milestone?.number ?? null) !==
-        (i.version ? versionMap.get(i.version) : null) ||
+        (i.version
+          ? versionMap.get(i.version)
+          : i.maintenance
+            ? maintenanceMap.get(i.maintenance)
+            : null) ||
       (r.parent?.number ?? null) !== i.parent ||
       ordered(r.blockedBy.nodes.map((x) => x.number)) !==
         ordered(i.blockedBy) ||

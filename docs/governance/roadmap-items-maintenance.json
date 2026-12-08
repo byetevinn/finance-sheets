@@ -1,0 +1,18 @@
+[
+  {
+    "number": 116,
+    "title": "Recebíveis | Corrigir semântica, estado indeterminado e conciliação da cópia de resumo (patch v2.0.1)",
+    "type": "Bug",
+    "version": null,
+    "maintenance": "2.0.1",
+    "sp": null,
+    "priority": "critical",
+    "domain": "quality",
+    "parent": 103,
+    "blockedBy": [],
+    "status": "In review",
+    "counted": false,
+    "state": "OPEN",
+    "stateReason": null
+  }
+]
