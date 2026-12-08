@@ -1,29 +1,16 @@
 import { expect, test } from "@playwright/test";
-import { sheetSchemas } from "../../src/data/sheets/schema";
-
-const AMOUNT_RE = /R\$\s*-?\d|\d{1,3}(\.\d{3})*,\d{2}/;
-
-function fakeGisScript(token = "synthetic-token", expiresIn = 3600) {
-  return `
-    window.google = {
-      accounts: {
-        oauth2: {
-          initTokenClient: function (cfg) {
-            return {
-              requestAccessToken: function () {
-                cfg.callback({ access_token: "${token}", expires_in: ${expiresIn} });
-              }
-            };
-          },
-          revoke: function (_t, cb) { if (cb) cb(); }
-        }
-      }
-    };
-  `;
-}
+import {
+  AMOUNT_RE,
+  DESC_SENTINEL_RE,
+  PERSON_SENTINEL_RE,
+  SYNTHETIC_CLIENT_ID,
+  SYNTHETIC_SPREADSHEET_ID,
+  canonicalSheetsResponse,
+  fakeGisScript,
+} from "./helpers/synthetic-sheets";
 
 test.describe("critical synthetic flows", () => {
-  test("1. desktop demo navigation, hash routes, refresh, and i18n/theme toggles", async ({
+  test("1. desktop demo navigation, hash routes, refresh, reconciliation, and i18n/theme toggles", async ({
     page,
   }) => {
     await page.goto("/");
@@ -32,6 +19,18 @@ test.describe("critical synthetic flows", () => {
       page.getByText(/Demonstração com dados fictícios/),
     ).toBeVisible();
     await expect(page.getByText(/Avisos de consistência/)).toHaveCount(0);
+
+    // Representative reconciliation assertions against synthetic demoSnapshot
+    for (const expectedAmount of [
+      "R$ 4.100,00",
+      "R$ 850,00",
+      "R$ 3.250,00",
+      "R$ 500,00",
+      "R$ 1.400,00",
+      "R$ 2.200,00",
+    ]) {
+      await expect(page.locator("main")).toContainText(expectedAmount);
+    }
 
     for (const [label, hash] of [
       ["Recebíveis", "#/receivables"],
@@ -44,7 +43,7 @@ test.describe("critical synthetic flows", () => {
         .getByRole("navigation")
         .getByRole("button", { name: label })
         .click();
-      await expect(page).toHaveURL(new RegExp(`${hash.replace("#", "#")}$`));
+      await expect(page).toHaveURL(new RegExp(`${hash}$`));
     }
 
     await page.reload();
@@ -62,52 +61,90 @@ test.describe("critical synthetic flows", () => {
     await expect(page.locator("html")).not.toHaveClass(/dark/);
   });
 
-  test("2. global privacy mode hides values across routes, persists boolean-only across reload/tab, and reveals", async ({
+  test("2. global privacy four modes: values/personal independent toggles, DOM/chart/storage sync across reload and second tab", async ({
     page,
     context,
   }) => {
     await page.goto("/");
     await page.getByRole("button", { name: "Ver demonstração" }).click();
-    await page.getByRole("button", { name: "Ocultar valores" }).click();
 
+    // Mode 1: values visible + identification visible
+    await expect(page.locator("main")).toContainText(PERSON_SENTINEL_RE);
+    await expect(page.locator("main")).toContainText(AMOUNT_RE);
+
+    // Mode 2: hide values, keep personal identification
+    await page.getByRole("button", { name: "Ocultar valores" }).click();
     for (const hash of ["/#/", "/#/receivables", "/#/payables", "/#/events"]) {
       await page.goto(hash);
-      const bodyText = await page.locator("main").innerText();
-      expect(bodyText).not.toMatch(AMOUNT_RE);
+      expect(await page.locator("main").innerText()).not.toMatch(AMOUNT_RE);
     }
-
     await page.goto("/#/");
+    await expect(page.locator("main")).toContainText(PERSON_SENTINEL_RE);
     await expect(
       page.getByText(/Gráfico oculto para proteger os valores/),
     ).toBeVisible();
 
+    // Mode 3: show values, hide personal details (pseudonyms/descriptions hidden)
+    await page.getByRole("button", { name: "Mostrar valores" }).click();
+    await page.getByRole("button", { name: /Ocultar identificação/i }).click();
+    for (const hash of ["/#/", "/#/receivables", "/#/payables", "/#/events"]) {
+      await page.goto(hash);
+      const html = await page.locator("main").innerHTML();
+      expect(html).not.toMatch(PERSON_SENTINEL_RE);
+      expect(html).not.toMatch(DESC_SENTINEL_RE);
+    }
+    await page.goto("/#/");
+    await expect(page.locator("main")).toContainText("Pessoa 01");
+    await expect(page.locator("main")).toContainText(AMOUNT_RE);
+
+    // Mode 4: hide both values and personal details
+    await page.getByRole("button", { name: "Ocultar valores" }).click();
+    const hiddenAllHtml = await page.locator("main").innerHTML();
+    expect(hiddenAllHtml).not.toMatch(AMOUNT_RE);
+    expect(hiddenAllHtml).not.toMatch(PERSON_SENTINEL_RE);
+    expect(hiddenAllHtml).not.toMatch(DESC_SENTINEL_RE);
+
     const storageSnapshot = await page.evaluate(() => ({ ...localStorage }));
     expect(storageSnapshot["fs.hideFinancialValues"]).toBe("1");
+    expect(storageSnapshot["fs.hidePersonalDetails"]).toBe("1");
     for (const [key, value] of Object.entries(storageSnapshot)) {
-      expect(["fs.hideFinancialValues", "fs.theme", "fs.locale"]).toContain(
-        key,
-      );
+      expect([
+        "fs.hideFinancialValues",
+        "fs.hidePersonalDetails",
+        "fs.theme",
+        "fs.locale",
+      ]).toContain(key);
       expect(value).not.toMatch(AMOUNT_RE);
+      expect(value).not.toMatch(PERSON_SENTINEL_RE);
     }
 
     await page.reload();
     await page.getByRole("button", { name: "Ver demonstração" }).click();
-    await expect(page.locator("main")).not.toHaveText(AMOUNT_RE);
+    expect(await page.locator("main").innerText()).not.toMatch(AMOUNT_RE);
+    expect(await page.locator("main").innerHTML()).not.toMatch(
+      PERSON_SENTINEL_RE,
+    );
 
     const secondTab = await context.newPage();
     await secondTab.goto("/#/");
     await secondTab.getByRole("button", { name: "Ver demonstração" }).click();
-    await expect(secondTab.locator("main")).not.toHaveText(AMOUNT_RE);
+    expect(await secondTab.locator("main").innerText()).not.toMatch(AMOUNT_RE);
+    expect(await secondTab.locator("main").innerHTML()).not.toMatch(
+      PERSON_SENTINEL_RE,
+    );
     await secondTab.close();
 
+    // Reveal both back
     await page.getByRole("button", { name: "Mostrar valores" }).click();
-    const revealedText = await page.locator("main").innerText();
-    expect(revealedText).toMatch(AMOUNT_RE);
+    await page.getByRole("button", { name: /Mostrar identificação/i }).click();
+    await expect(page.locator("main")).toContainText(AMOUNT_RE);
+    await expect(page.locator("main")).toContainText(PERSON_SENTINEL_RE);
   });
 
-  test("3. simulated Google auth in Settings handles 403 denial, authorized empty snapshot, and sign-out cleanup", async ({
+  test("3. direct Google login with synthetic build config: no pre-click request, 403 denial, 200 canonical fixture, logout and relogin", async ({
     page,
   }) => {
+    const sheetsRequests: string[] = [];
     await page.route(
       "https://accounts.google.com/gsi/client",
       async (route) => {
@@ -120,8 +157,9 @@ test.describe("critical synthetic flows", () => {
     );
 
     let callCount = 0;
-    const emptyRanges = sheetSchemas.map((s) => ({ values: [[...s.headers]] }));
+    const canonicalPayload = canonicalSheetsResponse();
     await page.route("https://sheets.googleapis.com/**", async (route) => {
+      sheetsRequests.push(route.request().url());
       callCount++;
       if (callCount === 1) {
         await route.fulfill({ status: 403, body: "" });
@@ -129,59 +167,95 @@ test.describe("critical synthetic flows", () => {
         await route.fulfill({
           status: 200,
           contentType: "application/json",
-          body: JSON.stringify({ valueRanges: emptyRanges }),
+          body: JSON.stringify(canonicalPayload),
         });
       }
     });
 
-    await page.goto("/#/settings", { waitUntil: "networkidle" });
-    const clientInput = page.getByLabel("ID do cliente OAuth do Google");
-    const sheetInput = page.getByLabel("ID da planilha");
-    await clientInput.fill("synthetic-client");
-    await expect(clientInput).toHaveValue("synthetic-client");
-    await sheetInput.fill("synthetic-sheet");
-    await expect(sheetInput).toHaveValue("synthetic-sheet");
-    await page.getByRole("button", { name: "Salvar configuração" }).click();
+    await page.goto("/#/", { waitUntil: "networkidle" });
     await expect(
-      page.getByRole("button", { name: "Entrar com Google" }),
-    ).toBeEnabled();
+      page.locator('meta[http-equiv="Content-Security-Policy"]'),
+    ).toHaveCount(1);
+    expect(sheetsRequests).toHaveLength(0);
 
+    // Direct login without form configuration
     await page.getByRole("button", { name: "Entrar com Google" }).click();
     await expect(
-      page.getByText(/Acesso negado pela conta Google/),
+      page.getByText(/Sua conta Google não tem permissão para esta planilha/),
     ).toBeVisible();
+    expect(sheetsRequests[0]).toContain(SYNTHETIC_SPREADSHEET_ID);
 
+    // Second login from Settings succeeds with non-empty canonical fixture (Dívida fictícia R$ 75,00)
+    await page
+      .getByRole("navigation")
+      .getByRole("button", { name: "Configurações" })
+      .click();
     await page.getByRole("button", { name: "Entrar com Google" }).click();
-    await expect(
-      page.getByText(/Conectado\. Os dados estão só na memória/),
-    ).toBeVisible();
+    await page
+      .getByRole("navigation")
+      .getByRole("button", { name: "Início" })
+      .click();
+    await expect(page.locator("main")).toContainText("R$ 75,00");
 
+    // Sign out clears data and token; relogin works without reconfiguring
+    await page
+      .getByRole("navigation")
+      .getByRole("button", { name: "Configurações" })
+      .click();
     await page.getByRole("button", { name: "Sair e limpar dados" }).click();
     await expect(
-      page.getByText(/Sessão encerrada; dados removidos da memória/),
+      page.getByRole("button", { name: "Entrar com Google" }),
     ).toBeVisible();
 
     const stored = await page.evaluate(() =>
       JSON.stringify({ local: localStorage, session: sessionStorage }),
     );
     expect(stored).not.toContain("synthetic-token");
-    expect(stored).not.toContain("synthetic-client");
-    expect(stored).not.toContain("synthetic-sheet");
+    expect(stored).not.toContain(SYNTHETIC_CLIENT_ID);
+    expect(stored).not.toContain(SYNTHETIC_SPREADSHEET_ID);
+
+    await page.getByRole("button", { name: "Entrar com Google" }).click();
+    await page
+      .getByRole("navigation")
+      .getByRole("button", { name: "Início" })
+      .click();
+    await expect(page.locator("main")).toContainText("R$ 75,00");
   });
 
-  test("4. mobile viewport touch/keyboard and PWA shell cache without private APIs", async ({
+  test("4. mobile viewport touch/keyboard, active SW offline reload of shell without private data or cached Google APIs", async ({
     page,
     context,
   }) => {
+    await page.route(
+      "https://accounts.google.com/gsi/client",
+      async (route) => {
+        await route.fulfill({
+          status: 200,
+          contentType: "application/javascript",
+          body: fakeGisScript(),
+        });
+      },
+    );
+    const canonicalPayload = canonicalSheetsResponse();
+    await page.route("https://sheets.googleapis.com/**", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(canonicalPayload),
+      });
+    });
+
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/#/", { waitUntil: "networkidle" });
 
-    const demoBtn = page.getByRole("button", { name: "Ver demonstração" });
-    await expect(demoBtn).toBeVisible();
-    await demoBtn.press("Enter");
-    await expect(
-      page.getByText(/Demonstração com dados fictícios/),
-    ).toBeVisible();
+    // Wait for SW active and controlling
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.ready;
+    });
+
+    // Authorized synthetic session before going offline
+    await page.getByRole("button", { name: "Entrar com Google" }).click();
+    await expect(page.locator("main")).toContainText("R$ 75,00");
 
     const cacheKeys = await page.evaluate(async () => {
       const names = await caches.keys();
@@ -198,7 +272,16 @@ test.describe("critical synthetic flows", () => {
     }
 
     await context.setOffline(true);
+    await page.reload({ waitUntil: "domcontentloaded" });
     await expect(page.locator("main")).toBeVisible();
+    expect(await page.locator("main").innerText()).not.toContain("R$ 75,00");
     await context.setOffline(false);
+
+    const demoBtn = page.getByRole("button", { name: "Ver demonstração" });
+    await expect(demoBtn).toBeVisible();
+    await demoBtn.press("Enter");
+    await expect(
+      page.getByText(/Demonstração com dados fictícios/),
+    ).toBeVisible();
   });
 });
