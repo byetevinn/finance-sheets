@@ -20,6 +20,7 @@ const S = {
   kind: "TipoLivreSentinela",
   modality: "ModalidadeSentinela",
   debt: "Empréstimo SENTINELA 33,33",
+  words: "Parcela de quinhentos reais SENTINELA",
 };
 const EV = demoSnapshot.events[0].id;
 const snapshot = {
@@ -47,7 +48,11 @@ const snapshot = {
     i === 0 ? { ...a, modality: S.modality } : a,
   ),
   debts: demoSnapshot.debts.map((d, i) =>
-    i === 0 ? { ...d, description: S.debt } : d,
+    i === 0
+      ? { ...d, description: S.debt }
+      : i === 1
+        ? { ...d, description: S.words }
+        : d,
   ),
 };
 
@@ -110,7 +115,13 @@ describe("privacidade: campos livres (sentinelas)", () => {
     expect(events).toContain("Viagem fictícia de verão");
     const rec = text(await page("/receivables", true, false));
     expect(rec).not.toContain("33,33");
-    expect(rec).toContain("Empréstimo SENTINELA"); // só o fragmento de valor é mascarado
+    // montante por extenso não é detectável: a descrição inteira é neutralizada
+    expect(rec).not.toContain("quinhentos");
+    expect(rec).not.toContain("SENTINELA");
+    expect(rec).toMatch(/Dívida 0\d/);
+    expect(rec).toContain("Ana Exemplo"); // nome estruturado permanece
+    const visible = text(await page("/receivables", false, false));
+    expect(visible).toContain("quinhentos");
   });
 
   it("só identificação oculta com valores visíveis: montantes permanecem", async () => {

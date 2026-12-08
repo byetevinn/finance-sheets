@@ -79,7 +79,7 @@ export function ProvisionalSection({
       <p className="text-sm text-[var(--color-muted)]">
         {t("dash.provisionalNote")}
       </p>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="metric-grid">
         <MetricCard
           icon={ArrowDownLeft}
           label={t("dash.receivable")}

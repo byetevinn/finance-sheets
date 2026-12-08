@@ -110,7 +110,7 @@ export function EventsView({ snapshot }: { snapshot: SnapshotView }) {
               <p className="m-0">{detail.event.itinerary}</p>
             )}
           </div>
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="metric-grid">
             <MetricCard
               icon={Wallet}
               label={t("ev.cost")}

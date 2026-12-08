@@ -81,7 +81,7 @@ export function PayablesView({
           }))}
         />
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="metric-grid">
         <MetricCard
           icon={ArrowUpRight}
           tone="expense"

@@ -21,6 +21,8 @@ export {
   Hotel,
   House as Home,
   Luggage,
+  Ellipsis,
+  LogOut,
   Monitor,
   Moon,
   Plane,

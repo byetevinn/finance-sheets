@@ -1,8 +1,9 @@
 import { useId, useState, type ReactNode } from "react";
 import { CircleHelp } from "./icons";
 
+/** Mobile: fixed between the screen margins at its natural vertical spot; from sm: centered under the trigger. */
 const BUBBLE =
-  "pointer-events-none absolute left-1/2 top-full z-30 mt-2 w-max max-w-64 -translate-x-1/2 rounded-lg border border-[var(--color-border)] bg-[var(--color-fg)] px-3 py-2 text-xs font-medium text-[var(--color-bg)] shadow-lg";
+  "pointer-events-none fixed inset-x-4 z-30 mt-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-fg)] px-3 py-2 text-xs font-medium text-[var(--color-bg)] shadow-lg sm:absolute sm:inset-x-auto sm:left-1/2 sm:top-full sm:w-max sm:max-w-64 sm:-translate-x-1/2";
 
 /**
  * Hover/focus tooltip. It only repeats or complements visible text and the accessible name;
