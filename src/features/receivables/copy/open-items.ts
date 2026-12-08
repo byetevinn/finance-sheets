@@ -68,12 +68,17 @@ export function collectOpenItems(
     const positive = active.filter((i) => (i.balanceCents as number) > 0);
     const due = positive.map(classifyDue);
     const versions = new Set(positive.map((i) => i.version));
-    const keys = positive.map((i) => `${i.version}|${i.number}`);
-    if (
-      active.some((i) => !Number.isSafeInteger(i.balanceCents)) ||
-      due.some((x) => x.kind === "unknown")
-    ) {
-      warn("unknown"); // non-integer amount, unrecognized/contradictory precision or invalid date
+    // Duplicates are looked for in every active row (a zero-balance copy is still a duplicate);
+    // rows without an installment number cannot be keyed and are not compared.
+    const keys = active
+      .filter((i) => i.number !== null)
+      .map((i) => `${i.version}|${i.number}`);
+    if (active.some((i) => !Number.isSafeInteger(i.balanceCents))) {
+      warn("unknown"); // non-integer amount
+      continue;
+    }
+    if (due.some((x) => x.kind === "unknown")) {
+      warn("unknownDate"); // unrecognized/contradictory precision or nature, or invalid date
       continue;
     }
     if (versions.size > 1 || new Set(keys).size !== keys.length) {

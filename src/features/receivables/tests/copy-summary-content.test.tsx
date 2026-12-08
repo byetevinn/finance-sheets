@@ -132,6 +132,23 @@ describe("painel de cópia do resumo", () => {
     expect(h).not.toContain("Copiar texto");
   });
 
+  it("aviso de data aponta o tipo correto (campos P/N), não 'valor desconhecido'", () => {
+    const h = render(
+      false,
+      false,
+      "pt-BR",
+      "pa",
+      snap(
+        [d("d1", "X", 1_000)],
+        [p("i1", "d1", 1, "2026-12-10", 1_000, { datePrecision: "Exata" })],
+      ),
+    );
+    expect(h).toContain(
+      "precisão da data ou natureza da previsão desconhecida ou contraditória",
+    );
+    expect(h).not.toContain("valor desconhecido");
+  });
+
   it("parcial: mostra só o comprovado com aviso, sem botão de cópia", () => {
     const s = snap(
       [d("d1", "Nulo", null), d("d2", "Comprovada", 1_000)],

@@ -102,7 +102,7 @@ describe("integração: isolamento e totais", () => {
     const r = run(s);
     expect(r.combinedCents).toBe(5_000);
     expect(r.copyable).toBe(false);
-    expect(r.warnings).toEqual([{ kind: "unknown", debtId: "d1" }]);
+    expect(r.warnings).toEqual([{ kind: "unknownDate", debtId: "d1" }]);
   });
 
   it("recortes: confirmada, aproximada (estimado) e flexível (sem prazo) em seções próprias; todos soma sem duplicar", () => {
@@ -233,5 +233,20 @@ describe("invariantes: versões de plano e duplicidade", () => {
       ],
     );
     expect(run(s).kind).toBe("ok");
+  });
+  it("cópia com saldo zero também é duplicata; linhas sem número não são comparadas", () => {
+    const dup = snap(
+      [d("d1", "Dup", 10_000)],
+      [p("a", "d1", 1, "2026-12-10", 10_000), p("b", "d1", 1, "2026-12-10", 0)],
+    );
+    expect(run(dup).warnings).toEqual([{ kind: "divergent", debtId: "d1" }]);
+    const legacy = snap(
+      [d("d1", "Legado", 20_000)],
+      [
+        p("a", "d1", null as unknown as number, "2026-12-10", 10_000),
+        p("b", "d1", null as unknown as number, "2027-01-10", 10_000),
+      ],
+    );
+    expect(run(legacy).kind).toBe("ok");
   });
 });

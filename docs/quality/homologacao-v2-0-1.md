@@ -12,7 +12,7 @@ pnpm install --frozen-lockfile
 pnpm homolog:preview            # http://127.0.0.1:4173 (somente esta máquina)
 ```
 
-- O comando faz uma build **somente demonstração** (ignora quaisquer `VITE_*` do seu shell) e serve em `127.0.0.1:4173` com porta estrita: se a porta estiver ocupada, falha em vez de usar outra. Não expõe à internet nem à rede local.
+- O comando faz uma build **somente demonstração** (ignora quaisquer `VITE_*` do seu shell e dos arquivos `.env*`, verificado com IDs de teste) e serve em `127.0.0.1:4173` com porta estrita: se a porta estiver ocupada, falha em vez de usar outra. Não expõe à internet nem à rede local.
 - Abra a URL e use **Ver demonstração** (dados fictícios: Ana Exemplo tem parcela do mês, atraso anterior, sem prazo e renegociação; Bruno Teste tem só item sem prazo).
 - **Parar:** `Ctrl+C` no terminal. Confira: `ss -ltn | grep 4173` não deve listar nada.
 - Celular: o comando acima não atende a rede. Para testar no celular, rode manualmente `pnpm build && pnpm preview --host` (rede local; encerre com `Ctrl+C`) — decisão sua.
@@ -33,7 +33,7 @@ Com uma pessoa que tenha parcela do mês atual, atraso anterior, item sem prazo,
 3. **Próximos meses** e **mês específico**: só competências posteriores/escolhida; o mês atual ainda não vencido não entra em "Próximos meses".
 4. **Todos em aberto**: soma de tudo, sem duplicar, igual ao saldo atual devido.
 5. **Renegociação:** só o plano ativo aparece.
-6. **Avisos:** obrigação "isolada" ou "Saldo indeterminado" deve ter motivo claro e a cópia bloqueada (informe só o **tipo** do aviso: valor desconhecido, estado do plano ou precisão da data desconhecidos, parcelas não conferem, saldo sem detalhe).
+6. **Avisos:** obrigação "isolada" ou "Saldo indeterminado" deve ter motivo claro e a cópia bloqueada (informe só o **tipo** do aviso: valor desconhecido, estado do plano desconhecido, precisão da data ou natureza da previsão desconhecida/contraditória, parcelas não conferem, saldo sem detalhe).
 7. **Copiar texto** e **WhatsApp**: cole num bloco de notas; deve ser idêntico à prévia, com o período e sem saudação.
 8. **Privacidade:** com valores e/ou identificação ocultos, prévia e botão ficam bloqueados.
 9. **Eventos:** pagamento único sem "1× R$0,00"; parcelamento "N× valor"; ausência como "—"/"Parcela não informada", nunca zero; Todos/Meus e estornos corretos.
