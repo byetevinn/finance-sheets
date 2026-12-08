@@ -16,6 +16,11 @@ export const PERSON_SENTINEL_RE = /Ana Exemplo|Bruno Teste|Carla Modelo/;
 export const DESC_SENTINEL_RE =
   /Compra parcelada fictícia|Acordo flexível fictício|Grupo fictício Ana/;
 
+/**
+ * Explicit MOCK of the GIS callbacks (never real Google): it proves this app's logic only.
+ * `window.__gisMode` selects the outcome ("grant" | "blocked" | "interaction") and every request is
+ * recorded in `window.__gisCalls` so tests can assert login_hint/prompt.
+ */
 export function fakeGisScript(token = "synthetic-token", expiresIn = 3600) {
   return `
     window.google = {
@@ -24,7 +29,13 @@ export function fakeGisScript(token = "synthetic-token", expiresIn = 3600) {
           initTokenClient: function (cfg) {
             return {
               requestAccessToken: function () {
-                cfg.callback({ access_token: "${token}", expires_in: ${expiresIn} });
+                window.__gisCalls = (window.__gisCalls || []).concat([
+                  { hint: cfg.login_hint, prompt: cfg.prompt }
+                ]);
+                var mode = window.__gisMode || "grant";
+                if (mode === "blocked") cfg.error_callback({ type: "popup_failed_to_open" });
+                else if (mode === "interaction") cfg.callback({ error: "interaction_required" });
+                else cfg.callback({ access_token: "${token}", expires_in: ${expiresIn} });
               }
             };
           },

@@ -1,10 +1,11 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { translate, type Locale } from "../i18n/messages";
 import {
   LocaleControl,
   ThemeControl,
   type HeaderControlsProps,
 } from "./HeaderControls";
+import { AppVersion } from "./AppVersion";
 import { Ellipsis, LogOut, Settings } from "./icons";
 
 export interface MoreMenuProps extends HeaderControlsProps {
@@ -12,6 +13,8 @@ export interface MoreMenuProps extends HeaderControlsProps {
   onOpenSettings: () => void;
   /** Present only while there is a session to end. */
   onSignOut?: () => void;
+  /** Session content (refresh status, account actions); replaces the plain sign-out row. */
+  extra?: ReactNode;
   locale: Locale;
 }
 
@@ -86,7 +89,8 @@ export function MoreMenu(p: MoreMenuProps) {
               onLocaleChange={p.onLocaleChange}
             />
           </div>
-          {p.onSignOut && (
+          {p.extra}
+          {!p.extra && p.onSignOut && (
             <button
               type="button"
               className={ROW}
@@ -99,6 +103,7 @@ export function MoreMenu(p: MoreMenuProps) {
               {t("session.signOut")}
             </button>
           )}
+          <AppVersion className="px-3" />
         </div>
       )}
     </div>

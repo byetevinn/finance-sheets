@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { HeaderControls, PrivacyControls, type Theme } from "./HeaderControls";
+import { AppVersion } from "./AppVersion";
 import { MoreMenu } from "./MoreMenu";
 import {
   Home,
@@ -26,6 +27,10 @@ export interface AppShellProps {
   onLocaleChange: (locale: Locale) => void;
   /** Present only while a session can be ended. */
   onSignOut?: () => void;
+  /** Header slots owned by the session layer (refresh action, desktop account menu, mobile "More" content). */
+  syncSlot?: ReactNode;
+  accountSlot?: ReactNode;
+  moreSlot?: ReactNode;
 }
 
 const NAV: {
@@ -91,10 +96,11 @@ export function AppShell(p: AppShellProps) {
 
       <nav
         aria-label={t("nav.primary")}
-        className="hidden border-r border-[var(--color-border)] bg-[var(--color-surface)] p-4 md:block"
+        className="hidden border-r border-[var(--color-border)] bg-[var(--color-surface)] p-4 md:sticky md:top-0 md:flex md:h-screen md:flex-col"
       >
         <p className="mb-6 text-lg font-bold">{t("appName")}</p>
         <div className="grid gap-1">{NAV.map((i) => navButton(i, "side"))}</div>
+        <AppVersion className="mt-auto px-3 pt-4" />
       </nav>
 
       <div className="flex min-w-0 flex-col">
@@ -114,10 +120,14 @@ export function AppShell(p: AppShellProps) {
             <div className="flex items-center gap-2 md:hidden">
               <PrivacyControls locale={p.locale} />
             </div>
+            {p.syncSlot}
+            {p.accountSlot && (
+              <div className="hidden md:block">{p.accountSlot}</div>
+            )}
             <span
               role="img"
               aria-label={t("user.generic")}
-              className="grid size-9 place-items-center rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)]"
+              className={`grid size-9 place-items-center rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)] ${p.accountSlot ? "md:hidden" : ""}`}
             >
               <svg
                 viewBox="0 0 24 24"
@@ -157,6 +167,7 @@ export function AppShell(p: AppShellProps) {
           settingsActive={p.activeSection === "settings"}
           onOpenSettings={() => p.onNavigate("settings")}
           onSignOut={p.onSignOut}
+          extra={p.moreSlot}
         />
       </nav>
     </div>

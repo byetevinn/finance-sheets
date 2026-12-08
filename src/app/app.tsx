@@ -6,13 +6,23 @@ import {
   PERSONAL_KEY,
   getAppPrivacyStore,
 } from "../shared/privacy/privacy-store";
+import { createAccountStore } from "../shared/session/account-preference";
 import { readBuildConfig } from "../shared/session/public-config";
 import { createSessionServices } from "./session-services";
 import { AppLayout } from "./app-layout";
 
+function browserAccountStore() {
+  try {
+    return createAccountStore(window.localStorage, window);
+  } catch {
+    return createAccountStore(null);
+  }
+}
+
 const controller = new SessionController(
   createSessionServices(),
   readBuildConfig(),
+  { accounts: browserAccountStore() },
 );
 
 export function App() {

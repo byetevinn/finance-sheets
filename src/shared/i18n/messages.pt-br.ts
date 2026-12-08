@@ -1,3 +1,4 @@
+import { sessionPtBR } from "./messages.session.pt-br";
 import { copyPtBr } from "./messages.copy.pt-br";
 export const ptBR = {
   appName: "Finance Sheets",
@@ -248,4 +249,5 @@ export const ptBR = {
   "settings.originNote":
     "O login Google só funciona na origem autorizada pelo proprietário do projeto.",
   ...copyPtBr,
+  ...sessionPtBR,
 } as const;

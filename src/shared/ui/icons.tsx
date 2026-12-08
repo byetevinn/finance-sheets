@@ -9,6 +9,7 @@ export type IconProps = LucideProps;
 
 export {
   ArrowDownLeft,
+  ArrowLeftRight,
   ArrowUpRight,
   Bus,
   CalendarClock,
@@ -23,10 +24,12 @@ export {
   House as Home,
   Luggage,
   Ellipsis,
+  Eraser,
   LogOut,
   Monitor,
   Moon,
   Plane,
+  RefreshCw,
   Settings,
   ShoppingBag,
   Sun,

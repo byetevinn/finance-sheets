@@ -8,6 +8,7 @@ import {
   canonicalSheetsResponse,
   fakeGisScript,
 } from "./helpers/synthetic-sheets";
+import { assertSessionContinuity } from "./helpers/session-continuity";
 
 test.describe("critical synthetic flows", () => {
   test("1. desktop demo navigation, hash routes, refresh, reconciliation, and i18n/theme toggles", async ({
@@ -274,6 +275,8 @@ test.describe("critical synthetic flows", () => {
       .getByRole("button", { name: "Início" })
       .click();
     await expect(page.locator("main")).toContainText("R$ 75,00");
+
+    await assertSessionContinuity(page);
   });
 
   test("4. mobile viewport touch/keyboard, active SW offline reload of shell without private data or cached Google APIs", async ({
@@ -325,6 +328,10 @@ test.describe("critical synthetic flows", () => {
       expect(url).not.toMatch(/googleapis\.com|accounts\.google\.com/);
     }
 
+    // Offline / no Google session: the (mock) recovery cannot obtain a token
+    await page.addInitScript(() => {
+      (window as unknown as { __gisMode: string }).__gisMode = "blocked";
+    });
     await context.setOffline(true);
     await page.reload({ waitUntil: "domcontentloaded" });
     await expect(page.locator("main")).toBeVisible();
@@ -342,6 +349,9 @@ test.describe("critical synthetic flows", () => {
     await expect(page.getByRole("navigation")).toBeVisible();
     await expect(page.getByRole("combobox", { name: /Mês/ })).toBeVisible();
     await page.getByRole("button", { name: "Mais" }).click();
+    await expect(
+      page.getByTestId("app-version").filter({ visible: true }),
+    ).toContainText(/Versão \d/);
     await expect(page.getByRole("button", { name: /Escuro/ })).toBeVisible();
     await page.getByRole("button", { name: /Escuro/ }).click();
     await expect(page.locator("html")).toHaveClass(/dark/);

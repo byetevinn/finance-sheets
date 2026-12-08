@@ -15,6 +15,7 @@ import { EmptyState } from "../ui/EmptyState";
 import { ErrorState } from "../ui/ErrorState";
 import { LoadingState } from "../ui/LoadingState";
 import { LoginPanel } from "./LoginPanel";
+import { SyncNotice } from "./SyncControl";
 import { useSession, useSessionController } from "./session-context";
 
 /** Private views render only from a ready snapshot; every other phase fails closed. */
@@ -53,17 +54,28 @@ export function SessionGate({
               {t("session.demoBanner")}
             </p>
           )}
+          <SyncNotice />
           {view ? children(view) : null}
         </>
       );
     case "authorizing":
     case "loading":
-      return <LoadingState label={t("state.loading")} />;
+      return (
+        <LoadingState
+          label={t(
+            session.recovery === "trying"
+              ? "login.recovering"
+              : "state.loading",
+          )}
+        />
+      );
     case "forbidden":
       return (
         <ErrorState
           title={t("session.forbiddenTitle")}
           description={t("session.forbiddenBody")}
+          retryLabel={t("account.switch")}
+          onRetry={() => void controller.switchAccount()}
         />
       );
     case "error":

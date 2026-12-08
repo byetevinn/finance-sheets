@@ -85,3 +85,7 @@ export function useGoogleIdentity(enabled: boolean): {
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
   return { status, retry };
 }
+
+/** Loads the GIS script (no-op when already present). Used by the controlled recovery on reload. */
+export const ensureGoogleIdentity = (): Promise<void> =>
+  loadGoogleIdentity(browserEnv());

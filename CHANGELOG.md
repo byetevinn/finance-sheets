@@ -2,6 +2,23 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [Versionamento Semântico](https://semver.org/lang/pt-BR/). / Format based on Keep a Changelog and Semantic Versioning.
 
+## [Não publicado] — candidata 2.1.0 (#60)
+
+Candidata: **não publicada**; `package.json` permanece 2.0.1 até o aceite do proprietário. Candidate, unpublished; version bump only after owner acceptance.
+
+### Adicionado / Added
+
+- **Conta lembrada neste dispositivo** (sem backend): preferência mínima, não credencial, com opt-out, esquecer e dica de e-mail opcional e não verificada; gravada só após autorização e leitura real da planilha. / Remembered account preference (no token, no data).
+- **Recuperação controlada ao recarregar:** uma tentativa `prompt: 'none'` e fallback imediato por gesto ("Continuar com Google", "Usar outra conta"); sem promessa de sessão silenciosa. / One controlled recovery attempt with immediate gesture fallback.
+- **Trocar conta, esquecer conta e sair** distintos; logout propaga para outras abas sem transmitir token ou dados; callbacks tardios descartados. / Switch, forget and sign out; cross-tab logout.
+- **Atualizar dados:** ação no cabeçalho, "Última atualização", atualização ao voltar ao foco após 5 min (sem polling), deduplicação e backoff; atualização atômica em memória. / Refresh action, last-updated indicator, focus refresh.
+- **Indicador de versão** (rodapé da sidebar; menu "Mais" no mobile), fonte única `package.json`. / Version indicator.
+
+### Limites / Limits
+
+- Identificação verificada da conta (`openid email`) é decisão pendente do proprietário; não implementada. / Verified account identity is pending an owner decision.
+- Comportamento real do Google (recuperação sem gesto, duração) depende de navegador/PWA e deve ser medido pelo proprietário (`docs/quality/homologacao-v2-1-0.md`). / Real Google behaviour must be measured by the owner.
+
 ## [2.0.1] — 2026-12-08
 
 Correção da cópia de resumo de débitos introduzida na 2.0.0 (#116, relacionada à #95). Fix to the debt summary copy introduced in 2.0.0.

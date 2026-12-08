@@ -131,7 +131,7 @@ describe("sessão com adaptadores reais e Google simulado", () => {
     expect(c2.getState()).toMatchObject({ phase: "error", snapshot: null });
   });
 
-  it("autorização negada pelo usuário termina em erro sem dados", async () => {
+  it("popup fechado pelo usuário volta ao login, sem erro e sem dados", async () => {
     const c = controller();
     vi.stubGlobal("window", {
       google: {
@@ -147,7 +147,11 @@ describe("sessão com adaptadores reais e Google simulado", () => {
       },
     });
     await c.connect();
-    expect(c.getState()).toMatchObject({ phase: "error", snapshot: null });
+    expect(c.getState()).toMatchObject({
+      phase: "signed-out",
+      snapshot: null,
+      error: null,
+    });
   });
 
   it("logout revoga o token e remove o snapshot; resposta lenta não reaparece", async () => {
