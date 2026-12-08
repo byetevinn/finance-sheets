@@ -1,0 +1,101 @@
+{
+  "repository": "byetevinn/finance-sheets",
+  "baseline": {
+    "version": "1.0.0",
+    "issues": 13,
+    "sp": 54,
+    "acceptedAt": "2026-12-08",
+    "tag": "797d8943a4fcaef3eb4a0aa3b11146e3ccd7d925"
+  },
+  "master": 103,
+  "versions": [
+    {
+      "version": "2.0.0",
+      "objective": "Licenciamento e melhorias imediatas",
+      "milestone": 2,
+      "issues": [86, 95, 87]
+    },
+    {
+      "version": "2.1.0",
+      "objective": "Continuidade de sessão",
+      "milestone": 3,
+      "issues": [60]
+    },
+    {
+      "version": "2.2.0",
+      "objective": "Estabilidade estrutural",
+      "milestone": 4,
+      "issues": [79, 81, 80]
+    },
+    {
+      "version": "2.3.0",
+      "objective": "Identidade visual e navegação",
+      "milestone": 5,
+      "issues": [61, 88, 94, 64]
+    },
+    {
+      "version": "2.4.0",
+      "objective": "Experiência financeira principal",
+      "milestone": 6,
+      "issues": [62, 63, 89, 90]
+    },
+    {
+      "version": "2.5.0",
+      "objective": "Expansão da experiência",
+      "milestone": 7,
+      "issues": [91, 92, 93]
+    },
+    {
+      "version": "2.6.0",
+      "objective": "Integrações e relatórios",
+      "milestone": 8,
+      "issues": [98, 14, 18, 99]
+    },
+    {
+      "version": "3.0.0",
+      "objective": "Edição financeira segura",
+      "milestone": 9,
+      "issues": [104, 105, 106]
+    },
+    {
+      "version": "3.1.0",
+      "objective": "Gestão financeira avançada",
+      "milestone": 10,
+      "issues": [107, 108]
+    },
+    {
+      "version": "3.2.0",
+      "objective": "Organização e automação",
+      "milestone": 11,
+      "issues": [96, 97, 100]
+    },
+    {
+      "version": "3.3.0",
+      "objective": "Segurança avançada",
+      "milestone": 12,
+      "issues": [17]
+    }
+  ],
+  "snapshots": [
+    {
+      "date": "2026-12-08",
+      "scope": 191,
+      "done": 54,
+      "note": "Baseline histórica MVP + escopo aprovado; sem histórico retroativo."
+    }
+  ],
+  "schemaVersion": "1.0.0",
+  "itemFiles": [
+    "roadmap-items-v2-core.json",
+    "roadmap-items-v2-experience.json",
+    "roadmap-items-v3.json",
+    "roadmap-items-excluded.json"
+  ],
+  "scopeChanges": [
+    {
+      "date": "2026-12-08",
+      "reason": "Escopo incremental aprovado: 31 entregas, inclui correção #87 e desdobramento #16 de 21 para 25 SP; histórico MVP preservado.",
+      "delta": 137
+    }
+  ]
+}

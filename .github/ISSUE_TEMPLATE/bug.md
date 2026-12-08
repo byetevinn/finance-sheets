@@ -16,9 +16,12 @@ labels: bug
 
 ## Governança
 
+- **Tipo nativo:** Bug
 - **Responsável:** byetevinn
 - **Story points (Fibonacci):**
-- **Milestone / onda / dependências:**
+- **Milestone / domínio / prioridade:**
+- **Status nativo inicial:** Backlog / Todo
+- **Parent / blocked_by (Relationships nativos):**
 
 ## Critérios de aceite
 
