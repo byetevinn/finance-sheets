@@ -158,6 +158,7 @@ export function buildDebtSummary(
   today: string,
 ): DebtSummary {
   const { start, end } = periodBounds(period, today);
+  const current = today.slice(0, 7);
   const { items, warnings } = collectOpenItems(s, personId, today);
   const overdue: SummaryItem[] = [];
   const approximate: SummaryItem[] = [];
@@ -166,7 +167,9 @@ export function buildDebtSummary(
   for (const item of items) {
     const m = monthOf(item.dueDate);
     if (item.dueKind === "approximate" && m) {
-      if (end === null || m <= end) approximate.push(item);
+      // Approximate dates belong to their own month; older ones are still owed, so they stay visible.
+      if ((m >= start && (end === null || m <= end)) || m < current)
+        approximate.push(item);
     } else if (item.dueKind === "confirmed" && m) {
       if (m >= start && (end === null || m <= end))
         byMonth.set(m, [...(byMonth.get(m) ?? []), item]);

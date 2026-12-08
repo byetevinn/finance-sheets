@@ -41,10 +41,10 @@ export function CopySummaryAction({
         aria-labelledby="copy-title"
         onClose={() => setOpen(false)}
         onClick={(e) => e.target === dialog.current && setOpen(false)}
-        className="m-auto max-h-[92dvh] w-[min(100%-1rem,36rem)] overflow-auto rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-4 text-[var(--color-fg)] backdrop:bg-black/50"
+        className="m-auto max-h-[92dvh] w-[min(100%-1rem,36rem)] overflow-auto rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-0 text-[var(--color-fg)] backdrop:bg-black/50"
       >
         {open && (
-          <div className="grid gap-4">
+          <div className="grid gap-4 p-4">
             <div className="flex items-center justify-between gap-2">
               <h2 id="copy-title" className="m-0 text-lg font-semibold">
                 {t("copy.title")}

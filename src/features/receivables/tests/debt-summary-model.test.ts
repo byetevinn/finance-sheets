@@ -234,3 +234,28 @@ describe("resumo de débitos: competência e saldo", () => {
     expect(summaryMonths(s, "pa", TODAY)).toEqual(["2026-12", "2027-03"]);
   });
 });
+
+describe("resumo de débitos: datas aproximadas e competência", () => {
+  it("aproximada do mês atual não entra em próximos meses; passada continua visível", () => {
+    const s = snap(
+      [
+        d("d1", "Atual", 10_000),
+        d("d2", "Antiga", 4_000),
+        d("d3", "Futura", 2_000),
+      ],
+      [
+        p("i1", "d1", 1, "2026-12-20", 10_000, {
+          datePrecision: "approximate",
+        }),
+        p("i2", "d2", 1, "2026-10-15", 4_000, { datePrecision: "approximate" }),
+        p("i3", "d3", 1, "2027-02-15", 2_000, { datePrecision: "approximate" }),
+      ],
+    );
+    const next = build(s, { kind: "next" });
+    expect(next.approximate.map((i) => i.debtId).sort()).toEqual(["d2", "d3"]);
+    const jan = build(s, { kind: "month", month: "2027-01" });
+    expect(jan.approximate.map((i) => i.debtId)).toEqual(["d2"]);
+    const now = build(s, { kind: "thisMonth" });
+    expect(now.approximate.map((i) => i.debtId).sort()).toEqual(["d1", "d2"]);
+  });
+});

@@ -27,6 +27,10 @@ const FORMATS: { id: SummaryFormat; key: MessageKey }[] = [
   { id: "plain", key: "copy.format.plain" },
   { id: "whatsapp", key: "copy.format.whatsapp" },
 ];
+/** Cheap non-cryptographic digest: ties the success message to the exact text without keeping it. */
+const checksum = (s: string) =>
+  [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, s.length);
+
 const OPTION =
   "flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-[var(--color-border)] px-3 text-sm has-[:checked]:border-[var(--color-primary)] has-[:checked]:bg-[var(--color-surface)] has-[:focus-visible]:outline has-[:focus-visible]:outline-2";
 
@@ -107,7 +111,9 @@ export function CopySummaryContent({
     summary && !summary.isEmpty
       ? formatDebtSummary(summary, locale, format)
       : "";
-  const key = `${personId}|${kind}|${month}|${format}`;
+  const key = `${personId}|${kind}|${month}|${format}|${checksum(text)}`;
+  // Hiding values discards any earlier success state, so it cannot reappear on re-show.
+  if (blocked && done) setDone(null);
   const status = !blocked && done?.key === key ? done.result : null;
 
   async function copy() {
