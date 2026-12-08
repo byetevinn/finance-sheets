@@ -42,3 +42,21 @@ Under **Project Settings → Script Properties**, set:
 
 - **Owner**: create private folders, set Apps Script properties, review Google permissions, run synthetic tests, remove the test trigger, enable the single production trigger, and perform real recovery testing.
 - **Orchestrator / agent**: maintain `scripts/backup/Code.gs` and `Managed.gs`, synthetic tests (`scripts/tests/backup-script.test.ts` and `backup-review.test.ts`), and documentation without accessing real data or accounts.
+
+## 6. Validation evidence (2026-12-08) and open items
+
+Sanitized evidence, no real IDs, names or values.
+
+**Synthetic sample (test):** the first manual run created 4 tiers; a repeat without changes created `0`; critical snapshot `1`; recovery into a separate copy with 17 sheets and 34 formulas verified, no errors (272 cells compared, 6 private copies); duplicate trigger avoided; two temporary 1-minute automatic runs completed (~1.5 s); a synthetic change was detected automatically (~36 s), a new `recent` copy created and the previous version preserved. Automated backup tests: **46** passing (verified locally).
+
+**Production:** first manual run on 2026-12-08 completed in 263968 ms (`created=4 trashed=0`, 4 tiers); Drive confirmed 4 private files, 17 sheets and dimensions equivalent to the source, `pt_BR` locale and `America/Sao_Paulo` time zone. **There was no cell-by-cell read of production.** Installed trigger: exactly 1, `backupHourly`, time-driven, every 1 h, daily notification.
+
+**Open (not declared approved):** first automatic production run; confirmation that the temporary test trigger was removed; production restore into a separate copy. **Deferred by the owner to post-MVP:** excess rotation, controlled failures and edit protection in a real environment — that behavior is covered by synthetic tests only.
+
+## 7. Maintenance, recovery and risks
+
+- **Routine:** check **Executions** and failure notifications; confirm there is exactly 1 `backupHourly` trigger. Do not edit the descriptions (markers) of backup files: they drive rotation and are not signed.
+- **Recovery:** make a **new copy** of the desired backup, inspect sheets, formulas and values, and only then use the copy; run `createCriticalSnapshot` before any replacement.
+- **Quotas:** the first production run took 4 min 24 s (263968 ms), close to the Apps Script execution limit; larger spreadsheets may exceed it. Monitor free quotas and Drive storage; later runs without changes are much shorter.
+- **Same account:** backups live in the same Google account as the spreadsheet and do **not** protect against account compromise or deletion by the owner; `setWarningOnly(true)` only warns. Consider periodically exporting a copy outside the account (manual, outside MVP scope).
+- **Excess rotation:** only tested in simulation; until validated for real, keep an eye on the number of copies in the folder.

@@ -31,7 +31,11 @@ Compare displayed totals against the real read-only spreadsheet without double-c
 2. After verifying idempotency, warning protection, `4/3/2/1` retention, and `createCriticalSnapshot`, run `installHourlyTrigger` once and confirm only 1 trigger exists for `backupHourly`.
 3. Test recovery by making a **new copy** from a backup (never overwrite the original directly; rollback uses a prior critical snapshot).
 
+4. **Status on 2026-12-08:** steps 1–3 done on the synthetic sample and the first manual production run completed (`created=4`), with a single hourly trigger. Still missing: first automatic production run, removing the temporary test trigger, and testing a production restore into a separate copy. Excess rotation, controlled failures and real edit protection were deferred to post-MVP and are **not** approved.
+
 ## 5. Minimal `main` branch protection (#12)
+
+Status: **in effect** (ruleset `29024731`). Reference for what was configured:
 
 Under **Settings → Branches → Add branch protection rule** (`main`) for a solo-maintainer repository:
 
