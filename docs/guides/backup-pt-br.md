@@ -42,3 +42,21 @@ Em **Configurações do projeto → Propriedades do script**, cadastre:
 
 - **Proprietário**: criar pastas privadas, configurar propriedades no Apps Script, revisar permissões Google, executar testes na planilha fictícia, remover gatilho de teste, ativar gatilho único em produção e testar recuperação real.
 - **Orquestrador / agente**: manter `scripts/backup/Code.gs` e `Managed.gs`, testes sintéticos (`scripts/tests/backup-script.test.ts` e `backup-review.test.ts`) e documentação sem acesso a dados ou contas reais.
+
+## 6. Evidência de homologação (08/12/2026) e pendências
+
+Evidência sanitizada, sem IDs, nomes ou valores reais.
+
+**Amostra fictícia (teste):** primeira execução manual criou 4 tiers; repetição sem mudanças criou `0`; snapshot crítico `1`; recuperação em cópia separada com 17 abas e 34 fórmulas conferidas sem erros (272 células comparadas, 6 cópias privadas); acionador duplicado evitado; duas execuções automáticas temporárias de 1 min concluídas (~1,5 s); alteração fictícia detectada automaticamente (~36 s), novo `recent` criado e versão anterior preservada. Testes automatizados de backup: **46** aprovados (verificados localmente).
+
+**Produção:** primeira execução manual em 08/12/2026 concluída em 263968 ms (`created=4 trashed=0`, 4 tiers); o Drive confirmou 4 arquivos privados, 17 abas e dimensões equivalentes à origem, locale `pt_BR` e fuso `America/Sao_Paulo`. **Não houve leitura célula a célula da produção.** Acionador instalado: exatamente 1, `backupHourly`, baseado no tempo, a cada 1 h, com notificação diária.
+
+Acompanhamento pós-MVP (#77), não bloqueante por decisão do proprietário: primeira execução automática em produção ainda não observada; confirmação da remoção do acionador temporário de teste; restauração de produção em cópia separada; rotação por excesso, falhas controladas e proteção de aviso reais. Nenhuma dessas verificações foi declarada aprovada.
+
+## 7. Manutenção, recuperação e riscos
+
+- **Rotina:** confira **Execuções** e as notificações de falha; confirme que há exatamente 1 gatilho `backupHourly`. Não edite as descrições (marcadores) dos arquivos de backup: elas definem a rotação e não são assinadas.
+- **Recuperação:** faça uma **nova cópia** do backup desejado, confira abas, fórmulas e valores e só então use a cópia; antes de qualquer substituição, crie `createCriticalSnapshot`.
+- **Cotas:** a primeira execução em produção levou 4 min 24 s (263968 ms), perto do limite de execução do Apps Script; planilhas maiores podem estourá-lo. Monitore as cotas gratuitas e o espaço do Drive; execuções seguintes sem mudança são bem mais curtas.
+- **Mesma conta:** os backups ficam na mesma conta Google da planilha e **não** protegem contra comprometimento da conta nem contra exclusão pelo proprietário; `setWarningOnly(true)` só avisa. Considere exportar periodicamente uma cópia para fora da conta (manual, fora do escopo do MVP).
+- **Rotação por excesso:** só foi testada em simulação; até a validação real, acompanhe o número de cópias na pasta.

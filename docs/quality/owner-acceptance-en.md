@@ -31,9 +31,13 @@ Compare displayed totals against the real read-only spreadsheet without double-c
 2. After verifying idempotency, warning protection, `4/3/2/1` retention, and `createCriticalSnapshot`, run `installHourlyTrigger` once and confirm only 1 trigger exists for `backupHourly`.
 3. Test recovery by making a **new copy** from a backup (never overwrite the original directly; rollback uses a prior critical snapshot).
 
+4. **Status on 2026-12-08:** installation, authorization, idempotence, critical snapshot, synthetic restore, automatic synthetic execution and change detection verified; first manual production run completed (`created=4`) and a single hourly trigger installed. Post-MVP operational follow-up (#77), non-blocking by owner decision: first automatic production run not yet observed; confirmation of temporary test trigger removal; separate-copy production restore; real excess rotation, controlled failures and warning-only protection. None of these checks is declared passed.
+
 ## 5. Minimal `main` branch protection (#12)
 
-Under **Settings → Branches → Add branch protection rule** (`main`) for a solo-maintainer repository:
+Status: **in effect** (ruleset `29024731`). Reference for what was configured:
+
+Under **Settings → Rules → Rulesets** (active ruleset targeting `main`):
 
 - Enable **Require status checks to pass before merging** and select `verify` (`CI`) and `gitleaks` (`Security`).
-- Enable **Do not allow bypassing the above settings** and keep force pushes/deletions disabled (without requiring a second reviewer's approval that would block solo merges).
+- Require a pull request, block force pushes and deletions, leave the bypass list empty, and require zero approvals.
