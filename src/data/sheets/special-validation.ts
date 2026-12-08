@@ -44,8 +44,10 @@ export function diagnoseSpecialReferences(
   snapshot: FinancialSnapshot,
 ): SnapshotDiagnostic[] {
   const diagnostics: SnapshotDiagnostic[] = [];
-  const report = (code: string, recordId: string) =>
-    diagnostics.push({ code, recordId });
+  const report = (code: string, recordId: string) => {
+    void recordId;
+    diagnostics.push({ code });
+  };
   for (const group of snapshot.debtGroups) {
     const active = snapshot.agreements.filter(
       (a) =>

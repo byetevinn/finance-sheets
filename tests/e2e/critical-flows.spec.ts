@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { sheetSchemas } from "../../src/data/sheets/schema";
 import {
   AMOUNT_RE,
   DESC_SENTINEL_RE,
@@ -268,12 +269,23 @@ test.describe("critical synthetic flows", () => {
     expect(stored).not.toContain(SYNTHETIC_CLIENT_ID);
     expect(stored).not.toContain(SYNTHETIC_SPREADSHEET_ID);
 
+    const historyIndex = sheetSchemas.findIndex(
+      (schema) => schema.key === "history",
+    );
+    canonicalPayload.valueRanges[historyIndex].values[0][0] = "coluna ausente";
     await page.getByRole("button", { name: "Entrar com Google" }).click();
-    await page
-      .getByRole("navigation")
-      .getByRole("button", { name: "Início" })
-      .click();
+    await page.goto("/#/");
     await expect(page.locator("main")).toContainText("R$ 75,00");
+    await expect(page.locator("main")).toContainText(
+      "Dados parcialmente indisponíveis",
+    );
+    await page.goto("/#/receivables");
+    await expect(page.locator("main")).toContainText("Módulo indisponível");
+    await expect(
+      page.getByRole("button", { name: "Copiar resumo" }),
+    ).toHaveCount(0);
+    await page.goto("/#/settings");
+    await expect(page.locator("main")).toContainText("Histórico");
   });
 
   test("4. mobile viewport touch/keyboard, active SW offline reload of shell without private data or cached Google APIs", async ({

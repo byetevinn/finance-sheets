@@ -71,11 +71,15 @@ describe("Google Sheets adapter", () => {
   it("rejects incompatible headers, duplicates and missing references", async () => {
     let m = setup();
     m.table("people").values[0][0] = "wrong";
-    await expect(m.source.getSnapshot()).rejects.toThrow("Incompatible header");
+    expect((await m.source.getSnapshot()).availability?.unavailable).toContain(
+      "people",
+    );
     m = setup();
     m.row("people", { 0: "same" });
     m.row("people", { 0: "same" });
-    await expect(m.source.getSnapshot()).rejects.toThrow("Duplicate ID");
+    expect((await m.source.getSnapshot()).availability?.unavailable).toContain(
+      "people",
+    );
     m = setup();
     m.row("debts", { 0: "debt", 2: "absent" });
     await expect(m.source.getSnapshot()).rejects.toThrow("Invalid reference");
@@ -183,7 +187,5 @@ it("returns diagnostics without rejecting optional historical references", async
   const snapshot = await m.source.getSnapshot();
   expect(snapshot.debtGroups[0].activeAgreementId).toBe("ACD-1");
   expect(snapshot.history).toHaveLength(2);
-  expect(snapshot.diagnostics).toEqual([
-    { code: "history_reference_missing", recordId: "EVT-2" },
-  ]);
+  expect(snapshot.diagnostics).toEqual([{ code: "history_reference_missing" }]);
 });

@@ -1,3 +1,5 @@
+import type { SnapshotAvailability } from "./availability";
+
 export type IsoDate = string | null;
 export type MoneyCents = number;
 
@@ -207,10 +209,10 @@ export interface History {
 
 export interface SnapshotDiagnostic {
   code: string;
-  recordId: string;
 }
 
 export interface FinancialSnapshot {
+  availability?: SnapshotAvailability;
   diagnostics?: SnapshotDiagnostic[];
   people: Person[];
   debts: Debt[];

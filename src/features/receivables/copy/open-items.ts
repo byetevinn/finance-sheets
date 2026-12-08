@@ -1,3 +1,4 @@
+import { requireModule } from "../../../domain/availability";
 import { isLate } from "../../../shared/lib/due-kind";
 import type { SnapshotView } from "../../../shared/lib/snapshot-view";
 import { classifyDue } from "./due-classification";
@@ -26,6 +27,7 @@ export function collectOpenItems(
 ): OpenItems {
   const items: SummaryItem[] = [];
   const warnings: SummaryWarning[] = [];
+  requireModule(s, "copy");
   for (const debt of s.debts.filter((d) => d.personId === personId)) {
     const warn = (kind: SummaryWarning["kind"]) =>
       warnings.push({ kind, debtId: debt.id });

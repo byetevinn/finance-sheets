@@ -3,7 +3,7 @@ import { DashboardView } from "./DashboardView";
 
 export function DashboardPage() {
   return (
-    <SessionGate>
+    <SessionGate module="dashboard">
       {(snapshot) => <DashboardView snapshot={snapshot} />}
     </SessionGate>
   );

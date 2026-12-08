@@ -1,3 +1,4 @@
+import { IntegrationDiagnostics } from "../../shared/ui/IntegrationDiagnostics";
 import { useT } from "../../shared/i18n/locale-context";
 import {
   useSession,
@@ -49,6 +50,7 @@ export function SettingsPage() {
           <ManualConfig />
         </>
       )}
+      <IntegrationDiagnostics availability={session.snapshot?.availability} />
       <InstallGuide />
     </section>
   );

@@ -1,3 +1,4 @@
+import { requireModule } from "./availability";
 import type { FinancialSnapshot, MoneyCents } from "./financial-snapshot";
 
 /** Missing balances remain unknown instead of being treated as zero. */
@@ -6,6 +7,7 @@ export function openTotals(snapshot: FinancialSnapshot): {
   payableCents: MoneyCents | null;
   netCents: MoneyCents | null;
 } {
+  requireModule(snapshot, "dashboard");
   function sum(values: (number | null)[]): number | null {
     if (values.some((value) => value === null)) return null;
     if (values.some((value) => value !== null && !Number.isSafeInteger(value)))

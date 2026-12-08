@@ -3,7 +3,7 @@ import { ReceivablesView } from "./ReceivablesView";
 
 export function ReceivablesPage() {
   return (
-    <SessionGate>
+    <SessionGate module="receivables">
       {(snapshot) => <ReceivablesView snapshot={snapshot} />}
     </SessionGate>
   );

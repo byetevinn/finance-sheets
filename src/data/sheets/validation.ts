@@ -14,7 +14,7 @@ function reference(
 
 export function validateSnapshot(s: FinancialSnapshot) {
   for (const [name, records] of Object.entries(s)) {
-    if (name === "diagnostics") continue;
+    if (name === "diagnostics" || name === "availability") continue;
     const ids = new Set<string>();
     for (const record of records as Ref[]) {
       if (ids.has(record.id)) throw new Error(`Duplicate ID in ${name}`);

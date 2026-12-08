@@ -1,3 +1,4 @@
+import { requireModule } from "../../../domain/availability";
 import { monthOf } from "../../../shared/lib/due-kind";
 import { sumKnown } from "../../../shared/lib/snapshot-view";
 import type {
@@ -63,6 +64,7 @@ export function buildReceivables(
   s: SnapshotView,
   f: ReceivableFilters = NO_FILTERS,
 ): ReceivablesModel {
+  requireModule(s, "receivables");
   const names = new Map(s.people.map((p) => [p.id, p.name]));
   const groups = new Map(s.debtGroups.map((g) => [g.id, g]));
   const all: DebtRow[] = s.debts.map((debt) => {
