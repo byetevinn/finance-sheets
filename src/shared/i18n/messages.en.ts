@@ -170,6 +170,29 @@ export const en: Record<MessageKey, string> = {
     "Only the public app shell is stored so it opens faster. Data and tokens stay in memory only and disappear on sign-out or reload.",
   "pwa.installAction": "Install now",
   "value.unknown": "Unknown value",
+  "personal.hide": "Hide identification",
+  "personal.show": "Show identification",
+  "personal.stateHidden": "Identification is currently hidden.",
+  "personal.stateVisible": "Identification is currently visible.",
+  "alias.person": "Person",
+  "alias.event": "Event",
+  "alias.group": "Group",
+  "alias.debt": "Debt",
+  "alias.payable": "Bill",
+  "alias.expense": "Expense",
+  "alias.participant": "Participant",
+  "login.title": "Sign in to see your data",
+  "login.body":
+    "Sign in with your Google account. The app reads only the configured spreadsheet, read-only, and keeps data in this tab's memory only.",
+  "login.demoHint": "The demo uses fictitious data only.",
+  "config.invalid":
+    "The published sign-in configuration is invalid; use the demo or enter the technical configuration in Settings.",
+  "settings.published":
+    "This app is already configured. You do not need to type any identifier: use Sign in with Google.",
+  "settings.invalidSheet":
+    "Invalid spreadsheet ID or address. Paste the ID or the https://docs.google.com/spreadsheets/d/… address",
+  "settings.advanced":
+    "Optional technical configuration (forks and technical demo)",
   "privacy.hide": "Hide values",
   "privacy.show": "Show values",
   "privacy.stateHidden": "Values are currently hidden.",

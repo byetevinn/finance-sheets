@@ -15,12 +15,12 @@ Pós-MVP: #13–#18. Não integra a primeira entrega. Sem dados reais nos testes
 ## Andamento de engenharia
 
 - #1, #2, #3 e #5 concluídas (15 SP); contratos e adaptador integrados, inclusive referências especiais (#35).
-- #4: OAuth e interface integrados (#34); CSP (#41), dependências sem avisos na auditoria (#40), E2E simulado (#50). Login direto sem cadastro recorrente e homologação real pendentes.
+- #4: OAuth e interface integrados (#34); CSP (#41), dependências sem avisos na auditoria (#40), E2E simulado (#50). Login direto implementado com configuração pública do build (PR de #4/#11; testes com mocks e IDs sintéticos); adaptação do E2E, gate e homologação real pendentes.
 - #6: backups rotativos e recuperação simulada integrados (#24, #28); instalação e restauração controladas pelo proprietário pendentes.
 - #7, #8 e #9: interfaces financeiras integradas (#27, #29, #30, #34); conciliação/aceite final pendentes.
 - #10: PWA integrada (#31); validação offline, instalação e aceite final pendentes.
 - #11: Pages publicado no SHA 618470b; versão final com CSP e login direto pendente de gate técnico e configuração única.
-- #36: privacidade de valores integrada (#38). Ampliação aprovada para dois controles independentes (valores e identificação) e quatro modos; reestimada de 3 para 5 SP.
+- #36: privacidade de valores integrada (#38). Ampliação aprovada para dois controles independentes (valores e identificação) e quatro modos; reestimada de 3 para 5 SP. Dois controles e quatro modos implementados no PR desta ampliação (testes sintéticos das combinações); validação manual em dispositivo, adaptação do E2E e aceite total pendentes.
 - #12: Gitleaks, CodeQL, Dependabot, auditoria e E2E integrados (#40, #42, #50, #51); 164 testes e quatro jornadas E2E aprovados na revisão auditada; complementar testes das mudanças e homologação.
 
 ## Próxima rodada aprovada
