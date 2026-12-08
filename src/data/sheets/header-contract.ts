@@ -106,8 +106,12 @@ export function resolveHeaders(
     if (starts.length === 1)
       auxiliary.forEach((_, offset) => excluded.add(starts[0] + offset));
     const auxiliaryMarkers = [
+      "Pessoa",
       "Grupo / dívida",
+      "Saldo",
+      "Situação",
       "Atenção (valor)",
+      "Composição",
       "ID unidade",
     ];
     if (
