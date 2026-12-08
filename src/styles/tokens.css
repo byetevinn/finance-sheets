@@ -78,3 +78,15 @@ select:disabled,
 [aria-disabled="true"] {
   cursor: not-allowed;
 }
+
+/* Content-driven grids: columns follow available width, so amounts never clip (320px to desktop). */
+.metric-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+.detail-grid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+}

@@ -2,6 +2,10 @@ import type { MessageKey } from "./messages";
 
 export const en: Record<MessageKey, string> = {
   appName: "Finance Sheets",
+  "nav.more": "More",
+  "nav.moreTitle": "More options",
+  "nav.receivablesShort": "Receive",
+  "nav.payablesShort": "Pay",
   "nav.primary": "Primary navigation",
   "nav.skip": "Skip to content",
   "nav.dashboard": "Home",
@@ -50,6 +54,7 @@ export const en: Record<MessageKey, string> = {
   "dash.unreferenced": "Received with no month (lifetime only)",
   "dash.lifetime": "Received, lifetime",
   "dash.chart": "Monthly trend",
+  "dash.chartHelpLabel": "About the chart and table",
   "dash.chartHint": "The chart and the table below use the same values.",
   "dash.people": "By person",
   "dash.provisional": "Provisional events",

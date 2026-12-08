@@ -1,15 +1,9 @@
-import { renderToString } from "react-dom/server";
-import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
-import { AppLayout } from "../../src/app/app-layout";
 import { buildEventDetail } from "../../src/features/events/lib/event-model";
 import { anonymizeSnapshot } from "../../src/shared/privacy/anonymize-snapshot";
 import { redactAmounts } from "../../src/shared/privacy/redact-amounts";
+import { renderPage } from "../helpers/session-page";
 import { demoSnapshot } from "../../src/shared/session/demo-snapshot";
-import type { SessionServices } from "../../src/shared/session/ports";
-import { SessionProvider } from "../../src/shared/session/session-context";
-import { SessionController } from "../../src/shared/session/session-controller";
-import { Privacy } from "../helpers/privacy";
 
 // Valores sentinela sintéticos: nenhum dado real.
 const S = {
@@ -20,6 +14,7 @@ const S = {
   kind: "TipoLivreSentinela",
   modality: "ModalidadeSentinela",
   debt: "Empréstimo SENTINELA 33,33",
+  words: "Parcela de quinhentos reais SENTINELA",
 };
 const EV = demoSnapshot.events[0].id;
 const snapshot = {
@@ -47,36 +42,16 @@ const snapshot = {
     i === 0 ? { ...a, modality: S.modality } : a,
   ),
   debts: demoSnapshot.debts.map((d, i) =>
-    i === 0 ? { ...d, description: S.debt } : d,
+    i === 0
+      ? { ...d, description: S.debt }
+      : i === 1
+        ? { ...d, description: S.words }
+        : d,
   ),
 };
 
-async function page(path: string, values: boolean, personal: boolean) {
-  const services = {
-    createAuth: () => ({
-      authorize: async () => {},
-      getAccessToken: async () => "t",
-      signOut: () => {},
-      getState: () => ({ status: "authorized" as const }),
-      subscribe: () => () => {},
-    }),
-    createSource: () => ({ getSnapshot: async () => snapshot }),
-  } satisfies SessionServices;
-  const controller = new SessionController(services, {
-    status: "ok",
-    config: { clientId: "c", spreadsheetId: "s" },
-  });
-  await controller.connect();
-  return renderToString(
-    <Privacy values={values} personal={personal}>
-      <SessionProvider controller={controller}>
-        <MemoryRouter initialEntries={[path]}>
-          <AppLayout />
-        </MemoryRouter>
-      </SessionProvider>
-    </Privacy>,
-  );
-}
+const page = (path: string, values: boolean, personal: boolean) =>
+  renderPage(snapshot, path, values, personal);
 const text = (h: string) => h.replace(/<!-- -->/g, "");
 
 describe("privacidade: campos livres (sentinelas)", () => {
@@ -110,7 +85,13 @@ describe("privacidade: campos livres (sentinelas)", () => {
     expect(events).toContain("Viagem fictícia de verão");
     const rec = text(await page("/receivables", true, false));
     expect(rec).not.toContain("33,33");
-    expect(rec).toContain("Empréstimo SENTINELA"); // só o fragmento de valor é mascarado
+    // montante por extenso não é detectável: a descrição inteira é neutralizada
+    expect(rec).not.toContain("quinhentos");
+    expect(rec).not.toContain("SENTINELA");
+    expect(rec).toMatch(/Dívida 0\d/);
+    expect(rec).toContain("Ana Exemplo"); // nome estruturado permanece
+    const visible = text(await page("/receivables", false, false));
+    expect(visible).toContain("quinhentos");
   });
 
   it("só identificação oculta com valores visíveis: montantes permanecem", async () => {

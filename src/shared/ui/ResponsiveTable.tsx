@@ -23,7 +23,7 @@ export function ResponsiveTable<T>({
 }: ResponsiveTableProps<T>) {
   return (
     <>
-      <div className="hidden overflow-x-auto md:block">
+      <div className="hidden overflow-x-auto lg:block">
         <table className="w-full border-collapse text-left text-sm">
           <caption className="sr-only">{caption}</caption>
           <thead>
@@ -60,7 +60,7 @@ export function ResponsiveTable<T>({
       </div>
       <ul
         aria-label={caption}
-        className="m-0 grid list-none gap-3 p-0 md:hidden"
+        className="m-0 grid list-none gap-3 p-0 lg:hidden"
       >
         {rows.map((r) => (
           <li

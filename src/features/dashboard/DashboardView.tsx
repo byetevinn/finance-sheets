@@ -22,7 +22,9 @@ import { buildDashboard, defaultMonth } from "./lib/dashboard-model";
 import { formatMonth } from "./lib/month";
 import { DiagnosticsPanel } from "./DiagnosticsPanel";
 import { PeopleSection, ProvisionalSection } from "./DashboardSections";
+import { ChartHidden } from "./ChartHidden";
 import { MonthlyChart } from "./MonthlyChart";
+import { usePrivacy } from "../../shared/privacy/privacy-context";
 
 const SELECT =
   "min-h-11 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-2 text-sm";
@@ -47,6 +49,7 @@ export function DashboardView({
   const month =
     months.find((m) => m.month === chosenMonth) ?? defaultMonth(months, today);
   const moneyText = useMoneyText(locale);
+  const { hidden: valuesHidden } = usePrivacy();
   const money = (cents: number | null) => (
     <CurrencyText cents={cents} locale={locale} />
   );
@@ -97,7 +100,7 @@ export function DashboardView({
         <h3 id="dash-balances" className="font-semibold">
           {t("dash.balances")}
         </h3>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="metric-grid">
           <MetricCard
             tone="income"
             icon={ArrowDownLeft}
@@ -116,7 +119,7 @@ export function DashboardView({
             value={money(totals.netCents)}
           />
         </div>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="metric-grid">
           <MetricCard
             tone="expense"
             icon={AlertTriangle}
@@ -146,7 +149,7 @@ export function DashboardView({
         </div>
         {month ? (
           <>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="metric-grid">
               <MetricCard
                 icon={CalendarDays}
                 label={t("dash.planned")}
@@ -197,27 +200,34 @@ export function DashboardView({
 
       {months.length > 0 && (
         <section aria-labelledby="dash-chart" className="grid gap-3">
-          <h3 id="dash-chart" className="font-semibold">
-            {t("dash.chart")}
-          </h3>
-          <p className="text-sm text-[var(--color-muted)]">
-            {t("dash.chartHint")}
-          </p>
-          <MonthlyChart
-            rows={months}
-            formatValue={(c) => moneyText(c)}
-            formatTick={(c) =>
-              new Intl.NumberFormat(locale, { notation: "compact" }).format(
-                c / 100,
-              )
-            }
-            labels={{
-              title: t("dash.chart"),
-              planned: t("dash.planned"),
-              received: t("dash.received"),
-              open: t("dash.open"),
-            }}
-          />
+          <div className="flex items-center gap-2">
+            <h3 id="dash-chart" className="font-semibold">
+              {t("dash.chart")}
+            </h3>
+            <HelpTip
+              label={t("dash.chartHelpLabel")}
+              text={t("dash.chartHint")}
+            />
+          </div>
+          {valuesHidden ? (
+            <ChartHidden />
+          ) : (
+            <MonthlyChart
+              rows={months}
+              formatValue={(c) => moneyText(c)}
+              formatTick={(c) =>
+                new Intl.NumberFormat(locale, { notation: "compact" }).format(
+                  c / 100,
+                )
+              }
+              labels={{
+                title: t("dash.chart"),
+                planned: t("dash.planned"),
+                received: t("dash.received"),
+                open: t("dash.open"),
+              }}
+            />
+          )}
           <ResponsiveTable
             caption={t("dash.chart")}
             rows={months}

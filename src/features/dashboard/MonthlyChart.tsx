@@ -8,9 +8,6 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { useT } from "../../shared/i18n/locale-context";
-import { usePrivacy } from "../../shared/privacy/privacy-context";
-import { EyeOff } from "../../shared/ui/icons";
 import type { MonthRow } from "./lib/dashboard-model";
 
 export interface MonthlyChartProps {
@@ -26,20 +23,6 @@ export function MonthlyChart({
   formatValue,
   formatTick,
 }: MonthlyChartProps) {
-  const { hidden } = usePrivacy();
-  const t = useT();
-  // Hidden: neutral state. No series, scales or proportions are rendered or passed down.
-  if (hidden) {
-    return (
-      <div
-        role="note"
-        className="flex h-64 w-full items-center justify-center gap-3 rounded-xl border border-dashed border-[var(--color-border)] p-4 text-sm text-[var(--color-muted)]"
-      >
-        <EyeOff size={20} />
-        {t("privacy.chartHidden")}
-      </div>
-    );
-  }
   const data = rows.map((r) => ({
     month: r.month,
     planned: r.plannedCents,
@@ -59,11 +42,15 @@ export function MonthlyChart({
           />
           <Tooltip
             formatter={(v) => formatValue(Number(v))}
+            cursor={{ fill: "var(--color-border-subtle)", fillOpacity: 0.6 }}
             contentStyle={{
               background: "var(--color-surface)",
               border: "1px solid var(--color-border)",
+              borderRadius: 8,
               color: "var(--color-fg)",
             }}
+            labelStyle={{ color: "var(--color-fg)", fontWeight: 600 }}
+            itemStyle={{ color: "var(--color-fg)" }}
           />
           <Legend
             formatter={(v) => (

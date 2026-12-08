@@ -4,7 +4,11 @@ import { useLocale, useT } from "../i18n/locale-context";
 import { translate, type MessageKey } from "../i18n/messages";
 import { usePersonalPrivacy, usePrivacy } from "../privacy/privacy-context";
 import { redactSnapshotAmounts } from "../privacy/redact-amounts";
-import { anonymizeSnapshot, padAlias } from "../privacy/anonymize-snapshot";
+import {
+  anonymizeSnapshot,
+  padAlias,
+  type AliasKind,
+} from "../privacy/anonymize-snapshot";
 import type { SnapshotView } from "../lib/snapshot-view";
 import { Button } from "../ui/Button";
 import { EmptyState } from "../ui/EmptyState";
@@ -27,15 +31,13 @@ export function SessionGate({
   const { hidden: valuesHidden } = usePrivacy();
   // Presentation projection only: pseudonyms live in memory for this render, never in storage.
   const view = useMemo(() => {
+    const alias = (kind: AliasKind, n: number) =>
+      `${translate(locale, `alias.${kind}` as MessageKey)} ${padAlias(n)}`;
     let snapshot = session.snapshot;
     if (snapshot && personalHidden)
-      snapshot = anonymizeSnapshot(
-        snapshot,
-        (kind, n) =>
-          `${translate(locale, `alias.${kind}` as MessageKey)} ${padAlias(n)}`,
-      );
+      snapshot = anonymizeSnapshot(snapshot, alias);
     return snapshot && valuesHidden
-      ? redactSnapshotAmounts(snapshot)
+      ? redactSnapshotAmounts(snapshot, alias)
       : snapshot;
   }, [session.snapshot, personalHidden, valuesHidden, locale]);
 
