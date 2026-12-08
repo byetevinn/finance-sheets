@@ -94,6 +94,7 @@ test.describe("critical synthetic flows", () => {
       expect(html).not.toMatch(DESC_SENTINEL_RE);
     }
     await page.goto("/#/");
+    await expect(page.locator("main")).toContainText("Pessoa 01");
     await expect(page.locator("main")).toContainText(AMOUNT_RE);
 
     // Mode 4: hide both values and personal details
@@ -180,15 +181,27 @@ test.describe("critical synthetic flows", () => {
     // Direct login without form configuration
     await page.getByRole("button", { name: "Entrar com Google" }).click();
     await expect(
-      page.getByText(/Acesso negado pela conta Google/),
+      page.getByText(/Sua conta Google não tem permissão para esta planilha/),
     ).toBeVisible();
     expect(sheetsRequests[0]).toContain(SYNTHETIC_SPREADSHEET_ID);
 
-    // Second login succeeds with non-empty canonical fixture (Dívida fictícia R$ 75,00)
+    // Second login from Settings succeeds with non-empty canonical fixture (Dívida fictícia R$ 75,00)
+    await page
+      .getByRole("navigation")
+      .getByRole("button", { name: "Configurações" })
+      .click();
     await page.getByRole("button", { name: "Entrar com Google" }).click();
+    await page
+      .getByRole("navigation")
+      .getByRole("button", { name: "Início" })
+      .click();
     await expect(page.locator("main")).toContainText("R$ 75,00");
 
     // Sign out clears data and token; relogin works without reconfiguring
+    await page
+      .getByRole("navigation")
+      .getByRole("button", { name: "Configurações" })
+      .click();
     await page.getByRole("button", { name: "Sair e limpar dados" }).click();
     await expect(
       page.getByRole("button", { name: "Entrar com Google" }),
@@ -202,6 +215,10 @@ test.describe("critical synthetic flows", () => {
     expect(stored).not.toContain(SYNTHETIC_SPREADSHEET_ID);
 
     await page.getByRole("button", { name: "Entrar com Google" }).click();
+    await page
+      .getByRole("navigation")
+      .getByRole("button", { name: "Início" })
+      .click();
     await expect(page.locator("main")).toContainText("R$ 75,00");
   });
 

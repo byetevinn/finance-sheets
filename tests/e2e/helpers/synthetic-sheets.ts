@@ -1,5 +1,10 @@
-import template from "../../../src/data/fixtures/template-sintetico.json";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { sheetSchemas } from "../../../src/data/sheets/schema";
+
+const template = JSON.parse(
+  readFileSync(resolve("src/data/fixtures/template-sintetico.json"), "utf8"),
+) as { sheets: Record<string, unknown[][]> };
 
 export const SYNTHETIC_CLIENT_ID =
   "123456789012-00000000000000000000000000000000.apps.googleusercontent.com";
