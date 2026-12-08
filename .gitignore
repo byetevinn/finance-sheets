@@ -6,3 +6,5 @@ test-results/
 .homolog-dist
 .env
 .env.*
+
+.real-preview-dist/

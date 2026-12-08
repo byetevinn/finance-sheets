@@ -4,7 +4,7 @@
 
 O service worker (`public/sw.js`) guarda apenas a **casca pública** do aplicativo: HTML, JS/CSS, manifesto, ícones e a página offline, todos da mesma origem.
 
-Nunca são tratados nem guardados: chamadas às APIs do Google (Sheets, OAuth), requisições com `Authorization`, métodos diferentes de GET e respostas `no-store` ou `private`. Dados financeiros e tokens vivem somente em memória e somem ao sair, recarregar ou fechar a aba.
+Nunca são tratados nem guardados: chamadas às APIs do Google (Sheets, OAuth), requisições com `Authorization`, métodos diferentes de GET e respostas `no-store` ou `private`. Dados financeiros e tokens vivem somente em memória e somem ao sair, recarregar ou fechar a aba. A única informação persistida é a preferência opcional de conta lembrada (sem token nem dados); ver `docs/google-auth-pt-br.md`.
 
 ## Offline
 

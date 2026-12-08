@@ -9,6 +9,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "homolog:preview": "node scripts/homolog-preview.mjs",
+    "homolog:real:dev": "VITE_RELEASE_CHANNEL=candidate vite --host 127.0.0.1 --port 5173 --strictPort",
+    "homolog:real:preview": "VITE_RELEASE_CHANNEL=candidate vite build --outDir .real-preview-dist && vite preview --outDir .real-preview-dist --host 127.0.0.1 --port 4173 --strictPort",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint .",

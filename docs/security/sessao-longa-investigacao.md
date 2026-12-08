@@ -2,6 +2,8 @@
 
 Relatório técnico preliminar (08/12/2026). **Não é decisão de arquitetura**: a decisão é do proprietário. Nenhum código de produção, POC integrada, backend, escopo OAuth ou credencial foi alterado ou criado. A issue #60 permanece aberta (v2.1.0, 5 SP preliminares, não contados no aceite).
 
+> **Atualização (08/12/2026):** o proprietário aprovou a arquitetura sem backend; ver [sessao-longa-decisao.md](sessao-longa-decisao.md). Este relatório preserva o histórico da investigação.
+
 _Short English summary:_ the access token is memory-only by design, so any reload or PWA reopen loses it. The Google token model issues no refresh token and has no documented long-session mode; a long session needs either repeated user-driven re-authorization (token model) or a minimal backend with the code flow and a protected refresh token (new infrastructure, owner decision). Options, risks and open decisions are listed below.
 
 ## 1. Causa confirmada

@@ -4,7 +4,7 @@ import {
   useSessionController,
 } from "../../shared/session/session-context";
 import { LoginPanel } from "../../shared/session/LoginPanel";
-import { Button } from "../../shared/ui/Button";
+import { AccountActions } from "../../shared/session/AccountActions";
 import { SectionHeader } from "../../shared/ui/SectionHeader";
 import { InstallGuide } from "./InstallGuide";
 import { ManualConfig } from "./ManualConfig";
@@ -28,15 +28,7 @@ export function SettingsPage() {
           <p role="note" className="text-sm">
             {t("settings.published")}
           </p>
-          {signedIn ? (
-            <div>
-              <Button variant="secondary" onClick={() => controller.signOut()}>
-                {t("session.signOut")}
-              </Button>
-            </div>
-          ) : (
-            <LoginPanel />
-          )}
+          {signedIn ? <AccountActions /> : <LoginPanel />}
         </div>
       ) : (
         <>

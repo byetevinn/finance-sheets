@@ -45,7 +45,10 @@ describe("login direto", () => {
   it("Configurações configuradas não têm campos de ID", () => {
     const html = render("/settings", configured);
     expect(html).toContain("já está configurado");
-    expect(html).not.toContain("<input");
+    // Only the optional e-mail hint and the remember choice exist; no client/spreadsheet ID fields.
+    expect(html).not.toContain("ID do cliente");
+    expect(html).not.toContain("ID da planilha");
+    expect(html).not.toContain(SHEET);
     expect(html).toContain("Entrar com Google");
   });
 

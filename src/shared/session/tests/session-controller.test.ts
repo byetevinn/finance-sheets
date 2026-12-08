@@ -80,8 +80,13 @@ describe("sessão em memória", () => {
         `${c.getState().phase}:${c.getState().snapshot ? "dados" : "-"}`,
       ),
     );
-    await c.connect();
-    expect(phases).toEqual(["authorizing:-", "loading:-", "ready:dados"]);
+    await c.connect({ remember: false });
+    expect(phases).toEqual([
+      "authorizing:-",
+      "loading:-",
+      "ready:dados",
+      "ready:dados",
+    ]);
   });
 
   it("403 vira acesso negado sem dados", async () => {

@@ -8,6 +8,7 @@ describe("Google auth", () => {
   });
   function setup() {
     let callback!: (response: {
+      scope?: string;
       access_token?: string;
       expires_in?: number;
       error?: string;
@@ -37,9 +38,13 @@ describe("Google auth", () => {
     auth.subscribe(listener);
     const pending = auth.authorize();
     expect(mock.init.mock.calls[0][0].scope).toBe(
-      "https://www.googleapis.com/auth/spreadsheets.readonly",
+      "https://www.googleapis.com/auth/spreadsheets.readonly openid https://www.googleapis.com/auth/userinfo.email",
     );
-    mock.respond({ access_token: "synthetic-token", expires_in: 1 });
+    mock.respond({
+      scope: "https://www.googleapis.com/auth/spreadsheets.readonly",
+      access_token: "synthetic-token",
+      expires_in: 1,
+    });
     await pending;
     expect(await auth.getAccessToken()).toBe("synthetic-token");
     vi.advanceTimersByTime(1000);
@@ -52,14 +57,22 @@ describe("Google auth", () => {
     const auth = createGoogleAuth("client-example");
     for (const status of [401, 403]) {
       const pending = auth.authorize();
-      mock.respond({ access_token: "synthetic-token", expires_in: 60 });
+      mock.respond({
+        scope: "https://www.googleapis.com/auth/spreadsheets.readonly",
+        access_token: "synthetic-token",
+        expires_in: 60,
+      });
       await pending;
       auth.invalidate(status);
       await expect(auth.getAccessToken()).rejects.toThrow();
       expect(auth.getState().status).toBe("error");
     }
     const pending = auth.authorize();
-    mock.respond({ access_token: "synthetic-token", expires_in: 60 });
+    mock.respond({
+      scope: "https://www.googleapis.com/auth/spreadsheets.readonly",
+      access_token: "synthetic-token",
+      expires_in: 60,
+    });
     await pending;
     auth.signOut();
     expect(mock.revoke).toHaveBeenCalledOnce();
@@ -74,7 +87,11 @@ describe("Google auth", () => {
     const second = auth.authorize();
     auth.signOut();
     await expect(second).rejects.toThrow("cancelled");
-    mock.respond({ access_token: "synthetic-token", expires_in: 60 });
+    mock.respond({
+      scope: "https://www.googleapis.com/auth/spreadsheets.readonly",
+      access_token: "synthetic-token",
+      expires_in: 60,
+    });
     expect(auth.getState().status).toBe("signed-out");
   });
 });

@@ -10,6 +10,7 @@ afterEach(() => {
 
 it("uses a synthetic in-memory token for a read-only mocked snapshot and clears it after a denial", async () => {
   let respond!: (response: {
+    scope: string;
     access_token: string;
     expires_in: number;
   }) => void;
@@ -28,7 +29,11 @@ it("uses a synthetic in-memory token for a read-only mocked snapshot and clears 
   });
   const auth = createGoogleAuth("synthetic-client");
   const pending = auth.authorize();
-  respond({ access_token: "synthetic-token", expires_in: 60 });
+  respond({
+    scope: "https://www.googleapis.com/auth/spreadsheets.readonly",
+    access_token: "synthetic-token",
+    expires_in: 60,
+  });
   await pending;
   const ranges = sheetSchemas.map((schema) => ({
     values: [[...schema.headers]],

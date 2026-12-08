@@ -12,6 +12,7 @@ type TokenConfig = {
   client_id: string;
   scope: string;
   callback: (r: {
+    scope?: string;
     access_token?: string;
     expires_in?: number;
     error?: string;
@@ -37,7 +38,12 @@ function installGoogleMocks() {
             tokenConfig = config;
             return {
               requestAccessToken: () =>
-                config.callback({ access_token: FAKE_TOKEN, expires_in: 3600 }),
+                config.callback({
+                  scope:
+                    "https://www.googleapis.com/auth/spreadsheets.readonly",
+                  access_token: FAKE_TOKEN,
+                  expires_in: 3600,
+                }),
             };
           },
           revoke: (token: string, done: () => void) => (
@@ -98,7 +104,7 @@ describe("sessão com adaptadores reais e Google simulado", () => {
     const c = controller();
     await c.connect();
     expect(tokenConfig?.scope).toBe(
-      "https://www.googleapis.com/auth/spreadsheets.readonly",
+      "https://www.googleapis.com/auth/spreadsheets.readonly openid https://www.googleapis.com/auth/userinfo.email",
     );
     expect(tokenConfig?.client_id).toBe("cliente-ficticio.apps.test");
     expect(c.getState().phase).toBe("ready");
@@ -113,6 +119,58 @@ describe("sessão com adaptadores reais e Google simulado", () => {
     const dash = buildDashboard(c.getState().snapshot!);
     expect(dash.totals.receivableCents).not.toBeUndefined();
   });
+
+  it("atualiza atomicamente após leitura completa e conferência de metadados", async () => {
+    const c = controller();
+    await c.connect();
+    const previous = c.getState().snapshot;
+    expect(previous).not.toBeNull();
+    const originalFetch = globalThis.fetch;
+    let metadataCount = 0;
+    let release!: () => void;
+    let notify!: () => void;
+    const waiting = new Promise<void>((resolve) => {
+      notify = resolve;
+    });
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+      if (!url.includes("values:batchGet") && ++metadataCount === 2) {
+        notify();
+        await gate;
+      }
+      const result = await originalFetch(url, init);
+      if (!url.includes("values:batchGet")) return result;
+      const body = await result.json();
+      body.valueRanges[0].values[1][4] = "Descrição fictícia atualizada";
+      return new Response(JSON.stringify(body));
+    });
+    const pending = c.refresh("manual");
+    await waiting;
+    expect(c.getState().snapshot).toBe(previous);
+    release();
+    await pending;
+    expect(c.getState().snapshot).not.toBe(previous);
+    expect(c.getState().snapshot?.debts[0].description).toBe(
+      "Descrição fictícia atualizada",
+    );
+  });
+
+  it.each([401, 403])(
+    "nega acesso %i durante refresh e remove o snapshot anterior",
+    async (status) => {
+      const c = controller();
+      await c.connect();
+      expect(c.getState().snapshot).not.toBeNull();
+      sheetsStatus = status;
+      await c.refresh("manual");
+      expect(c.getState()).toMatchObject({
+        phase: "forbidden",
+        snapshot: null,
+      });
+    },
+  );
 
   it("403 do Sheets limpa dados, revoga o token e mostra acesso negado", async () => {
     sheetsStatus = 403;
@@ -138,7 +196,7 @@ describe("sessão com adaptadores reais e Google simulado", () => {
     expect(c2.getState()).toMatchObject({ phase: "error", snapshot: null });
   });
 
-  it("autorização negada pelo usuário termina em erro sem dados", async () => {
+  it("popup fechado pelo usuário volta ao login, sem erro e sem dados", async () => {
     const c = controller();
     vi.stubGlobal("window", {
       google: {
@@ -154,7 +212,11 @@ describe("sessão com adaptadores reais e Google simulado", () => {
       },
     });
     await c.connect();
-    expect(c.getState()).toMatchObject({ phase: "error", snapshot: null });
+    expect(c.getState()).toMatchObject({
+      phase: "signed-out",
+      snapshot: null,
+      error: null,
+    });
   });
 
   it("logout revoga o token e remove o snapshot; resposta lenta não reaparece", async () => {
