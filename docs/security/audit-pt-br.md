@@ -1,39 +1,30 @@
 # Auditoria de segurança e privacidade (gratuita) — MVP
 
-Relatório factual baseado em inspeção estática do repositório, histórico Git, dependências, workflows, build `dist/` e testes automatizados (unitários, integração e E2E) com fixtures sintéticas. Nenhuma ferramenta paga, conta Google real, planilha real ou serviço externo de varredura foi utilizado.
+Relatório factual referente ao commit integrado `4080588` na branch `main` (incluindo `#55` login direto, `#56` quatro modos de privacidade, `#57` E2E alinhado e `#58` mascaramento de categorias/referências). Nenhuma ferramenta paga, conta Google real, planilha real ou serviço externo de varredura foi utilizado.
 
 ## 1. Varredura de segredos, IDs e dados de produção
 
 - **Ferramenta**: Gitleaks `v8.30.1` oficial verificado via SHA256 (`551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb`), executado com `--redact=100`.
-- **Resultado**:
-  - `gitleaks git --redact=100 --log-opts="--all"`: `65` commits varridos, **0** vazamentos encontrados.
-  - `gitleaks dir --redact=100` em `dist/`, `src/`, `public/`, `scripts/` e `docs/`: **0** vazamentos encontrados.
-- **Configuração em runtime**: `src/app/session-services.ts` e `src/features/settings/SettingsPage.tsx` recebem `clientId` e `spreadsheetId` em memória durante a sessão do usuário; nenhum identificador real consta no bundle.
+- **Resultado no SHA `4080588`**: workflow remoto `Security` (run `47952093470`, histórico completo e `dist/`) concluído com **`success`**, **0** vazamentos encontrados.
+- **Identificadores públicos de produção**: conforme decisão aprovada no PR `#52`, a publicação de produção utiliza duas variáveis públicas não secretas (`VITE_GOOGLE_CLIENT_ID` e `VITE_SPREADSHEET_ID`) injetadas no build do Pages; nenhum valor real foi consultado, usado ou incluído no repositório ou nos testes.
 
-## 2. Dependências e lockfile (`pnpm audit`)
+## 2. Dependências e lockfile (`pnpm audit` e Dependabot)
 
-- Executado `pnpm audit --json` sobre `pnpm-lock.yaml` (custo R$ 0).
-- **Antes da atualização (PR #40)**: `5` avisos em `devDependencies` (`2` críticos: `GHSA-5gmw-xhrv-c9v3`, `GHSA-85c8-ppgw-ccpr`; `3` moderados: `GHSA-82fw-gwwq-j7x9`, `GHSA-qxg6-89mg-rqv8`).
-- **Depois da atualização (`vitest@4.1.12` exato, PR #40)**: **0** vulnerabilidades (`0` críticas, `0` altas, `0` moderadas, `0` baixas).
+- **`pnpm audit --json`** no SHA `4080588`: **0** vulnerabilidades (`info: 0`, `low: 0`, `moderate: 0`, `high: 0`, `critical: 0`).
+- **Política Dependabot (PR `#53`)**: `.github/dependabot.yml` configurado para ignorar `version-update:semver-major` de rotina (preservando avisos de segurança) e agrupar `minor`/`patch` semanalmente (limite 3/ecossistema, sem auto-merge). PRs _major_ `#43`–`#49` fechados conforme política.
+- **PR `#54` (`pnpm/action-setup` `v4.3.0`)**: verificado como _minor_ compatível com Node 24 e `pnpm 11.24.0` (`CI/verify` e `Security/gitleaks` `SUCCESS`); merge aguardando proprietário porque o token OAuth local não possui escopo `workflow` (HTTP 403).
 
-## 3. Superfície web, XSS, armazenamento, OAuth, privacidade (#36/#38) e PWA
+## 3. Superfície web, XSS, armazenamento, OAuth, privacidade e PWA
 
-- **XSS e URLs externas**: `0` usos de `dangerouslySetInnerHTML`, `innerHTML`, `outerHTML`, `eval(`, `new Function` ou `window.open` em `src/`. Dados vindos do Sheets são renderizados como texto React escapado.
-- **OAuth e escopo mínimo**: `src/auth/google-auth.ts` utiliza exclusivamente `https://www.googleapis.com/auth/spreadsheets.readonly`, mantém o `access_token` apenas em memória, agenda expiração, revoga via `oauth2.revoke` no `signOut()` e limpa estado em erros `401`/`403`. Não há promessa de novo segundo fator por sessão (2SV é gerenciada pelo Google).
-- **Modo de privacidade global (`#36` / `#38`)**: validado em suíte unitária e E2E (`tests/e2e/critical-flows.spec.ts`), ocultando valores no DOM e gráficos e persistindo apenas o booleano `fs.hideFinancialValues` em `localStorage` (além de `fs.theme` e `fs.locale`).
-- **Service Worker (`public/sw.js`)**: armazena apenas o shell público de mesma origem e exclui requisições cross-origin (Google APIs/OAuth), cabeçalhos `Authorization` e respostas `no-store`/`private`.
+- **OAuth e escopo**: `src/auth/google-auth.ts` utiliza `https://www.googleapis.com/auth/spreadsheets.readonly`, mantém o `access_token` e o snapshot financeiro exclusivamente em memória, revoga no `signOut()` e limpa estado em `401`/`403`.
+- **Limitações explícitas**:
+  - O escopo `spreadsheets.readonly` autoriza leitura de outras planilhas acessíveis à mesma conta Google; o aplicativo consulta apenas a planilha configurada.
+  - No GitHub Pages (`<usuario>.github.io`), repositórios da mesma conta compartilham origem e não há isolamento por rota; por isso tokens e dados financeiros nunca são persistidos em `localStorage`, `sessionStorage`, `indexedDB` ou cache do Service Worker.
+  - A política `<meta http-equiv="Content-Security-Policy">` em `index.html` (validada por `scripts/checks/csp-policy.ts`) não cobre `frame-ancestors` nem `report-uri` por limitação do GitHub Pages.
+  - Fluxos reais de popup OAuth Google, 2SV da conta, planilha privada real, backups do Apps Script (`#6`) e instalação física do PWA não são homologados por agentes e permanecem sob responsabilidade do proprietário.
 
-## 4. CSP e risco de mesma origem (GitHub Pages)
+## 4. Verificações automatizadas no SHA `4080588`
 
-- **CSP em `index.html`**: política `<meta http-equiv="Content-Security-Policy">` integrada e verificada por `scripts/checks/csp-policy.ts` e `scripts/tests/csp-policy.test.ts`.
-- **Risco de mesma origem e limitação do GitHub Pages**: repositórios da mesma conta em `<usuario>.github.io` compartilham origem; por isso tokens e snapshots nunca são persistidos em `localStorage`/`sessionStorage`/`indexedDB`/SW. Como o Pages não suporta cabeçalhos HTTP personalizados, diretivas como `frame-ancestors` permanecem indisponíveis em `<meta>` CSP.
-
-## 5. Governança de repositório, workflows e proteções remotas
-
-- **Workflows integrados**: `ci.yml`, `pages.yml`, `security.yml` (Gitleaks incremental + completo sob `workflow_dispatch`), `codeql.yml` (`javascript-typescript`, `build-mode: none`, manual e `push` em código relevante na `main`), `browser-e2e.yml` (`workflow_dispatch` manual) e `.github/dependabot.yml` (`npm` e `github-actions`, semanal, limite 3 PRs/ecossistema). Todos com actions pinadas por SHA completo e permissões mínimas.
-- **Proteções remotas (consulta somente leitura)**: `secret_scanning` e `secret_scanning_push_protection` ativos; branch protection na `main`, alertas Dependabot na UI e CodeQL UI aguardam configuração pelo proprietário após estabilização dos checks.
-
-## 6. Estado do deploy Pages e pendências reais
-
-- **Deploy publicado**: execução `47943718223` publicou o commit `618470b` (já inclui `#34` OAuth/Sheets e `#38` privacidade global).
-- **Pendência para liberação real**: validação ponta a ponta controlada pelo proprietário com conta Google, planilha real privada, autorização/gatilho do Apps Script (`#6`) e verificação final em navegador contra o ambiente publicado.
+- **CI (`47952079620`)**: **`success`** (localmente: Prettier, ESLint, `tsc --noEmit`, **34 arquivos / 192 testes** em 1.92s e `vite build`).
+- **CodeQL (`47952079882`)**: **`success`** (`javascript-typescript`, `build-mode: none`).
+- **Browser E2E**: **4/4** fluxos críticos aprovados localmente em **5.8s** e remotamente no run `47952087515` (**`success`**, 1m29s) com placeholders sintéticos.
