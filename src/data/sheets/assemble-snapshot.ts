@@ -6,7 +6,7 @@ import type {
 import { sheetSchemas } from "./schema";
 import { projectRow, resolveHeaders, SchemaError } from "./header-contract";
 import { mapRow } from "./mapping";
-import { validateRawGroups, validateSnapshot } from "./validation";
+import { validatePartialSnapshot } from "./partial-validation";
 import { diagnoseSpecialReferences } from "./special-validation";
 
 // Structural contract shared with #81; transport errors are thrown before this function.
@@ -102,8 +102,15 @@ export function assembleSnapshot(
     }
   }
   const snapshot = result as unknown as FinancialSnapshot;
-  validateSnapshot(snapshot);
-  validateRawGroups(rawRows, snapshot);
+  validatePartialSnapshot(
+    snapshot,
+    rawRows,
+    unavailable,
+    (key, field, category) => {
+      const schema = sheetSchemas.find((item) => item.key === key)!;
+      fail(key, schema.name, field, category);
+    },
+  );
   snapshot.availability = { unavailable, diagnostics };
   if (!unavailable.length)
     snapshot.diagnostics = diagnoseSpecialReferences(snapshot);

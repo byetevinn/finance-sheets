@@ -18,28 +18,40 @@ export interface SnapshotAvailability {
   diagnostics: IntegrationDiagnostic[];
 }
 
-// Dependencies include both display inputs and transitive reference validation.
-const core: readonly SheetKey[] = [
-  "people",
-  "debts",
-  "debtGroups",
-  "agreements",
-  "installments",
-  "receipts",
-  "payables",
-  "payments",
-  "events",
-  "participants",
-  "expenses",
-  "splits",
-  "settlements",
-];
+// Dependencies include displayed inputs and source tables of calculated balances.
 export const moduleDependencies: Record<ModuleKey, readonly SheetKey[]> = {
-  dashboard: core,
-  receivables: [...core, "history"],
-  payables: core,
-  events: core,
-  copy: core,
+  dashboard: [
+    "people",
+    "debts",
+    "installments",
+    "receipts",
+    "payables",
+    "payments",
+    "events",
+    "participants",
+    "expenses",
+    "splits",
+    "settlements",
+  ],
+  receivables: [
+    "people",
+    "debts",
+    "debtGroups",
+    "agreements",
+    "installments",
+    "receipts",
+    "history",
+  ],
+  payables: ["people", "payables", "payments"],
+  events: [
+    "people",
+    "events",
+    "participants",
+    "expenses",
+    "splits",
+    "settlements",
+  ],
+  copy: ["people", "debts", "installments", "agreements", "receipts"],
 };
 
 export function moduleAvailable(

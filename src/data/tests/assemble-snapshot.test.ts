@@ -7,6 +7,7 @@ import { sheetSchemas } from "../sheets/schema";
 import { moduleAvailable } from "../../domain/availability";
 import { buildDashboard } from "../../features/dashboard/lib/dashboard-model";
 import { buildReceivables } from "../../features/receivables/lib/receivables-model";
+import { buildDebtSummary } from "../../features/receivables/copy/debt-summary-model";
 import { buildPayables } from "../../features/payables/lib/payables-model";
 
 function inputs(): SheetReadResult[] {
@@ -48,8 +49,44 @@ describe("montagem parcial", () => {
     expect(snapshot.availability?.unavailable).toEqual(["debts", "expenses"]);
     expect(() => buildDashboard(snapshot)).toThrow("unavailable");
     expect(() => buildReceivables(snapshot)).toThrow("unavailable");
-    expect(moduleAvailable(snapshot, "payables")).toBe(false);
+    expect(() =>
+      buildDebtSummary(
+        snapshot,
+        "pessoa-ficticia",
+        { kind: "all" },
+        "2026-01-01",
+      ),
+    ).toThrow("unavailable");
+    expect(moduleAvailable(snapshot, "payables")).toBe(true);
     expect(assembleSnapshot(inputs()).availability?.unavailable).toEqual([]);
+  });
+  it("propaga destino ausente sem classificá-lo como referência inválida", () => {
+    const items = inputs();
+    const debts = items.find((item) => item.key === "debts")!;
+    if (debts.ok) debts.rows.push(["debito-ficticio", "", "pessoa-ficticia"]);
+    fail(items, "people");
+    const result = assembleSnapshot(items);
+    expect(result.availability?.diagnostics).toContainEqual({
+      sheet: "Dívidas",
+      field: "personId",
+      category: "dependency_unavailable",
+      severity: "error",
+      action: "check_sheet",
+    });
+    expect(JSON.stringify(result.availability)).not.toContain(
+      "pessoa-ficticia",
+    );
+  });
+  it("isola despesas centrais e preserva pagar e receber independentes", () => {
+    const items = inputs();
+    fail(items, "expenses");
+    const result = assembleSnapshot(items);
+    expect(moduleAvailable(result, "events")).toBe(false);
+    expect(moduleAvailable(result, "dashboard")).toBe(false);
+    expect(moduleAvailable(result, "receivables")).toBe(true);
+    expect(moduleAvailable(result, "payables")).toBe(true);
+    expect(() => buildDashboard(result)).toThrow("unavailable");
+    expect(buildPayables(result, "2026-01-01").totals.balanceCents).toBe(0);
   });
   it("isola erro de fórmula e duplicidade sem revelar dados", () => {
     for (const badRows of [[["privado"], ["privado"]], [["#REF!"]]]) {
@@ -61,11 +98,19 @@ describe("montagem parcial", () => {
       expect(JSON.stringify(snapshot.availability)).not.toContain("privado");
     }
   });
-  it("não devolve snapshot com referência cruzada inválida ou versão global desconhecida", () => {
+  it("isola referência cruzada inválida e rejeita versão global desconhecida", () => {
     const broken = inputs();
     const debt = broken.find((x) => x.key === "debts")!;
     if (debt.ok) debt.rows.push(["id-ficticio", "", "pessoa-ausente"]);
-    expect(() => assembleSnapshot(broken)).toThrow("Invalid reference");
+    const snapshot = assembleSnapshot(broken);
+    expect(snapshot.availability?.diagnostics).toContainEqual({
+      sheet: "Dívidas",
+      field: "personId",
+      category: "invalid_reference",
+      severity: "error",
+      action: "check_sheet",
+    });
+    expect(moduleAvailable(snapshot, "payables")).toBe(true);
     const future = inputs();
     const people = future.find((x) => x.key === "people")!;
     if (people.ok) people.rows[0].push("Finance Sheets schema v2");

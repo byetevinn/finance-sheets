@@ -212,7 +212,7 @@ test.describe("critical synthetic flows", () => {
     );
 
     let callCount = 0;
-    const canonicalPayload = canonicalSheetsResponse();
+    const canonicalPayload = structuredClone(canonicalSheetsResponse());
     await page.route("https://sheets.googleapis.com/**", async (route) => {
       sheetsRequests.push(route.request().url());
       callCount++;
@@ -286,6 +286,21 @@ test.describe("critical synthetic flows", () => {
     ).toHaveCount(0);
     await page.goto("/#/settings");
     await expect(page.locator("main")).toContainText("Histórico");
+    await page.getByRole("button", { name: "Sair e limpar dados" }).click();
+    canonicalPayload.valueRanges[historyIndex].values[0][0] =
+      sheetSchemas[historyIndex].headers[0];
+    const expenseIndex = sheetSchemas.findIndex(
+      (schema) => schema.key === "expenses",
+    );
+    canonicalPayload.valueRanges[expenseIndex].values[0][0] = "coluna ausente";
+    await page.getByRole("button", { name: "Entrar com Google" }).click();
+    await page.goto("/#/events");
+    await expect(page.locator("main")).toContainText("Módulo indisponível");
+    await page.goto("/#/payables");
+    await expect(page.locator("main")).not.toContainText("Módulo indisponível");
+    await expect(page.locator("main")).toContainText(
+      "Dados parcialmente indisponíveis",
+    );
   });
 
   test("4. mobile viewport touch/keyboard, active SW offline reload of shell without private data or cached Google APIs", async ({
@@ -302,7 +317,7 @@ test.describe("critical synthetic flows", () => {
         });
       },
     );
-    const canonicalPayload = canonicalSheetsResponse();
+    const canonicalPayload = structuredClone(canonicalSheetsResponse());
     await page.route("https://sheets.googleapis.com/**", async (route) => {
       await route.fulfill({
         status: 200,

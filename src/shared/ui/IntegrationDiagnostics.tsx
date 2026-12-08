@@ -1,6 +1,21 @@
 import type { SnapshotAvailability } from "../../domain/availability";
 import { useLocale } from "../i18n/locale-context";
 
+const categories: Record<string, [string, string]> = {
+  dependency_unavailable: [
+    "dependência indisponível",
+    "dependency unavailable",
+  ],
+  invalid_reference: ["referência inválida", "invalid reference"],
+  relationship_mismatch: [
+    "relações inconsistentes",
+    "inconsistent relationship",
+  ],
+  total_mismatch: ["totais inconsistentes", "inconsistent totals"],
+  balance_mismatch: ["saldo inconsistente", "inconsistent balance"],
+  invalid_value: ["campo inválido", "invalid field"],
+};
+
 export function IntegrationDiagnostics({
   availability,
   blocked = false,
@@ -34,7 +49,11 @@ export function IntegrationDiagnostics({
         {availability.diagnostics.map((d, index) => (
           <li key={`${d.sheet}-${index}`}>
             {d.sheet}
-            {d.field ? ` · ${d.field}` : ""} — {pt ? "erro" : "error"}
+            {d.field ? ` · ${d.field}` : ""} — {pt ? "erro" : "error"}:{" "}
+            {categories[d.category]?.[pt ? 0 : 1] ??
+              (pt
+                ? "estrutura ou dados inválidos"
+                : "invalid structure or data")}
           </li>
         ))}
       </ul>
