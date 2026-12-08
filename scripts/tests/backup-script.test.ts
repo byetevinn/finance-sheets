@@ -1,152 +1,13 @@
-import { readFileSync } from "node:fs";
-import { createContext, runInContext } from "node:vm";
 import { describe, expect, it, vi } from "vitest";
+import { harness } from "./helpers/backup-harness";
 
-type FakeFile = {
-  content: string[][];
-  trashed: boolean;
-  getId: () => string;
-  getMimeType: () => string;
-  isTrashed: () => boolean;
-  getDescription: () => string;
-  setDescription: (s: string) => void;
-  setTrashed: (value: boolean) => void;
-};
-
-type HarnessOpts = {
-  failValidation?: boolean;
-  corruptCopy?: boolean;
-  props?: Record<string, string>;
-  sourceTrashed?: boolean;
-  folderTrashed?: boolean;
-  existingTriggers?: string[];
-};
-
-function harness(opts: HarnessOpts = {}) {
-  const files: FakeFile[] = [];
-  const logs: string[] = [];
-  const triggers = [...(opts.existingTriggers ?? [])];
-  const protect = vi.fn(() => ({
-    setDescription: vi.fn(),
-    setWarningOnly: vi.fn(),
-  }));
-
-  function file(id: string, initial = "", content: string[][] = []): FakeFile {
-    let description = initial;
-    const item: FakeFile = {
-      content: structuredClone(content),
-      trashed: false,
-      getId: () => id,
-      getMimeType: () => "sheet",
-      isTrashed: () => item.trashed,
-      getDescription: () => description,
-      setDescription: (s) => {
-        description = s;
-      },
-      setTrashed: vi.fn((value: boolean) => {
-        item.trashed = value;
-      }),
-    };
-    return item;
-  }
-
-  for (let i = 0; i < 5; i++)
-    files.push(
-      file(
-        `old-${i}`,
-        "finance-sheets-backup-v1:" +
-          JSON.stringify({
-            version: 1,
-            sourceId: "synthetic-source",
-            tier: "recent",
-            period: `old-${i}`,
-            revision: "older",
-            createdAt: i,
-          }),
-      ),
-    );
-  files.push(file("unmanaged", "unrelated"));
-
-  const folder = {
-    isTrashed: () => !!opts.folderTrashed,
-    getFiles: () => {
-      let index = 0;
-      return {
-        hasNext: () => index < files.length,
-        next: () => files[index++],
-      };
-    },
-  };
-
-  const source = {
-    ...file("synthetic-source", "", [
-      ["ID", "Valor"],
-      ["ficticio", "10"],
-    ]),
-    isTrashed: () => !!opts.sourceTrashed,
-    getLastUpdated: () => new Date("2024-01-02T00:00:00Z"),
-    makeCopy: vi.fn(() => {
-      const copy = file(`copy-${files.length}`, "", source.content);
-      if (opts.corruptCopy) copy.content[1][1] = "changed";
-      files.push(copy);
-      return copy;
-    }),
-  };
-
-  const props = opts.props ?? {
-    SOURCE_FILE_ID: "synthetic-source",
-    BACKUP_FOLDER_ID: "synthetic-folder",
-  };
-  const lock = { tryLock: () => true, releaseLock: vi.fn() };
-  const context = createContext({
-    Logger: { log: (entry: string) => logs.push(entry) },
-    LockService: { getScriptLock: () => lock },
-    PropertiesService: {
-      getScriptProperties: () => ({
-        getProperty: (key: string) => props[key] ?? null,
-      }),
-    },
-    DriveApp: { getFileById: () => source, getFolderById: () => folder },
-    SpreadsheetApp: {
-      openById: (id: string) => ({
-        getSheets: () => [
-          {
-            getName: () =>
-              opts.failValidation && id !== "synthetic-source"
-                ? "wrong"
-                : "sheet",
-            protect,
-            getDataRange: () => ({
-              getValues: () =>
-                id === "synthetic-source"
-                  ? source.content
-                  : files.find((entry) => entry.getId() === id)?.content,
-              getFormulas: () => [
-                ["", ""],
-                ["", ""],
-              ],
-            }),
-          },
-        ],
-      }),
-    },
-    MimeType: { GOOGLE_SHEETS: "sheet" },
-    Utilities: {
-      formatDate: (_date: Date, _zone: string, pattern: string) => pattern,
-    },
-    ScriptApp: {
-      getProjectTriggers: () =>
-        triggers.map((fn) => ({ getHandlerFunction: () => fn })),
-      newTrigger: (fn: string) => ({
-        timeBased: () => ({
-          everyHours: () => ({ create: () => triggers.push(fn) }),
-        }),
-      }),
-    },
-  });
-  runInContext(readFileSync("scripts/backup/Code.gs", "utf8"), context);
-  return { context, source, files, logs, protect, lock, triggers };
-}
+const periodFor = (tier: string, index: number) =>
+  ({
+    daily: `2023-01-0${index + 1}`,
+    weekly: `2023-W0${index + 1}`,
+    monthly: `2023-0${index + 1}`,
+    critical: String(1000 + index),
+  })[tier] as string;
 
 describe("Apps Script backup simulation", () => {
   it("copies, validates and protects before rotating only managed copies and logs sanitized summary", () => {
@@ -202,10 +63,11 @@ describe("Apps Script backup simulation", () => {
           JSON.stringify({
             version: 1,
             sourceId: "synthetic-source",
+            env: "test",
             tier,
-            period: `${tier}-${index}`,
-            revision: "old",
-            createdAt: index,
+            period: periodFor(tier, index),
+            revision: "1",
+            createdAt: index + 1,
           }),
         setDescription() {},
         setTrashed: vi.fn((v: boolean) => {
@@ -234,6 +96,7 @@ describe("Apps Script backup simulation", () => {
         },
       },
       "synthetic-source",
+      "test",
     );
     expect(trashed).toBe(4);
     expect(
@@ -255,6 +118,7 @@ describe("Apps Script backup simulation", () => {
         },
       },
       "synthetic-source",
+      "test",
     );
     expect(listed).toHaveLength(4);
   });
@@ -266,10 +130,11 @@ describe("Apps Script backup simulation", () => {
         JSON.stringify({
           version: 1,
           sourceId: "synthetic-source",
+          env: "test",
           tier: "recent",
-          period: "old-source",
-          revision: "old",
-          createdAt: 0,
+          period: "2024-01-01-01",
+          revision: "1",
+          createdAt: 1,
         }),
     );
     h.files.push(h.source);
@@ -321,7 +186,7 @@ describe("Apps Script backup simulation", () => {
     h2.source.makeCopy.mockImplementationOnce(() => {
       throw new Error("copy failed");
     });
-    expect(() => h2.context.backupHourly()).toThrow("copy failed");
+    expect(() => h2.context.backupHourly()).toThrow("Unexpected backup error");
     expect(
       h2.files.filter((f) => f.getId().startsWith("old-") && f.trashed),
     ).toHaveLength(0);
@@ -336,7 +201,7 @@ describe("Apps Script backup simulation", () => {
       if (calls === 2) throw new Error("quota transient");
       return origCopy();
     });
-    expect(() => h.context.backupHourly()).toThrow("quota transient");
+    expect(() => h.context.backupHourly()).toThrow("Unexpected backup error");
     expect(
       h.files.filter((f) => f.getId().startsWith("old-") && f.trashed),
     ).toHaveLength(0);

@@ -27,7 +27,7 @@ Compare displayed totals against the real read-only spreadsheet without double-c
 
 ## 4. Rotating backups in Apps Script — only after deployment (#6)
 
-1. Follow [backup-en.md](../guides/backup-en.md) on a **synthetic spreadsheet first**: paste `scripts/backup/Code.gs` into a standalone project at `script.google.com`, set `SOURCE_FILE_ID` and `BACKUP_FOLDER_ID` in script properties, review permissions, and run `backupHourly`.
+1. Follow [backup-en.md](../guides/backup-en.md) on a **synthetic spreadsheet first**: paste `scripts/backup/Code.gs` and `scripts/backup/Managed.gs` (both required) into a standalone project at `script.google.com`, set `SOURCE_FILE_ID`, `BACKUP_FOLDER_ID` and `BACKUP_ENV` (`test`/`production`, required) in script properties, review permissions, and run `backupHourly`.
 2. After verifying idempotency, warning protection, `4/3/2/1` retention, and `createCriticalSnapshot`, run `installHourlyTrigger` once and confirm only 1 trigger exists for `backupHourly`.
 3. Test recovery by making a **new copy** from a backup (never overwrite the original directly; rollback uses a prior critical snapshot).
 

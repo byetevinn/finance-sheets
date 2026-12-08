@@ -27,7 +27,7 @@ Compare os totais exibidos com a planilha real (somente leitura), sem somar `Gru
 
 ## 4. Backups rotativos no Apps Script — somente após publicação (#6)
 
-1. Siga [backup-pt-br.md](../guides/backup-pt-br.md) em uma **planilha fictícia primeiro**: cole `scripts/backup/Code.gs` em projeto _standalone_ no `script.google.com`, configure `SOURCE_FILE_ID` e `BACKUP_FOLDER_ID` nas propriedades do script, revise as permissões e execute `backupHourly`.
+1. Siga [backup-pt-br.md](../guides/backup-pt-br.md) em uma **planilha fictícia primeiro**: cole `scripts/backup/Code.gs` e `scripts/backup/Managed.gs` (os dois são obrigatórios) em projeto _standalone_ no `script.google.com`, configure `SOURCE_FILE_ID`, `BACKUP_FOLDER_ID` e `BACKUP_ENV` (`test`/`production`, obrigatório) nas propriedades do script, revise as permissões e execute `backupHourly`.
 2. Após validar idempotência, proteção de aviso e rotação `4/3/2/1` + `createCriticalSnapshot`, execute `installHourlyTrigger` uma vez e confira que existe apenas 1 gatilho para `backupHourly`.
 3. Teste a recuperação criando uma **nova cópia** a partir do backup (nunca sobrescreva a origem diretamente; rollback consiste em restaurar a cópia validada sobre um snapshot crítico prévio).
 
