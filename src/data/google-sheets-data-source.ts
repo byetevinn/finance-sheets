@@ -1,6 +1,11 @@
 import type { FinancialSnapshot } from "../domain/financial-snapshot";
 import type { DataSource } from "./data-source";
 import { sheetSchemas } from "./sheets/schema";
+import {
+  projectRow,
+  resolveHeaders,
+  SchemaError,
+} from "./sheets/header-contract";
 import { diagnoseSpecialReferences } from "./sheets/special-validation";
 import { mapRow } from "./sheets/mapping";
 import { validateRawGroups, validateSnapshot } from "./sheets/validation";
@@ -18,10 +23,7 @@ export function createGoogleSheetsDataSource(options: {
         dateTimeRenderOption: "SERIAL_NUMBER",
       });
       for (const sheet of sheetSchemas)
-        query.append(
-          "ranges",
-          `'${sheet.name.replaceAll("'", "''")}'!A1:${sheet.end}1500`,
-        );
+        query.append("ranges", `'${sheet.name.replaceAll("'", "''")}'!1:1500`);
       const url = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(options.spreadsheetId)}/values:batchGet?${query}`;
       let response: Response | undefined;
       for (let attempt = 0; attempt < 3; attempt++) {
@@ -62,20 +64,22 @@ export function createGoogleSheetsDataSource(options: {
           !Array.isArray(range.values) ||
           !Array.isArray(range.values[0])
         )
-          throw new Error(`Missing header: ${schema.name}`);
+          throw new SchemaError({
+            sheet: schema.name,
+            field: null,
+            category: "missing_header",
+          });
         const rows: unknown[][] = range.values;
-        rawRows[schema.key] = rows.slice(1);
-        if (
-          schema.headers.some(
-            (header, position) => rows[0][position] !== header,
-          )
-        )
-          throw new Error(`Incompatible header: ${schema.name}`);
+        const resolved = resolveHeaders(schema, rows[0]);
+        const canonicalRows: unknown[][] = [];
+        rawRows[schema.key] = canonicalRows;
         const records = [];
         for (let rowIndex = 1; rowIndex < rows.length; rowIndex++) {
-          const row = rows[rowIndex];
-          if (!Array.isArray(row))
+          const input = rows[rowIndex];
+          if (!Array.isArray(input))
             throw new Error(`Invalid row: ${schema.name} ${rowIndex + 1}`);
+          const row = projectRow(resolved, input);
+          canonicalRows.push(row);
           if (row[0] === "" || row[0] === null || row[0] === undefined)
             continue;
           if (

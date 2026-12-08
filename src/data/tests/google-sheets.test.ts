@@ -65,7 +65,7 @@ describe("Google Sheets adapter", () => {
       query
         .getAll("ranges")
         .find((range) => range.includes("Grupos de dívidas")),
-    ).toContain("A1:P1500");
+    ).toContain("1:1500");
     expect(options.cache).toBe("no-store");
   });
   it("rejects incompatible headers, duplicates and missing references", async () => {
