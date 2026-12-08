@@ -95,6 +95,7 @@
     "roadmap-items-v2-core.json",
     "roadmap-items-v2-experience.json",
     "roadmap-items-v3.json",
+    "roadmap-items-maintenance.json",
     "roadmap-items-excluded.json"
   ],
   "scopeChanges": [
@@ -102,6 +103,14 @@
       "date": "2026-12-08",
       "reason": "Escopo incremental aprovado: 31 entregas, inclui correção #87 e desdobramento #16 de 21 para 25 SP; histórico MVP preservado.",
       "delta": 137
+    }
+  ],
+  "maintenance": [
+    {
+      "version": "2.0.1",
+      "objective": "Correção da cópia de resumo de débitos (patch de manutenção de #95)",
+      "milestone": 13,
+      "issues": [116]
     }
   ]
 }

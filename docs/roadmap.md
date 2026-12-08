@@ -71,6 +71,14 @@ Gerado pela configuração versionada. [Governança](governance/roadmap-governan
 | [#102](https://github.com/byetevinn/finance-sheets/issues/102) | Compartilhamento avançado de extratos e relatórios           | Backlog |
 | [#103](https://github.com/byetevinn/finance-sheets/issues/103) | Roadmap mestre \| Evolução Finance Sheets v2.x e v3.x        | Backlog |
 
+## Manutenção (fora do denominador)
+
+Patches de correção sem peso e sem alteração do histórico (61/191 SP). A entrega original permanece registrada; o aceite funcional depende da homologação do proprietário.
+
+| Versão                                                             | Issue                                                          | Entrega                                                                                                | Status      |
+| ------------------------------------------------------------------ | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ----------- |
+| [v2.0.1](https://github.com/byetevinn/finance-sheets/milestone/13) | [#116](https://github.com/byetevinn/finance-sheets/issues/116) | Recebíveis \| Corrigir semântica, estado indeterminado e conciliação da cópia de resumo (patch v2.0.1) | In progress |
+
 ## Indicadores
 
 ![Burnup](governance/roadmap-burnup.svg)
