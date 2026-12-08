@@ -2,7 +2,7 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [Versionamento Semântico](https://semver.org/lang/pt-BR/). / Format based on Keep a Changelog and Semantic Versioning.
 
-## [2.0.1] — 2026-12-09
+## [2.0.1] — 2026-12-08
 
 Correção da cópia de resumo de débitos introduzida na 2.0.0 (#116, relacionada à #95). Fix to the debt summary copy introduced in 2.0.0.
 
