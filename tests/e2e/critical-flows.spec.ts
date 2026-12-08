@@ -73,7 +73,10 @@ test.describe("critical synthetic flows", () => {
     await expect(page.locator("main")).toContainText(AMOUNT_RE);
 
     // Mode 2: hide values, keep personal identification
-    await page.getByRole("button", { name: "Ocultar valores" }).click();
+    await page
+      .getByRole("button", { name: /Ocultar valores/ })
+      .filter({ visible: true })
+      .click();
     for (const hash of ["/#/", "/#/receivables", "/#/payables", "/#/events"]) {
       await page.goto(hash);
       expect(await page.locator("main").innerText()).not.toMatch(AMOUNT_RE);
@@ -85,8 +88,14 @@ test.describe("critical synthetic flows", () => {
     ).toBeVisible();
 
     // Mode 3: show values, hide personal details (pseudonyms/descriptions hidden)
-    await page.getByRole("button", { name: "Mostrar valores" }).click();
-    await page.getByRole("button", { name: /Ocultar identificação/i }).click();
+    await page
+      .getByRole("button", { name: /Mostrar valores/ })
+      .filter({ visible: true })
+      .click();
+    await page
+      .getByRole("button", { name: /Ocultar identificação/i })
+      .filter({ visible: true })
+      .click();
     for (const hash of ["/#/", "/#/receivables", "/#/payables", "/#/events"]) {
       await page.goto(hash);
       const html = await page.locator("main").innerHTML();
@@ -98,7 +107,10 @@ test.describe("critical synthetic flows", () => {
     await expect(page.locator("main")).toContainText(AMOUNT_RE);
 
     // Mode 4: hide both values and personal details
-    await page.getByRole("button", { name: "Ocultar valores" }).click();
+    await page
+      .getByRole("button", { name: /Ocultar valores/ })
+      .filter({ visible: true })
+      .click();
     const hiddenAllHtml = await page.locator("main").innerHTML();
     expect(hiddenAllHtml).not.toMatch(AMOUNT_RE);
     expect(hiddenAllHtml).not.toMatch(PERSON_SENTINEL_RE);
@@ -135,8 +147,14 @@ test.describe("critical synthetic flows", () => {
     await secondTab.close();
 
     // Reveal both back
-    await page.getByRole("button", { name: "Mostrar valores" }).click();
-    await page.getByRole("button", { name: /Mostrar identificação/i }).click();
+    await page
+      .getByRole("button", { name: /Mostrar valores/ })
+      .filter({ visible: true })
+      .click();
+    await page
+      .getByRole("button", { name: /Mostrar identificação/i })
+      .filter({ visible: true })
+      .click();
     await expect(page.locator("main")).toContainText(AMOUNT_RE);
     await expect(page.locator("main")).toContainText(PERSON_SENTINEL_RE);
   });
@@ -284,7 +302,15 @@ test.describe("critical synthetic flows", () => {
       page.getByText(/Demonstração com dados fictícios/),
     ).toBeVisible();
 
-    // Check mobile layout without horizontal overflow across 390px and 320px, visible bottom nav and controls
+    // Check mobile layout without horizontal overflow across 390px and 320px, bottom nav + Mais menu, month selector, and dark theme
+    await expect(page.getByRole("navigation")).toBeVisible();
+    await expect(page.getByRole("combobox", { name: /Mês/ })).toBeVisible();
+    await page.getByRole("button", { name: "Mais" }).click();
+    await expect(page.getByRole("button", { name: /Escuro/ })).toBeVisible();
+    await page.getByRole("button", { name: /Escuro/ }).click();
+    await expect(page.locator("html")).toHaveClass(/dark/);
+    await page.keyboard.press("Escape");
+
     for (const width of [390, 320]) {
       await page.setViewportSize({ width, height: 844 });
       const overflow = await page.evaluate(
@@ -294,9 +320,5 @@ test.describe("critical synthetic flows", () => {
       );
       expect(overflow).toBe(false);
     }
-    await expect(page.getByRole("navigation")).toBeVisible();
-    await expect(page.getByRole("button", { name: /Escuro/ })).toBeVisible();
-    await page.getByRole("button", { name: /Escuro/ }).click();
-    await expect(page.locator("html")).toHaveClass(/dark/);
   });
 });
