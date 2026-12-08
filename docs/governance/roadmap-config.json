@@ -82,6 +82,12 @@
       "scope": 191,
       "done": 54,
       "note": "Baseline histórica MVP + escopo aprovado; sem histórico retroativo."
+    },
+    {
+      "date": "2026-12-08",
+      "scope": 191,
+      "done": 61,
+      "note": "Observação GitHub; aceite formal e escopo aprovado."
     }
   ],
   "schemaVersion": "1.0.0",
