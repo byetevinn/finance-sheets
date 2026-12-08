@@ -169,7 +169,7 @@ export function buildEventDetail(
   const mineOnly = scope === "mine";
   return {
     event,
-    ownerName: owner ? (names.get(owner) ?? owner) : null,
+    ownerName: owner ? (names.get(owner) ?? null) : null,
     participants: mineOnly
       ? participantRows.filter((r) => r.participant.personId === owner)
       : participantRows,

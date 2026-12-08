@@ -1,3 +1,4 @@
+import { isStandardEventCategory } from "../../shared/lib/event-categories";
 import type { MessageKey } from "../../shared/i18n/messages";
 import type { ComponentType } from "react";
 import {
@@ -28,13 +29,12 @@ export function CategoryIcon({
   category: string | null;
   size?: number;
 }) {
-  const Icon = (category && ICONS[category]) || Tag;
+  const Icon = (isStandardEventCategory(category) && ICONS[category]) || Tag;
   return <Icon size={size} />;
 }
 
-const LABELS = new Set(Object.keys(ICONS));
 export function categoryLabelKey(category: string | null): MessageKey | null {
-  return category && LABELS.has(category)
+  return isStandardEventCategory(category)
     ? (`ev.cat.${category}` as MessageKey)
     : null;
 }
