@@ -283,5 +283,20 @@ test.describe("critical synthetic flows", () => {
     await expect(
       page.getByText(/Demonstração com dados fictícios/),
     ).toBeVisible();
+
+    // Check mobile layout without horizontal overflow across 390px and 320px, visible bottom nav and controls
+    for (const width of [390, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      const overflow = await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth >
+          document.documentElement.clientWidth,
+      );
+      expect(overflow).toBe(false);
+    }
+    await expect(page.getByRole("navigation")).toBeVisible();
+    await expect(page.getByRole("button", { name: /Escuro/ })).toBeVisible();
+    await page.getByRole("button", { name: /Escuro/ }).click();
+    await expect(page.locator("html")).toHaveClass(/dark/);
   });
 });
