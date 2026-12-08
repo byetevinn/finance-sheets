@@ -10,18 +10,18 @@ labels: enhancement
 
 ## Fora de escopo
 
-## Dependências
+## Dependências (Relationships)
 
-<!-- Registrar Relationships nativos quando disponíveis; listar referências também aqui. -->
+<!-- Registrar parent e blocked_by via Relationships nativos; nunca label blocked. -->
 
 ## Governança
 
-- **Tipo:** Feature / Task
-- **Milestone:** MVP v1.0
+- **Tipo nativo:** Feature / Task
+- **Milestone:** versão aprovada / sem milestone para ideias
 - **Responsável:** byetevinn
-- **Onda / domínio / prioridade:**
+- **Domínio / prioridade (P0–P3) / onda se aplicável:**
 - **Story points (Fibonacci):** 1 / 2 / 3 / 5 / 8 / 13
-- **Status inicial:** Backlog / Todo
+- **Status nativo inicial:** Backlog / Todo
 
 ## Requisitos técnicos e regras
 

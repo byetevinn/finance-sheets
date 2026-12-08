@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 280" role="img" aria-label="Roadmap burndown">
+<rect width="720" height="280" fill="#f8fafc"/>
+<g font-family="system-ui, sans-serif" font-size="12" fill="#334155">
+<text x="60" y="25" font-size="16" font-weight="600">Burndown — SP restantes</text>
+<path d="M60 50 V220 H660" fill="none" stroke="#94a3b8"/>
+<path d="M60 220 H660" stroke="#e2e8f0"/>
+<text x="12" y="224">0</text>
+<path d="M60 177.27748691099475 H660" stroke="#e2e8f0"/>
+<text x="12" y="181.27748691099475">48</text>
+<path d="M60 134.55497382198953 H660" stroke="#e2e8f0"/>
+<text x="12" y="138.55497382198953">96</text>
+<path d="M60 92.72251308900525 H660" stroke="#e2e8f0"/>
+<text x="12" y="96.72251308900525">143</text>
+<path d="M60 50 H660" stroke="#e2e8f0"/>
+<text x="12" y="54">191</text>
+<circle cx="60" cy="98.06282722513089" r="4" fill="#4338ca"/>
+<text x="340" y="43" fill="#4338ca">Restantes: 137 SP</text>
+<text x="60" y="242">2026-12-08</text>
+<text x="60" y="265">Baseline observada; série insuficiente para tendência.</text>
+</g>
+</svg>
