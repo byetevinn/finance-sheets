@@ -80,6 +80,7 @@ export abstract class SessionConnect extends SessionBase {
         this.bench?.mark("gisReady");
       }
       if (epoch !== this.epoch) return;
+      if (!options.recover) this.bench?.mark("gisReady"); // GIS is already ready when the gesture is enabled
       await auth.authorize(authorizeArgs(options, this.pref));
       if (epoch !== this.epoch) return;
       clearTimeout(this.recoveryTimer); // authorization budget spent; identity and Sheets have their own bounds
@@ -89,9 +90,10 @@ export abstract class SessionConnect extends SessionBase {
       this.bench?.mark("identity");
       if (identity && identityConflict(saved, identity))
         return this.accountMismatch(options);
-      if (!identity && options.recover && (saved?.sub || saved?.legacyHint)) {
+      if (!identity && (saved?.sub || saved?.legacyHint)) {
         // Cannot prove it is the remembered account: do not show data, ask for a gesture.
         this.dropAuth({ revoke: false });
+        this.notice = "identityRequired";
         return this.recoveryFailed(false);
       }
       await this.load(epoch);

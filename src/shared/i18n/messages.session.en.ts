@@ -5,6 +5,8 @@ export const sessionEn = {
     "Stores only a preference in this browser (an account identifier verified by Google; no password, token or spreadsheet data). You can forget it any time.",
   "notice.accountMismatch":
     "The account that authorized is not the remembered one, so no data was shown. Use “Use another account” to switch, or try again with the remembered account.",
+  "notice.identityRequired":
+    "The remembered account could not be verified. No data was loaded. Try again, use another account, or forget the account on this device.",
   "notice.identityUnavailable":
     "Access was granted, but the account could not be identified (partial consent or a temporary failure). It will not be remembered on this device.",
   "session.scopeDenied":

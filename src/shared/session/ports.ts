@@ -89,5 +89,5 @@ export interface SessionState {
   /** Remembered account: `label` is the masked e-mail; `verified` false for a migrated legacy hint. */
   account: { label: string | null; verified: boolean } | null;
   /** Non-blocking explanation shown with the sign-in panel or the data. */
-  notice: "identityUnavailable" | "accountMismatch" | null;
+  notice: "identityUnavailable" | "identityRequired" | "accountMismatch" | null;
 }

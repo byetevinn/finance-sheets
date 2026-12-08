@@ -16,16 +16,18 @@ export function LoginPanel({ signedOut = false }: { signedOut?: boolean }) {
   const session = useSession();
   const gis = useGoogleIdentity(true);
   const remembered = session.account !== null;
-  const [remember, setRemember] = useState(true);
+  const [remember, setRemember] = useState(false);
   const failed = session.recovery === "failed";
   const body =
-    session.notice === "accountMismatch"
-      ? "notice.accountMismatch"
-      : failed
-        ? "login.recoveryFailed"
-        : signedOut
-          ? "session.signedOutBody"
-          : "login.body";
+    session.notice === "identityRequired"
+      ? "notice.identityRequired"
+      : session.notice === "accountMismatch"
+        ? "notice.accountMismatch"
+        : failed
+          ? "login.recoveryFailed"
+          : signedOut
+            ? "session.signedOutBody"
+            : "login.body";
   return (
     <div className="grid justify-items-center gap-4 text-center">
       <div>
@@ -63,7 +65,7 @@ export function LoginPanel({ signedOut = false }: { signedOut?: boolean }) {
             <Button
               variant="secondary"
               disabled={gis.status !== "ready"}
-              onClick={() => void controller.switchAccount()}
+              onClick={() => void controller.switchAccount(remember)}
             >
               {t("login.otherAccount")}
             </Button>

@@ -5,6 +5,8 @@ export const sessionPtBR = {
     "Guarda só uma preferência neste navegador (identificador da conta verificado pelo Google; sem senha, token ou dados da planilha). Você pode esquecer quando quiser.",
   "notice.accountMismatch":
     "A conta que autorizou é diferente da conta lembrada, então nenhum dado foi exibido. Use “Usar outra conta” para trocar de conta ou tente de novo com a conta lembrada.",
+  "notice.identityRequired":
+    "Não foi possível confirmar a conta lembrada. Nenhum dado foi carregado. Tente novamente, use outra conta ou esqueça a conta neste dispositivo.",
   "notice.identityUnavailable":
     "Acesso concedido, mas não foi possível identificar a conta (consentimento parcial ou falha temporária). Ela não será lembrada neste dispositivo.",
   "session.scopeDenied":

@@ -34,7 +34,7 @@ describe("trocar conta", () => {
   it("limpa dados e preferência antiga, abre o seletor sem dica e sem revogar a conta anterior", async () => {
     const r = rig(() => "ok", { storage: withPref(REMEMBERED) });
     await r.c.connect();
-    await r.c.switchAccount();
+    await r.c.switchAccount(true);
     expect(r.auths[0].signOuts).toEqual([{ revoke: false }]);
     expect(r.auths[1].calls).toEqual([{ prompt: "select_account" }]);
     expect(r.c.getState().phase).toBe("ready");

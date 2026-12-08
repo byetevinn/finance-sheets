@@ -281,6 +281,7 @@ test.describe("critical synthetic flows", () => {
     expect(stored).not.toContain(SYNTHETIC_CLIENT_ID);
     expect(stored).not.toContain(SYNTHETIC_SPREADSHEET_ID);
 
+    await page.getByRole("checkbox", { name: /Lembrar esta conta/ }).check();
     await page.getByRole("button", { name: "Entrar com Google" }).click();
     await page
       .getByRole("navigation")

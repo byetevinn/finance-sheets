@@ -91,6 +91,12 @@ export class SessionController extends SessionConnect {
       void this.connect({ recover: true });
   }
 
+  /** React committed the dashboard DOM; this does not claim a browser paint. */
+  dashboardCommitted(): void {
+    if (this.state.mode === "private" && this.state.phase === "ready")
+      this.bench?.mark("dashboardCommitted");
+  }
+
   /** Manual or focus refresh: deduplicated, atomic, in memory, never without a valid token. */
   refresh(reason: "manual" | "focus"): Promise<void> {
     return this.refresher.run(reason);
@@ -111,11 +117,11 @@ export class SessionController extends SessionConnect {
   }
 
   /** Drops data and the old preference, then opens the explicit account chooser (no hint). Old consent is not revoked. */
-  switchAccount(): Promise<void> {
+  switchAccount(remember = false): Promise<void> {
     this.cancelWork();
     this.dropAuth({ revoke: false });
     this.setPref({ v: 2, kind: "signedOut" }); // also signs out other tabs
-    return this.connect({ fresh: true, remember: true });
+    return this.connect({ fresh: true, remember });
   }
 
   protected override onCancel(): void {

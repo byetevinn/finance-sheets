@@ -6,10 +6,17 @@
 export type BenchKind = "recover" | "gesture";
 export type BenchOutcome = "ready" | "fallback" | "mismatch" | "error";
 export type BenchMetric =
-  "gisReady" | "authorized" | "identity" | "sheets" | "ready";
+  | "gisReady"
+  | "authorized"
+  | "identity"
+  | "sheets"
+  | "ready"
+  | "dashboardCommitted";
 
 export interface BenchRun {
   kind: BenchKind;
+  attempt: number;
+  followsAttempt?: number;
   /** Gestures needed to get here: 0 for an automatic attempt, 1 for a click. */
   clicks: number;
   marks: Partial<Record<BenchMetric, number>>;
@@ -20,10 +27,10 @@ export interface BenchRun {
 
 export interface BenchSummary {
   runs: number;
-  /** Runs that reached the dashboard / all runs of the kind. */
+  /** Runs whose controller became ready / all completed runs of the kind. */
   successRate: number;
-  /** Reached the dashboard with zero clicks. */
-  noInteractionRate: number;
+  /** Controller ready with zero application clicks; Google interactions are not observed. */
+  noAppClicksRate: number;
   metrics: Partial<
     Record<
       BenchMetric | "total",
@@ -37,6 +44,7 @@ const q = (sorted: number[], p: number) =>
 
 export class SessionBench {
   readonly runs: BenchRun[] = [];
+  private fallbackAttempt: number | undefined;
   private current: { run: BenchRun; t0: number } | null = null;
 
   constructor(private readonly clock: () => number = () => performance.now()) {}
@@ -44,16 +52,27 @@ export class SessionBench {
   start(kind: BenchKind): void {
     const run: BenchRun = {
       kind,
+      attempt: this.runs.length + 1,
+      ...(kind === "gesture" && this.fallbackAttempt
+        ? { followsAttempt: this.fallbackAttempt }
+        : {}),
       clicks: kind === "gesture" ? 1 : 0,
       marks: {},
     };
+    this.fallbackAttempt = undefined;
     this.current = { run, t0: this.clock() };
     this.runs.push(run);
   }
 
   mark(metric: BenchMetric): void {
-    if (this.current)
+    if (this.current) {
       this.current.run.marks[metric] = this.clock() - this.current.t0;
+      if (
+        metric === "dashboardCommitted" &&
+        this.current.run.outcome === "ready"
+      )
+        this.current = null;
+    }
   }
 
   finish(outcome: BenchOutcome): void {
@@ -61,7 +80,9 @@ export class SessionBench {
     if (!c) return;
     c.run.outcome = outcome;
     c.run.totalMs = this.clock() - c.t0;
-    this.current = null;
+    if (outcome === "fallback" && c.run.kind === "recover")
+      this.fallbackAttempt = c.run.attempt;
+    if (outcome !== "ready") this.current = null;
   }
 
   report(): Record<BenchKind, BenchSummary | null> {
@@ -76,6 +97,7 @@ export class SessionBench {
         "identity",
         "sheets",
         "ready",
+        "dashboardCommitted",
         "total",
       ];
       for (const name of names) {
@@ -86,7 +108,11 @@ export class SessionBench {
         if (values.length)
           metrics[name] = {
             min: Math.round(values[0]),
-            median: Math.round(q(values, 0.5)),
+            median: Math.round(
+              (values[Math.floor((values.length - 1) / 2)] +
+                values[Math.floor(values.length / 2)]) /
+                2,
+            ),
             p95: Math.round(q(values, 0.95)),
             max: Math.round(values[values.length - 1]),
           };
@@ -94,8 +120,7 @@ export class SessionBench {
       return {
         runs: runs.length,
         successRate: ok.length / runs.length,
-        noInteractionRate:
-          ok.filter((r) => r.clicks === 0).length / runs.length,
+        noAppClicksRate: ok.filter((r) => r.clicks === 0).length / runs.length,
         metrics,
       };
     };

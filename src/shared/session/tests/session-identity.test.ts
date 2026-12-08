@@ -41,6 +41,48 @@ describe("identidade da sessão", () => {
       recovery: "failed",
     });
   });
+  it.each([VERIFIED, { v: 1, kind: "remember", hint: IDENT.email }])(
+    "bloqueia continuidade manual sem identidade mesmo com opt-out",
+    async (saved) => {
+      for (const remember of [true, false]) {
+        const r = rig(() => "ok", { storage: storageWith(saved) });
+        r.ident.value = null;
+        await r.c.connect({ remember });
+        expect(r.source.getSnapshot).not.toHaveBeenCalled();
+        expect(r.c.getState()).toMatchObject({
+          phase: "signed-out",
+          snapshot: null,
+          notice: "identityRequired",
+        });
+        expect(JSON.parse(r.storage.data.get(ACCOUNT_KEY)!)).toEqual(saved);
+      }
+    },
+  );
+  it("troca explícita sem opt-in não lembra identidade", async () => {
+    const r = rig(() => "ok", { storage: storageWith(VERIFIED) });
+    await r.c.switchAccount(false);
+    expect(r.c.getState()).toMatchObject({ phase: "ready", account: null });
+    expect(r.storage.data.size).toBe(0);
+  });
+  it("ignora identidade tardia após sair", async () => {
+    const r = rig(() => "ok", { storage: storageWith(VERIFIED) });
+    let release!: (value: typeof IDENT) => void;
+    const pending = r.c.connect();
+    r.auths[0].identityOf = () =>
+      new Promise((resolve) => {
+        release = resolve;
+      });
+    await Promise.resolve();
+    await Promise.resolve();
+    r.c.signOut();
+    release(IDENT);
+    await pending;
+    expect(r.source.getSnapshot).not.toHaveBeenCalled();
+    expect(r.c.getState()).toMatchObject({
+      phase: "signed-out",
+      snapshot: null,
+    });
+  });
   it("migra dica legada somente após conferência da identidade e leitura", async () => {
     const r = rig(() => "ok", {
       storage: storageWith({ v: 1, kind: "remember", hint: IDENT.email }),
