@@ -1,5 +1,5 @@
-import type { DueKind } from "../../../shared/lib/due-kind";
 import type { InstallmentView, Iso } from "../../../shared/lib/snapshot-view";
+import type { SummaryDueKind } from "./debt-summary-types";
 
 /**
  * Conservative due-date classification for the debt summary only (the shared `dueKind` is not
@@ -10,35 +10,52 @@ import type { InstallmentView, Iso } from "../../../shared/lib/snapshot-view";
  * only values known from the application's own canonical vocabulary (fixtures, `dueKind`,
  * `DebtDetails`) are listed below. Matching is exact, case/accent-insensitive, no prefixes. Any
  * other label, and any contradictory combination, is `unknown`: the obligation is isolated and the
- * copy is blocked. The owner must confirm the real labels (docs/quality/homologacao-v2-0-1.md).
+ * copy is blocked.
+ *
+ * Real vocabulary observed by the owner in production (#120, categories only), added as aliases:
+ *   nature "Vencimento confirmado"    + precision "Exata"        → confirmed date;
+ *   nature "Previsão aproximada"      + precision "Aproximada"   → approximate date (estimate);
+ *   nature "Mínimo mensal flexível"   + precision "Somente mês"  → monthly commitment by competence.
+ * Nothing beyond the observed labels and the existing canonical (English) ones is inferred.
  */
-const PRECISION = {
+const PRECISION: Record<string, P> = {
   exact: "exact",
+  exata: "exact",
   approximate: "approximate",
+  aproximada: "approximate",
   flexible: "flexible",
   none: "none",
-} as const;
-const FORECAST = { confirmed: "confirmed", flexible: "flexible" } as const;
+  "somente mes": "month",
+};
+const FORECAST: Record<string, F> = {
+  confirmed: "confirmed",
+  "vencimento confirmado": "confirmed",
+  flexible: "flexible",
+  "previsao aproximada": "approximate",
+  "minimo mensal flexivel": "monthly",
+};
 
-type P = "exact" | "approximate" | "flexible" | "none" | "missing" | "unknown";
-type F = "confirmed" | "flexible" | "missing" | "unknown";
+type P =
+  | "exact"
+  | "approximate"
+  | "flexible"
+  | "none"
+  | "month"
+  | "missing"
+  | "unknown";
+type F =
+  "confirmed" | "approximate" | "flexible" | "monthly" | "missing" | "unknown";
 
 const norm = (s: string) =>
   s.normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase();
 
 function precisionOf(v: string | null): P {
   if (v === null || norm(v) === "") return "missing";
-  const n = norm(v);
-  return (Object.values(PRECISION) as string[]).includes(n)
-    ? (n as P)
-    : "unknown";
+  return Object.hasOwn(PRECISION, norm(v)) ? PRECISION[norm(v)] : "unknown";
 }
 function forecastOf(v: string | null): F {
   if (v === null || norm(v) === "") return "missing";
-  const n = norm(v);
-  return (Object.values(FORECAST) as string[]).includes(n)
-    ? (n as F)
-    : "unknown";
+  return Object.hasOwn(FORECAST, norm(v)) ? FORECAST[norm(v)] : "unknown";
 }
 
 /** Real calendar date in ISO form (rejects 2026-02-31 and malformed text). */
@@ -54,7 +71,8 @@ export function isValidIsoDate(d: string): boolean {
   );
 }
 
-export type DueClass = { kind: "unknown" } | { kind: DueKind; dueDate: Iso };
+export type DueClass =
+  { kind: "unknown" } | { kind: SummaryDueKind; dueDate: Iso };
 
 export function classifyDue(
   i: Pick<InstallmentView, "dueDate" | "datePrecision" | "forecastKind">,
@@ -63,6 +81,19 @@ export function classifyDue(
   const p = precisionOf(i.datePrecision);
   const f = forecastOf(i.forecastKind);
   if (p === "unknown" || f === "unknown") return unknown;
+  const hasDate = !!i.dueDate && isValidIsoDate(i.dueDate);
+  // Monthly commitment: competence month only; the stored day is a technical cut-off, not a due day.
+  if (p === "month" || f === "monthly") {
+    return p === "month" && f === "monthly" && hasDate
+      ? { kind: "monthly", dueDate: i.dueDate }
+      : unknown;
+  }
+  // Nature "approximate forecast" only together with an approximate, valid date.
+  if (f === "approximate") {
+    return p === "approximate" && hasDate
+      ? { kind: "approximate", dueDate: i.dueDate }
+      : unknown;
+  }
   const flexible = p === "flexible" || f === "flexible";
   if (p === "flexible" && f === "confirmed") return unknown;
   if (!i.dueDate) {

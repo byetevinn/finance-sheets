@@ -14,5 +14,21 @@
     "counted": false,
     "state": "OPEN",
     "stateReason": null
+  },
+  {
+    "number": 120,
+    "title": "Recebíveis | Compatibilizar datas e previsões com o vocabulário da planilha (patch v2.0.2)",
+    "type": "Bug",
+    "version": null,
+    "maintenance": "2.0.2",
+    "sp": null,
+    "priority": "critical",
+    "domain": "quality",
+    "parent": 103,
+    "blockedBy": [],
+    "status": "In progress",
+    "counted": false,
+    "state": "OPEN",
+    "stateReason": null
   }
 ]

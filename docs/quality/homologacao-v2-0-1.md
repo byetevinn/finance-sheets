@@ -41,7 +41,9 @@ Com uma pessoa que tenha parcela do mês atual, atraso anterior, item sem prazo,
 
 ## 4. Rótulos das colunas H, N e P de Parcelas (sem tocar na planilha de produção)
 
-Enquanto os rótulos reais não forem confirmados, o resumo só aceita estes valores (comparação exata, sem maiúsculas/acentos):
+> **Atualização #120 (v2.0.2):** os rótulos reais observados (Vencimento confirmado/Exata, Previsão aproximada/Aproximada, Mínimo mensal flexível/Somente mês) passaram a ser aceitos; ver [copy-summary.md](../guides/copy-summary.md).
+
+Até a v2.0.1, o resumo só aceitava estes valores (comparação exata, sem maiúsculas/acentos):
 
 | Campo                  | Aceitos                                                                                       | Tratamento                            |
 | ---------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------- |

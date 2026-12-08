@@ -64,43 +64,64 @@ export function buildDebtSummary(
   const { items, warnings } = collectOpenItems(s, personId, today);
   const inPeriod = (m: string) => m >= start && (end === null || m <= end);
   const estimated: SummaryItem[] = [];
-  const others: OtherPending = { overdue: [], approximate: [], undated: [] };
+  const others: OtherPending = {
+    overdue: [],
+    approximate: [],
+    monthly: [],
+    undated: [],
+  };
   const byMonth = new Map<string, SummaryItem[]>();
+  const byMonthly = new Map<string, SummaryItem[]>();
   for (const item of items) {
     const m = monthOf(item.dueDate);
     if (item.dueKind === "approximate" && m) {
       if (inPeriod(m)) estimated.push(item);
       else if (m < current) others.approximate.push(item);
+    } else if (item.dueKind === "monthly" && m) {
+      if (inPeriod(m)) byMonthly.set(m, [...(byMonthly.get(m) ?? []), item]);
+      else if (m < current) others.monthly.push(item);
     } else if (item.dueKind === "confirmed" && m) {
       if (inPeriod(m)) byMonth.set(m, [...(byMonth.get(m) ?? []), item]);
       else if (item.late) others.overdue.push(item);
     } else if (item.late && !item.dueDate) others.overdue.push(item);
     else others.undated.push(item);
   }
-  const months: MonthSection[] = [...byMonth.entries()]
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([month, xs]) => ({
-      month,
-      items: xs.sort(byDate),
-      subtotalCents: sum(xs),
-    }));
+  const sections = (map: Map<string, SummaryItem[]>): MonthSection[] =>
+    [...map.entries()]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([month, xs]) => ({
+        month,
+        items: xs.sort(byDate),
+        subtotalCents: sum(xs),
+      }));
+  const months = sections(byMonth);
+  const monthly = sections(byMonthly);
   const otherCount =
-    others.overdue.length + others.approximate.length + others.undated.length;
+    others.overdue.length +
+    others.approximate.length +
+    others.monthly.length +
+    others.undated.length;
   const shownOthers: OtherPending = includeOthers
     ? {
         overdue: others.overdue.sort(byDate),
         approximate: others.approximate.sort(byDate),
+        monthly: others.monthly.sort(byDate),
         undated: others.undated.sort(byDate),
       }
-    : { overdue: [], approximate: [], undated: [] };
+    : { overdue: [], approximate: [], monthly: [], undated: [] };
   const confirmedCents = months.reduce((t, m) => t + m.subtotalCents, 0);
   const estimatedCents = sum(estimated);
+  const monthlyCents = monthly.reduce((t, m) => t + m.subtotalCents, 0);
   const othersCents =
     sum(shownOthers.overdue) +
     sum(shownOthers.approximate) +
+    sum(shownOthers.monthly) +
     sum(shownOthers.undated);
   const shown =
-    months.length + estimated.length + (includeOthers ? otherCount : 0);
+    months.length +
+    monthly.length +
+    estimated.length +
+    (includeOthers ? otherCount : 0);
   const kind: SummaryKind =
     warnings.length > 0
       ? shown > 0
@@ -120,13 +141,15 @@ export function buildDebtSummary(
     kind,
     months,
     estimated: estimated.sort(byDate),
+    monthly,
     others: shownOthers,
     includeOthers,
     othersAvailable: otherCount > 0,
     confirmedCents,
     estimatedCents,
+    monthlyCents,
     othersCents,
-    combinedCents: confirmedCents + estimatedCents + othersCents,
+    combinedCents: confirmedCents + estimatedCents + monthlyCents + othersCents,
     warnings,
     copyable: kind === "ok",
   };

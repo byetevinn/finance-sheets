@@ -2,6 +2,15 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [Versionamento Semântico](https://semver.org/lang/pt-BR/). / Format based on Keep a Changelog and Semantic Versioning.
 
+## [Não publicado] — candidata 2.0.2 (#120)
+
+Candidata a patch: **não publicada**; `package.json` permanece 2.0.1 até a autorização do proprietário. Candidate, unpublished.
+
+### Corrigido / Fixed
+
+- **Vocabulário real da planilha:** a cópia de débitos bloqueava obrigações válidas por rótulos em português. Passam a ser aceitos "Vencimento confirmado"+"Exata" (confirmada), "Previsão aproximada"+"Aproximada" (estimativa) e "Mínimo mensal flexível"+"Somente mês" (compromisso por competência); combinações contraditórias ou desconhecidas continuam isolando a obrigação. / Real sheet labels are now recognised.
+- **Mínimo mensal flexível:** seção e subtotal próprios por mês, sem dia de vencimento (o último dia é só corte técnico), nunca atraso; total combinado nomeia os componentes. / Monthly commitments get their own per-month section and subtotal; never overdue.
+
 ## [2.0.1] — 2026-12-08
 
 Correção da cópia de resumo de débitos introduzida na 2.0.0 (#116, relacionada à #95). Fix to the debt summary copy introduced in 2.0.0.

@@ -33,7 +33,7 @@ test("somente aceite formal conta", () => {
 test("manutenção fica fora do denominador e não aceita peso", () => {
   const p = readPlan();
   const before = validate(p);
-  assert.equal(p.config.maintenance.length, 1);
+  assert.ok(p.config.maintenance.length >= 1);
   assert.equal(
     before.issues,
     p.config.versions.flatMap((v) => v.issues).length,

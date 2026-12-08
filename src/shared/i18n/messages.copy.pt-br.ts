@@ -64,6 +64,16 @@ export const copyPtBr = {
   "copy.out.partialConfirmed": "Subtotal parcial confirmado do período",
   "copy.out.partialCombined": "Subtotal parcial combinado",
   "copy.out.partialAll": "Subtotal parcial dos saldos comprovados",
+  "copy.out.monthly":
+    "Mínimo mensal flexível (por competência, sem dia de vencimento)",
+  "copy.out.monthlySub": "Subtotal do mínimo mensal flexível",
+  "copy.out.monthlyOld":
+    "Mínimo mensal flexível anterior (por competência, não confirmado como atraso)",
+  "copy.out.combinedOf": "Total combinado",
+  "copy.out.c.confirmed": "confirmado",
+  "copy.out.c.estimated": "estimado",
+  "copy.out.c.monthly": "mínimo mensal flexível",
+  "copy.out.c.others": "outras pendências",
   "copy.out.installment": "parcela",
   "copy.out.due": "venc.",
   "copy.out.dueApprox": "venc. aprox.",
