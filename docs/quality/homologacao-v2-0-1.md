@@ -1,49 +1,67 @@
 # Homologação do proprietário — v2.0.1 (candidata)
 
-**Gate obrigatório antes de publicar.** O agente só usou fixtures sintéticas; nenhuma conta, planilha ou dado real foi acessado. A publicação, a tag e o release da v2.0.1 só ocorrem após a sua aprovação explícita. Você só precisa informar **aprovado** ou **reprovado**, com uma descrição **sem nomes, valores, IDs ou prints reais**.
+**Gate obrigatório antes de publicar.** O agente só usou fixtures sintéticas; nenhuma conta, planilha ou dado real foi acessado, e nada foi publicado. Deploy, tag, release, fechamento da #116 e da milestone v2.0.1 só ocorrem após a sua aprovação explícita. Você só precisa informar **aprovado** ou **reprovado**, com descrição **sem nomes, valores, IDs ou prints reais**.
 
-## 1. Como acessar a versão candidata (sem expor nada à internet)
+## 1. Subir a versão candidata (somente no seu computador)
 
-Na raiz do repositório, na branch/commit informado no PR (o relatório traz o SHA):
-
-**A. Prévia com fixtures (PC, sem login, seguro):**
+Use o commit exato informado no relatório do PR. Na raiz do repositório:
 
 ```bash
+git fetch origin && git checkout <SHA-INFORMADO>
 pnpm install --frozen-lockfile
-pnpm build && pnpm preview        # http://localhost:4173, só neste computador
+pnpm homolog:preview            # http://127.0.0.1:4173 (somente esta máquina)
 ```
 
-Abra e use **Ver demonstração**. Encerre com `Ctrl+C` (não deixe o servidor rodando). Para o celular na mesma rede Wi-Fi: `pnpm preview --host` e abra `http://IP-do-PC:4173`; é rede local, não internet. Encerre com `Ctrl+C` ao terminar.
+- O comando faz uma build **somente demonstração** (ignora quaisquer `VITE_*` do seu shell) e serve em `127.0.0.1:4173` com porta estrita: se a porta estiver ocupada, falha em vez de usar outra. Não expõe à internet nem à rede local.
+- Abra a URL e use **Ver demonstração** (dados fictícios: Ana Exemplo tem parcela do mês, atraso anterior, sem prazo e renegociação; Bruno Teste tem só item sem prazo).
+- **Parar:** `Ctrl+C` no terminal. Confira: `ss -ltn | grep 4173` não deve listar nada.
+- Celular: o comando acima não atende a rede. Para testar no celular, rode manualmente `pnpm build && pnpm preview --host` (rede local; encerre com `Ctrl+C`) — decisão sua.
 
-**B. Conferência com a planilha real (só você):** a build precisa dos dois IDs públicos de produção (`VITE_GOOGLE_CLIENT_ID`, `VITE_SPREADSHEET_ID`) e o login Google só funciona em origem **já autorizada** no seu cliente OAuth. Verifique se `http://localhost:4173` já consta como origem autorizada. **Se constar**, rode a build com as suas variáveis e `pnpm preview` e faça a conferência privada. **Se não constar**, não é possível conferir com conta real antes de publicar sem criar uma nova configuração OAuth (o agente não faz isso). Alternativas, a decidir por você: (1) autorizar `http://localhost:4173` por sua conta; (2) aprovar com base na prévia com fixtures e conferir em produção logo após publicar, com plano de reversão (re-publicar a v2.0.0, `9910e67`); (3) adiar a publicação.
+## 2. Conferência com a planilha real (só você; o agente não acessa)
 
-## 2. Roteiro curto (Recebíveis → Copiar resumo)
+A build real precisa dos IDs públicos (`VITE_GOOGLE_CLIENT_ID`, `VITE_SPREADSHEET_ID`) e o login Google só funciona em uma **origem JavaScript autorizada** no seu cliente OAuth. O que **você** precisa verificar (Google Cloud → APIs e serviços → Credenciais → seu cliente OAuth Web → "Origens JavaScript autorizadas"): se consta `http://localhost:4173`. O guia atual documenta apenas a origem HTTPS do Pages.
 
-Escolha uma pessoa real que tenha **parcela do mês atual, atraso anterior, item sem prazo, uma dívida renegociada** e parcelas futuras. Para cada passo, compare com a planilha:
+- **Se constar:** em um terminal seu, exporte as variáveis (não as cole em chats nem commits) e rode `pnpm build && pnpm preview --host 127.0.0.1 --port 4173 --strictPort`; confira com a planilha real e encerre com `Ctrl+C`.
+- **Se não constar:** não há como conferir com conta real antes de publicar sem alterar o OAuth (o agente não faz isso). Alternativas, a decidir por você: (1) autorizar a origem por sua conta; (2) aprovar pela prévia sintética e conferir em produção logo após publicar, com reversão para a v2.0.0 (`9910e67`); (3) adiar.
 
-1. **Este mês** (padrão): só aparecem parcelas confirmadas da competência atual; o "Total confirmado do período" bate com a soma dessas parcelas. Atrasos e sem prazo **não** aparecem. A caixa "Incluir outras pendências" está desmarcada.
-2. Marque **Incluir outras pendências**: surgem atraso anterior, sem prazo (e datas aproximadas antigas, se houver) em seção própria, com subtotal; o "Total combinado" = confirmado + outras.
-3. **Mês específico** (um mês futuro) e **Próximos meses**: só competências posteriores; o mês atual ainda não vencido não entra.
-4. **Todos em aberto**: soma de tudo, sem duplicar nenhuma parcela, bate com o saldo atual devido da pessoa.
-5. **Renegociação:** parcelas de planos antigos/substituídos não aparecem; só o plano ativo.
-6. **Dados duvidosos:** se alguma obrigação aparecer como "isolada" (aviso amarelo) ou o painel disser "Saldo indeterminado", confira na planilha o motivo (valor vazio, estado do plano desconhecido, parcelas que não somam o saldo). A cópia deve estar **bloqueada** nesses casos. Informe só o **tipo** de aviso.
-7. **Copiar texto** e **WhatsApp**: cole em um bloco de notas e confira que o texto é idêntico à prévia, com o período e sem saudação.
-8. **Privacidade:** repita com valores ocultos, identificação oculta e ambos: a prévia e o botão de copiar devem ficar bloqueados e nada aparece.
-9. **Eventos:** numa viagem real, despesa de pagamento único sem "1× R$0,00"; parcelamento com "N× valor"; parcela/quota ausente como "—"/"Parcela não informada" e nunca zero; filtros Todos/Meus e estornos corretos.
-10. **Celular e PWA:** repita os passos 1, 2 e 7 no celular (e no PWA instalado, se o item B se aplicar).
+## 3. Roteiro curto (Recebíveis → Copiar resumo)
 
-## 3. Vocabulário da planilha (somente leitura, não sensível)
+Com uma pessoa que tenha parcela do mês atual, atraso anterior, item sem prazo, dívida renegociada e parcelas futuras:
 
-O modelo reconhece apenas estes valores de **Estado do plano** (Parcelas, coluna H): ativo = `active`, `ativo`, `ativa`; inativo = `superseded`, `substituído/substituída`, `cancelled/canceled`, `cancelado/cancelada`. Qualquer outro valor isola a obrigação. Para saber quais valores existem **sem tocar na planilha**, crie uma planilha nova e vazia (fora da produção) e use, trocando a URL pela da sua planilha:
+1. **Este mês** (padrão): só a competência atual; "Total confirmado do período" = soma dessas parcelas; "Incluir outras pendências" desmarcada.
+2. Marque **Incluir outras pendências**: atraso, sem prazo e aproximadas antigas em seção própria com subtotal; "Total combinado" = confirmado + outras.
+3. **Próximos meses** e **mês específico**: só competências posteriores/escolhida; o mês atual ainda não vencido não entra em "Próximos meses".
+4. **Todos em aberto**: soma de tudo, sem duplicar, igual ao saldo atual devido.
+5. **Renegociação:** só o plano ativo aparece.
+6. **Avisos:** obrigação "isolada" ou "Saldo indeterminado" deve ter motivo claro e a cópia bloqueada (informe só o **tipo** do aviso: valor desconhecido, estado do plano ou precisão da data desconhecidos, parcelas não conferem, saldo sem detalhe).
+7. **Copiar texto** e **WhatsApp**: cole num bloco de notas; deve ser idêntico à prévia, com o período e sem saudação.
+8. **Privacidade:** com valores e/ou identificação ocultos, prévia e botão ficam bloqueados.
+9. **Eventos:** pagamento único sem "1× R$0,00"; parcelamento "N× valor"; ausência como "—"/"Parcela não informada", nunca zero; Todos/Meus e estornos corretos.
+10. **Celular e PWA:** repita 1, 2 e 7.
 
-```text
-=UNIQUE(IMPORTRANGE("URL_DA_SUA_PLANILHA"; "Parcelas!H2:H"))
-=UNIQUE(IMPORTRANGE("URL_DA_SUA_PLANILHA"; "Parcelas!N2:N"))
-=UNIQUE(IMPORTRANGE("URL_DA_SUA_PLANILHA"; "Parcelas!P2:P"))
-```
+## 4. Rótulos das colunas H, N e P de Parcelas (sem tocar na planilha de produção)
 
-Isso só lista os rótulos distintos (sem IDs, nomes ou valores). Informe **apenas esses rótulos** (por exemplo: "Ativo, Substituído, Cancelado") e, se algum não estiver na lista acima, diga se ele significa ativo, inativo ou outra coisa. Apague a planilha temporária depois.
+Enquanto os rótulos reais não forem confirmados, o resumo só aceita estes valores (comparação exata, sem maiúsculas/acentos):
 
-## 4. Evidência sintética já produzida (agente)
+| Campo                  | Aceitos                                                                                       | Tratamento                            |
+| ---------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------- |
+| H Estado do plano      | `active`, `ativo`, `ativa`                                                                    | plano ativo                           |
+|                        | `superseded`, `substituído`, `substituída`, `cancelled`, `canceled`, `cancelado`, `cancelada` | inativo (ignorado)                    |
+|                        | qualquer outro, vazio                                                                         | **desconhecido: isola a obrigação**   |
+| P Precisão da data     | `exact`                                                                                       | confirmada                            |
+|                        | `approximate`                                                                                 | estimada (seção separada)             |
+|                        | `flexible`, `none` (ou vazio sem data)                                                        | sem prazo                             |
+|                        | outro, ou vazio/`none` **com data**                                                           | **desconhecido: isola**               |
+| N Natureza da previsão | `confirmed`, `flexible`, vazio                                                                | combinada com P (contradições isolam) |
+|                        | outro                                                                                         | **desconhecido: isola**               |
 
-Testes automatizados com fixtures e verificação em Chromium (quatro modos de privacidade, clipboard com sucesso e falha, trocas de pessoa/período/formato, 320–1440 px, tablet retrato/paisagem, claro/escuro/sistema, PT-BR/EN, Escape/foco, eventos). Detalhes no relatório do PR. Isso **não** substitui o seu aceite.
+Se a planilha usa outros rótulos (por exemplo em português), as obrigações afetadas ficarão isoladas e a cópia bloqueada: isso é seguro, mas inútil até mapear. Para listar os rótulos **sem usar IMPORTRANGE nem alterar a produção**: copie as colunas H, N e P de Parcelas (somente esses rótulos) e cole em uma **planilha nova e vazia**, em seguida use `=UNIQUE(A2:A)` em cada coluna colada. Informe **apenas os rótulos distintos** e o significado de cada um que não conste acima (ativo, inativo, confirmada, aproximada, sem prazo, outro). Apague a planilha temporária. Não envie IDs, nomes nem valores.
+
+## 5. O que depende de você e o que é automatizado
+
+| Depende de você                                | Feito/automatizável localmente (sintético)                                                                                  |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Verificar a origem `localhost:4173` no OAuth   | Preview de demonstração sob demanda (`pnpm homolog:preview`)                                                                |
+| Conferência com a planilha real, celular e PWA | Testes unitários, de UI e E2E; verificação em Chromium (privacidade, clipboard, trocas de pessoa, larguras, temas, idiomas) |
+| Confirmar rótulos H/N/P                        | Regras e bloqueios conforme tabela acima                                                                                    |
+| Aprovar/reprovar; só então publicação          | Build, CI, deploy, tag e release (após sua aprovação)                                                                       |

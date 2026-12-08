@@ -8,6 +8,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "homolog:preview": "env -u VITE_GOOGLE_CLIENT_ID -u VITE_SPREADSHEET_ID vite build --outDir .homolog-dist && vite preview --outDir .homolog-dist --host 127.0.0.1 --port 4173 --strictPort",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint .",
