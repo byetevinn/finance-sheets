@@ -75,10 +75,10 @@ Gerado pela configuração versionada. [Governança](governance/roadmap-governan
 
 Patches de correção sem peso e sem alteração do histórico (61/191 SP). A entrega original permanece registrada; o aceite funcional depende da homologação do proprietário.
 
-| Versão                                                             | Issue                                                          | Entrega                                                                                                | Status    |
-| ------------------------------------------------------------------ | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | --------- |
-| [v2.0.1](https://github.com/byetevinn/finance-sheets/milestone/13) | [#116](https://github.com/byetevinn/finance-sheets/issues/116) | Recebíveis \| Corrigir semântica, estado indeterminado e conciliação da cópia de resumo (patch v2.0.1) | In review |
-| [v2.0.2](https://github.com/byetevinn/finance-sheets/milestone/14) | [#120](https://github.com/byetevinn/finance-sheets/issues/120) | Recebíveis \| Compatibilizar datas e previsões com o vocabulário da planilha (patch v2.0.2)            | In review |
+| Versão                                                             | Issue                                                          | Entrega                                                                                                | Status |
+| ------------------------------------------------------------------ | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------ |
+| [v2.0.1](https://github.com/byetevinn/finance-sheets/milestone/13) | [#116](https://github.com/byetevinn/finance-sheets/issues/116) | Recebíveis \| Corrigir semântica, estado indeterminado e conciliação da cópia de resumo (patch v2.0.1) | Done   |
+| [v2.0.2](https://github.com/byetevinn/finance-sheets/milestone/14) | [#120](https://github.com/byetevinn/finance-sheets/issues/120) | Recebíveis \| Compatibilizar datas e previsões com o vocabulário da planilha (patch v2.0.2)            | Done   |
 
 ## Indicadores
 
