@@ -1,0 +1,28 @@
+# Changelog
+
+Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [Versionamento Semântico](https://semver.org/lang/pt-BR/). / Format based on Keep a Changelog and Semantic Versioning.
+
+## [2.0.0] — 2026-12-08
+
+### Licenciamento / Licensing (#86)
+
+- **PT-BR:** a partir da v2.0.0, o código próprio passa a ser _source-available_ sob a [PolyForm Noncommercial License 1.0.0](LICENSE) (`PolyForm-Noncommercial-1.0.0`), texto oficial integral. A v1.0.0 foi publicada sob MIT e **permanece sob MIT** (texto preservado em [docs/legal/licenca-mit-v1.0.0.md](docs/legal/licenca-mit-v1.0.0.md)); tag, release e histórico não foram alterados. Veja [docs/legal/licenciamento.md](docs/legal/licenciamento.md). Marco de licença: por isso a versão major.
+- **EN:** from v2.0.0 the project's own code is source-available under the PolyForm Noncommercial License 1.0.0 (official text, unmodified). v1.0.0 was released under MIT and remains under MIT; its tag, release and history are untouched. This is not an OSI open-source license.
+
+### Adicionado / Added
+
+- Recebíveis: **Copiar resumo** de débitos por pessoa e período (este mês, mês específico, próximos meses, todos em aberto), em texto simples ou WhatsApp, com prévia, cópia explícita, privacidade respeitada e confirmação apenas após o clipboard confirmar (#95). / Receivables: copy a per-person debt summary, with preview, explicit copy and privacy blocking.
+
+### Corrigido / Fixed
+
+- Eventos: parcelas e quotas desconhecidas não aparecem mais como `R$0,00`; pagamento único omite o detalhe de parcelamento; zero real é preservado (#87). / Events: unknown installments and shares are no longer shown as zero.
+
+### Limitações conhecidas / Known limitations
+
+- A sessão ainda é mantida somente em memória: recarregar (F5) ou reabrir o PWA exige novo login. Investigação em #60 (v2.1.0), sem promessa de sessão longa. / The session still lives in memory only: reloading or reopening the PWA requires signing in again (#60, v2.1.0).
+- O resumo copiado depende de vocabulário de estados de plano ainda não catalogado no contrato; divergências geram total parcial sinalizado (ver [docs/guides/copy-summary.md](docs/guides/copy-summary.md)).
+- Aceite com conta e dispositivos reais do proprietário não foi realizado por agente; homologação técnica apenas com dados sintéticos.
+
+## [1.0.0] — 2026-12-08
+
+- MVP somente leitura publicado sob MIT. / Read-only MVP released under MIT.
