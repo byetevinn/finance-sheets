@@ -31,13 +31,13 @@ Compare os totais exibidos com a planilha real (somente leitura), sem somar `Gru
 2. Após validar idempotência, proteção de aviso e rotação `4/3/2/1` + `createCriticalSnapshot`, execute `installHourlyTrigger` uma vez e confira que existe apenas 1 gatilho para `backupHourly`.
 3. Teste a recuperação criando uma **nova cópia** a partir do backup (nunca sobrescreva a origem diretamente; rollback consiste em restaurar a cópia validada sobre um snapshot crítico prévio).
 
-4. **Status em 08/12/2026:** passos 1–3 concluídos na amostra fictícia e a primeira execução manual de produção concluída (`created=4`), com gatilho horário único. Falta: primeira execução automática em produção, remover o gatilho temporário de teste e testar a restauração de produção em cópia separada. Rotação por excesso, falhas controladas e proteção contra edição reais foram adiadas para o pós-MVP e **não** estão aprovadas.
+4. **Status em 08/12/2026:** instalação, autorização, idempotência, snapshot crítico, recuperação fictícia, execução automática fictícia e detecção de alteração comprovadas; primeira execução manual de produção concluída (`created=4`) e gatilho horário único instalado. Acompanhamento pós-MVP (#77), não bloqueante por decisão do proprietário: primeira execução automática em produção ainda não observada; confirmação da remoção do acionador temporário de teste; restauração de produção em cópia separada; rotação por excesso, falhas controladas e proteção de aviso reais. Nenhuma dessas verificações foi declarada aprovada.
 
 ## 5. Proteção mínima da branch `main` (#12)
 
 Status: **efetiva** (ruleset `29024731`). Referência do que foi configurado:
 
-Em **Settings → Branches → Add branch protection rule** (`main`) para repositório individual:
+Em **Settings → Rules → Rulesets** (ruleset ativo aplicado à `main`):
 
 - Marcar **Require status checks to pass before merging** e selecionar `verify` (`CI`) e `gitleaks` (`Security`).
-- Marcar **Do not allow bypassing the above settings** e manter _force push_ e exclusão desabilitados (sem exigir aprovação de segundo revisor que bloquearia merge em repositório individual).
+- Exigir Pull Request, bloquear _force push_ e exclusão, manter a lista de bypass vazia e exigir zero aprovações.

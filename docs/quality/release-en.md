@@ -11,6 +11,6 @@ Factual checklist for final Pages deployment `532d4ab` (run `47964755149`). Only
 - [x] First manual production backup run (2026-12-08): `created=4 trashed=0`, 263968 ms, 4 private files, 17 sheets and equivalent dimensions, `pt_BR`, `America/Sao_Paulo`; single hourly trigger installed (no cell-by-cell read of production).
 - [x] `main` protection in effect (ruleset `29024731`: PR required, `verify` and `gitleaks` required, no bypass, force push and deletion blocked; branch not required to be up to date).
 - [x] Close `#11`: PR `#68` integrated, single Pages deployment `47964755149` (`532d4ab`) `success`, `VITE_*` logs masked (`0` exposures), and public HTTP 200 / Chromium validation passed.
-- [ ] First **automatic** production backup run and confirmation that the temporary test trigger was removed.
-- [ ] Post-MVP (owner decision, **not approved**): excess rotation, controlled failures and edit protection in a real environment.
-- [ ] Complete owner checklist in [owner-acceptance-en.md](owner-acceptance-en.md) (`#4` sign-out/re-login and unauthorized account, `#7`–`#9` centavo reconciliation, `#10` physical mobile/offline retest, `#36` four real modes, `#6` real Apps Script, and `#12` final acceptance).
+- [ ] Post-MVP operational follow-up (#77): first automatic production run and confirmation of temporary test trigger removal (non-blocking, not verified).
+- [ ] Post-MVP (#77; not verified): separate-copy production restore, excess rotation, controlled failures and warning-only protection in a real environment.
+- [x] Owner acceptance consolidated (#4, #7–#10, #36, #6, #12); application accepted and functional backup approved within MVP scope. Additional operational checks moved to #77.

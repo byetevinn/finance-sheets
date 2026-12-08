@@ -51,7 +51,7 @@ Sanitized evidence, no real IDs, names or values.
 
 **Production:** first manual run on 2026-12-08 completed in 263968 ms (`created=4 trashed=0`, 4 tiers); Drive confirmed 4 private files, 17 sheets and dimensions equivalent to the source, `pt_BR` locale and `America/Sao_Paulo` time zone. **There was no cell-by-cell read of production.** Installed trigger: exactly 1, `backupHourly`, time-driven, every 1 h, daily notification.
 
-**Open (not declared approved):** first automatic production run; confirmation that the temporary test trigger was removed; production restore into a separate copy. **Deferred by the owner to post-MVP:** excess rotation, controlled failures and edit protection in a real environment — that behavior is covered by synthetic tests only.
+Post-MVP operational follow-up (#77), non-blocking by owner decision: first automatic production run not yet observed; confirmation of temporary test trigger removal; separate-copy production restore; real excess rotation, controlled failures and warning-only protection. None of these checks is declared passed.
 
 ## 7. Maintenance, recovery and risks
 

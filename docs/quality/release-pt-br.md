@@ -11,6 +11,6 @@ Checklist factual referente à publicação final `532d4ab` (run `47964755149`).
 - [x] Primeira execução manual de backup em produção (08/12/2026): `created=4 trashed=0`, 263968 ms, 4 arquivos privados, 17 abas e dimensões equivalentes, `pt_BR`, `America/Sao_Paulo`; gatilho horário único instalado (sem leitura célula a célula da produção).
 - [x] Proteção da `main` efetiva (ruleset `29024731`: PR obrigatório, `verify` e `gitleaks` obrigatórios, sem bypass, force push e exclusão bloqueados; sem exigir branch atualizada).
 - [x] Concluir `#11`: PR `#68` integrado, publicação única `47964755149` (`532d4ab`) `success`, logs `VITE_*` mascarados (`0` exposições) e validação pública HTTP 200 / Chromium aprovada.
-- [ ] Primeira execução **automática** de backup em produção e confirmação da remoção do gatilho temporário de teste.
-- [ ] Pós-MVP (decisão do proprietário, **não aprovados**): rotação por excesso, falhas controladas e proteção contra edição em ambiente real.
-- [ ] Concluir roteiro do proprietário em [owner-acceptance-pt-br.md](owner-acceptance-pt-br.md) (`#4` logout/relogin e conta sem permissão, `#7`–`#9` conciliação centavo a centavo, `#10` reteste mobile/offline físico, `#36` quatro modos reais, `#6` Apps Script real e `#12` aceite final).
+- [ ] Acompanhamento operacional pós-MVP (#77): primeira execução automática em produção e confirmação da remoção do gatilho temporário de teste (não bloqueante, não comprovado).
+- [ ] Pós-MVP (#77; não comprovados): restauração de produção em cópia separada, rotação por excesso, falhas controladas e proteção de aviso em ambiente real.
+- [x] Aceite do proprietário consolidado (#4, #7–#10, #36, #6, #12); aplicativo homologado e backup funcional aprovado no escopo do MVP. Verificações operacionais adicionais transferidas para #77.

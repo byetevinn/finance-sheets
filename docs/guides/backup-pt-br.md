@@ -51,7 +51,7 @@ Evidência sanitizada, sem IDs, nomes ou valores reais.
 
 **Produção:** primeira execução manual em 08/12/2026 concluída em 263968 ms (`created=4 trashed=0`, 4 tiers); o Drive confirmou 4 arquivos privados, 17 abas e dimensões equivalentes à origem, locale `pt_BR` e fuso `America/Sao_Paulo`. **Não houve leitura célula a célula da produção.** Acionador instalado: exatamente 1, `backupHourly`, baseado no tempo, a cada 1 h, com notificação diária.
 
-**Pendentes (não declarados aprovados):** primeira execução automática em produção; confirmação de que o acionador temporário de teste foi removido; restauração de produção em cópia separada. **Adiados pelo proprietário para pós-MVP:** rotação por excesso, falhas controladas e proteção contra edição em ambiente real — o comportamento está coberto só por testes sintéticos.
+Acompanhamento pós-MVP (#77), não bloqueante por decisão do proprietário: primeira execução automática em produção ainda não observada; confirmação da remoção do acionador temporário de teste; restauração de produção em cópia separada; rotação por excesso, falhas controladas e proteção de aviso reais. Nenhuma dessas verificações foi declarada aprovada.
 
 ## 7. Manutenção, recuperação e riscos
 
