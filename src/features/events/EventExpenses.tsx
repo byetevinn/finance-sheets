@@ -1,3 +1,4 @@
+import { usePersonalPrivacy } from "../../shared/privacy/privacy-context";
 import { useLocale, useT } from "../../shared/i18n/locale-context";
 import { CurrencyText } from "../../shared/ui/CurrencyText";
 import { formatIsoDate } from "../../shared/ui/DueInfo";
@@ -17,9 +18,13 @@ export function EventExpenses({
   const money = (c: number | null) => (
     <CurrencyText cents={c} locale={locale} />
   );
+  const { hidden: personalHidden } = usePersonalPrivacy();
   const label = (cat: string | null) => {
     const key = categoryLabelKey(cat);
-    return key ? t(key) : (cat ?? t("ev.noCategory"));
+    if (key) return t(key);
+    if (cat === null) return t("ev.noCategory");
+    // Free-text category: never printed while identification is hidden.
+    return personalHidden ? t("ev.catOther") : cat;
   };
   return (
     <div className="grid gap-6">
