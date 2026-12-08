@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { memoryStorage } from "../../../../tests/helpers/privacy";
 import {
+  PERSONAL_KEY,
   PRIVACY_KEY,
   createPrivacyStore,
   readHidden,
@@ -60,5 +61,20 @@ describe("preferência de privacidade", () => {
     expect(listener).toHaveBeenCalledTimes(1);
     off();
     expect(events.removeEventListener).toHaveBeenCalled();
+  });
+
+  it("identificação usa chave própria e independente dos valores", () => {
+    const storage = memoryStorage();
+    const values = createPrivacyStore(storage);
+    const personal = createPrivacyStore(storage, null, PERSONAL_KEY);
+    personal.toggle();
+    expect(values.getHidden()).toBe(false);
+    expect(personal.getHidden()).toBe(true);
+    expect(storage.data).toEqual({ [PERSONAL_KEY]: "1" });
+    expect(readHidden(storage, PERSONAL_KEY)).toBe(true);
+    expect(readHidden(null, PERSONAL_KEY)).toBe(true); // falha segura por dimensão
+    expect(
+      readHidden(memoryStorage({ [PERSONAL_KEY]: "x" }), PERSONAL_KEY),
+    ).toBe(true);
   });
 });
