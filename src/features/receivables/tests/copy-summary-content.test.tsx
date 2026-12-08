@@ -140,7 +140,7 @@ describe("painel de cópia do resumo", () => {
       "pa",
       snap(
         [d("d1", "X", 1_000)],
-        [p("i1", "d1", 1, "2026-12-10", 1_000, { datePrecision: "Exata" })],
+        [p("i1", "d1", 1, "2026-12-10", 1_000, { datePrecision: "Exato" })],
       ),
     );
     expect(h).toContain(

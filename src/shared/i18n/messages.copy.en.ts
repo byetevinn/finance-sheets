@@ -63,6 +63,16 @@ export const copyEn = {
   "copy.out.partialConfirmed": "Partial confirmed subtotal for the period",
   "copy.out.partialCombined": "Partial combined subtotal",
   "copy.out.partialAll": "Partial subtotal of proven balances",
+  "copy.out.monthly":
+    "Flexible monthly minimum (by competence month, no due day)",
+  "copy.out.monthlySub": "Flexible monthly minimum subtotal",
+  "copy.out.monthlyOld":
+    "Earlier flexible monthly minimum (by competence month, not confirmed as overdue)",
+  "copy.out.combinedOf": "Combined total",
+  "copy.out.c.confirmed": "confirmed",
+  "copy.out.c.estimated": "estimated",
+  "copy.out.c.monthly": "flexible monthly minimum",
+  "copy.out.c.others": "other pending items",
   "copy.out.installment": "installment",
   "copy.out.due": "due",
   "copy.out.dueApprox": "approx. due",

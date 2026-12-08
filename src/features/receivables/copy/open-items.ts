@@ -93,7 +93,7 @@ export function collectOpenItems(
         number: positive.length > 1 ? i.number : null,
         dueDate: c.dueDate,
         dueKind: c.kind,
-        late: isLate(c.kind, c.dueDate, today),
+        late: c.kind === "monthly" ? false : isLate(c.kind, c.dueDate, today),
         amountCents: i.balanceCents as number,
       };
     });
