@@ -52,6 +52,7 @@ export const ptBR = {
   "dash.unreferenced": "Recebido sem mês (só histórico)",
   "dash.lifetime": "Recebido no histórico",
   "dash.chart": "Evolução mensal",
+  "dash.chartHelpLabel": "Sobre o gráfico e a tabela",
   "dash.chartHint": "O gráfico e a tabela abaixo usam os mesmos valores.",
   "dash.people": "Por pessoa",
   "dash.provisional": "Eventos provisórios",
