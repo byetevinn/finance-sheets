@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { usePersonalPrivacy } from "../../shared/privacy/privacy-context";
 import { useLocale, useT } from "../../shared/i18n/locale-context";
 import { CurrencyText } from "../../shared/ui/CurrencyText";
@@ -5,6 +6,29 @@ import { formatIsoDate } from "../../shared/ui/DueInfo";
 import { ResponsiveTable } from "../../shared/ui/ResponsiveTable";
 import { CategoryIcon, categoryLabelKey } from "./category-icon";
 import type { EventDetail, EventScope } from "./lib/event-model";
+import {
+  installmentDetail,
+  type InstallmentDetail,
+} from "./lib/installment-detail";
+
+function InstallmentNote({
+  detail,
+  money,
+}: {
+  detail: InstallmentDetail;
+  money: (c: number | null) => ReactNode;
+}) {
+  const t = useT();
+  if (detail.kind === "none") return null;
+  return (
+    <span className="text-xs text-[var(--color-muted)]">
+      {detail.count}×{" "}
+      {detail.kind === "known"
+        ? money(detail.cents)
+        : t("ev.installmentUnknown")}
+    </span>
+  );
+}
 
 export function EventExpenses({
   detail,
@@ -53,12 +77,13 @@ export function EventExpenses({
                   {r.expense.kind === "refund" && (
                     <em className="text-xs">({t("ev.refund")})</em>
                   )}
-                  {r.expense.installmentCount && (
-                    <span className="text-xs text-[var(--color-muted)]">
-                      {r.expense.installmentCount}×{" "}
-                      {money(r.expense.installmentCents ?? 0)}
-                    </span>
-                  )}
+                  <InstallmentNote
+                    detail={installmentDetail(
+                      r.expense.installmentCount,
+                      r.expense.installmentCents,
+                    )}
+                    money={money}
+                  />
                 </span>
               ),
             },
@@ -76,7 +101,7 @@ export function EventExpenses({
                     header: t("ev.yourShare"),
                     align: "end" as const,
                     render: (r: (typeof detail.expenses)[number]) =>
-                      money(r.ownerShareCents ?? 0),
+                      money(r.ownerShareCents),
                   },
                 ]
               : []),

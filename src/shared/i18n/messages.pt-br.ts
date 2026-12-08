@@ -127,6 +127,7 @@ export const ptBR = {
   "ev.expense": "Despesa",
   "ev.refund": "estorno",
   "ev.payer": "Pagou",
+  "ev.installmentUnknown": "Parcela não informada",
   "ev.yourShare": "Sua parte",
   "ev.categories": "Por categoria",
   "ev.noCategory": "Sem categoria",

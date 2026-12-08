@@ -129,6 +129,7 @@ export const en: Record<MessageKey, string> = {
   "ev.expense": "Expense",
   "ev.refund": "refund",
   "ev.payer": "Paid by",
+  "ev.installmentUnknown": "Installment not informed",
   "ev.yourShare": "Your share",
   "ev.categories": "By category",
   "ev.noCategory": "No category",
