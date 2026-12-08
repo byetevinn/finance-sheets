@@ -1,30 +1,29 @@
 # Security and privacy audit (free tier) — MVP
 
-Factual report for integrated commit `4080588` on `main` (including `#55` direct login, `#56` four privacy modes, `#57` aligned E2E, and `#58` masking of free categories/references). No paid tools, real Google accounts, real spreadsheets, or external scanning services were used.
+Factual report for integrated base `5b4a573` on `main` (including `#54` `pnpm/action-setup` `v4.3.0`, `#55` direct login, `#56`/`#58` four privacy modes, and `#57` aligned E2E). No paid tools, real Google accounts, real spreadsheets, or external scanning services were used.
 
 ## 1. Secrets, IDs, and production data scan
 
 - **Tooling**: official Gitleaks `v8.30.1` verified via SHA256 (`551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb`), run with `--redact=100`.
-- **Result at SHA `4080588`**: remote `Security` workflow (run `47952093470`, full history and `dist/`) completed with **`success`**, **0** leaks found.
-- **Public production identifiers**: per approved decision in PR `#52`, production builds receive two non-secret public variables (`VITE_GOOGLE_CLIENT_ID` and `VITE_SPREADSHEET_ID`) injected at Pages build time; no real values were queried, used, or stored in the repository or tests.
+- **Result**: `Security` at SHA `4080588` (run `47952093470`, full history and `dist/`) and SHA `5b4a573` (run `47954065543`) completed with **`success`**, **0** leaks found.
+- **Public identifiers and log exposure (`#11`)**: in deployment `47954212719` (`5b4a573`), the build step `env:` header displayed `VITE_GOOGLE_CLIENT_ID` because `vars.FINANCE_*` are expanded by the runner before any step command (`::add-mask::`) runs. Both values are non-secret public identifiers shipped in the JS bundle, yet strict "no values in logs" compliance requires an owner decision to move `FINANCE_*` to `secrets.*` or record a formal exception in `#11`. PR `#65` also adds `if: github.ref == 'refs/heads/main'` to the `build` job in `.github/workflows/pages.yml`.
 
 ## 2. Dependencies and lockfile (`pnpm audit` and Dependabot)
 
-- **`pnpm audit --json`** at SHA `4080588`: **0** vulnerabilities (`info: 0`, `low: 0`, `moderate: 0`, `high: 0`, `critical: 0`).
-- **Dependabot policy (PR `#53`)**: `.github/dependabot.yml` configured to ignore routine `version-update:semver-major` (preserving security advisories) and group `minor`/`patch` weekly (limit 3/ecosystem, no auto-merge). Major PRs `#43`–`#49` closed per policy.
-- **PR `#54` (`pnpm/action-setup` `v4.3.0`)**: verified as a compatible `minor` update for Node 24 and `pnpm 11.24.0` (`CI/verify` and `Security/gitleaks` `SUCCESS`); merge awaits owner because the local OAuth token lacks `workflow` scope (HTTP 403).
+- **`pnpm audit --json`**: **0** vulnerabilities (`info: 0`, `low: 0`, `moderate: 0`, `high: 0`, `critical: 0`).
+- **Dependabot policy (`#53`)**: `.github/dependabot.yml` ignores routine `version-update:semver-major` and groups `minor`/`patch` weekly (limit 3/ecosystem, no auto-merge). Major PRs `#43`–`#49` closed; PR `#54` integrated at `5b4a573`.
 
 ## 3. Web surface, XSS, storage, OAuth, privacy, and PWA
 
-- **OAuth and scope**: `src/auth/google-auth.ts` uses `https://www.googleapis.com/auth/spreadsheets.readonly`, keeps `access_token` and the financial snapshot strictly in memory, revokes on `signOut()`, and clears state on `401`/`403`.
-- **Explicit limitations**:
-  - The `spreadsheets.readonly` scope allows reading other spreadsheets accessible to the same Google account; the app queries only the configured spreadsheet.
-  - On GitHub Pages (`<user>.github.io`), repositories under the same account share an origin with no per-route isolation; therefore tokens and financial data are never persisted in `localStorage`, `sessionStorage`, `indexedDB`, or the Service Worker cache.
-  - The `<meta http-equiv="Content-Security-Policy">` tag in `index.html` (verified by `scripts/checks/csp-policy.ts`) cannot enforce `frame-ancestors` or `report-uri` due to GitHub Pages limitations.
-  - Real Google OAuth popups, account 2SV, private real spreadsheets, Apps Script backups (`#6`), and physical PWA installation cannot be verified by agents and remain the owner's responsibility.
+- **OAuth and scope**: `src/auth/google-auth.ts` uses `https://www.googleapis.com/auth/spreadsheets.readonly`, keeps `access_token` and financial snapshots strictly in memory, revokes on `signOut()`, and clears state on `401`/`403`.
+- **Residual limitations**:
+  - `spreadsheets.readonly` allows reading other spreadsheets accessible to the same Google account; the app queries only the configured spreadsheet.
+  - Shared GitHub Pages origin (`<user>.github.io`) without per-route isolation; mitigated by keeping tokens and data strictly in memory.
+  - `<meta http-equiv="Content-Security-Policy">` in `index.html` cannot enforce `frame-ancestors` or `report-uri` due to GitHub Pages limitations.
+  - In-memory token requires signing in again on page reload (tracked in post-MVP `#60`).
 
-## 4. Automated checks at SHA `4080588`
+## 4. Remote protections, checks, and owner validation
 
-- **CI (`47952079620`)**: **`success`** (locally: Prettier, ESLint, `tsc --noEmit`, **34 files / 192 tests** in 1.92s, and `vite build`).
-- **CodeQL (`47952079882`)**: **`success`** (`javascript-typescript`, `build-mode: none`).
-- **Browser E2E**: **4/4** critical flows passed locally in **5.8s** and remotely in run `47952087515` (**`success`**, 1m29s) using synthetic placeholders.
+- **Branch protection on `main`**: read-only check returned `HTTP 404` (not configured). Minimal recommendation in [owner-acceptance-en.md](../quality/owner-acceptance-en.md): require PR before merging, require `verify` and `gitleaks` status checks, enforce for admins, and keep force pushes disabled.
+- **Checks on `main`**: `CI` (`47954065494`), `Security` (`47954065543`), `Pages` (`47954212719`), `Browser E2E` (`47952087515`), `CodeQL` (`47952079882`) all **`success`**.
+- **Real-world acceptance**: owner confirmed real desktop sign-in and physical mobile PWA install; mobile layout/offline retest after UI fix, sign-out/re-login, unauthorized account, centavo reconciliation, four real privacy modes, and real backup (`#6`) remain pending.

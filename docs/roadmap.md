@@ -10,24 +10,17 @@ Meta: primeira versão gratuita, responsiva, somente leitura, com dados privados
 | 4     | PWA (#10), CI/CD (#11), privacidade (#36), homologação e documentação (#12) |  16 |
 | Total | 13 issues                                                                   |  54 |
 
-Pós-MVP: #13–#18. Não integra a primeira entrega. Sem dados reais nos testes, sem infraestrutura paga.
+Pós-MVP: #60–#64 (21 SP, bloqueadas até o encerramento da #12) e #13–#18. Não integram a primeira entrega. Sem dados reais nos testes, sem infraestrutura paga.
 
 ## Andamento de engenharia
 
 - #1, #2, #3 e #5 concluídas (15 SP); contratos e adaptador integrados, inclusive referências especiais (#35).
-- #4: OAuth e interface integrados (#34); CSP (#41), dependências sem avisos na auditoria (#40), E2E simulado (#50). Login direto implementado com configuração pública do build (PR de #4/#11; testes com mocks e IDs sintéticos); adaptação do E2E, gate e homologação real pendentes.
-- #6: backups rotativos e recuperação simulada integrados (#24, #28); instalação e restauração controladas pelo proprietário pendentes.
-- #7, #8 e #9: interfaces financeiras integradas (#27, #29, #30, #34); conciliação/aceite final pendentes.
-- #10: PWA integrada (#31); validação offline, instalação e aceite final pendentes.
-- #11: Pages publicado no SHA 618470b; versão final com CSP e login direto pendente de gate técnico e configuração única.
-- #36: privacidade de valores integrada (#38). Ampliação aprovada para dois controles independentes (valores e identificação) e quatro modos; reestimada de 3 para 5 SP. Dois controles e quatro modos implementados no PR desta ampliação (testes sintéticos das combinações); validação manual em dispositivo, adaptação do E2E e aceite total pendentes.
-- #12: Gitleaks, CodeQL, Dependabot, auditoria e E2E integrados (#40, #42, #50, #51); 164 testes e quatro jornadas E2E aprovados na revisão auditada; complementar testes das mudanças e homologação.
+- #4: OAuth, CSP (#41) e login direto (#55) integrados; E2E simulado aprovado (`47952087515`). Proprietário confirmou login real no desktop; restam logout/relogin físico e tentativa de conta sem permissão.
+- #6: backups rotativos, lock, proteção de aviso e recuperação simulada integrados (#24, #28, 8/8 testes); instalação, gatilho único e recuperação real pelo proprietário pendentes.
+- #7, #8 e #9: interfaces financeiras integradas (#27, #29, #30, #34); conciliação centavo a centavo com planilha real pendente pelo proprietário.
+- #10: PWA integrada (#31) e instalada no celular do proprietário; correção de layout mobile em andamento pelo Claude e reteste offline físico pendente.
+- #11: Pages publicado no SHA `5b4a573` (run `47954212719` `SUCCESS`); PR `#54` integrado. Pendente decisão do proprietário sobre exposição das duas variáveis públicas `vars.FINANCE_*` no cabeçalho `env:` do log de build (migrar para `secrets.*` ou aceitar exceção documentada) e merge do PR `#65` (`if: github.ref == 'refs/heads/main'` no job `build`).
+- #36: quatro modos independentes e mascaramento de categorias/referências integrados (#56, #58) e validados em unitários/E2E (`47952087515`); validação física nos 4 modos pendente.
+- #12: Gitleaks (`47952093470`), CodeQL (`47952079882`), Dependabot (`#53`, 0 vulnerabilidades no `pnpm audit`), E2E (`47952087515`) e roteiro do proprietário integrados; aguarda reteste após correção mobile/privacidade e configuração de proteção da branch `main`.
 
-## Próxima rodada aprovada
-
-- Claude: #4, #36, #11 — login direto no endereço atual, privacidade financeira/pessoal, publicação final condicionada aos checks e à configuração do proprietário.
-- Antigravity: #12 — reconciliar PRs Dependabot, complementar quatro jornadas E2E existentes e consolidar auditoria; sem majors desnecessários ou testes redundantes.
-- Proprietário/orquestrador: fornecer somente os dois identificadores públicos na configuração de publicação (sem credenciais secretas), homologar Google/Sheets reais, conferir os dados e posteriormente os backups.
-- Meta condicional: concluir #4 (5 SP), #36 (5 SP), #11 (3 SP), total 13 SP; somente contar quando as issues tiverem todos os critérios satisfeitos. #12 permanece parcial até os gates restantes.
-
-Status comprovado: 15 de 54 SP encerrados (4 de 13 issues); nenhuma homologação com Google ou planilha real realizada.
+Status comprovado: 15 de 54 SP encerrados (4 de 13 issues). Backlog pós-MVP #60–#64 (21 SP) separado e bloqueado por #12.
