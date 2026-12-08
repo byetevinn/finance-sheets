@@ -1,16 +1,16 @@
 # Checklist de homologação e release
 
-Este checklist registra o estado factual da homologação com dados exclusivamente fictícios. Itens pendentes permanecem desmarcados até comprovação objetiva pelo proprietário.
+Checklist factual referente ao SHA integrado `4080588` com dados exclusivamente sintéticos. Itens de ambiente real permanecem abertos para o proprietário e o orquestrador.
 
-- [x] Executar `pnpm run ci` na branch sincronizada: formatação, lint, typecheck, **30 arquivos / 164 testes** (Vitest 4.1.12) e `vite build`.
-- [x] Executar `pnpm audit --json` após atualização do Vitest: **0** vulnerabilidades.
-- [x] Executar varredura Gitleaks `v8.30.1` (`--redact=100`) em todo o histórico (`65` commits) e `dist/`: **0** vazamentos; workflows `security.yml`, `codeql.yml` e `dependabot.yml` integrados.
-- [x] Executar `pnpm test:e2e` (Chromium, 1 worker, sem retry): **4/4** fluxos críticos aprovados em **5.2s** (demo/rotas/refresh/i18n/tema, privacidade global `#36`/`#38` com armazenamento booleano, OAuth simulado 403/200/logout e mobile/teclado/PWA offline).
-- [x] Validar acesso negado (`403`), token em memória, expiração/logout e limpeza de snapshot com serviços simulados.
+- [x] Executar `pnpm run ci` no SHA `4080588`: formatação, lint, typecheck, **34 arquivos / 192 testes** (1.92s) e `vite build` (check remoto `47952079620`: `success`).
+- [x] Executar `pnpm audit --json`: **0** vulnerabilidades; política Dependabot (`#53`) integrada e PRs _major_ `#43`–`#49` encerrados.
+- [x] Executar varredura Gitleaks `v8.30.1` (`--redact=100`) em todo o histórico e `dist/` (run `47952093470`: `success`, **0** vazamentos) e CodeQL (`47952079882`: `success`).
+- [x] Executar `pnpm test:e2e` (Chromium, 1 worker, sem retry) com placeholders sintéticos: **4/4** fluxos críticos aprovados localmente em **5.8s** e remotamente no run `47952087515` (`success`, 1m29s).
+- [x] Validar privacidade nos 4 modos (`#56`/`#58`), login direto sem formulário (`#55`), negação `403`, logout/relogin, SW ativo e reload offline do shell sem dados privados.
 - [x] Conciliar valores, competências, estornos, saldos de eventos e validações de referências com fixtures sintéticas.
 - [x] Simular falha de cópia, retenção `4/3/2/1`, snapshots críticos e restauração seletiva em cópias fictícias (`scripts/tests/backup-script.test.ts`, 8/8 testes).
-- [x] Revisar guias bilíngues de instalação, OAuth, Sheets, backups, Pages e PWA e registrar limitações.
-- [x] Confirmar deploy Pages atualizado (`47943718223` no commit `618470b`, incluindo `#34` e `#38`).
-- [ ] Executar homologação real controlada pelo proprietário (Google OAuth, planilha real privada, instalação/gatilho/recuperação do Apps Script `#6` e configuração de branch protection).
+- [x] Revisar guias bilíngues de instalação, OAuth, Sheets, backups, Pages, privacidade e PWA e registrar limitações.
+- [ ] Executar publicação única do Pages com variáveis públicas reais pelo orquestrador/proprietário (`#11`).
+- [ ] Executar homologação real controlada pelo proprietário (Google OAuth real, planilha real privada `#4`, Apps Script `#6`, instalação física do PWA e proteção da branch `main` `#12`).
 
 Não foi executado teste com Google Drive, Google Sheets ou conta Google real; a autenticação Google, 2SV da conta e permissões do arquivo são responsabilidades da plataforma e do proprietário.
