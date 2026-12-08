@@ -52,3 +52,8 @@ test("manutenção não pode reutilizar milestone planejada", () => {
   p.config.maintenance[0].milestone = p.config.versions[0].milestone;
   assert.throws(() => validate(p), /Milestone de manutenção duplicada/);
 });
+test("manutenção listada na configuração exige item correspondente", () => {
+  const p = readPlan();
+  p.config.maintenance[0].issues.push(999999);
+  assert.throws(() => validate(p), /Manutenção divergente #999999/);
+});

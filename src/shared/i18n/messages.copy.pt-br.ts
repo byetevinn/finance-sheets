@@ -44,6 +44,7 @@ export const copyPtBr = {
   "copy.out.p.next": "Próximos meses, a partir de",
   "copy.out.p.all": "Todos os saldos em aberto",
   "copy.out.overdue": "Atraso anterior",
+  "copy.out.overdueOther": "Em atraso (fora do período)",
   "copy.out.undated": "Sem prazo",
   "copy.out.estimated": "Estimado — data aproximada (não confirmado)",
   "copy.out.estimatedSub": "Subtotal estimado (não confirmado)",

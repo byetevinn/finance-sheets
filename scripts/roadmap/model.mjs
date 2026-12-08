@@ -90,6 +90,12 @@ export function validate(plan, { snapshots = true } = {}) {
     maint.every((v) => !versionMap.has(v.version)),
     "Versão de manutenção duplicada",
   );
+  for (const v of maint)
+    for (const n of v.issues)
+      check(
+        map.get(n)?.maintenance === v.version,
+        "Manutenção divergente #" + n,
+      );
   for (const i of items) {
     const entry = maint.find((v) => v.issues.includes(i.number));
     check(

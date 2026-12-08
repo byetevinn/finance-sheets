@@ -307,4 +307,57 @@ describe("P0 conciliação e estados do plano", () => {
     );
     expect(summaryMonths(s, "pa", TODAY)).toEqual(["2026-12", "2027-03"]);
   });
+
+  it("mês passado escolhido: atraso posterior ao mês vira outra pendência, nunca some", () => {
+    const s = snap(
+      [d("d1", "Nov", 20_000), d("d2", "Out", 10_000)],
+      [
+        p("i1", "d1", 1, "2026-11-10", 20_000),
+        p("i2", "d2", 1, "2026-10-10", 10_000),
+      ],
+    );
+    const oct = build(s, { kind: "month", month: "2026-10" }, true);
+    expect(oct.confirmedCents).toBe(10_000);
+    expect(oct.othersCents).toBe(20_000);
+    expect(oct.combinedCents).toBe(30_000);
+    const only = snap(
+      [d("d1", "Nov", 20_000)],
+      [p("i1", "d1", 1, "2026-11-10", 20_000)],
+    );
+    const r = build(only, { kind: "month", month: "2026-10" });
+    expect(r.kind).toBe("emptyPeriod");
+    expect(r.othersAvailable).toBe(true);
+  });
+
+  it("plano ativo todo pago com saldo da dívida > 0 é divergente, não usa o detalhamento da dívida", () => {
+    const s = snap(
+      [d("d1", "Pago no plano", 10_000, { undatedCents: 10_000 })],
+      [p("i1", "d1", 1, "2026-11-10", 0)],
+    );
+    const r = build(s, { kind: "all" });
+    expect(r.kind).toBe("indeterminate");
+    expect(r.warnings).toEqual([{ kind: "divergent", debtId: "d1" }]);
+  });
+
+  it("parcela ativa com status cancelado/substituído é conflito: isola a obrigação", () => {
+    const s = snap(
+      [d("d1", "Conflito", 5_000)],
+      [p("i1", "d1", 1, "2026-12-10", 5_000, { status: "Cancelada" })],
+    );
+    const r = build(s, { kind: "all" });
+    expect(r.warnings).toEqual([{ kind: "unknownState", debtId: "d1" }]);
+    expect(r.combinedCents).toBe(0);
+  });
+
+  it("saldo negativo e vencimento malformado não viram vazio nem sem prazo", () => {
+    const neg = snap([d("d1", "Credito", -500)], []);
+    expect(build(neg, { kind: "all" }).kind).toBe("indeterminate");
+    const bad = snap(
+      [d("d1", "Data ruim", 1_000)],
+      [p("i1", "d1", 1, "10/12/2026", 1_000)],
+    );
+    const r = build(bad, { kind: "all" }, true);
+    expect(r.kind).toBe("indeterminate");
+    expect(r.others.undated).toHaveLength(0);
+  });
 });

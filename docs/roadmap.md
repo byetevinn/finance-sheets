@@ -75,9 +75,9 @@ Gerado pela configuração versionada. [Governança](governance/roadmap-governan
 
 Patches de correção sem peso e sem alteração do histórico (61/191 SP). A entrega original permanece registrada; o aceite funcional depende da homologação do proprietário.
 
-| Versão                                                             | Issue                                                          | Entrega                                                                                                | Status      |
-| ------------------------------------------------------------------ | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ----------- |
-| [v2.0.1](https://github.com/byetevinn/finance-sheets/milestone/13) | [#116](https://github.com/byetevinn/finance-sheets/issues/116) | Recebíveis \| Corrigir semântica, estado indeterminado e conciliação da cópia de resumo (patch v2.0.1) | In progress |
+| Versão                                                             | Issue                                                          | Entrega                                                                                                | Status    |
+| ------------------------------------------------------------------ | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | --------- |
+| [v2.0.1](https://github.com/byetevinn/finance-sheets/milestone/13) | [#116](https://github.com/byetevinn/finance-sheets/issues/116) | Recebíveis \| Corrigir semântica, estado indeterminado e conciliação da cópia de resumo (patch v2.0.1) | In review |
 
 ## Indicadores
 

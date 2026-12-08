@@ -213,21 +213,41 @@ export function CopySummaryContent({
           )}
           {showText && (
             <>
-              <label htmlFor="copy-preview" className="text-sm font-semibold">
+              <label
+                id="copy-preview-label"
+                htmlFor="copy-preview"
+                className="text-sm font-semibold"
+              >
                 {t("copy.preview")}
               </label>
-              <textarea
-                id="copy-preview"
-                ref={area}
-                readOnly
-                rows={10}
-                value={text}
-                className="w-full min-w-0 resize-y rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] p-3 font-mono text-sm"
-              />
+              {summary?.copyable ? (
+                <textarea
+                  id="copy-preview"
+                  ref={area}
+                  readOnly
+                  rows={10}
+                  value={text}
+                  className="w-full min-w-0 resize-y rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] p-3 font-mono text-sm"
+                />
+              ) : (
+                // Partial totals are for conference only: not selectable, not copyable.
+                <pre
+                  id="copy-preview"
+                  aria-labelledby="copy-preview-label"
+                  onCopy={(e) => e.preventDefault()}
+                  onCut={(e) => e.preventDefault()}
+                  className="m-0 max-h-80 w-full min-w-0 select-none overflow-auto whitespace-pre-wrap rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] p-3 font-mono text-sm"
+                >
+                  {text}
+                </pre>
+              )}
             </>
           )}
           {warnKinds.length > 0 && (
-            <div role="alert" className="text-sm text-[var(--color-warning)]">
+            <div
+              role={summary?.kind === "partial" ? "alert" : "note"}
+              className="text-sm text-[var(--color-warning)]"
+            >
               <p className="m-0 font-semibold">
                 {summary?.kind === "partial"
                   ? t("copy.partialBlocked")

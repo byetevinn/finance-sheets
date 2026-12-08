@@ -22,10 +22,13 @@ const INACTIVE = new Set([
 const norm = (s: string) =>
   s.normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase();
 
-export function planStateOf(i: Pick<InstallmentView, "planState">): PlanState {
+export function planStateOf(
+  i: Pick<InstallmentView, "planState"> & { status?: string | null },
+): PlanState {
   if (!i.planState) return "unknown";
   const n = norm(i.planState);
-  if (ACTIVE.has(n)) return "active";
   if (INACTIVE.has(n)) return "inactive";
-  return "unknown";
+  if (!ACTIVE.has(n)) return "unknown";
+  // An "active" plan whose own status says cancelled/superseded is a conflict, not an active slice.
+  return i.status && INACTIVE.has(norm(i.status)) ? "unknown" : "active";
 }

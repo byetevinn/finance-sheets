@@ -47,8 +47,8 @@ export function periodBounds(
  * Strict period summary. Each proven slice lands in exactly one place:
  * - months: confirmed dates inside the period (competence);
  * - estimated: approximate dates inside the period (never mixed with confirmed);
- * - others: late items before the period, undated items, and approximate dates older than both the
- *   period and the current month. Optional for restricted periods, always included for "all".
+ * - others: late items outside the period, undated items, and approximate dates outside the period
+ *   that are older than the current month. Optional for restricted periods, always included for "all".
  * A confirmed item of another, not-yet-late competence is outside the selection entirely.
  */
 export function buildDebtSummary(
@@ -70,10 +70,10 @@ export function buildDebtSummary(
     const m = monthOf(item.dueDate);
     if (item.dueKind === "approximate" && m) {
       if (inPeriod(m)) estimated.push(item);
-      else if (m < start && m < current) others.approximate.push(item);
+      else if (m < current) others.approximate.push(item);
     } else if (item.dueKind === "confirmed" && m) {
       if (inPeriod(m)) byMonth.set(m, [...(byMonth.get(m) ?? []), item]);
-      else if (m < start && item.late) others.overdue.push(item);
+      else if (item.late) others.overdue.push(item);
     } else if (item.late && !item.dueDate) others.overdue.push(item);
     else others.undated.push(item);
   }

@@ -138,7 +138,9 @@ describe("painel de cópia do resumo", () => {
       [p("i2", "d2", 1, "2026-12-10", 1_000)],
     );
     const h = render(false, false, "pt-BR", "pa", s);
-    expect(h).toContain("<textarea");
+    expect(h).not.toContain("<textarea");
+    expect(h).toContain("<pre");
+    expect(h).toContain("select-none");
     expect(h).toContain("ATENÇÃO: subtotal parcial comprovado");
     expect(h).toContain("Cópia bloqueada");
     expect(h).toContain("valor desconhecido");

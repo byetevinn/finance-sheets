@@ -43,6 +43,7 @@ export const copyEn = {
   "copy.out.p.next": "Upcoming months, from",
   "copy.out.p.all": "All outstanding balances",
   "copy.out.overdue": "Previously overdue",
+  "copy.out.overdueOther": "Overdue (outside the period)",
   "copy.out.undated": "No due date",
   "copy.out.estimated": "Estimated — approximate date (unconfirmed)",
   "copy.out.estimatedSub": "Estimated subtotal (unconfirmed)",

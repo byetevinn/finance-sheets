@@ -135,7 +135,7 @@ export function formatDebtSummary(
   if (summary.includeOthers && summary.othersCents > 0) {
     const o = summary.others;
     blocks.push(bold(t("copy.out.others")));
-    section(t("copy.out.overdue"), o.overdue);
+    section(t("copy.out.overdueOther"), o.overdue);
     section(t("copy.out.approxOld"), o.approximate);
     section(t("copy.out.undated"), o.undated);
     blocks.push(`${t("copy.out.othersSub")}: ${money(summary.othersCents)}`);

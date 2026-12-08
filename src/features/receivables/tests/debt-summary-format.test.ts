@@ -50,7 +50,7 @@ describe("formatação do resumo (idêntica à prévia)", () => {
     expect(t).toContain("Total confirmado do período R$ 350,00");
     expect(t).toContain("Outras pendências (fora do período)");
     expect(t).toContain(
-      "Atraso anterior\n- Atraso antigo — R$ 200,00 (venc. 10/10/2026)",
+      "Em atraso (fora do período)\n- Atraso antigo — R$ 200,00 (venc. 10/10/2026)",
     );
     expect(t).toContain("Sem prazo\n- Sem prazo — R$ 100,00");
     expect(t).toContain("Subtotal de outras pendências: R$ 300,00");

@@ -1,4 +1,4 @@
-import { dueKind, isLate } from "../../../shared/lib/due-kind";
+import { dueKind, isLate, monthOf } from "../../../shared/lib/due-kind";
 import type { SnapshotView } from "../../../shared/lib/snapshot-view";
 import { planStateOf } from "./plan-state";
 import type { SummaryItem, SummaryWarning } from "./debt-summary-types";
@@ -34,7 +34,12 @@ export function collectOpenItems(
       warn("unknown");
       continue;
     }
-    if (balance <= 0) {
+    if (balance < 0) {
+      // Overpayment or inconsistent data: never read as "no balance".
+      warn("divergent");
+      continue;
+    }
+    if (balance === 0) {
       // Paid debt: a still-open installment of a non-superseded plan contradicts it.
       if (
         all.some(
@@ -60,6 +65,10 @@ export function collectOpenItems(
       continue;
     }
     const positive = active.filter((i) => (i.balanceCents as number) > 0);
+    if (positive.some((i) => i.dueDate && !monthOf(i.dueDate))) {
+      warn("unknown"); // malformed due date: neither dated nor undated
+      continue;
+    }
     const slices: SummaryItem[] = positive.map((i) => {
       const kind = dueKind(
         i.dueDate,
@@ -77,7 +86,11 @@ export function collectOpenItems(
         amountCents: i.balanceCents as number,
       };
     });
-    if (positive.length === 0) {
+    if (active.length > 0 && positive.length === 0) {
+      warn("divergent"); // plan fully paid but the debt still shows a balance
+      continue;
+    }
+    if (active.length === 0) {
       // No detailed plan: only a debt-level breakdown that fully explains the balance is usable.
       const { overdueCents: o, undatedCents: u, scheduledCents: p } = debt;
       if (
