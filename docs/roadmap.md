@@ -4,11 +4,11 @@ Gerado pela configuração versionada. [Governança](governance/roadmap-governan
 
 **v1.0.0 concluída em 08/12/2026:** 13/13 issues, 54/54 SP, [release MIT histórica](https://github.com/byetevinn/finance-sheets/releases/tag/v1.0.0).
 
-**Evolução:** 0/31 entregas, 0/137 SP. **Histórico total:** 54/191 SP (28,27%). Escopo e estimativas revisáveis; sem prazo artificial.
+**Evolução:** 3/31 entregas, 7/137 SP. **Histórico total:** 61/191 SP (31,94%). Escopo e estimativas revisáveis; sem prazo artificial.
 
 | Versão                                                             | Objetivo                            | Entregas | SP aceitos / total |
 | ------------------------------------------------------------------ | ----------------------------------- | -------: | -----------------: |
-| [v2.0.0](https://github.com/byetevinn/finance-sheets/milestone/2)  | Licenciamento e melhorias imediatas |      0/3 |                0/7 |
+| [v2.0.0](https://github.com/byetevinn/finance-sheets/milestone/2)  | Licenciamento e melhorias imediatas |      3/3 |                7/7 |
 | [v2.1.0](https://github.com/byetevinn/finance-sheets/milestone/3)  | Continuidade de sessão              |      0/1 |                0/5 |
 | [v2.2.0](https://github.com/byetevinn/finance-sheets/milestone/4)  | Estabilidade estrutural             |      0/3 |               0/13 |
 | [v2.3.0](https://github.com/byetevinn/finance-sheets/milestone/5)  | Identidade visual e navegação       |      0/4 |               0/16 |
@@ -24,9 +24,9 @@ Gerado pela configuração versionada. [Governança](governance/roadmap-governan
 
 | Issue                                                          | Entrega                                                                 | Versão |  SP | Prioridade | Status  | Bloqueada por                |
 | -------------------------------------------------------------- | ----------------------------------------------------------------------- | ------ | --: | ---------- | ------- | ---------------------------- |
-| [#86](https://github.com/byetevinn/finance-sheets/issues/86)   | Licenciamento \| Transição para PolyForm Noncommercial 1.0.0            | v2.0.0 |   2 | critical   | Todo    | —                            |
-| [#95](https://github.com/byetevinn/finance-sheets/issues/95)   | Recebíveis \| Copiar resumo de débitos por pessoa e período             | v2.0.0 |   3 | high       | Todo    | —                            |
-| [#87](https://github.com/byetevinn/finance-sheets/issues/87)   | Eventos \| Não exibir parcelas ou quotas desconhecidas como zero        | v2.0.0 |   2 | high       | Todo    | —                            |
+| [#86](https://github.com/byetevinn/finance-sheets/issues/86)   | Licenciamento \| Transição para PolyForm Noncommercial 1.0.0            | v2.0.0 |   2 | critical   | Done    | —                            |
+| [#95](https://github.com/byetevinn/finance-sheets/issues/95)   | Recebíveis \| Copiar resumo de débitos por pessoa e período             | v2.0.0 |   3 | high       | Done    | —                            |
+| [#87](https://github.com/byetevinn/finance-sheets/issues/87)   | Eventos \| Não exibir parcelas ou quotas desconhecidas como zero        | v2.0.0 |   2 | high       | Done    | —                            |
 | [#60](https://github.com/byetevinn/finance-sheets/issues/60)   | FS-20 \| Continuidade de sessão segura e atualização dos dados          | v2.1.0 |   5 | critical   | Todo    | —                            |
 | [#79](https://github.com/byetevinn/finance-sheets/issues/79)   | FS-25 \| Compatibilidade dinâmica e versionamento da planilha           | v2.2.0 |   5 | critical   | Backlog | #86                          |
 | [#81](https://github.com/byetevinn/finance-sheets/issues/81)   | FS-27 \| Evolução segura da planilha e limites de leitura               | v2.2.0 |   3 | critical   | Backlog | #79                          |

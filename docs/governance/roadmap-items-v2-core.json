@@ -9,10 +9,10 @@
     "domain": "governance",
     "parent": 103,
     "blockedBy": [],
-    "status": "Todo",
+    "status": "Done",
     "counted": true,
-    "state": "OPEN",
-    "stateReason": null
+    "state": "CLOSED",
+    "stateReason": "COMPLETED"
   },
   {
     "number": 95,
@@ -24,10 +24,10 @@
     "domain": "frontend",
     "parent": 103,
     "blockedBy": [],
-    "status": "Todo",
+    "status": "Done",
     "counted": true,
-    "state": "OPEN",
-    "stateReason": null
+    "state": "CLOSED",
+    "stateReason": "COMPLETED"
   },
   {
     "number": 87,
@@ -39,10 +39,10 @@
     "domain": "quality",
     "parent": 103,
     "blockedBy": [],
-    "status": "Todo",
+    "status": "Done",
     "counted": true,
-    "state": "OPEN",
-    "stateReason": null
+    "state": "CLOSED",
+    "stateReason": "COMPLETED"
   },
   {
     "number": 60,
