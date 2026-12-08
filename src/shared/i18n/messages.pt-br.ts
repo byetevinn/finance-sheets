@@ -1,3 +1,4 @@
+import { copyPtBr } from "./messages.copy.pt-br";
 export const ptBR = {
   appName: "Finance Sheets",
   "nav.more": "Mais",
@@ -246,4 +247,5 @@ export const ptBR = {
   "session.status.signed-out": "Sessão encerrada; dados removidos da memória.",
   "settings.originNote":
     "O login Google só funciona na origem autorizada pelo proprietário do projeto.",
+  ...copyPtBr,
 } as const;

@@ -13,6 +13,7 @@ import {
 import { MetricCard } from "../../shared/ui/MetricCard";
 import { SectionHeader } from "../../shared/ui/SectionHeader";
 import { formatMonth } from "../dashboard/lib/month";
+import { CopySummaryAction } from "./copy/CopySummaryDialog";
 import { DebtCard } from "./DebtCard";
 import {
   buildReceivables,
@@ -83,6 +84,14 @@ export function ReceivablesView({ snapshot }: { snapshot: SnapshotView }) {
             label: formatMonth(m, locale),
           }))}
         />
+        {filters.personId && (
+          <div className="flex items-end">
+            <CopySummaryAction
+              snapshot={snapshot}
+              personId={filters.personId}
+            />
+          </div>
+        )}
       </div>
 
       <div className="metric-grid">
