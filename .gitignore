@@ -3,3 +3,6 @@ dist/
 .serena/
 playwright-report/
 test-results/
+.homolog-dist
+.env
+.env.*

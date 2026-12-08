@@ -37,6 +37,8 @@ export const copyPtBr = {
   "copy.warnTitle": "Obrigações isoladas dos totais",
   "copy.warn.unknown": "valor desconhecido",
   "copy.warn.unknownState": "estado do plano não reconhecido",
+  "copy.warn.unknownDate":
+    "precisão da data ou natureza da previsão desconhecida ou contraditória",
   "copy.warn.divergent": "parcelas não conferem com o saldo da dívida",
   "copy.warn.unplaced": "saldo sem detalhe por parcela",
   "copy.out.period": "Período",

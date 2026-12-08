@@ -105,9 +105,18 @@ describe("P0 semântica do período", () => {
       ],
       [
         p("i1", "d1", 1, "2026-12-15", 10_000),
-        p("i2", "d2", 1, "2026-12-20", 4_000, { datePrecision: "approximate" }),
-        p("i3", "d3", 1, "2027-02-15", 2_000, { datePrecision: "approximate" }),
-        p("i4", "d4", 1, "2026-10-15", 1_000, { datePrecision: "approximate" }),
+        p("i2", "d2", 1, "2026-12-20", 4_000, {
+          datePrecision: "approximate",
+          forecastKind: null,
+        }),
+        p("i3", "d3", 1, "2027-02-15", 2_000, {
+          datePrecision: "approximate",
+          forecastKind: null,
+        }),
+        p("i4", "d4", 1, "2026-10-15", 1_000, {
+          datePrecision: "approximate",
+          forecastKind: null,
+        }),
       ],
     );
     const r = build(s, { kind: "thisMonth" }, true);
@@ -303,7 +312,13 @@ describe("P0 conciliação e estados do plano", () => {
   it("lista meses do seletor com mês atual e meses datados", () => {
     const s = snap(
       [d("d1", "P", 20_000)],
-      [p("i1", "d1", 1, "2027-03-10", 10_000), p("i2", "d1", 2, null, 10_000)],
+      [
+        p("i1", "d1", 1, "2027-03-10", 10_000),
+        p("i2", "d1", 2, null, 10_000, {
+          datePrecision: "none",
+          forecastKind: null,
+        }),
+      ],
     );
     expect(summaryMonths(s, "pa", TODAY)).toEqual(["2026-12", "2027-03"]);
   });

@@ -1,5 +1,6 @@
-import { dueKind, isLate, monthOf } from "../../../shared/lib/due-kind";
+import { isLate } from "../../../shared/lib/due-kind";
 import type { SnapshotView } from "../../../shared/lib/snapshot-view";
+import { classifyDue } from "./due-classification";
 import { planStateOf } from "./plan-state";
 import type { SummaryItem, SummaryWarning } from "./debt-summary-types";
 
@@ -65,24 +66,34 @@ export function collectOpenItems(
       continue;
     }
     const positive = active.filter((i) => (i.balanceCents as number) > 0);
-    if (positive.some((i) => i.dueDate && !monthOf(i.dueDate))) {
-      warn("unknown"); // malformed due date: neither dated nor undated
+    const due = positive.map(classifyDue);
+    const versions = new Set(positive.map((i) => i.version));
+    // Duplicates are looked for in every active row (a zero-balance copy is still a duplicate);
+    // rows without an installment number cannot be keyed and are not compared.
+    const keys = active
+      .filter((i) => i.number !== null)
+      .map((i) => `${i.version}|${i.number}`);
+    if (active.some((i) => !Number.isSafeInteger(i.balanceCents))) {
+      warn("unknown"); // non-integer amount
       continue;
     }
-    const slices: SummaryItem[] = positive.map((i) => {
-      const kind = dueKind(
-        i.dueDate,
-        i.forecastKind === "flexible"
-          ? "flexible"
-          : (i.datePrecision ?? i.forecastKind),
-      );
+    if (due.some((x) => x.kind === "unknown")) {
+      warn("unknownDate"); // unrecognized/contradictory precision or nature, or invalid date
+      continue;
+    }
+    if (versions.size > 1 || new Set(keys).size !== keys.length) {
+      warn("divergent"); // coexisting plan versions or duplicated installment rows
+      continue;
+    }
+    const slices: SummaryItem[] = positive.map((i, n) => {
+      const c = due[n] as Exclude<(typeof due)[number], { kind: "unknown" }>;
       return {
         debtId: debt.id,
         description: debt.description,
         number: positive.length > 1 ? i.number : null,
-        dueDate: i.dueDate,
-        dueKind: kind,
-        late: isLate(kind, i.dueDate, today),
+        dueDate: c.dueDate,
+        dueKind: c.kind,
+        late: isLate(c.kind, c.dueDate, today),
         amountCents: i.balanceCents as number,
       };
     });
@@ -93,35 +104,33 @@ export function collectOpenItems(
     if (active.length === 0) {
       // No detailed plan: only a debt-level breakdown that fully explains the balance is usable.
       const { overdueCents: o, undatedCents: u, scheduledCents: p } = debt;
-      if (
-        o === null ||
-        u === null ||
-        p === null ||
-        p !== 0 ||
-        o + u !== balance
-      ) {
+      // Every component must be a known, non-negative safe integer and explain the balance exactly.
+      const ok = [o, u, p, balance].every(
+        (x) => x !== null && Number.isSafeInteger(x) && x >= 0,
+      );
+      if (!ok || p !== 0 || (o as number) + (u as number) !== balance) {
         warn("unplaced");
         continue;
       }
       const base = { debtId: debt.id, description: debt.description };
       // Overdue without installment detail has no date: shown as overdue, never as a month.
-      if (o > 0)
+      if ((o as number) > 0)
         slices.push({
           ...base,
           number: null,
           dueDate: null,
           dueKind: "none",
           late: true,
-          amountCents: o,
+          amountCents: o as number,
         });
-      if (u > 0)
+      if ((u as number) > 0)
         slices.push({
           ...base,
           number: null,
           dueDate: null,
           dueKind: "none",
           late: false,
-          amountCents: u,
+          amountCents: u as number,
         });
     } else if (sum(slices) !== balance) {
       warn("divergent");

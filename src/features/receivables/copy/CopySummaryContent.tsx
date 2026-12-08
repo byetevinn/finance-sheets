@@ -121,9 +121,11 @@ export function CopySummaryContent({
     if (!summary?.copyable) return;
     const result = await copyText(text);
     setDone({ key, result });
-    if (result !== "copied") {
-      area.current?.focus();
-      area.current?.select();
+    // Select for manual copy only if the preview still shows exactly the text that was attempted
+    // (the selection, person, format or privacy may have changed while the write was pending).
+    if (result !== "copied" && area.current?.value === text) {
+      area.current.focus();
+      area.current.select();
     }
   }
 

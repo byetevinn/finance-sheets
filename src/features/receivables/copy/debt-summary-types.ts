@@ -27,7 +27,7 @@ export interface MonthSection {
 }
 
 export type SummaryWarningKind =
-  "unknown" | "unknownState" | "divergent" | "unplaced";
+  "unknown" | "unknownState" | "unknownDate" | "divergent" | "unplaced";
 
 /** An obligation isolated from every total: its amount cannot be proven. */
 export interface SummaryWarning {

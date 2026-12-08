@@ -36,6 +36,8 @@ export const copyEn = {
   "copy.warnTitle": "Obligations isolated from totals",
   "copy.warn.unknown": "unknown value",
   "copy.warn.unknownState": "unrecognized plan state",
+  "copy.warn.unknownDate":
+    "unknown or contradictory date precision or forecast nature",
   "copy.warn.divergent": "installments do not match the debt balance",
   "copy.warn.unplaced": "balance without installment detail",
   "copy.out.period": "Period",

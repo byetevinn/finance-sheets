@@ -59,6 +59,42 @@ test.describe("critical synthetic flows", () => {
     await expect(page.locator("html")).toHaveClass(/dark/);
     await page.getByRole("button", { name: /Claro/ }).click();
     await expect(page.locator("html")).not.toHaveClass(/dark/);
+
+    // Debt summary copy (#95/#116): strict default, person switch, no data from the previous person.
+    await page.getByRole("button", { name: "Ver demonstração" }).click();
+    await page
+      .getByRole("navigation")
+      .getByRole("button", { name: "Recebíveis" })
+      .click();
+    const person = page.getByLabel(/Pessoa/).first();
+    // The filter state can reset once while the route finishes mounting: retry until it sticks.
+    await expect(async () => {
+      await person.selectOption({ index: 1 });
+      await expect(
+        page.getByRole("button", { name: "Copiar resumo" }),
+      ).toBeVisible({ timeout: 500 });
+    }).toPass();
+    await page.getByRole("button", { name: "Copiar resumo" }).click();
+    const dialog = page.getByRole("dialog");
+    const preview = dialog.getByLabel("Prévia");
+    await expect(preview).toHaveValue(
+      /Total confirmado do período R\$\s500,00/,
+    );
+    expect(await preview.inputValue()).not.toContain("Total combinado");
+    await dialog.getByLabel("Todos em aberto").check();
+    await expect(preview).toHaveValue(
+      /Total em aberto \(todos os saldos\) R\$\s2\.200,00/,
+    );
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await person.selectOption({ index: 2 });
+    await expect(person).toHaveValue(/.+/);
+    await page.getByRole("button", { name: "Copiar resumo" }).click();
+    await dialog.getByLabel("Todos em aberto").check();
+    const other = await dialog.getByLabel("Prévia").inputValue();
+    expect(other).toContain("Bruno Teste");
+    expect(other).not.toContain("Ana Exemplo");
+    expect(other).not.toContain("2.200,00");
   });
 
   test("2. global privacy four modes: values/personal independent toggles, DOM/chart/storage sync across reload and second tab", async ({

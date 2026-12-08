@@ -89,7 +89,10 @@ describe("formatação do resumo (idêntica à prévia)", () => {
       [d("d1", "Confirmada", 10_000), d("d2", "Aprox", 4_000)],
       [
         p("i1", "d1", 1, "2026-12-15", 10_000),
-        p("i2", "d2", 1, "2026-12-20", 4_000, { datePrecision: "approximate" }),
+        p("i2", "d2", 1, "2026-12-20", 4_000, {
+          datePrecision: "approximate",
+          forecastKind: null,
+        }),
       ],
     );
     const t = text(run(s, { kind: "thisMonth" }, true));

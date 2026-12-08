@@ -12,6 +12,10 @@ Correção da cópia de resumo de débitos introduzida na 2.0.0 (#116, relaciona
 - **Estado vazio:** dados desconhecidos ou inconsistentes nunca mais aparecem como "nenhum saldo"; exibem saldo indeterminado e bloqueiam a cópia. / Unknown data is shown as an indeterminate balance, never as "no balance".
 - **Conciliação:** parcelas só entram se a soma das parcelas ativas for igual ao saldo da dívida; estados de plano por valores canônicos exatos (sem prefixos), desconhecidos isolam a obrigação; obrigações não conciliadas ficam fora dos totais e bloqueiam a cópia. / Obligations whose active installments do not sum to the debt balance, or with unrecognized plan states, are isolated and block copy.
 
+- **Data e previsão (rodada final):** classificação conservadora própria da cópia (`due-classification.ts`): precisão e natureza são distintas; rótulo desconhecido, precisão vazia com data preenchida, combinação contraditória, data inexistente/malformada isolam a obrigação e bloqueiam a cópia. O `dueKind` compartilhado não foi alterado. / Conservative date-precision classification.
+- **Saldo sem parcelas:** componentes negativos, não inteiros ou decomposição que não fecha exatamente isolam a obrigação; versões de plano coexistentes e linhas duplicadas também. / Debt-level fallback rejects negative or non-reconciling components.
+- **Clipboard:** a seleção manual após falha só ocorre se a prévia ainda mostrar exatamente o texto tentado. / Manual-copy fallback never selects a different summary.
+
 ### Pendente / Pending
 
 - Aceite real do proprietário e confirmação do vocabulário de `Estado do plano`, `Natureza da previsão` e `Precisão da data` (ver docs/quality/homologacao-v2-0-1.md).
