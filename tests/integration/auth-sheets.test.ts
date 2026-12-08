@@ -2,6 +2,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { createGoogleAuth } from "../../src/auth/google-auth";
 import { createGoogleSheetsDataSource } from "../../src/data/google-sheets-data-source";
 import { sheetSchemas } from "../../src/data/sheets/schema";
+import { syntheticResponse } from "../../src/data/tests/mock-sheets";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -32,21 +33,25 @@ it("uses a synthetic in-memory token for a read-only mocked snapshot and clears 
   const ranges = sheetSchemas.map((schema) => ({
     values: [[...schema.headers]],
   }));
-  const fetchMock = vi
-    .fn()
-    .mockResolvedValueOnce(
-      new Response(JSON.stringify({ valueRanges: ranges }), { status: 200 }),
-    )
-    .mockResolvedValueOnce(new Response(null, { status: 403 }));
+  let count = 0;
+  const fetchMock = vi.fn(async (url: string, init: RequestInit) => {
+    expect(init.cache).toBe("no-store");
+    if (++count > 3) return new Response(null, { status: 403 });
+    return new Response(
+      JSON.stringify(syntheticResponse(url, ranges, "synthetic-spreadsheet")),
+      { status: 200 },
+    );
+  });
   vi.stubGlobal("fetch", fetchMock);
   const source = createGoogleSheetsDataSource({
     spreadsheetId: "synthetic-spreadsheet",
     getAccessToken: auth.getAccessToken,
   });
   expect((await source.getSnapshot()).people).toEqual([]);
-  expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe(
-    "Bearer synthetic-token",
-  );
+  expect(
+    (fetchMock.mock.calls[0][1].headers as Record<string, string>)
+      .Authorization,
+  ).toBe("Bearer synthetic-token");
   await expect(source.getSnapshot()).rejects.toThrow("403");
   // The consuming session must explicitly invalidate authentication on denial.
   auth.invalidate(403);

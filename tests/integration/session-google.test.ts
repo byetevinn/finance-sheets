@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import template from "../../src/data/fixtures/template-sintetico.json";
 import { sheetSchemas } from "../../src/data/sheets/schema";
+import { syntheticResponse } from "../../src/data/tests/mock-sheets";
 import { createSessionServices } from "../../src/app/session-services";
 import { buildDashboard } from "../../src/features/dashboard/lib/dashboard-model";
 import { SessionController } from "../../src/shared/session/session-controller";
@@ -55,9 +56,13 @@ function installGoogleMocks() {
         return new Response("denied", { status: sheetsStatus });
       const sheets = template.sheets as Record<string, unknown[][]>;
       return new Response(
-        JSON.stringify({
-          valueRanges: sheetSchemas.map((s) => ({ values: sheets[s.name] })),
-        }),
+        JSON.stringify(
+          syntheticResponse(
+            url,
+            sheetSchemas.map((s) => ({ values: sheets[s.name] })),
+            "planilha-ficticia",
+          ),
+        ),
       );
     },
   );
@@ -98,11 +103,13 @@ describe("sessão com adaptadores reais e Google simulado", () => {
     expect(tokenConfig?.client_id).toBe("cliente-ficticio.apps.test");
     expect(c.getState().phase).toBe("ready");
     expect(c.getState().snapshot?.debts.length).toBeGreaterThan(0);
-    expect(fetchCalls).toHaveLength(1);
-    expect(fetchCalls[0].url).toMatch(
+    expect(fetchCalls).toHaveLength(3);
+    expect(fetchCalls[1].url).toMatch(
       /^https:\/\/sheets\.googleapis\.com\/v4\/spreadsheets\/planilha-ficticia\/values:batchGet/,
     );
-    expect(fetchCalls[0].auth).toBe(`Bearer ${FAKE_TOKEN}`);
+    expect(
+      fetchCalls.every((call) => call.auth === `Bearer ${FAKE_TOKEN}`),
+    ).toBe(true);
     const dash = buildDashboard(c.getState().snapshot!);
     expect(dash.totals.receivableCents).not.toBeUndefined();
   });

@@ -84,7 +84,7 @@
     "domain": "data",
     "parent": 103,
     "blockedBy": [79],
-    "status": "Backlog",
+    "status": "In review",
     "counted": true,
     "state": "OPEN",
     "stateReason": null

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createGoogleSheetsDataSource } from "../google-sheets-data-source";
 import { resolveHeaders, SchemaError } from "../sheets/header-contract";
 import { sheetSchemas } from "../sheets/schema";
+import { syntheticResponse } from "./mock-sheets";
 
 type Tables = Record<string, unknown[][]>;
 function fixture(): Tables {
@@ -21,11 +22,14 @@ async function snapshot(tables: Tables) {
   vi.stubGlobal(
     "fetch",
     vi.fn(
-      async () =>
+      async (url: string) =>
         new Response(
-          JSON.stringify({
-            valueRanges: sheetSchemas.map((s) => ({ values: tables[s.name] })),
-          }),
+          JSON.stringify(
+            syntheticResponse(
+              url,
+              sheetSchemas.map((s) => ({ values: tables[s.name] })),
+            ),
+          ),
           { status: 200 },
         ),
     ),

@@ -1,5 +1,6 @@
 import type { FinancialSnapshot } from "../domain/financial-snapshot";
 import type { DataSource } from "./data-source";
+import { readSheetValues } from "./sheets/read-sheet-values";
 import { sheetSchemas } from "./sheets/schema";
 import {
   projectRow,
@@ -16,60 +17,24 @@ export function createGoogleSheetsDataSource(options: {
 }): DataSource {
   return {
     async getSnapshot() {
-      if (!options.spreadsheetId) throw new Error("Spreadsheet ID is required");
-      const token = await options.getAccessToken();
-      const query = new URLSearchParams({
-        valueRenderOption: "UNFORMATTED_VALUE",
-        dateTimeRenderOption: "SERIAL_NUMBER",
-      });
-      for (const sheet of sheetSchemas)
-        query.append("ranges", `'${sheet.name.replaceAll("'", "''")}'!1:1500`);
-      const url = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(options.spreadsheetId)}/values:batchGet?${query}`;
-      let response: Response | undefined;
-      for (let attempt = 0; attempt < 3; attempt++) {
-        response = await fetch(url, {
-          headers: { Authorization: `Bearer ${token}` },
-          cache: "no-store",
-        });
-        if (
-          response.ok ||
-          ![429, 500, 502, 503, 504].includes(response.status) ||
-          attempt === 2
-        )
-          break;
-        await new Promise((resolve) => setTimeout(resolve, 250 * 2 ** attempt));
-      }
-      if (!response?.ok)
-        throw new Error(
-          `Sheets request failed (${response?.status ?? "network"})`,
-        );
-      const payload: unknown = await response.json();
-      if (
-        !payload ||
-        typeof payload !== "object" ||
-        !("valueRanges" in payload) ||
-        !Array.isArray(payload.valueRanges) ||
-        payload.valueRanges.length !== sheetSchemas.length
-      )
-        throw new Error("Incompatible Sheets response");
-      const valueRanges = payload.valueRanges;
+      const valueRanges = await readSheetValues(options);
       const result: Record<string, unknown> = {};
       const rawRows: Record<string, unknown[][]> = {};
-      sheetSchemas.forEach((schema, index) => {
-        const range: unknown = valueRanges[index];
-        if (
-          !range ||
-          typeof range !== "object" ||
-          !("values" in range) ||
-          !Array.isArray(range.values) ||
-          !Array.isArray(range.values[0])
-        )
+      valueRanges.forEach((range) => {
+        if (!range.ok)
+          throw new Error(
+            `Sheets read failed: ${range.sheet} (${range.diagnostic.category})`,
+          );
+        const schema = sheetSchemas.find((item) => item.key === range.key);
+        if (!schema || schema.name !== range.sheet)
+          throw new Error("Incompatible Sheets response");
+        const rows = range.rows;
+        if (!Array.isArray(rows[0]))
           throw new SchemaError({
             sheet: schema.name,
             field: null,
             category: "missing_header",
           });
-        const rows: unknown[][] = range.values;
         const resolved = resolveHeaders(schema, rows[0]);
         const canonicalRows: unknown[][] = [];
         rawRows[schema.key] = canonicalRows;

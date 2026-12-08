@@ -211,7 +211,6 @@ test.describe("critical synthetic flows", () => {
     );
 
     let callCount = 0;
-    const canonicalPayload = canonicalSheetsResponse();
     await page.route("https://sheets.googleapis.com/**", async (route) => {
       sheetsRequests.push(route.request().url());
       callCount++;
@@ -221,7 +220,7 @@ test.describe("critical synthetic flows", () => {
         await route.fulfill({
           status: 200,
           contentType: "application/json",
-          body: JSON.stringify(canonicalPayload),
+          body: JSON.stringify(canonicalSheetsResponse(route.request().url())),
         });
       }
     });
@@ -290,12 +289,11 @@ test.describe("critical synthetic flows", () => {
         });
       },
     );
-    const canonicalPayload = canonicalSheetsResponse();
     await page.route("https://sheets.googleapis.com/**", async (route) => {
       await route.fulfill({
         status: 200,
         contentType: "application/json",
-        body: JSON.stringify(canonicalPayload),
+        body: JSON.stringify(canonicalSheetsResponse(route.request().url())),
       });
     });
 

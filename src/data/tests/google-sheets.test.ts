@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createGoogleSheetsDataSource } from "../google-sheets-data-source";
 import { sheetSchemas } from "../sheets/schema";
 import { cents, date, month } from "../sheets/convert";
+import { syntheticResponse } from "./mock-sheets";
 
 function setup() {
   const tables = sheetSchemas.map((schema) => ({
@@ -16,8 +17,10 @@ function setup() {
     table(key).values.push(values);
   }
   const fetchMock = vi.fn(
-    async () =>
-      new Response(JSON.stringify({ valueRanges: tables }), { status: 200 }),
+    async (url: string) =>
+      new Response(JSON.stringify(syntheticResponse(url, tables)), {
+        status: 200,
+      }),
   );
   vi.stubGlobal("fetch", fetchMock);
   const source = createGoogleSheetsDataSource({
@@ -54,7 +57,7 @@ describe("Google Sheets adapter", () => {
       referenceMonth: "2024-01",
       amountCents: 200,
     });
-    const [url, options] = m.fetchMock.mock.calls[0] as unknown as [
+    const [url, options] = m.fetchMock.mock.calls[1] as unknown as [
       string,
       RequestInit,
     ];
@@ -65,7 +68,7 @@ describe("Google Sheets adapter", () => {
       query
         .getAll("ranges")
         .find((range) => range.includes("Grupos de dívidas")),
-    ).toContain("1:1500");
+    ).toContain("A1:AF2000");
     expect(options.cache).toBe("no-store");
   });
   it("rejects incompatible headers, duplicates and missing references", async () => {
@@ -113,8 +116,10 @@ it("loads the 17-sheet synthetic template with grouped and event scenarios", asy
   vi.stubGlobal(
     "fetch",
     vi.fn(
-      async () =>
-        new Response(JSON.stringify({ valueRanges: ranges }), { status: 200 }),
+      async (url: string) =>
+        new Response(JSON.stringify(syntheticResponse(url, ranges)), {
+          status: 200,
+        }),
     ),
   );
   const source = createGoogleSheetsDataSource({
