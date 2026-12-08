@@ -126,6 +126,54 @@ describe("logical Sheets headers", () => {
       "missing_field",
     );
   });
+  it("rejects every remaining exclusive auxiliary marker after multiple removals", () => {
+    const primary = [...schema("debtGroups").headers];
+    const markers = [
+      "Pessoa",
+      "Grupo / dívida",
+      "Saldo",
+      "Situação",
+      "Atenção (valor)",
+      "Composição",
+      "ID unidade",
+    ];
+    for (const marker of markers) {
+      expect(() =>
+        resolveHeaders(schema("debtGroups"), [...primary, marker]),
+      ).toThrow("ambiguous_table");
+      expect(() =>
+        resolveHeaders(schema("debtGroups"), [...primary, marker, marker]),
+      ).toThrow("ambiguous_table");
+    }
+    expect(() =>
+      resolveHeaders(schema("debtGroups"), [...primary, "ID pessoa", "Pessoa"]),
+    ).toThrow("ambiguous_table");
+    expect(
+      resolveHeaders(schema("debtGroups"), [...primary, "Extensão fictícia"])
+        .indexes[1],
+    ).toBe(1);
+    // Without any auxiliary-specific marker, a single shared ID cannot reveal its origin.
+    const indistinguishable = [...primary];
+    expect(
+      resolveHeaders(schema("debtGroups"), indistinguishable).indexes[1],
+    ).toBe(1);
+  });
+  it("requires dates and category used by financial calculations", () => {
+    for (const [key, label] of [
+      ["expenses", "Categoria"],
+      ["receipts", "Data recebimento"],
+      ["payments", "Data pagamento"],
+      ["installments", "Vencimento"],
+    ] as const) {
+      const table = schema(key);
+      expect(() =>
+        resolveHeaders(
+          table,
+          table.headers.filter((item) => item !== label),
+        ),
+      ).toThrow("missing_field");
+    }
+  });
   it("ignores unknown extensions but rejects a future schema before returning data", async () => {
     const tables = fixture();
     const expected = await snapshot(tables);
