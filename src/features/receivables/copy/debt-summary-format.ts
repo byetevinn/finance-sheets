@@ -24,9 +24,13 @@ function clean(text: string, whatsapp: boolean): string {
   return whatsapp ? flat.replace(/[*_~`]/g, "") : flat;
 }
 
+const total = (items: readonly SummaryItem[]) =>
+  items.reduce((a, i) => a + i.amountCents, 0);
+
 /**
- * Pure formatter. Contains only what is shown in the preview: no greeting, no collection
- * message. Plain text uses "- " bullets; WhatsApp uses "•" and *bold* titles and totals.
+ * Pure formatter; its output is exactly what the preview shows and what is copied. No greeting, no
+ * collection message. Plain text uses "- " bullets; WhatsApp uses "•" and *bold* titles/totals.
+ * A partial summary (some obligation unproven) opens with a warning and never uses "total" labels.
  */
 export function formatDebtSummary(
   summary: DebtSummary,
@@ -38,6 +42,9 @@ export function formatDebtSummary(
   const money = (c: number) => formatCents(c, locale).replace(/\u00a0/g, " ");
   const bold = (s: string) => (wa ? `*${clean(s, true)}*` : clean(s, false));
   const bullet = wa ? "•" : "-";
+  const partial = summary.kind === "partial";
+  const labeled = (label: string, cents: number) =>
+    bold(`${label} ${money(cents)}`);
 
   const line = (i: SummaryItem): string => {
     const details: string[] = [];
@@ -54,37 +61,96 @@ export function formatDebtSummary(
     }`;
   };
 
-  const blocks: string[] = [bold(summary.personName ?? t("ev.unknownPerson"))];
-  const section = (title: string, items: SummaryItem[], subtotal?: number) => {
+  const blocks: string[] = [];
+  if (partial) blocks.push(t("copy.out.partialHead"));
+  blocks.push(bold(summary.personName ?? t("ev.unknownPerson")));
+  const { period } = summary;
+  const periodLabel =
+    period.kind === "all"
+      ? t("copy.out.p.all")
+      : period.kind === "next"
+        ? `${t("copy.out.p.next")} ${formatMonthTitle(summary.start, locale)}`
+        : period.kind === "thisMonth"
+          ? `${t("copy.out.p.this")} (${formatMonthTitle(summary.start, locale)})`
+          : formatMonthTitle(period.month, locale);
+  blocks.push(`${t("copy.out.period")}: ${periodLabel}`);
+
+  const section = (
+    title: string,
+    items: SummaryItem[],
+    subtotalLabel?: string,
+  ) => {
     if (items.length === 0) return;
     const rows = [bold(title), ...items.map(line)];
-    if (subtotal !== undefined)
-      rows.push(`${t("copy.out.subtotal")}: ${money(subtotal)}`);
+    if (subtotalLabel) rows.push(`${subtotalLabel}: ${money(total(items))}`);
     blocks.push(rows.join("\n"));
   };
-  const multi =
-    summary.months.length > 1 ||
-    (summary.months.length > 0 &&
-      summary.overdue.length +
-        summary.approximate.length +
-        summary.undated.length >
-        0);
+  const multiMonth = summary.months.length > 1;
+  const emitMonths = () => {
+    for (const m of summary.months)
+      section(
+        formatMonthTitle(m.month, locale),
+        m.items,
+        multiMonth ? t("copy.out.subtotal") : undefined,
+      );
+  };
 
-  section(
-    t("copy.out.overdue"),
-    summary.overdue,
-    multi ? summary.overdue.reduce((a, i) => a + i.amountCents, 0) : undefined,
-  );
-  for (const m of summary.months)
+  if (period.kind === "all") {
     section(
-      formatMonthTitle(m.month, locale),
-      m.items,
-      multi ? m.subtotalCents : undefined,
+      t("copy.out.overdue"),
+      summary.others.overdue,
+      t("copy.out.subtotal"),
     );
-  section(t("copy.out.approx"), summary.approximate);
-  section(t("copy.out.undated"), summary.undated);
+    emitMonths();
+    const approx = [...summary.estimated, ...summary.others.approximate].sort(
+      (a, b) => (a.dueDate ?? "").localeCompare(b.dueDate ?? ""),
+    );
+    section(t("copy.out.estimated"), approx, t("copy.out.estimatedSub"));
+    section(
+      t("copy.out.undated"),
+      summary.others.undated,
+      t("copy.out.subtotal"),
+    );
+    blocks.push(
+      labeled(
+        t(partial ? "copy.out.partialAll" : "copy.out.allTotal"),
+        summary.combinedCents,
+      ),
+    );
+    return blocks.join("\n\n");
+  }
 
-  blocks.push(bold(`${t("copy.out.total")} ${money(summary.totalCents)}`));
-  if (summary.incomplete) blocks.push(t("copy.out.partial"));
+  emitMonths();
+  section(
+    t("copy.out.estimated"),
+    summary.estimated,
+    t("copy.out.estimatedSub"),
+  );
+  blocks.push(
+    labeled(
+      t(partial ? "copy.out.partialConfirmed" : "copy.out.confirmedTotal"),
+      summary.confirmedCents,
+    ),
+  );
+  if (summary.includeOthers && summary.othersCents > 0) {
+    const o = summary.others;
+    blocks.push(bold(t("copy.out.others")));
+    section(t("copy.out.overdue"), o.overdue);
+    section(t("copy.out.approxOld"), o.approximate);
+    section(t("copy.out.undated"), o.undated);
+    blocks.push(`${t("copy.out.othersSub")}: ${money(summary.othersCents)}`);
+    blocks.push(
+      labeled(
+        t(
+          partial
+            ? "copy.out.partialCombined"
+            : summary.estimatedCents > 0
+              ? "copy.out.combinedEst"
+              : "copy.out.combined",
+        ),
+        summary.combinedCents,
+      ),
+    );
+  }
   return blocks.join("\n\n");
 }

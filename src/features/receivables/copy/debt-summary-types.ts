@@ -26,26 +26,56 @@ export interface MonthSection {
   subtotalCents: number;
 }
 
-export type SummaryWarningKind = "unknown" | "divergent" | "unplaced";
+export type SummaryWarningKind =
+  "unknown" | "unknownState" | "divergent" | "unplaced";
 
+/** An obligation isolated from every total: its amount cannot be proven. */
 export interface SummaryWarning {
   kind: SummaryWarningKind;
   debtId: string;
 }
 
+/** Other open items that are not attributable to the selected period. Optional in the copy. */
+export interface OtherPending {
+  overdue: SummaryItem[];
+  approximate: SummaryItem[];
+  undated: SummaryItem[];
+}
+
+export type SummaryKind =
+  /** Fully proven; copy allowed. */
+  | "ok"
+  /** The person has no open balance at all (legitimate empty). */
+  | "empty"
+  /** Open balances exist, but none attributable to this selection. */
+  | "emptyPeriod"
+  /** Some obligation is unproven but other amounts are proven: partial, copy blocked. */
+  | "partial"
+  /** Unproven obligations and nothing proven to show: balance indeterminate, copy blocked. */
+  | "indeterminate";
+
 export interface DebtSummary {
   personId: string;
   personName: string | null;
-  /** Late confirmed items due before the first month of the period. */
-  overdue: SummaryItem[];
-  /** Confirmed-date items by competence month; subtotals never include other sections. */
+  period: SummaryPeriod;
+  /** First and last competence month of the period (`end` null = unbounded). */
+  start: string;
+  end: string | null;
+  kind: SummaryKind;
+  /** Confirmed-date items of the period, by competence month. */
   months: MonthSection[];
-  /** Approximate dates: unconfirmed forecasts, kept out of month subtotals. */
-  approximate: SummaryItem[];
-  undated: SummaryItem[];
-  totalCents: number;
-  /** True when some amount was unknown, divergent or could not be placed: the total is partial. */
-  incomplete: boolean;
+  /** Approximate dates inside the period: estimated, never confirmed. */
+  estimated: SummaryItem[];
+  /** Pertinent other pending items; empty unless `includeOthers`. */
+  others: OtherPending;
+  includeOthers: boolean;
+  /** True when other pending items exist (shown only if included). */
+  othersAvailable: boolean;
+  confirmedCents: number;
+  estimatedCents: number;
+  othersCents: number;
+  /** confirmed + estimated + included others. Never called "month total" in text. */
+  combinedCents: number;
   warnings: SummaryWarning[];
-  isEmpty: boolean;
+  copyable: boolean;
 }

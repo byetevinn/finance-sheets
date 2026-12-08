@@ -1,4 +1,4 @@
-/** Copyable debt summary messages (#95). */
+/** Copyable debt summary messages (#95, #116). */
 export const copyEn = {
   "copy.action": "Copy summary",
   "copy.title": "Debt summary",
@@ -22,18 +22,46 @@ export const copyEn = {
   "copy.blocked":
     "Copy is unavailable while values or identities are hidden. Show them to generate the summary.",
   "copy.clipboardNote": "The copied text stays on this device's clipboard.",
-  "copy.empty": "No outstanding balance for this selection.",
-  "copy.partial":
-    "Partial total: some values are unknown or divergent and could not be summed.",
+  "copy.includeOthers": "Include other pending items",
+  "copy.includeOthersHelp":
+    "Earlier overdue, undated and old approximate-date items, in a separate section.",
+  "copy.othersHint":
+    "There are other pending items outside this period, not included in the text.",
+  "copy.emptyAll": "No outstanding balance for this person.",
+  "copy.emptyPeriod": "No balance attributable to this period.",
+  "copy.indeterminate":
+    "Balance indeterminate: some data is unknown or inconsistent. It cannot be said that there is no balance. Copy blocked.",
+  "copy.partialBlocked":
+    "Copy blocked: the total is uncertain. The preview shows only proven values and must not be used to bill.",
+  "copy.warnTitle": "Obligations isolated from totals",
+  "copy.warn.unknown": "unknown value",
+  "copy.warn.unknownState": "unrecognized plan state",
+  "copy.warn.divergent": "installments do not match the debt balance",
+  "copy.warn.unplaced": "balance without installment detail",
+  "copy.out.period": "Period",
+  "copy.out.p.this": "This month",
+  "copy.out.p.next": "Upcoming months, from",
+  "copy.out.p.all": "All outstanding balances",
   "copy.out.overdue": "Previously overdue",
-  "copy.out.approx": "Approximate date (unconfirmed forecast)",
   "copy.out.undated": "No due date",
+  "copy.out.estimated": "Estimated — approximate date (unconfirmed)",
+  "copy.out.estimatedSub": "Estimated subtotal (unconfirmed)",
+  "copy.out.approxOld": "Earlier approximate date (estimated, unconfirmed)",
   "copy.out.subtotal": "Subtotal",
-  "copy.out.total": "Total outstanding in the period",
+  "copy.out.confirmedTotal": "Confirmed total for the period",
+  "copy.out.others": "Other pending items (outside the period)",
+  "copy.out.othersSub": "Other pending subtotal",
+  "copy.out.combined": "Combined total (period + other pending)",
+  "copy.out.combinedEst":
+    "Combined total (period, estimated and other pending)",
+  "copy.out.allTotal": "Total outstanding (all balances)",
+  "copy.out.partialHead":
+    "WARNING: proven partial subtotal. NOT the amount to bill: some obligations have an indeterminate or unreconciled value and are excluded from the values below.",
+  "copy.out.partialConfirmed": "Partial confirmed subtotal for the period",
+  "copy.out.partialCombined": "Partial combined subtotal",
+  "copy.out.partialAll": "Partial subtotal of proven balances",
   "copy.out.installment": "installment",
   "copy.out.due": "due",
   "copy.out.dueApprox": "approx. due",
   "copy.out.noDescription": "No description",
-  "copy.out.partial":
-    "Note: partial total. Some values are unknown or divergent and could not be summed.",
 } as const;

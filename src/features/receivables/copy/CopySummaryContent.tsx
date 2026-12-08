@@ -86,6 +86,7 @@ export function CopySummaryContent({
   const [kind, setKind] = useState<SummaryPeriod["kind"]>("thisMonth");
   const [month, setMonth] = useState(today.slice(0, 7));
   const [format, setFormat] = useState<SummaryFormat>("plain");
+  const [others, setOthers] = useState(false);
   const [done, setDone] = useState<{ key: string; result: CopyResult } | null>(
     null,
   );
@@ -104,19 +105,20 @@ export function CopySummaryContent({
             personId,
             kind === "month" ? { kind, month } : { kind },
             today,
+            others,
           ),
-    [blocked, snapshot, personId, kind, month, today],
+    [blocked, snapshot, personId, kind, month, today, others],
   );
+  const showText = summary?.kind === "ok" || summary?.kind === "partial";
   const text =
-    summary && !summary.isEmpty
-      ? formatDebtSummary(summary, locale, format)
-      : "";
-  const key = `${personId}|${kind}|${month}|${format}|${checksum(text)}`;
+    summary && showText ? formatDebtSummary(summary, locale, format) : "";
+  const key = `${personId}|${kind}|${month}|${format}|${others}|${checksum(text)}`;
   // Hiding values discards any earlier success state, so it cannot reappear on re-show.
   if (blocked && done) setDone(null);
   const status = !blocked && done?.key === key ? done.result : null;
 
   async function copy() {
+    if (!summary?.copyable) return;
     const result = await copyText(text);
     setDone({ key, result });
     if (result !== "copied") {
@@ -124,6 +126,20 @@ export function CopySummaryContent({
       area.current?.select();
     }
   }
+
+  const stateNote = (() => {
+    switch (summary?.kind) {
+      case "empty":
+        return t("copy.emptyAll");
+      case "emptyPeriod":
+        return t("copy.emptyPeriod");
+      case "indeterminate":
+        return t("copy.indeterminate");
+      default:
+        return null;
+    }
+  })();
+  const warnKinds = [...new Set(summary?.warnings.map((w) => w.kind) ?? [])];
 
   return (
     <div className="grid gap-4">
@@ -150,6 +166,25 @@ export function CopySummaryContent({
           </select>
         </label>
       )}
+      {kind !== "all" && (
+        <label className={OPTION}>
+          <input
+            type="checkbox"
+            checked={others}
+            onChange={(e) => setOthers(e.target.checked)}
+            aria-describedby="copy-others-help"
+          />
+          <span className="grid">
+            {t("copy.includeOthers")}
+            <span
+              id="copy-others-help"
+              className="text-xs font-normal text-[var(--color-muted)]"
+            >
+              {t("copy.includeOthersHelp")}
+            </span>
+          </span>
+        </label>
+      )}
       <Choice
         legend={t("copy.format")}
         name="copy-format"
@@ -161,36 +196,64 @@ export function CopySummaryContent({
         <p role="note" className="text-sm text-[var(--color-muted)]">
           {t("copy.blocked")}
         </p>
-      ) : text === "" ? (
-        <p className="text-sm text-[var(--color-muted)]">{t("copy.empty")}</p>
       ) : (
         <div className="grid gap-2">
-          <label htmlFor="copy-preview" className="text-sm font-semibold">
-            {t("copy.preview")}
-          </label>
-          <textarea
-            id="copy-preview"
-            ref={area}
-            readOnly
-            rows={10}
-            value={text}
-            className="w-full min-w-0 resize-y rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] p-3 font-mono text-sm"
-          />
-          {summary?.incomplete && (
-            <p role="note" className="text-sm text-[var(--color-warning)]">
-              {t("copy.partial")}
+          {stateNote && (
+            <p
+              role={summary?.kind === "indeterminate" ? "alert" : "note"}
+              className={`text-sm ${summary?.kind === "indeterminate" ? "font-semibold text-[var(--color-warning)]" : "text-[var(--color-muted)]"}`}
+            >
+              {stateNote}
             </p>
           )}
-          <Button
-            onClick={copy}
-            className="w-full sm:w-auto sm:justify-self-start"
-          >
-            <Copy size={16} aria-hidden="true" />
-            {t("copy.copy")}
-          </Button>
-          <p className="text-xs text-[var(--color-muted)]">
-            {t("copy.clipboardNote")}
-          </p>
+          {summary && !others && kind !== "all" && summary.othersAvailable && (
+            <p role="note" className="text-xs text-[var(--color-muted)]">
+              {t("copy.othersHint")}
+            </p>
+          )}
+          {showText && (
+            <>
+              <label htmlFor="copy-preview" className="text-sm font-semibold">
+                {t("copy.preview")}
+              </label>
+              <textarea
+                id="copy-preview"
+                ref={area}
+                readOnly
+                rows={10}
+                value={text}
+                className="w-full min-w-0 resize-y rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] p-3 font-mono text-sm"
+              />
+            </>
+          )}
+          {warnKinds.length > 0 && (
+            <div role="alert" className="text-sm text-[var(--color-warning)]">
+              <p className="m-0 font-semibold">
+                {summary?.kind === "partial"
+                  ? t("copy.partialBlocked")
+                  : t("copy.warnTitle")}
+              </p>
+              <ul className="m-0 pl-5">
+                {warnKinds.map((k) => (
+                  <li key={k}>{t(`copy.warn.${k}`)}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {summary?.copyable && (
+            <>
+              <Button
+                onClick={copy}
+                className="w-full sm:w-auto sm:justify-self-start"
+              >
+                <Copy size={16} aria-hidden="true" />
+                {t("copy.copy")}
+              </Button>
+              <p className="text-xs text-[var(--color-muted)]">
+                {t("copy.clipboardNote")}
+              </p>
+            </>
+          )}
         </div>
       )}
       <div aria-live="polite" role="status" className="text-sm font-medium">

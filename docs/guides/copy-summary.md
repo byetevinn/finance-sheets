@@ -2,28 +2,44 @@
 
 ## Português (Brasil)
 
-Em **Recebíveis**, ao selecionar uma pessoa, a ação **Copiar resumo** abre um painel com período, formato, prévia e cópia explícita. Nada é enviado: não há API do WhatsApp, e-mail, PDF ou link. O texto é gerado na tela, nunca é gravado, em cache ou registrado; ao copiar, ele fica na área de transferência **deste dispositivo**.
+Em **Recebíveis**, ao selecionar uma pessoa, a ação **Copiar resumo** abre um painel com período, formato, prévia e cópia explícita. Nada é enviado: não há API do WhatsApp, e-mail, PDF ou link. O texto é gerado na tela, nunca é gravado, em cache ou registrado; ao copiar, ele fica na área de transferência **deste dispositivo**. O texto copiado é **exatamente** a prévia.
 
-- **Períodos:** este mês (padrão), mês específico, próximos meses (competências posteriores à atual) e todos em aberto.
-- **Formatos:** texto simples e WhatsApp (`*negrito*`, sem saudação nem mensagem de cobrança).
-- **Regra financeira:** usa o saldo aberto de cada **parcela ativa** (nunca o saldo integral da dívida como valor mensal), em centavos inteiros. Quitadas, parcelas de planos substituídos/cancelados e grupos informativos não entram. Cada obrigação aparece uma vez.
-- **Seções:** _Atraso anterior_ (vencidas antes do período), meses do período com subtotal próprio, _Data aproximada_ (previsão não confirmada), _Sem prazo_. Só os meses entram em subtotais de competência; o total do período soma todas as seções exibidas. Itens com vencimento confirmado em outra competência ainda não vencida (por exemplo, o mês atual ao escolher um mês futuro) ficam fora do recorte; datas aproximadas anteriores ao mês atual continuam visíveis por ainda serem devidas.
-- **Dados incompletos:** valor desconhecido, divergência entre parcelas e saldo da dívida, ou saldo sem detalhe por parcela não são inventados; o total é marcado como **parcial**, na prévia e no texto.
-- **Privacidade:** com valores ou identificações ocultos, a prévia e a cópia ficam bloqueadas e nada é gerado.
-- **Falhas:** se o navegador negar ou não tiver a API de área de transferência, o sucesso não é anunciado; o texto da prévia é selecionado para cópia manual.
-- **Datas:** PT-BR `DD/MM/YYYY`; EN `YYYY-MM-DD`.
+**Períodos (recorte estrito).** Este mês = competência atual; mês específico = o escolhido; próximos meses = competências **posteriores** à atual (o mês atual ainda não vencido não entra); todos em aberto = todos os saldos válidos, inclusive atraso e sem prazo, sem duplicação. O total mostrado é o **Total confirmado do período**: só parcelas com vencimento confirmado naquela competência.
 
-**Vocabulário a validar pelo proprietário:** os estados de plano reconhecidos como inativos (substituído, cancelado e equivalentes) estão em `debt-summary-model.ts`; o contrato não cataloga os valores reais de `Estado do plano` e `Natureza da previsão`. Qualquer divergência aparece como total parcial, não como valor silencioso.
+- **Estimado:** parcelas com data aproximada da competência aparecem à parte, com subtotal "estimado (não confirmado)", nunca somadas ao confirmado.
+- **Outras pendências (opcional, desmarcado por padrão):** atrasos anteriores, itens sem prazo e datas aproximadas anteriores, em seção separada com subtotal próprio. Ligada, a prévia traz o **Total combinado (período + outras pendências)**, nunca chamado de total do mês. Exemplo sintético: dezembro R$350,00, atraso anterior R$200,00, sem prazo R$100,00 → padrão R$350,00; outras pendências R$300,00; combinado R$650,00; "todos em aberto" R$650,00.
+- Itens confirmados de outra competência ainda não vencida (ex.: o mês atual ao escolher um mês futuro) ficam fora do recorte.
+
+**Regra financeira.** Usa o saldo aberto de cada **parcela ativa** (nunca o saldo integral da dívida como valor mensal), em centavos inteiros, e exige que a soma das parcelas ativas **seja igual** ao saldo registrado da dívida. Quitadas, planos substituídos/cancelados e grupos informativos não entram. Cada obrigação aparece uma vez.
+
+**Estados do plano.** Só valores canônicos exatos são reconhecidos (sem prefixos): ativo = `active`, `ativo`, `ativa`; inativo = `superseded`, `substituído/substituída`, `cancelled/canceled`, `cancelado/cancelada` (sem diferenciar maiúsculas e acentos). Qualquer outro valor, inclusive vazio, é **desconhecido**: não é tratado como ativo nem como quitado.
+
+**Obrigação isolada.** Valor desconhecido, estado do plano desconhecido, soma das parcelas diferente do saldo (para mais ou para menos), parcela com saldo negativo, dívida quitada com parcela em aberto ou saldo sem detalhe por parcela → a obrigação inteira fica **fora de todos os totais**, com aviso. Nada é rateado, limitado ou estimado.
+
+**Estados da tela.** _Nenhum saldo em aberto para esta pessoa_ só aparece quando realmente não há saldo nem dado duvidoso. _Nenhum saldo atribuível a este período_: há saldo, mas em outro recorte. _Saldo indeterminado_: há dados desconhecidos ou inconsistentes e nada comprovado: sem cópia. _Parcial_: a prévia mostra apenas os valores comprovados, começa com "ATENÇÃO: subtotal parcial comprovado. NÃO é o total a cobrar" e **a cópia fica bloqueada**.
+
+**Privacidade e falhas.** Com valores ou identificações ocultos, prévia e cópia ficam bloqueadas e nada é gerado. Se o navegador negar ou não tiver a área de transferência, o sucesso não é anunciado e o texto da prévia é selecionado. **Datas:** PT-BR `DD/MM/YYYY`; EN `YYYY-MM-DD`.
+
+**Vocabulário a confirmar pelo proprietário:** valores reais de `Estado do plano` (Parcelas, coluna H), `Natureza da previsão` (N) e `Precisão da data` (P). Veja o roteiro somente leitura em [homologacao-v2-0-1.md](../quality/homologacao-v2-0-1.md).
 
 ## English
 
-In **Receivables**, after selecting a person, **Copy summary** opens a panel with period, format, preview and an explicit copy button. Nothing is sent anywhere: no WhatsApp API, email, PDF or link. The text is generated on screen and is never stored, cached or logged; once copied it lives on **this device's** clipboard.
+In **Receivables**, after selecting a person, **Copy summary** opens a panel with period, format, preview and an explicit copy button. Nothing is sent anywhere: no WhatsApp API, email, PDF or link. The text is generated on screen and is never stored, cached or logged; once copied it lives on **this device's** clipboard. The copied text is **exactly** the preview.
 
-- **Periods:** this month (default), a specific month, upcoming months (competences after the current one), and all outstanding.
-- **Formats:** plain text and WhatsApp (`*bold*`, no greeting or collection message).
-- **Financial rule:** uses the open balance of each **active installment** (never the full debt balance as a monthly figure), in integer centavos. Paid items, installments of superseded/cancelled plans and informational groups are excluded. Each obligation appears once.
-- **Sections:** _Previously overdue_, period months with their own subtotals, _Approximate date_ (unconfirmed forecast), _No due date_. Only months feed competence subtotals; the period total sums every displayed section. Items with a confirmed due date in another, not-yet-late competence (for example the current month when a future month is chosen) are outside the selection; approximate dates before the current month stay visible because they are still owed.
-- **Incomplete data:** unknown values, installment/debt balance mismatches or balances without installment detail are never invented; the total is flagged **partial**, in the preview and in the text.
-- **Privacy:** while values or identification are hidden, preview and copy are blocked and nothing is generated.
-- **Failures:** if the browser denies or lacks the clipboard API, success is not announced; the preview text is selected for manual copy.
-- **Dates:** PT-BR `DD/MM/YYYY`; EN `YYYY-MM-DD`.
+**Periods (strict selection).** This month = current competence; specific month = the chosen one; upcoming months = competences **after** the current one (the current, not-yet-late month is excluded); all outstanding = every valid balance, including overdue and undated, without duplication. The headline figure is the **Confirmed total for the period**: only installments with a confirmed due date in that competence.
+
+- **Estimated:** installments with an approximate date in the competence appear separately with an "estimated (unconfirmed)" subtotal, never added to the confirmed total.
+- **Other pending items (optional, unchecked by default):** earlier overdue, undated and earlier approximate-date items, in a separate section with its own subtotal. When on, the preview adds a **Combined total (period + other pending)**, never called the month total. Synthetic example: December 350.00, earlier overdue 200.00, undated 100.00 → default 350.00; other pending 300.00; combined 650.00; "all outstanding" 650.00.
+- Confirmed items of another, not-yet-late competence (e.g. the current month when a future month is chosen) are outside the selection.
+
+**Financial rule.** Uses the open balance of each **active installment** (never the full debt balance as a monthly figure), in integer centavos, and requires the active installments to **sum exactly** to the registered debt balance. Paid items, superseded/cancelled plans and informational groups are excluded. Each obligation appears once.
+
+**Plan states.** Only exact canonical values are recognized (no prefixes): active = `active`, `ativo`, `ativa`; inactive = `superseded`, `substituído/substituída`, `cancelled/canceled`, `cancelado/cancelada` (case- and accent-insensitive). Any other value, including empty, is **unknown**: neither assumed active nor assumed paid.
+
+**Isolated obligation.** Unknown value, unknown plan state, installments not matching the balance (higher or lower), negative installment balance, a paid debt with an open installment, or a balance without installment detail → the whole obligation is **left out of every total**, with a warning. Nothing is spread, capped or estimated.
+
+**Screen states.** _No outstanding balance for this person_ appears only when there is truly no balance and no doubtful data. _No balance attributable to this period_: balances exist elsewhere. _Balance indeterminate_: unknown or inconsistent data and nothing proven: no copy. _Partial_: the preview shows only proven values, starts with "WARNING: proven partial subtotal. NOT the amount to bill" and **copy is blocked**.
+
+**Privacy and failures.** While values or identification are hidden, preview and copy are blocked and nothing is generated. If the browser denies or lacks the clipboard, success is not announced and the preview text is selected. **Dates:** PT-BR `DD/MM/YYYY`; EN `YYYY-MM-DD`.
+
+**Vocabulary the owner must confirm:** real values of `Plan state` (Installments, column H), `Forecast nature` (N) and `Date precision` (P). See the read-only script in [homologacao-v2-0-1.md](../quality/homologacao-v2-0-1.md).
