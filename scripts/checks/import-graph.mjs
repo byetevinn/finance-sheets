@@ -96,9 +96,41 @@ export function extractDependencies(path, text) {
   return deps;
 }
 
+const hasExt = (path) => ASSET_EXTENSIONS.some((e) => path.endsWith(e));
+const toPosix = (p) => p.split("\\").join("/");
+
+/**
+ * Caminho do projeto (relativo à raiz, posix) para um especificador local, ou null.
+ * Cobre relativos, absolutos da raiz Vite (`/src/x.ts`), `/@fs/<abs>`, caminhos absolutos do
+ * sistema dentro da raiz e sufixos `?query`/`#hash` do Vite (`?raw`, `?url`, `?inline`).
+ */
+function resolveLocal(root, from, spec, options) {
+  const clean = spec.replace(/[?#].*$/, "");
+  const isAbs = /^([/\\]|[A-Za-z]:[/\\])/.test(clean);
+  const absolute = clean.startsWith("/@fs/") ? clean.slice(4) : clean;
+  // Candidatos absolutos no disco: raiz Vite (`/src/x`) e caminho real do sistema.
+  const candidates = !isAbs
+    ? [join(dirname(join(root, from)), clean)]
+    : [join(root, absolute), absolute];
+  for (const c of candidates) {
+    const rel = toPosix(relative(root, c));
+    if (rel.startsWith("..") || /^[A-Za-z]:/.test(rel)) continue; // fora do projeto
+    const hit = ts.resolveModuleName(
+      !isAbs ? clean : c,
+      join(root, from),
+      options,
+      ts.sys,
+    ).resolvedModule;
+    if (hit && !hit.isExternalLibraryImport)
+      return posix.normalize(toPosix(relative(root, hit.resolvedFileName)));
+    if (hasExt(clean) && existsSync(c)) return posix.normalize(rel);
+  }
+  return null;
+}
+
 /**
  * Grafo de dependências entre arquivos do projeto.
- * @returns {{edges:{from:string,to:string,kind:'runtime'|'type',form:string}[], unresolved:{from:string,spec:string}[]}}
+ * @returns {{edges:{from:string,to:string,kind:'runtime'|'type',form:string}[], unresolved:{from:string,spec:string}[], computed:{from:string,form:string}[], files:string[]}}
  */
 export function buildGraph(root, paths, readText, options) {
   const files = new Set(paths);
@@ -111,31 +143,23 @@ export function buildGraph(root, paths, readText, options) {
         computed.push({ from, form: dep.form });
         continue;
       }
-      const abs = join(root, from);
-      const hit = ts.resolveModuleName(
-        dep.spec,
-        abs,
-        options,
-        ts.sys,
-      ).resolvedModule;
-      let to =
-        hit && !hit.isExternalLibraryImport
-          ? posix.normalize(
-              relative(root, hit.resolvedFileName).split("\\").join("/"),
-            )
-          : null;
-      if (
-        !to &&
-        dep.spec.startsWith(".") &&
-        ASSET_EXTENSIONS.some((e) => dep.spec.endsWith(e))
-      ) {
-        const candidate = posix.normalize(posix.join(dirname(from), dep.spec));
-        if (existsSync(join(root, candidate))) to = candidate;
+      const local = /^([./\\]|[A-Za-z]:[/\\])/.test(dep.spec);
+      let to = null;
+      if (local) to = resolveLocal(root, from, dep.spec, options);
+      else {
+        // Pacote ou alias de `paths`: resolução do TypeScript; pacotes externos ficam fora do grafo.
+        const hit = ts.resolveModuleName(
+          dep.spec,
+          join(root, from),
+          options,
+          ts.sys,
+        ).resolvedModule;
+        if (hit && !hit.isExternalLibraryImport)
+          to = posix.normalize(toPosix(relative(root, hit.resolvedFileName)));
       }
       if (to && files.has(to))
         edges.push({ from, to, kind: dep.kind, form: dep.form });
-      else if (!hit && dep.spec.startsWith("."))
-        unresolved.push({ from, spec: dep.spec });
+      else if (local) unresolved.push({ from, spec: dep.spec });
     }
   }
   return { edges, unresolved, computed, files: paths };

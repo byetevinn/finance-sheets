@@ -14,9 +14,10 @@ const dirs = [];
 after(() => dirs.forEach((d) => rmSync(d, { recursive: true, force: true })));
 
 /** Projeto sintético em diretório temporário, com a mesma resolução TS (Bundler) do projeto. */
-function project(files) {
+function project(spec) {
   const root = mkdtempSync(join(tmpdir(), "fs-imports-"));
   dirs.push(root);
+  const files = typeof spec === "function" ? spec(root) : spec; // função: arquivos dependem da raiz real
   const all = {
     "tsconfig.json": JSON.stringify({
       compilerOptions: {
@@ -42,7 +43,7 @@ function project(files) {
     (p) => files[p],
     loadCompilerOptions(root),
   );
-  return { graph, result: checkImports(graph) };
+  return { root, graph, result: checkImports(graph) };
 }
 
 test("extrai todas as formas de dependência e distingue tipo de runtime", () => {
@@ -297,4 +298,85 @@ test("F3: equivalentes legítimos passam (composição em app, import dinâmico 
       "export const lazyView = () => import(`../features/dashboard/View`);\n",
   }).result;
   assert.deepEqual(r.violations, []);
+});
+
+test("F3 residual: caminho absoluto da raiz Vite não contorna o grafo (módulo, fixture e JSON)", () => {
+  const p = project({
+    "tests/fixtures/side.ts": "export const s = 1;\n",
+    "tests/fixtures/sample.json": '{"a":1}\n',
+    "src/features/dashboard/side.ts": "export const d = 1;\n",
+    "src/domain/probe.ts":
+      'import "/src/features/dashboard/side.ts";\nimport "/src/features/dashboard/side";\nimport "/tests/fixtures/side.ts";\nimport sample from "/tests/fixtures/sample.json";\nexport const p = sample;\n',
+  });
+  assert.ok(p.graph.edges.length >= 4, "arestas absolutas entram no grafo");
+  const text = p.result.violations.join("\n");
+  assert.match(
+    text,
+    /src\/domain\/probe\.ts -> src\/features\/dashboard\/side\.ts \(runtime\): camada domain não pode depender de features/,
+  );
+  assert.match(
+    text,
+    /probe\.ts -> tests\/fixtures\/side\.ts .*não pode importar testes, fixtures ou scripts/,
+  );
+  assert.match(
+    text,
+    /probe\.ts -> tests\/fixtures\/sample\.json .*não pode importar testes, fixtures ou scripts/,
+  );
+});
+
+test("F3 residual: /@fs, absoluto do sistema na raiz e sufixos ?query do Vite são fiscalizados", () => {
+  const r = project((root) => ({
+    "tests/fixtures/sample.json": '{"a":1}\n',
+    "src/features/dashboard/side.ts": "export const d = 1;\n",
+    "src/features/dashboard/other.ts": "export const o = 1;\n",
+    "src/shared/lib/data.json": '{"ok":true}\n',
+    "src/shared/lib/styles.css": "body{}\n",
+    "src/shared/lib/uses.ts": `import "/@fs${root}/src/features/dashboard/side.ts";\nimport "${root}/tests/fixtures/sample.json";\nimport raw from "../../features/dashboard/other.ts?raw";\nimport d from "./data.json?url";\nimport c from "./styles.css?inline";\nexport const u = [raw, d, c];\n`,
+  }));
+  const text = r.result.violations.join("\n");
+  assert.match(
+    text,
+    /uses\.ts -> src\/features\/dashboard\/side\.ts \(runtime\): camada shared não pode depender de features/,
+  );
+  assert.match(
+    text,
+    /uses\.ts -> src\/features\/dashboard\/other\.ts \(runtime\): camada shared/,
+  );
+  assert.match(
+    text,
+    /uses\.ts -> tests\/fixtures\/sample\.json .*não pode importar testes/,
+  );
+  assert.doesNotMatch(text, /não resolve|data\.json|styles\.css/);
+  assert.equal(
+    r.graph.edges.filter((e) => /(data\.json|styles\.css)$/.test(e.to)).length,
+    2,
+  );
+});
+
+test("F3 residual: absoluto não resolvido, inexistente ou fora do projeto é rejeitado com diagnóstico", () => {
+  const r = project({
+    "src/domain/probe.ts":
+      'import "/src/nao-existe.ts";\nimport "/etc/hosts";\nimport "/@fs/tmp/fora.ts";\nexport const p = 1;\n',
+  });
+  const text = r.result.violations.join("\n");
+  assert.equal(
+    r.result.violations.filter((m) => m.includes("não resolve para um arquivo"))
+      .length,
+    3,
+  );
+  assert.match(text, /import "\/src\/nao-existe\.ts" não resolve/);
+  assert.match(text, /import "\/etc\/hosts" não resolve/);
+  assert.match(text, /import "\/@fs\/tmp\/fora\.ts" não resolve/);
+});
+
+test("F3 residual: absoluto da raiz permitido em app (composição) e arquivo do próprio projeto resolve", () => {
+  const p = project({
+    "src/features/dashboard/View.ts": "export const V = 1;\n",
+    "src/app/App.ts":
+      'import { V } from "/src/features/dashboard/View";\nexport const A = V;\n',
+    "src/app/pages.ts":
+      'export const load = () => import("/src/features/dashboard/View.ts");\n',
+  });
+  assert.deepEqual(p.result.violations, []);
+  assert.equal(p.graph.edges.length, 2);
 });
