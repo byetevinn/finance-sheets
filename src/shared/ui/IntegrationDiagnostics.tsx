@@ -2,6 +2,23 @@ import type { SnapshotAvailability } from "../../domain/availability";
 import { useLocale } from "../i18n/locale-context";
 
 const categories: Record<string, [string, string]> = {
+  missing_or_duplicate_sheet: [
+    "aba ausente ou duplicada",
+    "missing or duplicate sheet",
+  ],
+  invalid_grid: ["grade inválida", "invalid grid"],
+  grid_limit_exceeded: ["limite da grade excedido", "grid limit exceeded"],
+  cell_limit_exceeded: ["limite de células excedido", "cell limit exceeded"],
+  invalid_range: ["intervalo inválido", "invalid range"],
+  invalid_values: ["valores inválidos", "invalid values"],
+  read_failure: ["falha de leitura", "read failure"],
+  missing_header: ["cabeçalho ausente", "missing header"],
+  missing_field: ["campo obrigatório ausente", "missing required field"],
+  duplicate_field: ["campo duplicado", "duplicate field"],
+  ambiguous_table: ["tabela ambígua", "ambiguous table"],
+  formula_error: ["erro de fórmula", "formula error"],
+  duplicate_id: ["identificador duplicado", "duplicate identifier"],
+  invalid_row: ["linha inválida", "invalid row"],
   dependency_unavailable: [
     "dependência indisponível",
     "dependency unavailable",
