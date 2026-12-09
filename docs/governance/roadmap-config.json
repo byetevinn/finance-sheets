@@ -200,6 +200,12 @@
       "milestone": 7,
       "incorporated": true,
       "issues": [157]
+    },
+    {
+      "version": "2.4.3",
+      "objective": "Compatibilidade de competência mensal de Pagamentos e prevenção de divergências de vocabulário",
+      "milestone": 17,
+      "issues": [159]
     }
   ]
 }

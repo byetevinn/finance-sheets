@@ -1,5 +1,10 @@
 import type { FinancialSnapshot } from "../../domain/financial-snapshot";
 import type { SheetKey } from "../../domain/availability";
+import {
+  isMonthBasisValid,
+  settlementKinds,
+  settlementStatuses,
+} from "./vocabulary";
 
 type Entry = { id: string };
 type Reporter = (key: SheetKey, field: string, category: string) => void;
@@ -112,13 +117,7 @@ export function validatePartialSnapshot(
     for (const key of ["receipts", "payments"] as const) {
       if (
         !blocked(key) &&
-        s[key].some(
-          (item) =>
-            item.monthBasis &&
-            !["Data real", "Competência da parcela", "Sem referência"].includes(
-              item.monthBasis,
-            ),
-        )
+        s[key].some((item) => !isMonthBasisValid(key, item.monthBasis))
       )
         fail(key, "monthBasis", "invalid_value");
     }
@@ -139,9 +138,15 @@ export function validatePartialSnapshot(
       }
     if (!blocked("settlements"))
       for (const item of s.settlements) {
-        if (item.kind && !["Definido", "Transferência"].includes(item.kind))
+        if (
+          item.kind &&
+          !(settlementKinds as readonly string[]).includes(item.kind)
+        )
           fail("settlements", "kind", "invalid_value");
-        if (item.status && !["Ativo", "Cancelado"].includes(item.status))
+        if (
+          item.status &&
+          !(settlementStatuses as readonly string[]).includes(item.status)
+        )
           fail("settlements", "status", "invalid_value");
       }
     if (!blocked("receipts") && !blocked("installments"))
