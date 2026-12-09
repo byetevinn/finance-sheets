@@ -1,3 +1,4 @@
+import { findDuplicateStructure } from "./lab-structure-duplicates";
 import type { SheetKey } from "../../domain/availability";
 import { entityContracts } from "../sheets/contract";
 
@@ -111,13 +112,18 @@ export type Drift = {
   code:
     | "missing_sheet"
     | "extra_sheet"
+    | "duplicate_sheet"
     | "header_changed"
     | "header_missing"
     | "header_extra"
     | "formula_changed"
     | "formula_missing"
+    | "formula_extra"
+    | "formula_duplicate"
     | "validation_changed"
     | "validation_missing"
+    | "validation_extra"
+    | "validation_duplicate"
     | "value_changed";
   column?: string;
   /** Extras de cabeçalho são compatíveis com o adaptador; demais divergências bloqueiam. */
@@ -144,6 +150,7 @@ export function compareStructure(
     "*:auxiliaryAreas",
   );
   const add = (item: Drift) => drifts.push(item);
+  drifts.push(...findDuplicateStructure(expected, actual));
   if (expected.locale !== actual.locale)
     add({
       sheet: null,
@@ -231,6 +238,16 @@ export function compareStructure(
           });
       }
     }
+    if (want.formulas && have.formulas)
+      for (const formula of have.formulas)
+        if (!want.formulas.some((item) => item.column === formula.column))
+          add({
+            sheet: want.name,
+            aspect: "formulas",
+            code: "formula_extra",
+            column: formula.column,
+            severity: "error",
+          });
     for (const rule of want.validations ?? []) {
       if (!have.validations) notVerified.push(`${want.name}:validations`);
       else {
@@ -255,6 +272,16 @@ export function compareStructure(
           });
       }
     }
+    if (want.validations && have.validations)
+      for (const rule of have.validations)
+        if (!want.validations.some((item) => item.column === rule.column))
+          add({
+            sheet: want.name,
+            aspect: "validations",
+            code: "validation_extra",
+            column: rule.column,
+            severity: "error",
+          });
   }
   for (const have of actual.sheets)
     if (!expected.sheets.some((item) => item.name === have.name))

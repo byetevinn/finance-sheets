@@ -121,6 +121,33 @@ describe("manifesto estrutural do laboratório (#162)", () => {
       expect.arrayContaining(["Grupos de dívidas:formulas", "Acordos:headers"]),
     );
   });
+  it("detecta abas e regras duplicadas e regras adicionais observadas", () => {
+    const observed = clone(manifest);
+    const group = observed.sheets.find((s) => s.key === "debtGroups")!;
+    group.formulas = [
+      ...group.formulas!,
+      { column: "N", formula: "=0" },
+      { column: "O", formula: "=1" },
+    ];
+    const payments = observed.sheets.find((s) => s.key === "payments")!;
+    payments.validations = [
+      ...payments.validations!,
+      payments.validations![0],
+      { column: "Z", values: ["synthetic"] },
+    ];
+    (observed.sheets as SheetStructure[]).push(group);
+    expect(
+      compareStructure(manifest, observed).drifts.map((d) => d.code),
+    ).toEqual(
+      expect.arrayContaining([
+        "duplicate_sheet",
+        "formula_duplicate",
+        "validation_duplicate",
+        "formula_extra",
+        "validation_extra",
+      ]),
+    );
+  });
 });
 
 describe("alvo do laboratório e reset (#162)", () => {
