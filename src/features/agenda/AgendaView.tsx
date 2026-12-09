@@ -93,7 +93,7 @@ export function AgendaView({
         showGroup={view === "list"}
       />
       {/* Narrow calendar: the grid is the protagonist, totals follow it. */}
-      {!(view === "calendar" && !split) && (
+      {!(view === "calendar" && !split && !empty) && (
         <AgendaTotals totals={agenda.totals} />
       )}
       {empty ? (
