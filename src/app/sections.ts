@@ -6,6 +6,8 @@ export const SECTION_PATHS: Record<Section, string> = {
   payables: "/payables",
   events: "/events",
   settings: "/settings",
+  /** Reached from the account menu and Settings; it has no sidebar item. */
+  shortcuts: "/shortcuts",
 };
 
 export function sectionFromPath(pathname: string): Section {

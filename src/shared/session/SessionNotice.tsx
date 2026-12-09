@@ -9,7 +9,7 @@ export function SessionNotice() {
   return (
     <p
       role="note"
-      className="mb-4 rounded-lg border border-[var(--color-warning)] p-3 text-sm text-[var(--color-warning)]"
+      className="mb-4 rounded-lg border border-[var(--color-warning)] bg-[var(--tint-warning)] p-3 text-sm text-[var(--color-warning)]"
     >
       {t("notice.identityUnavailable")}
     </p>

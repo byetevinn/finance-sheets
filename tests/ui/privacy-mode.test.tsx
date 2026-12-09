@@ -115,21 +115,10 @@ describe("modo de privacidade: cabeçalho", () => {
     );
   }
 
-  it("oculto: EyeOff e ação Mostrar valores com estado acessível", () => {
+  it("oculto: o avatar sinaliza ocultação ativa sem revelar dados", () => {
     const html = shell(true);
-    expect(html).toContain(
-      'aria-label="Mostrar valores. Valores ocultos no momento."',
-    );
+    expect(html).toContain('aria-label="Conta. Ocultação ativa"');
     expect(html).toContain("lucide-eye-off");
-  });
-
-  it("visível: Eye e ação Ocultar valores", () => {
-    const html = shell(false);
-    expect(html).toContain(
-      'aria-label="Ocultar valores. Valores visíveis no momento."',
-    );
-    expect(html).toContain("lucide-eye");
-    expect(html).not.toContain("lucide-eye-off");
   });
 });
 

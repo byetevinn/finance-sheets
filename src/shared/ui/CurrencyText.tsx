@@ -1,5 +1,7 @@
 import { translate, type Locale } from "../i18n/messages";
 import { usePrivacy } from "../privacy/privacy-context";
+import { useLayoutEffect, useRef } from "react";
+import { runCountUp, shouldCountUp, useCountUpEnabled } from "./count-up";
 
 /** Fixed-length mask: independent of the amount, never derived from it. */
 export const MASK = "R$ •••••";
@@ -31,6 +33,32 @@ export function CurrencyText({
   tone = "neutral",
 }: CurrencyTextProps) {
   const { hidden } = usePrivacy();
+  const enabled = useCountUpEnabled();
+  const previous = useRef<number | null | undefined>(undefined);
+  const inner = useRef<HTMLSpanElement>(null);
+  const cancel = useRef<(() => void) | null>(null);
+  useLayoutEffect(() => {
+    // Hidden/disabled values never animate and never keep a frame: any run is dropped at once.
+    cancel.current?.();
+    cancel.current = null;
+    if (
+      !hidden &&
+      enabled &&
+      inner.current &&
+      shouldCountUp(previous.current, cents)
+    )
+      cancel.current = runCountUp(
+        inner.current,
+        previous.current,
+        cents as number,
+        (c) => formatCents(c, locale),
+      );
+    previous.current = hidden ? undefined : cents;
+    return () => {
+      cancel.current?.();
+      cancel.current = null;
+    };
+  }, [cents, hidden, enabled, locale]);
   if (cents === null) {
     return (
       <span className="tabular whitespace-nowrap text-[var(--color-muted)]">
@@ -56,8 +84,8 @@ export function CurrencyText({
         : "text-[var(--color-expense)]"
       : "";
   return (
-    <span className={`tabular whitespace-nowrap ${color}`}>
-      {formatCents(cents, locale)}
+    <span className={`tabular relative whitespace-nowrap ${color}`}>
+      <span ref={inner}>{formatCents(cents, locale)}</span>
     </span>
   );
 }

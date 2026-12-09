@@ -12,8 +12,7 @@ import {
 } from "../../shared/session/public-config";
 import { useGoogleIdentity } from "../../app/gis-loader";
 
-export const INPUT =
-  "min-h-11 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 text-sm";
+export const INPUT = "fs-control w-full px-3 text-sm";
 
 /** Optional technical configuration for forks/technical demos. Never shown for a published build. */
 export function ManualConfig() {

@@ -1,7 +1,9 @@
 import { useLocale, useT } from "../../shared/i18n/locale-context";
+import { formatMonthLong } from "../../shared/lib/format-locale";
 import { CurrencyText } from "../../shared/ui/CurrencyText";
 import { DueInfo, formatIsoDate } from "../../shared/ui/DueInfo";
 import { ResponsiveTable } from "../../shared/ui/ResponsiveTable";
+import { revealOnOpen } from "../../shared/ui/motion";
 import { StatusBadge } from "../../shared/ui/StatusBadge";
 import type { PayableRow } from "./lib/payables-model";
 
@@ -13,7 +15,10 @@ export function PayableCard({ row }: { row: PayableRow }) {
   );
   const p = row.payable;
   return (
-    <details className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
+    <details
+      className="fs-card fs-card--interactive p-4"
+      onToggle={revealOnOpen}
+    >
       <summary className="flex flex-wrap items-center justify-between gap-3">
         <span className="grid gap-1">
           <span className="font-semibold">{p.description}</span>
@@ -95,7 +100,8 @@ export function PayableCard({ row }: { row: PayableRow }) {
               {
                 key: "m",
                 header: t("dash.col.month"),
-                render: (x) => x.referenceMonth ?? t("rec.noMonth"),
+                render: (x) =>
+                  formatMonthLong(x.referenceMonth, locale, t("rec.noMonth")),
               },
               {
                 key: "a",

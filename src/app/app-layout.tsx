@@ -1,4 +1,14 @@
+import { useCallback, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { SearchButton } from "../features/search/SearchButton";
+import { SearchDialog } from "../features/search/SearchDialog";
+import { setSearchIntent } from "../features/search/search-intent";
+import type { SearchEntry } from "../features/search/search-index";
+import { useProjectedSnapshot } from "../shared/session/use-projected-snapshot";
+import {
+  usePersonalPrivacy,
+  usePrivacy,
+} from "../shared/privacy/privacy-context";
 import { LocaleContext } from "../shared/i18n/locale-context";
 import { AppShell } from "../shared/ui/AppShell";
 import { PwaStatus } from "./pwa/PwaStatus";
@@ -8,9 +18,9 @@ import {
   useSession,
   useSessionController,
 } from "../shared/session/session-context";
-import { AccountActions } from "../shared/session/AccountActions";
 import { AccountMenu } from "../shared/session/AccountMenu";
-import { SyncControl, SyncStatusText } from "../shared/session/SyncControl";
+import { SyncControl } from "../shared/session/SyncControl";
+import { useGlobalShortcuts } from "../shared/shortcuts/use-global-shortcuts";
 import { usePreferences } from "./use-preferences";
 import { useSessionLifecycle } from "./use-session-lifecycle";
 
@@ -22,6 +32,31 @@ export function AppLayout() {
   const controller = useSessionController();
   const session = useSession();
   useSessionLifecycle(controller);
+  // Search reads only the privacy-projected in-memory snapshot of a ready session (fail closed).
+  const snapshot = useProjectedSnapshot();
+  const canSearch = session.phase === "ready" && snapshot !== null;
+  const [searchOpen, setSearchOpen] = useState(false);
+  // Selecting a result remounts the routes so the target page applies its one-shot intent.
+  const [nonce, setNonce] = useState(0);
+  useEffect(() => {
+    if (!canSearch) setSearchOpen(false);
+  }, [canSearch]);
+  const openSearch = useCallback(() => setSearchOpen(true), []);
+  const values = usePrivacy();
+  const personal = usePersonalPrivacy();
+  // One dispatcher for every global shortcut of the registry; search only exists with data.
+  useGlobalShortcuts({
+    "search.open": canSearch ? openSearch : undefined,
+    "privacy.values": values.toggle,
+    "privacy.personal": personal.toggle,
+  });
+  const selectResult = (entry: SearchEntry) => {
+    setSearchIntent(entry.target);
+    setSearchOpen(false);
+    setNonce((n) => n + 1);
+    navigate(SECTION_PATHS[entry.target.section]);
+    requestAnimationFrame(() => document.getElementById("main")?.focus());
+  };
   return (
     <LocaleContext.Provider value={locale}>
       <AppShell
@@ -31,20 +66,32 @@ export function AppLayout() {
         onThemeChange={setTheme}
         locale={locale}
         onLocaleChange={setLocale}
-        onSignOut={
-          session.phase === "idle" ? undefined : () => controller.signOut()
-        }
+        searchSlot={canSearch ? <SearchButton onClick={openSearch} /> : null}
         syncSlot={<SyncControl />}
-        accountSlot={<AccountMenu />}
-        moreSlot={
-          <>
-            <SyncStatusText className="px-3" />
-            <AccountActions />
-          </>
+        accountSlot={
+          <AccountMenu
+            theme={theme}
+            onThemeChange={setTheme}
+            locale={locale}
+            onLocaleChange={setLocale}
+            settingsActive={sectionFromPath(pathname) === "settings"}
+            onOpenSettings={() => navigate(SECTION_PATHS.settings)}
+            onOpenShortcuts={() =>
+              navigate(SECTION_PATHS.shortcuts, { state: { from: pathname } })
+            }
+          />
         }
       >
         <PwaStatus />
-        <AppRoutes />
+        <AppRoutes key={nonce} />
+        {searchOpen && canSearch && snapshot && (
+          <SearchDialog
+            snapshot={snapshot}
+            stale={session.syncStatus === "error"}
+            onSelect={selectResult}
+            onClose={() => setSearchOpen(false)}
+          />
+        )}
       </AppShell>
     </LocaleContext.Provider>
   );

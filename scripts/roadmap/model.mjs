@@ -82,13 +82,18 @@ export function validate(plan, { snapshots = true } = {}) {
     "Issue de manutenção duplicada",
   );
   check(
-    new Set([...config.versions, ...maint].map((v) => v.milestone)).size ===
-      config.versions.length + maint.length,
+    new Set(maint.map((v) => v.milestone)).size === maint.length &&
+      maint.every((m) => {
+        const version = config.versions.find(
+          (v) => v.milestone === m.milestone || v.version === m.version,
+        );
+        return version
+          ? m.incorporated === true &&
+              version.milestone === m.milestone &&
+              version.version === m.version
+          : !m.incorporated;
+      }),
     "Milestone de manutenção duplicada",
-  );
-  check(
-    maint.every((v) => !versionMap.has(v.version)),
-    "Versão de manutenção duplicada",
   );
   for (const v of maint)
     for (const n of v.issues)

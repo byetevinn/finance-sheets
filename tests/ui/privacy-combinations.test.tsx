@@ -6,6 +6,8 @@ import { anonymizeSnapshot } from "../../src/shared/privacy/anonymize-snapshot";
 import { demoSnapshot } from "../../src/shared/session/demo-snapshot";
 import { SessionProvider } from "../../src/shared/session/session-context";
 import { SessionController } from "../../src/shared/session/session-controller";
+import { LocaleContext } from "../../src/shared/i18n/locale-context";
+import { PrivacyRows } from "../../src/shared/ui/PrivacyRows";
 import { translate } from "../../src/shared/i18n/messages";
 import { Privacy } from "../helpers/privacy";
 
@@ -65,16 +67,34 @@ describe("quatro modos de privacidade nas rotas (demo sintética)", () => {
     },
   );
 
-  it("alternar um controle não muda a outra dimensão no header", () => {
-    const html = page("/", true, false);
-    expect(html).toContain("Mostrar valores. Valores ocultos");
-    expect(html).toContain("Ocultar identificação. Identificação visível");
-    expect(html).toContain("lucide-eye-off");
-    expect(html).toContain("lucide-user-round");
-    const other = page("/", false, true);
-    expect(other).toContain("Ocultar valores. Valores visíveis");
-    expect(other).toContain("Mostrar identificação. Identificação oculta");
-    expect(other).toContain("lucide-user-round-x");
+  it("as duas chaves do menu têm rótulos fixos, são independentes e não exibem badge de atalho", () => {
+    const rows = (values: boolean, personal: boolean) =>
+      renderToString(
+        <Privacy values={values} personal={personal}>
+          <LocaleContext.Provider value="pt-BR">
+            <PrivacyRows />
+          </LocaleContext.Provider>
+        </Privacy>,
+      );
+    for (const [v, p] of [
+      [true, false],
+      [false, true],
+      [true, true],
+      [false, false],
+    ] as const) {
+      const html = rows(v, p);
+      expect(html).toContain("Ocultar valores");
+      expect(html).toContain("Ocultar identificação");
+      expect(html).not.toContain("Mostrar valores");
+      expect(html).not.toContain("Mostrar identificação");
+      expect(html).not.toContain("<kbd");
+      expect(html).toContain('aria-keyshortcuts="Alt+Shift+V"');
+      expect(html).toContain('aria-keyshortcuts="Alt+Shift+P"');
+      const checked = [
+        ...html.matchAll(/role="switch"[^>]*aria-checked="(true|false)"/g),
+      ].map((m) => m[1]);
+      expect(checked).toEqual([String(v), String(p)]);
+    }
   });
 
   it("pseudônimos são estáveis, coerentes entre pessoa/participante e sem IDs reais", () => {

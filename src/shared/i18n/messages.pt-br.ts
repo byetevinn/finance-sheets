@@ -1,9 +1,9 @@
 import { sessionPtBR } from "./messages.session.pt-br";
 import { copyPtBr } from "./messages.copy.pt-br";
+import { navPtBr } from "./messages.nav.pt-br";
+import { shortcutsPtBr } from "./messages.shortcuts.pt-br";
 export const ptBR = {
   appName: "Finance Sheets",
-  "nav.more": "Mais",
-  "nav.moreTitle": "Mais opções",
   "nav.receivablesShort": "Receber",
   "nav.payablesShort": "Pagar",
   "nav.primary": "Navegação principal",
@@ -94,6 +94,11 @@ export const ptBR = {
   "due.flexible": "flexível, sem data fixa",
   "due.none": "sem prazo",
   "filter.status": "Situação",
+  "filter.search": "Filtrar opções",
+  "filter.options": "Opções",
+  "filter.noOptions": "Nenhuma opção encontrada.",
+  "switch.on": "Ativado",
+  "switch.off": "Desativado",
   "filter.all": "Todas",
   "filter.allMonths": "Todos os meses",
   "rec.original": "Original",
@@ -250,4 +255,6 @@ export const ptBR = {
     "O login Google só funciona na origem autorizada pelo proprietário do projeto.",
   ...copyPtBr,
   ...sessionPtBR,
+  ...navPtBr,
+  ...shortcutsPtBr,
 } as const;

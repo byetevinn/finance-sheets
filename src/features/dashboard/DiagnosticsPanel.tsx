@@ -28,7 +28,7 @@ export function DiagnosticsPanel({
   return (
     <section
       aria-labelledby="diag-title"
-      className="grid gap-2 rounded-xl border border-[var(--color-warning)] p-4 text-sm"
+      className="grid gap-2 rounded-xl border border-[var(--color-warning)] bg-[var(--tint-warning)] p-4 text-sm"
     >
       <h3 id="diag-title" className="flex items-center gap-2 font-semibold">
         <AlertTriangle size={16} />

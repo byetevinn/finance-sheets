@@ -27,7 +27,7 @@ export function ResponsiveTable<T>({
         <table className="w-full border-collapse text-left text-sm">
           <caption className="sr-only">{caption}</caption>
           <thead>
-            <tr className="border-b border-[var(--color-border)]">
+            <tr className="border-b border-[var(--color-border-subtle)]">
               {columns.map((c) => (
                 <th
                   key={c.key}
@@ -63,10 +63,7 @@ export function ResponsiveTable<T>({
         className="m-0 grid list-none gap-3 p-0 lg:hidden"
       >
         {rows.map((r) => (
-          <li
-            key={rowKey(r)}
-            className="rounded-xl border border-[var(--color-border)] p-3"
-          >
+          <li key={rowKey(r)} className="fs-card fs-card--content p-3">
             <dl className="m-0 grid gap-2">
               {columns.map((c) => (
                 <div key={c.key} className="flex justify-between gap-4">

@@ -17,6 +17,7 @@ import { CurrencyText, useMoneyText } from "../../shared/ui/CurrencyText";
 import { EmptyState } from "../../shared/ui/EmptyState";
 import { MetricCard } from "../../shared/ui/MetricCard";
 import { ResponsiveTable } from "../../shared/ui/ResponsiveTable";
+import { SelectField } from "../../shared/ui/SelectField";
 import { SectionHeader } from "../../shared/ui/SectionHeader";
 import { buildDashboard, defaultMonth } from "./lib/dashboard-model";
 import { formatMonth } from "./lib/month";
@@ -25,9 +26,6 @@ import { PeopleSection, ProvisionalSection } from "./DashboardSections";
 import { ChartHidden } from "./ChartHidden";
 import { MonthlyChart } from "./MonthlyChart";
 import { usePrivacy } from "../../shared/privacy/privacy-context";
-
-const SELECT =
-  "min-h-11 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-2 text-sm";
 
 export function DashboardView({
   snapshot,
@@ -60,36 +58,26 @@ export function DashboardView({
         title={t("nav.dashboard")}
         actions={
           <div className="flex flex-wrap gap-3">
-            <label className="grid gap-1 text-sm font-medium">
-              {t("dash.person")}
-              <select
-                className={SELECT}
-                value={personId}
-                onChange={(e) => setPersonId(e.target.value)}
-              >
-                <option value="">{t("dash.allPeople")}</option>
-                {snapshot.people.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="grid gap-1 text-sm font-medium">
-              {t("dash.month")}
-              <select
-                className={SELECT}
-                value={month?.month ?? ""}
-                disabled={months.length === 0}
-                onChange={(e) => setChosenMonth(e.target.value)}
-              >
-                {months.map((m) => (
-                  <option key={m.month} value={m.month}>
-                    {formatMonth(m.month, locale)}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <SelectField
+              label={t("dash.person")}
+              allLabel={t("dash.allPeople")}
+              value={personId}
+              onChange={setPersonId}
+              options={snapshot.people.map((p) => ({
+                value: p.id,
+                label: p.name ?? p.id,
+              }))}
+            />
+            <SelectField
+              label={t("dash.month")}
+              value={month?.month ?? ""}
+              disabled={months.length === 0}
+              onChange={setChosenMonth}
+              options={months.map((m) => ({
+                value: m.month,
+                label: formatMonth(m.month, locale),
+              }))}
+            />
           </div>
         }
       />
@@ -114,6 +102,7 @@ export function DashboardView({
             value={money(totals.payableCents)}
           />
           <MetricCard
+            variant="primary"
             icon={Wallet}
             label={t("dash.net")}
             value={money(totals.netCents)}
@@ -122,6 +111,7 @@ export function DashboardView({
         <div className="metric-grid">
           <MetricCard
             tone="expense"
+            variant="attention"
             icon={AlertTriangle}
             label={t("dash.overdue")}
             value={money(totals.overdueCents)}
@@ -209,25 +199,7 @@ export function DashboardView({
               text={t("dash.chartHint")}
             />
           </div>
-          {valuesHidden ? (
-            <ChartHidden />
-          ) : (
-            <MonthlyChart
-              rows={months}
-              formatValue={(c) => moneyText(c)}
-              formatTick={(c) =>
-                new Intl.NumberFormat(locale, { notation: "compact" }).format(
-                  c / 100,
-                )
-              }
-              labels={{
-                title: t("dash.chart"),
-                planned: t("dash.planned"),
-                received: t("dash.received"),
-                open: t("dash.open"),
-              }}
-            />
-          )}
+          {valuesHidden ? <ChartHidden /> : <MonthlyChart rows={months} />}
           <ResponsiveTable
             caption={t("dash.chart")}
             rows={months}

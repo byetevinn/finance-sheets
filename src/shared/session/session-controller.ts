@@ -121,7 +121,8 @@ export class SessionController extends SessionConnect {
     this.cancelWork();
     this.dropAuth({ revoke: false });
     this.setPref({ v: 2, kind: "signedOut" }); // also signs out other tabs
-    return this.connect({ fresh: true, remember });
+    // Explicit replacement: supersedes an in-flight authorization/load (its late callbacks are epoch-guarded).
+    return this.begin({ fresh: true, remember });
   }
 
   protected override onCancel(): void {
@@ -136,6 +137,7 @@ export class SessionController extends SessionConnect {
     const { status, reason } = auth.getState();
     if (status === "expired" || status === "signed-out") {
       this.cancelWork();
+      if (reason === "popup-blocked") this.notice = "popupBlocked";
       this.set({
         phase: "signed-out",
         mode: "private",

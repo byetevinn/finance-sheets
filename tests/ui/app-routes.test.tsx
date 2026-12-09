@@ -32,7 +32,8 @@ describe("rotas e shell", () => {
     const html = render(path);
     expect(html).toContain("Finance Sheets");
     expect(html).toContain(label);
-    expect(html).toContain('aria-current="page"');
+    // Configurações não tem item de navegação: abre pelo menu da conta (fechado no SSR).
+    if (path !== "/settings") expect(html).toContain('aria-current="page"');
   });
 
   it("marca a seção ativa e oferece pular para o conteúdo", () => {

@@ -39,8 +39,17 @@ export function LoginPanel({ signedOut = false }: { signedOut?: boolean }) {
         <p className="mt-1 text-sm text-[var(--color-muted)]">{t(body)}</p>
       </div>
       {!switching && <RememberedAccount />}
+      {session.notice === "popupBlocked" && (
+        <p
+          role="note"
+          className="m-0 max-w-lg text-sm text-[var(--color-muted)]"
+        >
+          {t("login.popupHelp")}{" "}
+          {typeof window === "undefined" ? "" : window.location.origin}
+        </p>
+      )}
       <div className="grid w-full max-w-sm gap-3 text-left">
-        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 text-sm focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-indigo-600">
+        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-4 text-sm focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-indigo-600">
           <input
             type="checkbox"
             checked={remember ?? continuing}
@@ -56,6 +65,15 @@ export function LoginPanel({ signedOut = false }: { signedOut?: boolean }) {
         </label>
       </div>
       <div className="flex flex-wrap justify-center gap-2">
+        {failed && continuing && (
+          <Button
+            variant="secondary"
+            disabled={gis.status !== "ready"}
+            onClick={() => void controller.connect({ recover: true })}
+          >
+            {t("login.retryRecovery")}
+          </Button>
+        )}
         <Button
           disabled={gis.status !== "ready"}
           onClick={() =>
@@ -95,7 +113,7 @@ export function LoginPanel({ signedOut = false }: { signedOut?: boolean }) {
           </p>
         )}
       </div>
-      <div className="grid gap-1 border-t border-[var(--color-border)] pt-4">
+      <div className="grid gap-1 border-t border-[var(--color-border-subtle)] pt-4">
         <Button variant="ghost" onClick={() => controller.startDemo()}>
           {t("session.demo")}
         </Button>

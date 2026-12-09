@@ -1,6 +1,7 @@
 import { useLocale, useT } from "../i18n/locale-context";
 import type { MessageKey } from "../i18n/messages";
 import type { DueKind } from "../lib/due-kind";
+import { formatDate } from "../lib/format-locale";
 import { CalendarClock } from "./icons";
 
 const KIND_KEY: Record<DueKind, MessageKey> = {
@@ -10,18 +11,12 @@ const KIND_KEY: Record<DueKind, MessageKey> = {
   none: "due.none",
 };
 
-export function formatIsoDate(
+/** Argument order kept for existing call sites. */
+export const formatIsoDate = (
   date: string | null,
   locale: string,
   unknown: string,
-): string {
-  if (!date) return unknown;
-  const [y, m, d] = date.split("-").map(Number);
-  return new Intl.DateTimeFormat(locale, {
-    dateStyle: "medium",
-    timeZone: "UTC",
-  }).format(new Date(Date.UTC(y, m - 1, d)));
-}
+): string => formatDate(date, locale, unknown);
 
 /** Date plus its reliability; text always states the kind, color is never the only signal. */
 export function DueInfo({

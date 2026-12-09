@@ -4,6 +4,15 @@ import type { Theme } from "../ui/AppShell";
 /** Only non-sensitive UI preferences are persisted. Never tokens or financial data. */
 export const THEME_KEY = "fs.theme";
 export const LOCALE_KEY = "fs.locale";
+export const SIDEBAR_KEY = "fs.sidebar";
+
+/** Sidebar width preference (UI only). `auto`: icon rail on tablets, full menu from 1024px. */
+export type SidebarMode = "auto" | "collapsed" | "expanded";
+
+export function loadSidebar(storage: PrefStorage | null): SidebarMode {
+  const value = safeGet(storage, SIDEBAR_KEY);
+  return value === "collapsed" || value === "expanded" ? value : "auto";
+}
 
 export interface PrefStorage {
   getItem(key: string): string | null;
@@ -24,7 +33,7 @@ export function loadLocale(storage: PrefStorage | null): Locale {
 
 export function savePreference(
   storage: PrefStorage | null,
-  key: typeof THEME_KEY | typeof LOCALE_KEY,
+  key: typeof THEME_KEY | typeof LOCALE_KEY | typeof SIDEBAR_KEY,
   value: string,
 ): void {
   try {

@@ -3,53 +3,54 @@ import { describe, expect, it } from "vitest";
 import { AppShell } from "../../src/shared/ui/AppShell";
 import { VisibleValues } from "../helpers/privacy";
 
-const shell = (locale: "pt-BR" | "en", signOut = true) =>
+const shell = (locale: "pt-BR" | "en") =>
   renderToString(
     <VisibleValues>
       <AppShell
-        activeSection="settings"
+        activeSection="dashboard"
         onNavigate={() => {}}
         theme="system"
         onThemeChange={() => {}}
         locale={locale}
         onLocaleChange={() => {}}
-        onSignOut={signOut ? () => {} : undefined}
+        searchSlot={<button type="button">buscar-slot</button>}
+        syncSlot={<button type="button">sync-slot</button>}
+        accountSlot={<button type="button">conta-slot</button>}
       >
         <p>conteúdo</p>
       </AppShell>
     </VisibleValues>,
   );
 
-describe("navegação mobile", () => {
-  it("barra inferior fixa com 4 áreas + Mais, respeitando safe-area", () => {
+describe("navegação e header enxuto (#88)", () => {
+  it("barra inferior fixa só com os 4 módulos financeiros, respeitando safe-area", () => {
     const html = shell("pt-BR");
     const nav = html.slice(html.lastIndexOf("<nav aria-label"));
-    for (const label of ["Início", "Receber", "Pagar", "Eventos", "Mais"])
+    for (const label of ["Início", "Receber", "Pagar", "Eventos"])
       expect(nav).toContain(label);
-    expect(nav).not.toContain("Configurações"); // fica dentro de Mais
+    expect(nav).not.toContain("Configurações");
+    expect(nav).not.toContain("Mais");
     expect(nav).toContain("env(safe-area-inset-bottom)");
-    expect(nav).toContain('aria-expanded="false"');
-    expect(html).toContain("env(safe-area-inset-bottom)"); // main compensa a altura da barra
+    expect(html).toContain("env(safe-area-inset-bottom)");
   });
 
-  it("Mais indica a rota ativa de Configurações; EN usa Receive/Pay/More", () => {
+  it("sidebar não repete Configurações; EN usa Receive/Pay", () => {
     const html = shell("en");
+    expect(html).not.toContain("Settings");
     expect(html).toContain("Receive");
     expect(html).toContain("Pay<");
-    expect(html).toContain("More");
-    expect(html).toMatch(/aria-current="page"[^>]*>[^]*?More/);
   });
 
-  it("privacidade fica no header (2 botões) em qualquer largura; tema/idioma saem do header mobile", () => {
+  it("header traz apenas buscar, sincronizar e menu da conta, sem grupos de tema/idioma/privacidade", () => {
     const html = shell("pt-BR");
     const header = html.slice(
       html.indexOf("<header"),
       html.indexOf("</header>"),
     );
-    expect(
-      (header.match(/Valores (ocultos|visíveis)/g) ?? []).length,
-    ).toBeGreaterThanOrEqual(2); // mobile + desktop não duplicam rótulo no mesmo grupo
-    expect(header).toContain("md:hidden");
-    expect(header).toContain("hidden flex-wrap");
+    expect(header).toMatch(/buscar-slot[^]*sync-slot[^]*conta-slot/);
+    expect(header).not.toContain("PT-BR");
+    expect(header).not.toContain("Valores");
+    expect(header).not.toContain("aria-pressed");
+    expect(header).not.toContain("Última atualização");
   });
 });

@@ -3,6 +3,7 @@ import { DashboardPage } from "../features/dashboard/DashboardPage";
 import { EventsPage } from "../features/events/EventsPage";
 import { PayablesPage } from "../features/payables/PayablesPage";
 import { ReceivablesPage } from "../features/receivables/ReceivablesPage";
+import { ShortcutsPage } from "../features/shortcuts/ShortcutsPage";
 import { SettingsPage } from "../features/settings/SettingsPage";
 import { SECTION_PATHS } from "./sections";
 
@@ -14,6 +15,7 @@ export function AppRoutes() {
       <Route path={SECTION_PATHS.payables} element={<PayablesPage />} />
       <Route path={SECTION_PATHS.events} element={<EventsPage />} />
       <Route path={SECTION_PATHS.settings} element={<SettingsPage />} />
+      <Route path={SECTION_PATHS.shortcuts} element={<ShortcutsPage />} />
       <Route path="*" element={<DashboardPage />} />
     </Routes>
   );

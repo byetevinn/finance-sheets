@@ -5,23 +5,24 @@
 <path d="M60 50 V220 H660" fill="none" stroke="#94a3b8"/>
 <path d="M60 220 H660" stroke="#e2e8f0"/>
 <text x="12" y="224">0</text>
-<path d="M60 177.28643216080403 H660" stroke="#e2e8f0"/>
-<text x="12" y="181.28643216080403">50</text>
-<path d="M60 134.57286432160805 H660" stroke="#e2e8f0"/>
-<text x="12" y="138.57286432160805">100</text>
-<path d="M60 92.71356783919597 H660" stroke="#e2e8f0"/>
-<text x="12" y="96.71356783919597">149</text>
+<path d="M60 177.07920792079207 H660" stroke="#e2e8f0"/>
+<text x="12" y="181.07920792079207">51</text>
+<path d="M60 135 H660" stroke="#e2e8f0"/>
+<text x="12" y="139">101</text>
+<path d="M60 92.07920792079207 H660" stroke="#e2e8f0"/>
+<text x="12" y="96.07920792079207">152</text>
 <path d="M60 50 H660" stroke="#e2e8f0"/>
-<text x="12" y="54">199</text>
-<polyline fill="none" stroke="#4338ca" stroke-width="2" points="60,102.96482412060301 210,108.94472361809045 360,102.1105527638191 510,106.38190954773869 660,117.48743718592965"/>
-<circle cx="60" cy="102.96482412060301" r="4" fill="#4338ca"/>
-<circle cx="210" cy="108.94472361809045" r="4" fill="#4338ca"/>
-<circle cx="360" cy="102.1105527638191" r="4" fill="#4338ca"/>
-<circle cx="510" cy="106.38190954773869" r="4" fill="#4338ca"/>
-<circle cx="660" cy="117.48743718592965" r="4" fill="#4338ca"/>
-<text x="340" y="43" fill="#4338ca">Restantes: 120 SP</text>
+<text x="12" y="54">202</text>
+<polyline fill="none" stroke="#4338ca" stroke-width="2" points="60,104.7029702970297 180,110.5940594059406 300,103.86138613861385 420,108.06930693069306 540,119.00990099009901 660,116.48514851485149"/>
+<circle cx="60" cy="104.7029702970297" r="4" fill="#4338ca"/>
+<circle cx="180" cy="110.5940594059406" r="4" fill="#4338ca"/>
+<circle cx="300" cy="103.86138613861385" r="4" fill="#4338ca"/>
+<circle cx="420" cy="108.06930693069306" r="4" fill="#4338ca"/>
+<circle cx="540" cy="119.00990099009901" r="4" fill="#4338ca"/>
+<circle cx="660" cy="116.48514851485149" r="4" fill="#4338ca"/>
+<text x="340" y="43" fill="#4338ca">Restantes: 123 SP</text>
 <text x="60" y="242">2026-12-08</text>
-<text x="585" y="242">2026-12-08</text>
+<text x="585" y="242">2026-12-09</text>
 <text x="60" y="265">Observações registradas; sem projeção de prazo.</text>
 </g>
 </svg>

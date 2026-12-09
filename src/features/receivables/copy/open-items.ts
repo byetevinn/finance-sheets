@@ -93,6 +93,7 @@ export function collectOpenItems(
         debtId: debt.id,
         description: debt.description,
         number: positive.length > 1 ? i.number : null,
+        planNumber: i.number,
         dueDate: c.dueDate,
         dueKind: c.kind,
         late: c.kind === "monthly" ? false : isLate(c.kind, c.dueDate, today),

@@ -8,21 +8,46 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { memo, useEffect, useState } from "react";
+import { useLocale, useT } from "../../shared/i18n/locale-context";
+import {
+  formatCompact,
+  formatMonthShort,
+} from "../../shared/lib/format-locale";
+import { formatCents } from "../../shared/ui/CurrencyText";
+import { MOTION_MS, prefersReducedMotion } from "../../shared/ui/motion";
 import type { MonthRow } from "./lib/dashboard-model";
+import { formatMonth } from "./lib/month";
 
 export interface MonthlyChartProps {
   rows: MonthRow[];
-  labels: { planned: string; received: string; open: string; title: string };
-  formatValue: (cents: number) => string;
-  formatTick: (cents: number) => string;
 }
 
-export function MonthlyChart({
+/**
+ * Month series. Labels and formatters come from the locale (never from the amounts hidden state:
+ * the parent renders a neutral placeholder instead while values are hidden). Memoized on `rows`,
+ * so a month/filter change that does not alter the series does not re-render the chart; bars
+ * animate only when the series changes after the first paint (never on mount, never when
+ * reduced motion is requested).
+ */
+export const MonthlyChart = memo(function MonthlyChart({
   rows,
-  labels,
-  formatValue,
-  formatTick,
 }: MonthlyChartProps) {
+  const t = useT();
+  const locale = useLocale();
+  const [animate, setAnimate] = useState(false);
+  useEffect(() => setAnimate(!prefersReducedMotion()), []);
+  const labels = {
+    title: t("dash.chart"),
+    planned: t("dash.planned"),
+    received: t("dash.received"),
+    open: t("dash.open"),
+  };
+  const formatValue = (c: number) =>
+    formatCents(c, locale).replace(/\u00a0/g, " ");
+  const formatTick = (c: number) => formatCompact(c / 100, locale);
+  const formatMonthTick = (m: string) => formatMonthShort(m, locale, m);
+  const formatMonthLabel = (m: string) => formatMonth(m, locale);
   const data = rows.map((r) => ({
     month: r.month,
     planned: r.plannedCents,
@@ -49,7 +74,11 @@ export function MonthlyChart({
               stroke="var(--color-border-subtle)"
               vertical={false}
             />
-            <XAxis dataKey="month" stroke="var(--color-muted)" />
+            <XAxis
+              dataKey="month"
+              stroke="var(--color-muted)"
+              tickFormatter={(m: string) => formatMonthTick(m)}
+            />
             <YAxis
               stroke="var(--color-muted)"
               width={64}
@@ -57,6 +86,7 @@ export function MonthlyChart({
             />
             <Tooltip
               formatter={(v) => formatValue(Number(v))}
+              labelFormatter={(m) => formatMonthLabel(String(m))}
               cursor={{ fill: "var(--color-border-subtle)", fillOpacity: 0.6 }}
               contentStyle={{
                 background: "var(--color-surface)",
@@ -76,23 +106,26 @@ export function MonthlyChart({
               dataKey="planned"
               name={labels.planned}
               fill="var(--color-primary)"
-              isAnimationActive={false}
+              isAnimationActive={animate}
+              animationDuration={MOTION_MS + 40}
             />
             <Bar
               dataKey="received"
               name={labels.received}
               fill="var(--color-income)"
-              isAnimationActive={false}
+              isAnimationActive={animate}
+              animationDuration={MOTION_MS + 40}
             />
             <Bar
               dataKey="open"
               name={labels.open}
               fill="var(--color-warning)"
-              isAnimationActive={false}
+              isAnimationActive={animate}
+              animationDuration={MOTION_MS + 40}
             />
           </BarChart>
         </ResponsiveContainer>
       </div>
     </div>
   );
-}
+});

@@ -27,7 +27,7 @@ export function StatusBadge({ status, label }: StatusBadgeProps) {
   const s = STYLE[status];
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border border-current px-2 py-0.5 text-xs font-semibold ${s.cls}`}
+      className={`inline-flex items-center gap-1 rounded-full bg-[var(--color-surface-2)] px-2 py-0.5 text-xs font-semibold ${s.cls}`}
     >
       <s.Icon size={14} />
       {label}

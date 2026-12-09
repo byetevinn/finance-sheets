@@ -88,6 +88,13 @@ export interface SessionState {
   recovery: RecoveryState;
   /** Remembered account: `label` is the masked e-mail; `verified` false for a migrated legacy hint. */
   account: { label: string | null; verified: boolean } | null;
+  /** Full e-mail of the VERIFIED identity of the live session: memory only, never stored or logged. */
+  identityEmail: string | null;
   /** Non-blocking explanation shown with the sign-in panel or the data. */
-  notice: "identityUnavailable" | "identityRequired" | "accountMismatch" | null;
+  notice:
+    | "identityUnavailable"
+    | "identityRequired"
+    | "accountMismatch"
+    | "popupBlocked"
+    | null;
 }

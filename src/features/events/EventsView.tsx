@@ -5,9 +5,20 @@ import type { SnapshotView } from "../../shared/lib/snapshot-view";
 import { CurrencyText } from "../../shared/ui/CurrencyText";
 import { EmptyState } from "../../shared/ui/EmptyState";
 import { formatIsoDate } from "../../shared/ui/DueInfo";
-import { CalendarDays, Plane, Users, Wallet } from "../../shared/ui/icons";
+import {
+  CalendarDays,
+  Check,
+  Plane,
+  Users,
+  Wallet,
+} from "../../shared/ui/icons";
 import { MetricCard } from "../../shared/ui/MetricCard";
+import { SelectField } from "../../shared/ui/SelectField";
 import { SectionHeader } from "../../shared/ui/SectionHeader";
+import {
+  peekSearchIntent,
+  useClearSearchIntent,
+} from "../search/search-intent";
 import { EventExpenses } from "./EventExpenses";
 import { EventParticipants } from "./EventParticipants";
 import { EventSettlements } from "./EventSettlements";
@@ -27,7 +38,10 @@ export function EventsView({ snapshot }: { snapshot: SnapshotView }) {
   const t = useT();
   const locale = useLocale();
   const events = eventsOf(snapshot);
-  const [chosen, setChosen] = useState<string>("");
+  useClearSearchIntent("events");
+  const [chosen, setChosen] = useState<string>(
+    () => peekSearchIntent("events")?.eventId ?? "",
+  );
   const [scope, setScope] = useState<EventScope>("all");
   if (events.length === 0) {
     return (
@@ -56,24 +70,20 @@ export function EventsView({ snapshot }: { snapshot: SnapshotView }) {
         title={t("nav.events")}
         actions={
           <div className="flex flex-wrap items-end gap-3">
-            <label className="grid gap-1 text-sm font-medium">
-              {t("ev.select")}
-              <select
-                value={id}
-                onChange={(e) => setChosen(e.target.value)}
-                className="min-h-11 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-2 text-sm"
-              >
-                {events.map((e) => (
-                  <option key={e.id} value={e.id}>
-                    {e.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <SelectField
+              label={t("ev.select")}
+              value={id}
+              onChange={setChosen}
+              className="w-full sm:w-64"
+              options={events.map((e) => ({
+                value: e.id,
+                label: e.name ?? e.id,
+              }))}
+            />
             <div
               role="group"
               aria-label={t("ev.scope")}
-              className="inline-flex rounded-lg border border-[var(--color-border)] p-0.5"
+              className="inline-flex rounded-[var(--radius-md)] bg-[var(--color-surface-2)] p-0.5"
             >
               {(["all", "mine"] as const).map((s) => (
                 <button
@@ -81,8 +91,9 @@ export function EventsView({ snapshot }: { snapshot: SnapshotView }) {
                   type="button"
                   aria-pressed={scope === s}
                   onClick={() => setScope(s)}
-                  className={`min-h-10 rounded-md px-3 text-sm font-semibold ${scope === s ? "bg-[var(--color-primary)] text-[var(--color-on-primary)]" : ""}`}
+                  className={`fs-hover inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold ${scope === s ? "fs-selected shadow-[var(--shadow-card)]" : ""}`}
                 >
+                  {scope === s && <Check size={14} aria-hidden="true" />}
                   {t(s === "all" ? "ev.scopeAll" : "ev.scopeMine")}
                 </button>
               ))}

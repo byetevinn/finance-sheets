@@ -31,7 +31,7 @@
       "version": "2.3.0",
       "objective": "Identidade visual e navegação",
       "milestone": 5,
-      "issues": [61, 88, 94, 64, 128]
+      "issues": [61, 88, 94, 64, 128, 139]
     },
     {
       "version": "2.4.0",
@@ -106,6 +106,12 @@
       "scope": 199,
       "done": 79,
       "note": "Observação GitHub; aceite formal e escopo aprovado."
+    },
+    {
+      "date": "2026-12-09",
+      "scope": 202,
+      "done": 79,
+      "note": "Escopo aprovado: central de atalhos #139, +3 SP; aceite permanece 79 SP."
     }
   ],
   "schemaVersion": "1.0.0",
@@ -126,6 +132,11 @@
       "date": "2026-12-08",
       "reason": "Decisões UX aprovadas: resumos inteligentes #128 e compartilhamento de histórico individual #129; preservado histórico anterior.",
       "delta": 8
+    },
+    {
+      "date": "2026-12-09",
+      "reason": "Central pesquisável de atalhos #139 aprovada pelo proprietário; +3 SP na v2.3.0; refinamentos #61/#88 sem reestimativa.",
+      "delta": 3
     }
   ],
   "maintenance": [
@@ -140,6 +151,13 @@
       "objective": "Compatibilização de datas e previsões da cópia de resumo com o vocabulário real da planilha (patch de manutenção de #95/#116)",
       "milestone": 14,
       "issues": [120]
+    },
+    {
+      "version": "2.3.0",
+      "objective": "Recuperação de sessão e orientação de pop-ups (#140), incorporada à versão funcional",
+      "milestone": 5,
+      "incorporated": true,
+      "issues": [140]
     }
   ]
 }

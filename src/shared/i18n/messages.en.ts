@@ -1,11 +1,11 @@
 import { sessionEn } from "./messages.session.en";
 import { copyEn } from "./messages.copy.en";
+import { navEn } from "./messages.nav.en";
+import { shortcutsEn } from "./messages.shortcuts.en";
 import type { MessageKey } from "./messages";
 
 export const en: Record<MessageKey, string> = {
   appName: "Finance Sheets",
-  "nav.more": "More",
-  "nav.moreTitle": "More options",
   "nav.receivablesShort": "Receive",
   "nav.payablesShort": "Pay",
   "nav.primary": "Primary navigation",
@@ -95,6 +95,11 @@ export const en: Record<MessageKey, string> = {
   "due.approximate": "approximate date",
   "due.flexible": "flexible, no fixed date",
   "due.none": "no deadline",
+  "filter.search": "Filter options",
+  "filter.options": "Options",
+  "filter.noOptions": "No options found.",
+  "switch.on": "On",
+  "switch.off": "Off",
   "filter.status": "Status",
   "filter.all": "All",
   "filter.allMonths": "All months",
@@ -253,4 +258,6 @@ export const en: Record<MessageKey, string> = {
     "Google sign-in only works on the origin authorized by the project owner.",
   ...copyEn,
   ...sessionEn,
+  ...navEn,
+  ...shortcutsEn,
 };

@@ -16,11 +16,29 @@ export const sessionPtBR = {
   "login.remembered": "Conta lembrada",
   "login.rememberedHidden": "Há uma conta lembrada neste dispositivo.",
   "login.recovering": "Retomando a sessão com o Google…",
+  "login.retryRecovery": "Tentar recuperação novamente",
+  "login.popupHelp":
+    "O navegador informou que não conseguiu abrir o pop-up. Permita pop-ups para a origem deste site; no Chrome Android, use ‘Sempre mostrar’ se disponível. A permissão pode abranger todo o domínio:",
   "login.recoveryFailed":
     "Não foi possível retomar automaticamente. Continue com o Google para autorizar de novo.",
   "login.expired":
     "A autorização expirou e os dados foram removidos da tela. Continue com o Google para reautorizar.",
+  "account.appearance": "Aparência",
+  "account.language": "Idioma",
+  "settings.account": "Conta",
+  "settings.about": "Sobre",
+  "settings.license": "Licença",
+  "settings.licenseName": "PolyForm Noncommercial 1.0.0",
+  "settings.accountInMenu":
+    "Para sair e limpar os dados da tela, use o menu da conta (canto superior direito).",
   "account.menu": "Conta",
+  "account.verified": "Conta verificada",
+  "account.identityHidden": "Identificação oculta",
+  "account.demo": "Modo demonstração",
+  "account.privacy": "Privacidade",
+  "account.privacyActive": "Ocultação ativa",
+  "account.preferences": "Preferências",
+  "account.settings": "Configurações",
   "account.switch": "Trocar conta",
   "account.switchHelp":
     "Limpa os dados da tela e abre o seletor de contas do Google, sem usar a conta anterior.",

@@ -24,12 +24,12 @@ export async function assertSessionContinuity(page: Page): Promise<void> {
         `overflow at ${width}px (${theme})`,
       ).toBe(false);
       if (width < 768) {
-        await page.getByRole("button", { name: "Mais" }).click();
+        await page.getByRole("button", { name: /^Conta/ }).click();
         await expect(
-          page.getByTestId("app-version").filter({ visible: true }),
-        ).toContainText(/Versão \d/);
+          page.getByRole("button", { name: "Sair e limpar dados" }),
+        ).toBeVisible();
         await expect(
-          page.getByRole("button", { name: "Trocar conta" }),
+          page.getByRole("button", { name: "Configurações" }),
         ).toBeVisible();
         await page.keyboard.press("Escape");
       } else {
@@ -55,7 +55,11 @@ export async function assertSessionContinuity(page: Page): Promise<void> {
     );
   const beforeRefresh = (await gisCalls()).length;
   await page.getByRole("button", { name: "Atualizar dados" }).click();
-  await expect(page.getByText(/Última atualização: \d{2}:\d{2}/)).toBeVisible();
+  await expect(
+    page.getByRole("button", {
+      name: /Atualizar dados\. Última atualização: \d{2}:\d{2}/,
+    }),
+  ).toBeVisible();
   expect((await gisCalls()).length).toBe(beforeRefresh); // refresh never re-authorizes
 
   // F5 with a remembered account: one controlled attempt (prompt none), no click needed
@@ -69,7 +73,14 @@ export async function assertSessionContinuity(page: Page): Promise<void> {
 
   // Switch account: explicit chooser, never reusing the old hint
   await page.getByRole("button", { name: "Conta", exact: true }).click();
+  await page.getByRole("button", { name: "Configurações" }).click();
+  await expect(page.getByTestId("app-version")).toContainText(/Versão \d/);
   await page.getByRole("button", { name: "Trocar conta" }).click();
+  await page
+    .getByRole("navigation")
+    .getByRole("button", { name: "Início" })
+    .first()
+    .click();
   await expect(page.locator("main")).toContainText("R$ 75,00");
   expect((await gisCalls()).at(-1)).toMatchObject({
     prompt: "select_account",

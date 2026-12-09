@@ -52,6 +52,17 @@ test("manutenção não pode reutilizar milestone planejada", () => {
   p.config.maintenance[0].milestone = p.config.versions[0].milestone;
   assert.throws(() => validate(p), /Milestone de manutenção duplicada/);
 });
+test("manutenção incorporada compartilha apenas a versão e milestone correspondentes", () => {
+  const p = readPlan();
+  assert.equal(
+    p.config.maintenance.find((v) => v.version === "2.3.0").incorporated,
+    true,
+  );
+  assert.deepEqual([validate(p).scope, validate(p).done], [202, 79]);
+  p.config.maintenance.find((v) => v.version === "2.3.0").milestone =
+    p.config.versions[0].milestone;
+  assert.throws(() => validate(p), /Milestone de manutenção duplicada/);
+});
 test("manutenção listada na configuração exige item correspondente", () => {
   const p = readPlan();
   p.config.maintenance[0].issues.push(999999);

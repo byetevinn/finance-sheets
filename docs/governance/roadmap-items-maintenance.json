@@ -30,5 +30,21 @@
     "counted": false,
     "state": "CLOSED",
     "stateReason": "COMPLETED"
+  },
+  {
+    "number": 140,
+    "title": "Auth/PWA | Recuperação automática de sessão e orientação de pop-ups",
+    "type": "Bug",
+    "version": null,
+    "maintenance": "2.3.0",
+    "sp": null,
+    "priority": "medium",
+    "domain": "security",
+    "parent": 103,
+    "blockedBy": [],
+    "status": "In review",
+    "counted": false,
+    "state": "OPEN",
+    "stateReason": null
   }
 ]

@@ -52,10 +52,18 @@ export abstract class SessionConnect extends SessionBase {
 
   protected canRecover(): boolean {
     const saved = rememberOf(this.pref);
-    return !!this.services && this.isConfigured && !!saved && !saved.noAuto;
+    return !!this.services && this.isConfigured && !!saved;
   }
 
-  async connect(options: ConnectOptions = {}): Promise<void> {
+  /** General entry point: an authorization already in flight is never duplicated. */
+  connect(options: ConnectOptions = {}): Promise<void> {
+    if (this.state.phase === "authorizing" || this.state.phase === "loading")
+      return Promise.resolve();
+    return this.begin(options);
+  }
+
+  /** Starts a new pipeline, invalidating any previous one (epoch). Callers that replace explicitly skip the dedup guard. */
+  protected async begin(options: ConnectOptions): Promise<void> {
     if (!this.services || !this.isConfigured || !this.config)
       return this.fail("error", "config");
     this.cancelWork();
@@ -147,13 +155,14 @@ export abstract class SessionConnect extends SessionBase {
     identity: AccountIdentity | null,
   ): void {
     this.endRecovery();
+    this.verifiedEmail = identity?.email ?? null;
     this.bench?.mark("ready");
     this.bench?.finish("ready");
     const next = preferenceAfterSuccess(options, this.pref, identity);
     const warn = !identity && !options.recover;
     if (warn) this.notice = "identityUnavailable";
     if (next !== "keep") this.setPref(next);
-    if (next !== "keep" || warn) this.set(this.state);
+    this.set(this.state);
   }
 
   private onConnectError(error: unknown, options: ConnectOptions): void {

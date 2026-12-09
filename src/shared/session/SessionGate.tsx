@@ -1,16 +1,8 @@
 import { moduleAvailable, type ModuleKey } from "../../domain/availability";
 import { IntegrationDiagnostics } from "../ui/IntegrationDiagnostics";
-import { useMemo, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { useLocale, useT } from "../i18n/locale-context";
-import { translate, type MessageKey } from "../i18n/messages";
-import { usePersonalPrivacy, usePrivacy } from "../privacy/privacy-context";
-import { redactSnapshotAmounts } from "../privacy/redact-amounts";
-import {
-  anonymizeSnapshot,
-  padAlias,
-  type AliasKind,
-} from "../privacy/anonymize-snapshot";
+import { useT } from "../i18n/locale-context";
 import type { SnapshotView } from "../lib/snapshot-view";
 import { Button } from "../ui/Button";
 import { EmptyState } from "../ui/EmptyState";
@@ -20,6 +12,7 @@ import { LoginPanel } from "./LoginPanel";
 import { SessionNotice } from "./SessionNotice";
 import { SyncNotice } from "./SyncControl";
 import { useSession, useSessionController } from "./session-context";
+import { useProjectedSnapshot } from "./use-projected-snapshot";
 
 /** Private views render only from a ready snapshot; every other phase fails closed. */
 export function SessionGate({
@@ -32,20 +25,7 @@ export function SessionGate({
   const t = useT();
   const controller = useSessionController();
   const session = useSession();
-  const locale = useLocale();
-  const { hidden: personalHidden } = usePersonalPrivacy();
-  const { hidden: valuesHidden } = usePrivacy();
-  // Presentation projection only: pseudonyms live in memory for this render, never in storage.
-  const view = useMemo(() => {
-    const alias = (kind: AliasKind, n: number) =>
-      `${translate(locale, `alias.${kind}` as MessageKey)} ${padAlias(n)}`;
-    let snapshot = session.snapshot;
-    if (snapshot && personalHidden)
-      snapshot = anonymizeSnapshot(snapshot, alias);
-    return snapshot && valuesHidden
-      ? redactSnapshotAmounts(snapshot, alias)
-      : snapshot;
-  }, [session.snapshot, personalHidden, valuesHidden, locale]);
+  const view = useProjectedSnapshot();
 
   switch (session.phase) {
     case "ready":
@@ -54,7 +34,7 @@ export function SessionGate({
           {session.mode === "demo" && (
             <p
               role="note"
-              className="mb-4 rounded-lg border border-[var(--color-warning)] p-3 text-sm text-[var(--color-warning)]"
+              className="mb-4 rounded-lg border border-[var(--color-warning)] bg-[var(--tint-warning)] p-3 text-sm text-[var(--color-warning)]"
             >
               {t("session.demoBanner")}
             </p>
@@ -113,7 +93,7 @@ export function SessionGate({
           action={
             <Link
               to="/settings"
-              className="inline-flex min-h-11 items-center rounded-lg border border-[var(--color-border)] px-4 text-sm font-semibold"
+              className="inline-flex min-h-11 items-center rounded-lg border border-[var(--color-border-subtle)] px-4 text-sm font-semibold"
             >
               {t("session.goSettings")}
             </Link>
@@ -140,7 +120,7 @@ export function SessionGate({
               {controller.privateAvailable && (
                 <Link
                   to="/settings"
-                  className="inline-flex min-h-11 items-center rounded-lg border border-[var(--color-border)] px-4 text-sm font-semibold"
+                  className="inline-flex min-h-11 items-center rounded-lg border border-[var(--color-border-subtle)] px-4 text-sm font-semibold"
                 >
                   {t("session.goSettings")}
                 </Link>

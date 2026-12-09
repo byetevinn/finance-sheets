@@ -1,6 +1,7 @@
 import { useLocale, useT } from "../../shared/i18n/locale-context";
 import { dueKind } from "../../shared/lib/due-kind";
 import { usePrivacy } from "../../shared/privacy/privacy-context";
+import { formatMonthLong } from "../../shared/lib/format-locale";
 import { CurrencyText } from "../../shared/ui/CurrencyText";
 import { DueInfo, formatIsoDate } from "../../shared/ui/DueInfo";
 import { ResponsiveTable } from "../../shared/ui/ResponsiveTable";
@@ -110,7 +111,8 @@ export function DebtDetails({ row }: { row: DebtRow }) {
             {
               key: "m",
               header: t("dash.col.month"),
-              render: (r) => r.referenceMonth ?? t("rec.noMonth"),
+              render: (r) =>
+                formatMonthLong(r.referenceMonth, locale, t("rec.noMonth")),
             },
             {
               key: "a",
@@ -129,7 +131,7 @@ export function DebtDetails({ row }: { row: DebtRow }) {
             {row.agreements.map((a) => (
               <li
                 key={a.id}
-                className="rounded-lg border border-[var(--color-border)] p-3"
+                className="rounded-lg border border-[var(--color-border-subtle)] p-3"
               >
                 <strong>v{a.version}</strong> · {a.modality ?? "—"} ·{" "}
                 {a.status ?? "—"}
@@ -157,7 +159,7 @@ export function DebtDetails({ row }: { row: DebtRow }) {
             {row.history.map((h) => (
               <li
                 key={h.id}
-                className="rounded-lg border border-[var(--color-border)] p-3"
+                className="rounded-lg border border-[var(--color-border-subtle)] p-3"
               >
                 {date(h.effectiveDate)} · {h.kind ?? "—"}
                 {(h.before || h.after) && (

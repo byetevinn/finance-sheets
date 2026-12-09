@@ -114,7 +114,7 @@
     "domain": "design",
     "parent": 103,
     "blockedBy": [],
-    "status": "Backlog",
+    "status": "In review",
     "counted": true,
     "state": "OPEN",
     "stateReason": null
@@ -129,7 +129,7 @@
     "domain": "frontend",
     "parent": 103,
     "blockedBy": [61, 60, 80],
-    "status": "Backlog",
+    "status": "In review",
     "counted": true,
     "state": "OPEN",
     "stateReason": null
@@ -144,7 +144,7 @@
     "domain": "frontend",
     "parent": 103,
     "blockedBy": [61],
-    "status": "Backlog",
+    "status": "In review",
     "counted": true,
     "state": "OPEN",
     "stateReason": null
@@ -159,7 +159,7 @@
     "domain": "design",
     "parent": 103,
     "blockedBy": [61],
-    "status": "Backlog",
+    "status": "In review",
     "counted": true,
     "state": "OPEN",
     "stateReason": null

@@ -1,5 +1,6 @@
 import { useLocale, useT } from "../../shared/i18n/locale-context";
 import { CurrencyText } from "../../shared/ui/CurrencyText";
+import { revealOnOpen } from "../../shared/ui/motion";
 import { StatusBadge } from "../../shared/ui/StatusBadge";
 import { DebtDetails } from "./DebtDetails";
 import { debtBuckets, type DebtRow } from "./lib/receivables-model";
@@ -9,7 +10,10 @@ export function DebtCard({ row }: { row: DebtRow }) {
   const locale = useLocale();
   const buckets = debtBuckets(row.debt);
   return (
-    <details className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
+    <details
+      className="fs-card fs-card--interactive p-4"
+      onToggle={revealOnOpen}
+    >
       <summary className="flex flex-wrap items-center justify-between gap-3">
         <span className="grid gap-1">
           <span className="font-semibold">{row.debt.description}</span>

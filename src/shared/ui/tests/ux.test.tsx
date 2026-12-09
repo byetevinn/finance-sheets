@@ -1,17 +1,15 @@
 import { readFileSync } from "node:fs";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { HeaderControls } from "../HeaderControls";
+import { LocaleControl, ThemeControl } from "../HeaderControls";
 import { HelpTip } from "../Tooltip";
 
 describe("controles de cabeçalho e ajuda", () => {
   const html = renderToString(
-    <HeaderControls
-      theme="dark"
-      onThemeChange={() => {}}
-      locale="en"
-      onLocaleChange={() => {}}
-    />,
+    <>
+      <ThemeControl theme="dark" onThemeChange={() => {}} locale="en" />
+      <LocaleControl locale="en" onLocaleChange={() => {}} />
+    </>,
   );
 
   it("tema tem três botões só-ícone com nome acessível e estado", () => {

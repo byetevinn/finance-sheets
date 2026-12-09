@@ -40,10 +40,13 @@ describe("painel de cópia do resumo", () => {
     expect(h).toContain("Total confirmado do período R$ 350,00");
     expect(h).not.toContain("Atraso antigo");
     expect(h).not.toContain("Total combinado");
-    expect(h).toContain("Incluir outras pendências");
-    expect(h).not.toMatch(/type="checkbox"[^>]*checked/);
+    expect(h).toContain("Pendências deste mês");
+    expect(h).toMatch(/<input[^>]*type="radio"[^>]*checked[^>]*>/);
     expect(h).toContain("Há outras pendências fora deste período");
     expect(h).toContain("Copiar texto");
+    expect(h).toContain("caracteres");
+    expect(h).toContain("Ver texto original");
+    expect(h).not.toContain("Incluir outras pendências"); // só no preset Personalizado
     expect(h).toContain("área de transferência deste dispositivo");
   });
 
@@ -72,7 +75,8 @@ describe("painel de cópia do resumo", () => {
   it("inglês e isolamento de pessoa", () => {
     const en = render(false, false, "en");
     expect(en).toContain("Copy text");
-    expect(en).toContain("Include other pending items");
+    expect(en).toContain("pending items");
+    expect(en).toContain("characters");
     const other = render(false, false, "pt-BR", "pb");
     expect(other).toContain("Nenhum saldo em aberto para esta pessoa.");
     expect(other).not.toContain("Parcela de equipamento");
@@ -160,7 +164,6 @@ describe("painel de cópia do resumo", () => {
     );
     const h = render(false, false, "pt-BR", "pa", s);
     expect(h).not.toContain("<textarea");
-    expect(h).toContain("<pre");
     expect(h).toContain("select-none");
     expect(h).toContain("ATENÇÃO: subtotal parcial comprovado");
     expect(h).toContain("Cópia bloqueada");

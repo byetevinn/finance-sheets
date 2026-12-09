@@ -1,11 +1,20 @@
-import type { ReactNode } from "react";
-import { HeaderControls, PrivacyControls, type Theme } from "./HeaderControls";
+import { useEffect, useState, type ReactNode } from "react";
+import {
+  loadSidebar,
+  savePreference,
+  SIDEBAR_KEY,
+  type SidebarMode,
+} from "../lib/preferences";
+import { watchSelection } from "./motion";
+import { Tooltip } from "./Tooltip";
+import { useMediaQuery } from "./use-media-query";
+import type { Theme } from "./HeaderControls";
 import { AppVersion } from "./AppVersion";
-import { MoreMenu } from "./MoreMenu";
 import {
   Home,
   Plane,
-  Settings,
+  PanelLeftClose,
+  PanelLeftOpen,
   ArrowDownLeft,
   ArrowUpRight,
   type IconProps,
@@ -13,8 +22,14 @@ import {
 import type { ComponentType } from "react";
 import { translate, type Locale, type MessageKey } from "../i18n/messages";
 
+/** `settings` has no navigation item: it is reached from the account menu. */
 export type Section =
-  "dashboard" | "receivables" | "payables" | "events" | "settings";
+  | "dashboard"
+  | "receivables"
+  | "payables"
+  | "events"
+  | "settings"
+  | "shortcuts";
 export type { Theme };
 
 export interface AppShellProps {
@@ -25,12 +40,10 @@ export interface AppShellProps {
   onThemeChange: (theme: Theme) => void;
   locale: Locale;
   onLocaleChange: (locale: Locale) => void;
-  /** Present only while a session can be ended. */
-  onSignOut?: () => void;
-  /** Header slots owned by the session layer (refresh action, desktop account menu, mobile "More" content). */
+  /** Header slots owned by the session layer: search trigger (only with data), refresh, account menu. */
+  searchSlot?: ReactNode;
   syncSlot?: ReactNode;
   accountSlot?: ReactNode;
-  moreSlot?: ReactNode;
 }
 
 const NAV: {
@@ -53,23 +66,52 @@ const NAV: {
     Icon: ArrowUpRight,
   },
   { id: "events", key: "nav.events", Icon: Plane },
-  { id: "settings", key: "nav.settings", Icon: Settings },
 ];
+
+const GRID: Record<SidebarMode, string> = {
+  auto: "md:grid-cols-[72px_1fr] lg:grid-cols-[240px_1fr]",
+  collapsed: "md:grid-cols-[72px_1fr]",
+  expanded: "md:grid-cols-[240px_1fr]",
+};
+/** Label visibility in the side menu; collapsed shows an icon rail with the label for screen readers. */
+const LABEL: Record<SidebarMode, string> = {
+  auto: "md:sr-only lg:not-sr-only",
+  collapsed: "md:sr-only",
+  expanded: "",
+};
+
+function browserStorage() {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
 
 export function AppShell(p: AppShellProps) {
   const t = (k: MessageKey) => translate(p.locale, k);
+  const [sidebar, setSidebar] = useState<SidebarMode>(() =>
+    loadSidebar(browserStorage()),
+  );
+  const wide = useMediaQuery("(min-width: 1024px)");
+  useEffect(() => watchSelection(), []);
+  // Visual state, not the stored preference: `auto` is an icon rail on tablets and full from 1024px.
+  const expanded = sidebar === "expanded" || (sidebar === "auto" && wide);
+  const toggleSidebar = () => {
+    const next: SidebarMode = expanded ? "collapsed" : "expanded";
+    setSidebar(next);
+    savePreference(browserStorage(), SIDEBAR_KEY, next);
+  };
 
   const navButton = (item: (typeof NAV)[number], layout: "side" | "bottom") => {
     const active = item.id === p.activeSection;
     const focus = "focus-visible:outline-offset-[-3px]";
-    const base = active
-      ? "bg-[var(--color-primary)] text-[var(--color-on-primary)]"
-      : "text-[var(--color-fg)]";
+    const base = active ? "fs-selected" : "fs-hover text-[var(--color-fg)]";
     const shape =
       layout === "side"
-        ? "flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm font-semibold"
+        ? `flex min-h-11 w-full items-center gap-3 rounded-[var(--radius-md)] px-3 text-sm font-semibold ${sidebar === "expanded" ? "" : sidebar === "collapsed" ? "md:justify-center md:px-0" : "md:justify-center md:px-0 lg:justify-start lg:px-3"}`
         : "flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-0.5 text-[11px] font-semibold tracking-tight";
-    return (
+    const button = (
       <button
         key={item.id}
         type="button"
@@ -77,16 +119,27 @@ export function AppShell(p: AppShellProps) {
         onClick={() => p.onNavigate(item.id)}
         className={`${shape} ${base} ${focus}`}
       >
-        <item.Icon size={20} />
-        <span className="min-w-0 truncate">
+        <item.Icon size={20} aria-hidden="true" />
+        <span
+          className={`min-w-0 truncate ${layout === "side" ? LABEL[sidebar] : ""}`}
+        >
           {t(layout === "bottom" && item.short ? item.short : item.key)}
         </span>
       </button>
     );
+    return layout === "side" && !expanded ? (
+      <Tooltip key={item.id} text={t(item.key)}>
+        {button}
+      </Tooltip>
+    ) : (
+      button
+    );
   };
 
   return (
-    <div className="min-h-screen bg-[var(--color-bg)] text-[var(--color-fg)] md:grid md:grid-cols-[240px_1fr]">
+    <div
+      className={`min-h-screen bg-[var(--color-bg)] text-[var(--color-fg)] md:grid ${GRID[sidebar]}`}
+    >
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-[var(--color-primary)] focus:p-3 focus:text-[var(--color-on-primary)]"
@@ -96,50 +149,47 @@ export function AppShell(p: AppShellProps) {
 
       <nav
         aria-label={t("nav.primary")}
-        className="hidden border-r border-[var(--color-border)] bg-[var(--color-surface)] p-4 md:sticky md:top-0 md:flex md:h-screen md:flex-col"
+        className="hidden border-r border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-4 md:sticky md:top-0 md:flex md:h-screen md:flex-col"
       >
-        <p className="mb-6 text-lg font-bold">{t("appName")}</p>
+        <div className="mb-6 flex items-center justify-between gap-2">
+          <p className={`m-0 truncate text-lg font-bold ${LABEL[sidebar]}`}>
+            {t("appName")}
+          </p>
+          <Tooltip text={t(expanded ? "nav.collapse" : "nav.expand")}>
+            <button
+              type="button"
+              aria-label={t(expanded ? "nav.collapse" : "nav.expand")}
+              aria-expanded={expanded}
+              onClick={toggleSidebar}
+              className="fs-hover grid size-11 shrink-0 place-items-center rounded-lg"
+            >
+              {expanded ? (
+                <PanelLeftClose size={20} aria-hidden="true" />
+              ) : (
+                <PanelLeftOpen size={20} aria-hidden="true" />
+              )}
+            </button>
+          </Tooltip>
+        </div>
         <div className="grid gap-1">{NAV.map((i) => navButton(i, "side"))}</div>
-        <AppVersion className="mt-auto px-3 pt-4" />
+        <div className="mt-auto">
+          <AppVersion className={`px-3 pt-4 ${LABEL[sidebar]}`} />
+        </div>
       </nav>
 
       <div className="flex min-w-0 flex-col">
-        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-3">
-          <h1 className="whitespace-nowrap text-lg font-bold md:sr-only">
+        <header className="flex min-w-0 items-center gap-2 border-b border-[var(--color-border-subtle)] bg-[var(--color-surface)] px-4 py-3">
+          <h1 className="min-w-0 shrink truncate whitespace-nowrap text-lg font-bold md:sr-only">
             {t("appName")}
           </h1>
-          <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
-            <div className="hidden flex-wrap items-center justify-end gap-2 md:flex">
-              <HeaderControls
-                theme={p.theme}
-                onThemeChange={p.onThemeChange}
-                locale={p.locale}
-                onLocaleChange={p.onLocaleChange}
-              />
-            </div>
-            <div className="flex items-center gap-2 md:hidden">
-              <PrivacyControls locale={p.locale} />
-            </div>
-            {p.syncSlot}
-            {p.accountSlot && (
-              <div className="hidden md:block">{p.accountSlot}</div>
+          <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2">
+            {p.searchSlot && (
+              <div className="@container min-w-11 w-full max-w-[440px] flex-[0_1_400px] [&>span]:w-full md:max-w-[280px] lg:max-w-[440px]">
+                {p.searchSlot}
+              </div>
             )}
-            <span
-              role="img"
-              aria-label={t("user.generic")}
-              className={`grid size-9 place-items-center rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)] ${p.accountSlot ? "md:hidden" : ""}`}
-            >
-              <svg
-                viewBox="0 0 24 24"
-                width="20"
-                height="20"
-                fill="currentColor"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="8" r="4" />
-                <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" />
-              </svg>
-            </span>
+            {p.syncSlot}
+            {p.accountSlot}
           </div>
         </header>
 
@@ -154,21 +204,9 @@ export function AppShell(p: AppShellProps) {
 
       <nav
         aria-label={t("nav.primary")}
-        className="fixed inset-x-0 bottom-0 z-10 flex border-t border-[var(--color-border)] bg-[var(--color-surface)] pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-10 flex border-t border-[var(--color-border-subtle)] bg-[var(--color-surface)] pb-[env(safe-area-inset-bottom)] md:hidden"
       >
-        {NAV.filter((i) => i.id !== "settings").map((i) =>
-          navButton(i, "bottom"),
-        )}
-        <MoreMenu
-          theme={p.theme}
-          onThemeChange={p.onThemeChange}
-          locale={p.locale}
-          onLocaleChange={p.onLocaleChange}
-          settingsActive={p.activeSection === "settings"}
-          onOpenSettings={() => p.onNavigate("settings")}
-          onSignOut={p.onSignOut}
-          extra={p.moreSlot}
-        />
+        {NAV.map((i) => navButton(i, "bottom"))}
       </nav>
     </div>
   );

@@ -19,6 +19,8 @@ export interface SummaryItem {
   description: string | null;
   /** Installment number, shown only when the plan has more than one active installment. */
   number: number | null;
+  /** Installment number of the plan row, always kept (the display `number` is hidden for single slices). */
+  planNumber?: number | null;
   dueDate: Iso;
   dueKind: SummaryDueKind;
   late: boolean;
