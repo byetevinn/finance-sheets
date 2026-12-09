@@ -48,7 +48,7 @@ export function AttentionCenter({
       {items.length === 0 ? (
         <EmptyState title={t("dash.attention.empty")} />
       ) : (
-        <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2">
+        <ul className="m-0 grid list-none grid-cols-[minmax(0,1fr)] gap-2 p-0 sm:grid-cols-2">
           {items.map((it) => {
             const Icon = ICON[it.kind];
             const label = t(`dash.attention.${it.kind}` as MessageKey);

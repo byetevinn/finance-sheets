@@ -24,7 +24,7 @@ export async function assertSessionContinuity(page: Page): Promise<void> {
         `overflow at ${width}px (${theme})`,
       ).toBe(false);
       if (width < 768) {
-        await page.getByRole("button", { name: /^Conta/ }).click();
+        await page.getByRole("button", { name: /^Conta(?!s)/ }).click();
         await expect(
           page.getByRole("button", { name: "Sair e limpar dados" }),
         ).toBeVisible();

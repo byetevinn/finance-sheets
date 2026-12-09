@@ -35,7 +35,7 @@ export function UpcomingSection({
       {sorted.length === 0 ? (
         <EmptyState title={t("dash.upcoming.empty")} />
       ) : (
-        <ul className="m-0 grid list-none gap-2 p-0 lg:grid-cols-2">
+        <ul className="m-0 grid list-none grid-cols-[minmax(0,1fr)] gap-2 p-0 lg:grid-cols-2">
           {sorted.slice(0, 6).map((i) => (
             <AgendaRow key={i.id} item={i} />
           ))}
