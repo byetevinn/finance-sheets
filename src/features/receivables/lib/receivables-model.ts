@@ -1,5 +1,10 @@
 import { requireModule } from "../../../domain/availability";
 import { monthOf } from "../../../shared/lib/due-kind";
+import {
+  inCentsRange,
+  parseCents,
+  textMatches,
+} from "../../../shared/lists/list-model";
 import { sumKnown } from "../../../shared/lib/snapshot-view";
 import type {
   AgreementView,
@@ -17,6 +22,16 @@ export interface ReceivableFilters {
   personId: string;
   bucket: DebtBucket | "";
   month: string;
+  /** Local text search over the (privacy-projected) description, person, group and category. */
+  query: string;
+  category: string;
+  /** Advanced: with/without a debt group. */
+  grouping: "" | "with" | "none";
+  /** Advanced: created from an event settlement or directly. */
+  origin: "" | "event" | "direct";
+  /** Advanced: balance range typed by the user ("1.234,56"); empty = no bound. */
+  min: string;
+  max: string;
 }
 
 export interface DebtRow {
@@ -42,13 +57,27 @@ export interface ReceivablesModel {
     scheduledCents: number | null;
   };
   months: string[];
+  /** Obligations before any filter (to tell "nothing registered" from "filter without results"). */
+  allCount: number;
+  categories: string[];
 }
 
 export const NO_FILTERS: ReceivableFilters = {
   personId: "",
   bucket: "",
   month: "",
+  query: "",
+  category: "",
+  grouping: "",
+  origin: "",
+  min: "",
+  max: "",
 };
+
+export const hasActiveFilters = (f: ReceivableFilters): boolean =>
+  (Object.keys(NO_FILTERS) as (keyof ReceivableFilters)[]).some(
+    (k) => f[k] !== NO_FILTERS[k],
+  );
 
 export function debtBuckets(d: DebtView): DebtBucket[] {
   const out: DebtBucket[] = [];
@@ -112,15 +141,32 @@ export function buildReceivables(
     ...new Set(all.flatMap(monthsOf).filter((m): m is string => !!m)),
   ].sort();
 
+  const min = parseCents(f.min);
+  const max = parseCents(f.max);
   const rows = all.filter(
     (r) =>
       (!f.personId || r.debt.personId === f.personId) &&
       (!f.bucket || debtBuckets(r.debt).includes(f.bucket)) &&
-      (!f.month || monthsOf(r).includes(f.month)),
+      (!f.month || monthsOf(r).includes(f.month)) &&
+      (!f.category || r.debt.category === f.category) &&
+      (!f.grouping || (f.grouping === "with") === !!r.group) &&
+      (!f.origin || (f.origin === "event") === !!r.debt.eventSettlementId) &&
+      inCentsRange(r.debt.balanceCents, min, max) &&
+      textMatches(f.query, [
+        r.debt.description,
+        r.personName,
+        r.group?.name,
+        r.debt.category,
+      ]),
   );
+  const categories = [
+    ...new Set(all.map((r) => r.debt.category).filter((c): c is string => !!c)),
+  ].sort((a, b) => a.localeCompare(b));
 
   return {
     rows,
+    allCount: all.length,
+    categories,
     months,
     totals: {
       balanceCents: sumKnown(rows.map((r) => r.debt.balanceCents)),
