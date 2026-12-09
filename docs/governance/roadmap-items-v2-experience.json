@@ -204,7 +204,7 @@
     "domain": "frontend",
     "parent": 103,
     "blockedBy": [61, 88, 94],
-    "status": "Todo",
+    "status": "In review",
     "counted": true,
     "state": "OPEN",
     "stateReason": null

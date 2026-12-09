@@ -55,9 +55,15 @@ export abstract class SessionConnect extends SessionBase {
     return !!this.services && this.isConfigured && !!saved;
   }
 
-  async connect(options: ConnectOptions = {}): Promise<void> {
+  /** General entry point: an authorization already in flight is never duplicated. */
+  connect(options: ConnectOptions = {}): Promise<void> {
     if (this.state.phase === "authorizing" || this.state.phase === "loading")
-      return;
+      return Promise.resolve();
+    return this.begin(options);
+  }
+
+  /** Starts a new pipeline, invalidating any previous one (epoch). Callers that replace explicitly skip the dedup guard. */
+  protected async begin(options: ConnectOptions): Promise<void> {
     if (!this.services || !this.isConfigured || !this.config)
       return this.fail("error", "config");
     this.cancelWork();

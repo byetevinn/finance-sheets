@@ -48,7 +48,7 @@ Gerado pela configuração versionada. [Governança](governance/roadmap-governan
 | [#99](https://github.com/byetevinn/finance-sheets/issues/99)   | Relatórios \| Histórico unificado de movimentações financeiras          | v2.6.0 |   5 | medium     | Backlog   | #79, #80, #81, #92           |
 | [#128](https://github.com/byetevinn/finance-sheets/issues/128) | Recebíveis \| Resumos inteligentes e cópia rápida                       | v2.3.0 |   5 | high       | In review | #61, #79, #80, #81, #95      |
 | [#129](https://github.com/byetevinn/finance-sheets/issues/129) | Pessoas \| Compartilhamento de histórico financeiro individual          | v2.5.0 |   3 | medium     | Backlog   | #128, #92                    |
-| [#139](https://github.com/byetevinn/finance-sheets/issues/139) | UX \| Central pesquisável de atalhos de teclado                         | v2.3.0 |   3 | high       | Todo      | #61, #88, #94                |
+| [#139](https://github.com/byetevinn/finance-sheets/issues/139) | UX \| Central pesquisável de atalhos de teclado                         | v2.3.0 |   3 | high       | In review | #61, #88, #94                |
 | [#104](https://github.com/byetevinn/finance-sheets/issues/104) | Escrita \| Autorização por arquivo, validação, concorrência e auditoria | v3.0.0 |   5 | high       | Backlog   | #60, #79, #80, #81, #86      |
 | [#105](https://github.com/byetevinn/finance-sheets/issues/105) | Escrita \| Cadastro e edição de pessoas, dívidas e contas               | v3.0.0 |   5 | high       | Backlog   | #104, #90                    |
 | [#106](https://github.com/byetevinn/finance-sheets/issues/106) | Escrita \| Registro de recebimentos e pagamentos                        | v3.0.0 |   5 | high       | Backlog   | #104, #105                   |
@@ -78,11 +78,11 @@ Gerado pela configuração versionada. [Governança](governance/roadmap-governan
 
 Correções sem peso e sem alteração do histórico, em patches próprios ou incorporadas à versão funcional (79/202 SP). A entrega original permanece registrada; o aceite funcional é registrado após homologação do proprietário.
 
-| Versão                                                                          | Issue                                                          | Entrega                                                                                                | Status  |
-| ------------------------------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------- |
-| [v2.0.1](https://github.com/byetevinn/finance-sheets/milestone/13)              | [#116](https://github.com/byetevinn/finance-sheets/issues/116) | Recebíveis \| Corrigir semântica, estado indeterminado e conciliação da cópia de resumo (patch v2.0.1) | Done    |
-| [v2.0.2](https://github.com/byetevinn/finance-sheets/milestone/14)              | [#120](https://github.com/byetevinn/finance-sheets/issues/120) | Recebíveis \| Compatibilizar datas e previsões com o vocabulário da planilha (patch v2.0.2)            | Done    |
-| [v2.3.0](https://github.com/byetevinn/finance-sheets/milestone/5) (incorporada) | [#140](https://github.com/byetevinn/finance-sheets/issues/140) | Auth/PWA \| Recuperação automática de sessão e orientação de pop-ups                                   | Backlog |
+| Versão                                                                          | Issue                                                          | Entrega                                                                                                | Status    |
+| ------------------------------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | --------- |
+| [v2.0.1](https://github.com/byetevinn/finance-sheets/milestone/13)              | [#116](https://github.com/byetevinn/finance-sheets/issues/116) | Recebíveis \| Corrigir semântica, estado indeterminado e conciliação da cópia de resumo (patch v2.0.1) | Done      |
+| [v2.0.2](https://github.com/byetevinn/finance-sheets/milestone/14)              | [#120](https://github.com/byetevinn/finance-sheets/issues/120) | Recebíveis \| Compatibilizar datas e previsões com o vocabulário da planilha (patch v2.0.2)            | Done      |
+| [v2.3.0](https://github.com/byetevinn/finance-sheets/milestone/5) (incorporada) | [#140](https://github.com/byetevinn/finance-sheets/issues/140) | Auth/PWA \| Recuperação automática de sessão e orientação de pop-ups                                   | In review |
 
 ## Indicadores
 
