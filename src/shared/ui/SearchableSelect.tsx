@@ -101,7 +101,7 @@ export function SearchableSelect({
             setOpen(true);
           }
         }}
-        className="fs-control flex w-full items-center justify-between gap-2 px-2 text-left text-sm font-normal"
+        className="fs-control flex w-full items-center justify-between gap-2 py-0 pl-2 pr-2 text-left text-sm font-normal"
       >
         <span className="min-w-0 truncate">{selected?.label ?? allLabel}</span>
         <ChevronDown size={16} aria-hidden="true" className="shrink-0" />

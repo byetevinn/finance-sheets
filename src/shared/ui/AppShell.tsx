@@ -165,7 +165,9 @@ export function AppShell(p: AppShellProps) {
           </Tooltip>
         </div>
         <div className="grid gap-1">{NAV.map((i) => navButton(i, "side"))}</div>
-        <AppVersion className={`mt-auto px-3 pt-4 ${LABEL[sidebar]}`} />
+        <div className="mt-auto">
+          <AppVersion className={`px-3 pt-4 ${LABEL[sidebar]}`} />
+        </div>
       </nav>
 
       <div className="flex min-w-0 flex-col">
