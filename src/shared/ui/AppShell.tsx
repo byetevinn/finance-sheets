@@ -178,12 +178,16 @@ export function AppShell(p: AppShellProps) {
       </nav>
 
       <div className="flex min-w-0 flex-col">
-        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border-subtle)] bg-[var(--color-surface)] px-4 py-3">
-          <h1 className="whitespace-nowrap text-lg font-bold md:sr-only">
+        <header className="flex min-w-0 items-center gap-2 border-b border-[var(--color-border-subtle)] bg-[var(--color-surface)] px-4 py-3">
+          <h1 className="min-w-0 shrink truncate whitespace-nowrap text-lg font-bold md:sr-only">
             {t("appName")}
           </h1>
-          <div className="ml-auto flex items-center justify-end gap-2">
-            {p.searchSlot}
+          <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2">
+            {p.searchSlot && (
+              <div className="@container min-w-11 w-full max-w-[440px] flex-[0_1_400px] [&>span]:w-full md:max-w-[280px] lg:max-w-[440px]">
+                {p.searchSlot}
+              </div>
+            )}
             {p.syncSlot}
             {p.accountSlot}
           </div>
