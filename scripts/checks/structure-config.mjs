@@ -73,6 +73,12 @@ export const PUBLIC_ENTRIES = {
     "lib/agenda-dates.ts",
   ],
 };
+/** Módulos de produção em src/ fora das camadas conhecidas: path -> razão. Vazio. */
+export const UNLAYERED_ALLOWED = {};
+/** Produção em src/ importando de fora de src/ (nunca testes/scripts): "from -> to" -> razão. Vazio. */
+export const EXTERNAL_IMPORT_ALLOWLIST = {};
+/** Produção com import dinâmico/require/glob não estático (não analisável): path -> razão. Vazio. */
+export const COMPUTED_IMPORT_ALLOWLIST = {};
 /** Extensões de ativos importados por efeito colateral/valor (resolvidos no disco). */
 export const ASSET_EXTENSIONS = [
   ".css",

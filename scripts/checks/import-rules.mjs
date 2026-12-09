@@ -1,10 +1,20 @@
-import { LAYER_RULES, PUBLIC_ENTRIES } from "./structure-config.mjs";
+import {
+  COMPUTED_IMPORT_ALLOWLIST,
+  EXTERNAL_IMPORT_ALLOWLIST,
+  LAYER_RULES,
+  PUBLIC_ENTRIES,
+  UNLAYERED_ALLOWED,
+} from "./structure-config.mjs";
 import { isTestPath } from "./lib/files.mjs";
 
-/** "src/features/agenda/x.ts" -> "features/agenda"; "src/shared/y.ts" -> "shared"; fora de src -> null. */
+/**
+ * "src/features/agenda/x.ts" -> "features/agenda"; "src/shared/y.ts" -> "shared"; fora de src -> null.
+ * Arquivo na raiz de src/ (sem pasta de camada) devolve "(raiz)".
+ */
 export function layerOf(path) {
+  if (!path.startsWith("src/")) return null;
   const m = path.match(/^src\/(features\/[^/]+|[^/]+)\//);
-  return m ? m[1] : null;
+  return m ? m[1] : "(raiz)";
 }
 const baseLayer = (l) => (l.startsWith("features/") ? "features" : l);
 
@@ -79,22 +89,41 @@ export function checkImports(graph, cfg = {}) {
       `${u.from}: import "${u.spec}" não resolve para um arquivo`,
     );
 
+  const known = (l) => Object.hasOwn(layerRules, baseLayer(l));
+  for (const f of graph.files ?? [])
+    if (isProd(f) && !known(layerOf(f)) && !UNLAYERED_ALLOWED[f])
+      violations.push(
+        `${f}: módulo fora das camadas conhecidas (${Object.keys(layerRules).join(", ")}); mova-o para a camada correta`,
+      );
+  for (const c of graph.computed ?? [])
+    if (isProd(c.from) && !COMPUTED_IMPORT_ALLOWLIST[c.from])
+      violations.push(
+        `${c.from}: ${c.form === "glob" ? "import.meta.glob" : "import dinâmico/require"} não estático não é analisável; use literal estático ou declare exceção exata em COMPUTED_IMPORT_ALLOWLIST`,
+      );
+
   for (const e of graph.edges.filter((x) => isProd(x.from))) {
-    if (!isProd(e.to) && e.to.startsWith("src/"))
+    if (isTestPath(e.to) || e.to.startsWith("scripts/")) {
       violations.push(
-        `${e.from} -> ${e.to} (${e.kind}): código de produção não pode importar testes`,
+        `${e.from} -> ${e.to} (${e.kind}): código de produção não pode importar testes, fixtures ou scripts`,
       );
-    if (
-      !e.to.startsWith("src/") &&
-      !/\.(css|svg|png|json|webmanifest)$/.test(e.to)
-    )
-      violations.push(
-        `${e.from} -> ${e.to} (${e.kind}): produção em src/ não importa de fora de src/`,
-      );
+      continue;
+    }
+    if (!e.to.startsWith("src/")) {
+      if (!EXTERNAL_IMPORT_ALLOWLIST[`${e.from} -> ${e.to}`])
+        violations.push(
+          `${e.from} -> ${e.to} (${e.kind}): produção em src/ não importa de fora de src/ (exceção exata em EXTERNAL_IMPORT_ALLOWLIST)`,
+        );
+      continue;
+    }
     const a = layerOf(e.from),
       b = layerOf(e.to);
-    if (!a || !b || !isProd(e.to)) continue;
-    if (a === b) continue;
+    if (!known(b) && !UNLAYERED_ALLOWED[e.to]) {
+      violations.push(
+        `${e.from} -> ${e.to} (${e.kind}): destino fora das camadas conhecidas; dependências não podem passar por módulos sem camada`,
+      );
+      continue;
+    }
+    if (a === b || !known(a)) continue;
     const allowed = layerRules[baseLayer(a)] ?? [];
     if (a.startsWith("features/") && b.startsWith("features/")) {
       const name = b.split("/")[1];

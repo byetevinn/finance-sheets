@@ -14,6 +14,12 @@ export function loadCompilerOptions(root) {
 const typeOnlyNamed = (b) =>
   b && b.elements.length > 0 && b.elements.every((e) => e.isTypeOnly);
 
+/** Texto de um especificador estático: literal ou template sem substituições; senão null. */
+const staticText = (n) =>
+  n && (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n))
+    ? n.text
+    : null;
+
 /** Extrai toda dependência de um arquivo: import/export-from/side-effect/dynamic/import-type/require. */
 export function extractDependencies(path, text) {
   const kind = path.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
@@ -52,24 +58,37 @@ export function extractDependencies(path, text) {
     } else if (
       ts.isImportEqualsDeclaration(n) &&
       ts.isExternalModuleReference(n.moduleReference) &&
-      ts.isStringLiteral(n.moduleReference.expression)
+      staticText(n.moduleReference.expression) !== null
     ) {
-      add(n.moduleReference.expression.text, n.isTypeOnly, "import-equals");
-    } else if (
-      ts.isCallExpression(n) &&
-      n.arguments[0] &&
-      ts.isStringLiteral(n.arguments[0])
-    ) {
-      if (n.expression.kind === ts.SyntaxKind.ImportKeyword)
-        add(n.arguments[0].text, false, "dynamic");
-      else if (ts.isIdentifier(n.expression) && n.expression.text === "require")
-        add(n.arguments[0].text, false, "require");
+      add(
+        staticText(n.moduleReference.expression),
+        n.isTypeOnly,
+        "import-equals",
+      );
+    } else if (ts.isCallExpression(n)) {
+      const isImport = n.expression.kind === ts.SyntaxKind.ImportKeyword;
+      const isRequire =
+        ts.isIdentifier(n.expression) && n.expression.text === "require";
+      const isGlob =
+        ts.isPropertyAccessExpression(n.expression) &&
+        ts.isMetaProperty(n.expression.expression) &&
+        /^glob(Eager)?$/.test(n.expression.name.text);
+      const spec = staticText(n.arguments[0]);
+      if ((isImport || isRequire) && spec !== null)
+        add(spec, false, isImport ? "dynamic" : "require");
+      else if (isImport || isRequire || isGlob)
+        deps.push({
+          spec: null,
+          kind: "runtime",
+          form: isGlob ? "glob" : isImport ? "dynamic" : "require",
+          computed: true,
+        });
     } else if (
       ts.isImportTypeNode(n) &&
       ts.isLiteralTypeNode(n.argument) &&
-      ts.isStringLiteral(n.argument.literal)
+      staticText(n.argument.literal) !== null
     ) {
-      add(n.argument.literal.text, true, "import-type");
+      add(staticText(n.argument.literal), true, "import-type");
     }
     ts.forEachChild(n, visit);
   };
@@ -85,8 +104,13 @@ export function buildGraph(root, paths, readText, options) {
   const files = new Set(paths);
   const edges = [];
   const unresolved = [];
+  const computed = [];
   for (const from of paths.filter((p) => CODE.test(p))) {
     for (const dep of extractDependencies(from, readText(from))) {
+      if (dep.computed) {
+        computed.push({ from, form: dep.form });
+        continue;
+      }
       const abs = join(root, from);
       const hit = ts.resolveModuleName(
         dep.spec,
@@ -114,5 +138,5 @@ export function buildGraph(root, paths, readText, options) {
         unresolved.push({ from, spec: dep.spec });
     }
   }
-  return { edges, unresolved };
+  return { edges, unresolved, computed, files: paths };
 }

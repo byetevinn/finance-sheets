@@ -203,3 +203,98 @@ test("produção não importa testes nem arquivos fora de src; testes podem comp
     /uses-test\.ts -> .*fixture\.ts .*não pode importar testes/,
   );
 });
+
+test("F3: módulo na raiz de src/ e ponte domain -> bridge -> feature são rejeitados", () => {
+  const r = project({
+    "src/domain/money.ts":
+      'import { dash } from "../bridge";\nexport const m = dash;\n',
+    "src/bridge.ts":
+      'import { View } from "./features/dashboard/DashboardView";\nexport const dash = View;\n',
+    "src/features/dashboard/DashboardView.ts": "export const View = 1;\n",
+    "src/orphan.ts": "export const o = 1;\n",
+  }).result;
+  const text = r.violations.join("\n");
+  assert.match(text, /src\/bridge\.ts: módulo fora das camadas conhecidas/);
+  assert.match(text, /src\/orphan\.ts: módulo fora das camadas conhecidas/);
+  assert.match(
+    text,
+    /src\/domain\/money\.ts -> src\/bridge\.ts .*destino fora das camadas conhecidas/,
+  );
+});
+
+test("F3: produção não importa tests/ nem fixtures de qualquer extensão; ativos de src passam", () => {
+  const r = project({
+    "tests/fixtures/sample.json": '{"a":1}\n',
+    "tests/fixtures/data.ts": "export const d = 1;\n",
+    "scripts/tool.ts": "export const t = 1;\n",
+    "src/styles/index.css": "body{}\n",
+    "src/shared/lib/data.json": '{"ok":true}\n',
+    "src/app/main.ts": 'import "../styles/index.css";\n',
+    "src/shared/lib/uses.ts":
+      'import sample from "../../../tests/fixtures/sample.json";\nimport { d } from "../../../tests/fixtures/data";\nimport { t } from "../../../scripts/tool";\nimport ok from "./data.json";\nexport const u = [sample, d, t, ok];\n',
+  }).result;
+  const text = r.violations.join("\n");
+  assert.match(
+    text,
+    /uses\.ts -> tests\/fixtures\/sample\.json .*não pode importar testes, fixtures ou scripts/,
+  );
+  assert.match(text, /uses\.ts -> tests\/fixtures\/data\.ts/);
+  assert.match(text, /uses\.ts -> scripts\/tool\.ts/);
+  assert.doesNotMatch(text, /data\.json|index\.css/);
+});
+
+test("F3: template literal estático é extraído; computado é rejeitado com diagnóstico", () => {
+  const deps = extractDependencies(
+    "src/x.ts",
+    [
+      "const a = import(`../features/dashboard/DashboardView`);",
+      "const b = require(`./req`);",
+      'const name = "x";',
+      "const c = import(`./dyn/${name}`);",
+      "const d = import(name);",
+      'const e = import.meta.glob("./pages/*.ts");',
+    ].join("\n"),
+  );
+  assert.deepEqual(
+    deps.map((d) =>
+      d.computed ? `computed:${d.form}` : `${d.spec}:${d.form}`,
+    ),
+    [
+      "../features/dashboard/DashboardView:dynamic",
+      "./req:require",
+      "computed:dynamic",
+      "computed:dynamic",
+      "computed:glob",
+    ],
+  );
+  const r = project({
+    "src/domain/money.ts": "export const m = 1;\n",
+    "src/shared/lib/dash.ts":
+      "export const load = () => import(`../../features/dashboard/DashboardView`);\n",
+    "src/features/dashboard/DashboardView.ts": "export const V = 1;\n",
+    "src/shared/lib/dyn.ts":
+      "export const load = (n: string) => import(`./x/${n}`);\n",
+  });
+  const text = r.result.violations.join("\n");
+  assert.match(
+    text,
+    /dash\.ts -> src\/features\/dashboard\/DashboardView\.ts \(runtime\): camada shared não pode depender de features/,
+  );
+  assert.match(
+    text,
+    /dyn\.ts: import dinâmico\/require não estático não é analisável/,
+  );
+});
+
+test("F3: equivalentes legítimos passam (composição em app, import dinâmico estático permitido, tipos)", () => {
+  const r = project({
+    "src/domain/money.ts": "export const m = 1;\n",
+    "src/shared/lib/x.ts":
+      'export const load = () => import("../../domain/money");\nexport type T = import("../../domain/money").T;\n',
+    "src/features/dashboard/View.tsx":
+      "export function View() { return null; }\n",
+    "src/app/App.ts":
+      "export const lazyView = () => import(`../features/dashboard/View`);\n",
+  }).result;
+  assert.deepEqual(r.violations, []);
+});
