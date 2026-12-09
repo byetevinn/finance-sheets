@@ -118,6 +118,40 @@ select:disabled,
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
 }
+/* Card variants (#61): base surface plus one purposeful emphasis each; no decoration beyond tint/border. */
+.fs-card--primary {
+  border-color: color-mix(in srgb, var(--color-primary) 35%, transparent);
+  background: linear-gradient(
+    var(--color-primary-soft),
+    var(--color-primary-soft)
+  );
+}
+.fs-card--financial {
+  font-variant-numeric: tabular-nums;
+}
+.fs-card--attention {
+  border-color: color-mix(in srgb, var(--color-warning) 40%, transparent);
+  background: var(--tint-warning);
+}
+.fs-card--info {
+  border-color: color-mix(in srgb, var(--color-info) 30%, transparent);
+  background: var(--tint-info);
+}
+.fs-card--content {
+  box-shadow: none;
+}
+.fs-card--interactive {
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.fs-card--interactive:hover {
+  border-color: var(--color-border);
+  box-shadow: var(--shadow-pop);
+}
+.fs-card--interactive:has(:focus-visible) {
+  border-color: var(--color-primary);
+}
 .fs-control {
   min-height: 2.75rem;
   background: var(--color-surface);
@@ -127,6 +161,17 @@ select:disabled,
 }
 .fs-control:hover:not(:disabled) {
   background: var(--color-surface-2);
+}
+/* One focus indicator that follows the control radius: drawn inside the border (never a second ring
+   outside it), so it cannot be clipped by overflow containers nor shift layout. */
+.fs-control:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+.fs-hover:focus-visible,
+.fs-solid:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
 }
 .fs-control:focus-visible {
   border-color: var(--color-primary);
