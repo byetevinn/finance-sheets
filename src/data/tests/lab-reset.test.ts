@@ -111,7 +111,7 @@ describe("plano de reset: só entradas (#162/F2)", () => {
     }
     expect(
       plan.find((s) => s.sheet === "Dívidas" && s.action === "clear")?.range,
-    ).toBe("'Dívidas'!A2:C10000");
+    ).toBe("'Dívidas'!A2:C5000");
     expect(
       plan
         .filter((s) => s.sheet === "Grupos de dívidas")

@@ -1,5 +1,5 @@
 import { entityContracts } from "../sheets/contract";
-import { READ_LIMITS } from "../sheets/read-sheet-values";
+import { LAB_GRID_ROWS } from "./lab-limits";
 import {
   autoColumns,
   buildStructureManifest,
@@ -15,7 +15,7 @@ import {
  * real só entra por captura sanitizada comprovada (lab-capture.ts) e substitui esta.
  */
 export const SYNTHETIC_LABEL = "sintetico-local";
-const DATA_ROWS = `2:${READ_LIMITS.rows}`;
+const DATA_ROWS = `2:${LAB_GRID_ROWS}`;
 
 export function buildSyntheticStructure(): StructureManifest {
   const base = buildStructureManifest();
@@ -48,7 +48,7 @@ export function buildSyntheticStructure(): StructureManifest {
     return {
       ...sheet,
       grid: {
-        rows: READ_LIMITS.rows,
+        rows: LAB_GRID_ROWS,
         columns: sheet.headers.length + auxColumns,
       },
       formulas,

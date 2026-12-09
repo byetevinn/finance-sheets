@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { snapshotFromTables } from "../fixture-data-source";
 import { generateInconsistent, labFaults } from "../lab/lab-faults";
-import { equalSplit } from "../lab/lab-model";
+import { allocate } from "../lab/lab-model-kit";
 import { generateLab, mulberry32, type LabTables } from "../lab/lab-seeds";
 import { assembleSnapshot } from "../sheets/assemble-snapshot";
 import { entityContracts } from "../sheets/contract";
@@ -119,10 +119,7 @@ describe("propriedades do adaptador (#164)", () => {
     for (let i = 0; i < 500; i++) {
       const cents = Math.floor(rand() * 10_000_000);
       const n = 1 + Math.floor(rand() * 12);
-      const parts = equalSplit(
-        cents,
-        Array.from({ length: n }, (_, k) => String(k)),
-      );
+      const parts = allocate(cents, n);
       expect(parts.reduce((s, v) => s + v, 0)).toBe(cents);
       expect(Math.max(...parts) - Math.min(...parts)).toBeLessThanOrEqual(1);
     }
@@ -159,7 +156,7 @@ describe("mutações, privacidade e recuperação (#164)", () => {
     expect(broken.receipts).toEqual([]);
     expect(
       broken.payables.reduce((s, p) => s + (p.originalCents ?? 0), 0),
-    ).toBe(oracle.payables.originalCents);
+    ).toBe(oracle.open.payableCents + oracle.payments.totalCents);
     const healed = assemble(generateLab("complete", { seed: 3 }).tables);
     expect(healed.availability?.unavailable).toEqual([]);
     expect(healed.receipts.length).toBeGreaterThan(0);

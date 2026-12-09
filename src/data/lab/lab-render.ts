@@ -1,260 +1,233 @@
 import { sheetSchemas } from "../sheets/schema";
+import { renderEvents } from "./lab-render-events";
 import {
-  BASE_DATE,
   buildRow,
-  equalSplit,
+  FUTURE,
   monthOf,
-  pad,
+  PAST,
   reais,
   type LabModel,
   type LabTables,
 } from "./lab-model";
 
-/** Renderiza o modelo-fonte nas tabelas canônicas das 14 abas (colunas automáticas já coerentes). */
+/**
+ * Projeta o modelo nas 14 abas canônicas simulando o recálculo do Google nas colunas "(auto)".
+ * As regras daqui são do RENDERIZADOR (mock do Google); o oráculo (`lab-oracle.ts`) não as
+ * reutiliza nem recebe estas linhas: ele deriva do modelo. `balanceUnknown` deixa o saldo vazio.
+ */
+const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
+// Corte entre "passado" (2025) e "futuro" (2099): independe do dia da execução.
+const CUT = Math.floor((PAST + FUTURE) / 2);
+export const receivedOf = (d: LabModel["debts"][number]) =>
+  sum(d.receipts.map((r) => r.cents));
+export const balanceOf = (d: LabModel["debts"][number]) =>
+  d.originalCents + d.adjustmentCents - receivedOf(d);
+
 export function render(model: LabModel): LabTables {
   const tables: LabTables = {};
   const put = (key: Parameters<typeof buildRow>[0], rows: unknown[][]) => {
     const schema = sheetSchemas.find((item) => item.key === key)!;
     tables[schema.name] = [[...schema.headers], ...rows];
   };
-  const all = sheetSchemas.map((s) => s.key);
-  all.forEach((key) => put(key, []));
+  sheetSchemas.forEach((s) => put(s.key, []));
   put(
     "people",
     model.people.map((p) =>
       buildRow("people", { id: p.id, name: p.name ?? "" }),
     ),
   );
+  const installmentOf = new Map(
+    model.debts.flatMap((d) => d.installments.map((i) => [i.id, i] as const)),
+  );
   put(
     "debts",
     model.debts.map((d) => {
-      const received = d.receipts.reduce((s, r) => s + r.cents, 0);
-      const balance = d.originalCents - received;
+      const balance = balanceOf(d);
+      const linked = d.receipts.every((r) => r.installmentId !== null);
+      const buckets = { overdue: 0, undated: 0, scheduled: 0 };
+      for (const i of d.installments.filter((x) => x.active)) {
+        const left =
+          i.expectedCents -
+          sum(
+            d.receipts
+              .filter((r) => r.installmentId === i.id)
+              .map((r) => r.cents),
+          );
+        if (i.dueDate === null) buckets.undated += left;
+        else if (i.dueDate < CUT) buckets.overdue += left;
+        else buckets.scheduled += left;
+      }
+      // Recebimento sem parcela impede distribuir o saldo por faixa sem inventar regra: vazio.
+      const bucket = (v: number) => (linked ? reais(v) : "");
       return buildRow("debts", {
         id: d.id,
         personId: d.personId,
         description: "Dívida fictícia",
-        originDate: BASE_DATE,
+        originDate: PAST,
         originalCents: reais(d.originalCents),
-        adjustmentCents: 0,
-        receivedCents: reais(received),
-        balanceCents: reais(balance),
-        scheduledCents: reais(balance),
-        undatedCents: 0,
-        overdueCents: 0,
-        status: balance ? "Em aberto" : "Quitada",
+        adjustmentCents: reais(d.adjustmentCents),
+        receivedCents: reais(receivedOf(d)),
+        balanceCents: d.balanceUnknown ? "" : reais(balance),
+        scheduledCents: bucket(buckets.scheduled),
+        undatedCents: bucket(buckets.undated),
+        overdueCents: bucket(buckets.overdue),
+        status: d.balanceUnknown ? "" : balance ? "Em aberto" : "Quitada",
         groupId: d.groupId ?? "",
       });
     }),
   );
   put(
     "installments",
-    model.debts.map((d, i) => {
-      const received = d.receipts.reduce((s, r) => s + r.cents, 0);
-      return buildRow("installments", {
-        id: `PAR-${pad(i + 1)}`,
-        debtId: d.id,
-        personId: d.personId,
-        version: 1,
-        number: 1,
-        dueDate: BASE_DATE + 30,
-        expectedCents: reais(d.originalCents),
-        planState: "Ativo",
-        receivedCents: reais(received),
-        balanceCents: reais(d.originalCents - received),
-        status: "Em aberto",
-        datePrecision: "Exata",
-        groupId: d.groupId ?? "",
-      });
-    }),
+    model.debts.flatMap((d) =>
+      d.installments.map((i) => {
+        const received = sum(
+          d.receipts
+            .filter((r) => r.installmentId === i.id)
+            .map((r) => r.cents),
+        );
+        const agreement = i.active
+          ? model.agreements.find(
+              (a) =>
+                a.scope === "Dívida" && a.obligationId === d.id && a.active,
+            )
+          : undefined;
+        return buildRow("installments", {
+          id: i.id,
+          debtId: d.id,
+          personId: d.personId,
+          version: i.version,
+          number: i.number,
+          dueDate: i.dueDate ?? "",
+          expectedCents: reais(i.expectedCents),
+          planState: i.active ? "Ativo" : "Substituído",
+          receivedCents: reais(received),
+          balanceCents: reais(i.active ? i.expectedCents - received : 0),
+          status: i.active ? "Em aberto" : "Substituída",
+          datePrecision: i.dueDate === null ? "Sem data" : "Exata",
+          groupId: d.groupId ?? "",
+          agreementId: agreement?.id ?? "",
+          historicalExpectedCents: reais(i.historicalCents),
+        });
+      }),
+    ),
   );
   put(
     "receipts",
-    model.debts.flatMap((d, i) =>
-      d.receipts.map((r) =>
-        buildRow("receipts", {
+    model.debts.flatMap((d) =>
+      d.receipts.map((r) => {
+        const due = r.installmentId
+          ? (installmentOf.get(r.installmentId)?.dueDate ?? null)
+          : null;
+        const reference = r.date ?? due;
+        return buildRow("receipts", {
           id: r.id,
           debtId: d.id,
-          installmentId: `PAR-${pad(i + 1)}`,
+          installmentId: r.installmentId ?? "",
           personId: d.personId,
           date: r.date ?? "",
           amountCents: reais(r.cents),
           method: "Pix",
-          referenceMonth: r.month,
-          monthBasis: r.date === null ? "Competência da parcela" : "Data real",
-        }),
-      ),
+          groupId: d.groupId ?? "",
+          referenceMonth: reference === null ? "" : monthOf(reference),
+          monthBasis:
+            r.date !== null
+              ? "Data real"
+              : due !== null
+                ? "Competência da parcela"
+                : "Sem referência",
+        });
+      }),
     ),
   );
   put(
     "payables",
     model.payables.map((p) => {
-      const paid = p.payments.reduce((s, x) => s + x.cents, 0);
+      const paid = sum(p.payments.map((x) => x.cents));
+      const balance = p.originalCents + p.adjustmentCents - paid;
       return buildRow("payables", {
         id: p.id,
         creditorId: p.creditorId,
         description: "Conta fictícia",
-        dueDate: BASE_DATE + 60,
+        eventId: p.eventId ?? "",
+        settlementId: p.settlementId ?? "",
+        dueDate: p.dueDate ?? "",
         originalCents: reais(p.originalCents),
-        adjustmentCents: 0,
+        adjustmentCents: reais(p.adjustmentCents),
         paidCents: reais(paid),
-        balanceCents: reais(p.originalCents - paid),
-        status: "Em aberto",
-        datePrecision: "Exata",
+        balanceCents: reais(balance),
+        status: balance ? "Em aberto" : "Quitada",
+        datePrecision: p.dueDate === null ? "Sem data" : "Exata",
       });
     }),
   );
   put(
     "payments",
     model.payables.flatMap((p) =>
-      p.payments.map((x) =>
-        buildRow("payments", {
+      p.payments.map((x) => {
+        const reference = x.date ?? p.dueDate;
+        return buildRow("payments", {
           id: x.id,
           payableId: p.id,
           personId: p.creditorId,
-          date: x.date,
+          settlementId: p.settlementId ?? "",
+          date: x.date ?? "",
           amountCents: reais(x.cents),
           method: "Pix",
-          referenceMonth: monthOf(x.date),
-          monthBasis: "Data real",
-        }),
-      ),
-    ),
-  );
-  put(
-    "events",
-    model.events.map((e) =>
-      buildRow("events", {
-        id: e.id,
-        name: "Evento fictício",
-        status: "Aberto",
-        ownerId: e.ownerId,
-        totalCents: reais(e.expenses.reduce((s, x) => s + x.cents, 0)),
-      }),
-    ),
-  );
-  put(
-    "participants",
-    model.events.flatMap((e) =>
-      e.participantIds.map((id, index) => {
-        const advanced = e.expenses
-          .filter((x) => x.payerId === id)
-          .reduce((s, x) => s + x.cents, 0);
-        const share = e.expenses.reduce(
-          (s, x) => s + equalSplit(x.cents, e.participantIds)[index],
-          0,
-        );
-        return buildRow("participants", {
-          id: `${e.id}-${id}`,
-          eventId: e.id,
-          personId: id,
-          weight: 1,
-          advancedCents: reais(advanced),
-          shareCents: reais(share),
-          transferredCents: 0,
-          receivedCents: 0,
-          balanceCents: reais(advanced - share),
+          referenceMonth: reference === null ? "" : monthOf(reference),
+          monthBasis:
+            x.date !== null
+              ? "Data real"
+              : p.dueDate !== null
+                ? "Competência da conta"
+                : "Sem referência",
         });
       }),
     ),
   );
+  renderEvents(model, put);
   put(
-    "expenses",
-    model.events.flatMap((e) =>
-      e.expenses.map((x) =>
-        buildRow("expenses", {
-          id: x.id,
-          eventId: e.id,
-          description: "Despesa fictícia",
-          category: "Alimentação",
-          date: BASE_DATE + 10,
-          payerId: x.payerId,
-          currency: "BRL",
-          originalAmount: reais(x.cents),
-          exchangeRate: 1,
-          amountCents: reais(x.cents),
-          installmentCount: 1,
-          kind: "Despesa",
-        }),
-      ),
-    ),
-  );
-  put(
-    "splits",
-    model.events.flatMap((e) =>
-      e.expenses.flatMap((x) =>
-        equalSplit(x.cents, e.participantIds).map((share, i) =>
-          buildRow("splits", {
-            id: `RAT-${x.id}-${i + 1}`,
-            expenseId: x.id,
-            personId: e.participantIds[i],
-            mode: "Igual",
-            weightOrValue: 1,
-            eventId: e.id,
-            shareCents: reais(share),
-          }),
-        ),
-      ),
-    ),
-  );
-  if (model.group) {
-    const grouped = model.debts.filter(
-      (debt) => debt.groupId === model.group!.id,
-    );
-    const original = grouped.reduce((sum, debt) => sum + debt.originalCents, 0);
-    const received = grouped
-      .flatMap((debt) => debt.receipts)
-      .reduce((sum, receipt) => sum + receipt.cents, 0);
-    put("debtGroups", [
-      buildRow("debtGroups", {
-        id: model.group.id,
-        personId: model.group.personId,
+    "debtGroups",
+    model.groups.map((g) => {
+      const members = model.debts.filter((d) => d.groupId === g.id);
+      return buildRow("debtGroups", {
+        id: g.id,
+        personId: g.personId,
         name: "Grupo fictício",
         kind: "Negociação",
-        activeAgreementId: model.group.agreementId,
-        originalCents: reais(original),
-        receivedCents: reais(received),
-        balanceCents: reais(original - received),
-        overdueCents: 0,
-        undatedCents: 0,
-        scheduledCents: reais(original - received),
-      }),
-    ]);
-    put("agreements", [
+        activeAgreementId: g.agreementId ?? "",
+        originalCents: reais(sum(members.map((d) => d.originalCents))),
+        receivedCents: reais(sum(members.map(receivedOf))),
+        balanceCents: reais(sum(members.map(balanceOf))),
+      });
+    }),
+  );
+  put(
+    "agreements",
+    model.agreements.map((a) =>
       buildRow("agreements", {
-        id: model.group.agreementId,
-        obligationId: model.group.id,
-        version: 1,
+        id: a.id,
+        obligationId: a.obligationId,
+        version: a.version,
         modality: "Flexível",
-        status: "Ativo",
-        startDate: BASE_DATE,
+        status: a.active ? "Ativo" : "Substituído",
+        startDate: PAST,
         datePrecision: "Exata",
-        scope: "Grupo",
+        endDate: a.active ? "" : PAST + 100,
+        scope: a.scope,
       }),
-    ]);
-    put("history", [
+    ),
+  );
+  put(
+    "history",
+    model.history.map((h) =>
       buildRow("history", {
-        id: "EVT-001",
-        debtId: model.debts[0].id,
-        kind: "Criação",
-        groupId: model.group.id,
+        id: h.id,
+        debtId: h.debtId,
+        kind: h.kind,
+        groupId: h.groupId ?? "",
+        principalAdjustment: reais(h.principalAdjustmentCents),
       }),
-    ]);
-  }
-  if (model.settlement) {
-    const s = model.settlement;
-    put("settlements", [
-      buildRow("settlements", {
-        id: s.id,
-        eventId: s.eventId,
-        debtorId: s.debtorId,
-        creditorId: s.creditorId,
-        amountCents: reais(s.cents),
-        kind: "Definido",
-        status: "Ativo",
-        date: BASE_DATE,
-      }),
-    ]);
-  }
+    ),
+  );
   return tables;
 }
