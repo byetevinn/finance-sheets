@@ -66,4 +66,32 @@ describe("posicionamento adaptativo de tooltip/popover", () => {
     expect(p.top).toBeGreaterThanOrEqual(8 - 1);
     expect(p.top + Math.min(900, p.maxHeight)).toBeLessThanOrEqual(VP.height);
   });
+  it("viewport visual deslocada (pinch zoom): posiciona e limita dentro da área visível", () => {
+    // 2×: área visível 195×350 a partir de (179, 350) nas coordenadas do layout.
+    const visible = { width: 195, height: 350, left: 179, top: 350 };
+    const p = computePlacement(
+      trig(330, 503),
+      { width: 288, height: 60 },
+      visible,
+      288,
+    );
+    expect(p.maxWidth).toBe(195 - 16);
+    expect(p.left).toBeGreaterThanOrEqual(179 + 8);
+    expect(p.left + Math.min(288, p.maxWidth)).toBeLessThanOrEqual(
+      179 + 195 - 8,
+    );
+    expect(p.top).toBeGreaterThanOrEqual(350);
+    expect(p.top + 60).toBeLessThanOrEqual(350 + 350);
+  });
+  it("inverte para cima usando a borda inferior da área visível, não a do layout", () => {
+    const visible = { width: 195, height: 350, left: 0, top: 350 };
+    // gatilho a 20 px do fim da área visível (y = 700): só cabe acima
+    const p = computePlacement(
+      trig(50, 656),
+      { width: 150, height: 80 },
+      visible,
+      288,
+    );
+    expect(p.top).toBe(656 - 6 - 80);
+  });
 });

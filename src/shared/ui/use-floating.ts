@@ -23,9 +23,12 @@ export interface Placement {
 export function computePlacement(
   trigger: { left: number; right: number; top: number; bottom: number },
   size: { width: number; height: number },
-  viewport: { width: number; height: number },
+  /** Visible area in layout-viewport coordinates; `left/top` are the visual viewport offsets (pinch zoom/pan). */
+  viewport: { width: number; height: number; left?: number; top?: number },
   preferredMaxWidth: number,
 ): Placement {
+  const vLeft = viewport.left ?? 0;
+  const vTop = viewport.top ?? 0;
   const maxWidth = Math.max(
     0,
     Math.min(preferredMaxWidth, viewport.width - 2 * MARGIN),
@@ -33,11 +36,11 @@ export function computePlacement(
   const width = Math.min(size.width, maxWidth);
   const center = (trigger.left + trigger.right) / 2;
   const left = Math.min(
-    Math.max(center - width / 2, MARGIN),
-    viewport.width - MARGIN - width,
+    Math.max(center - width / 2, vLeft + MARGIN),
+    vLeft + viewport.width - MARGIN - width,
   );
-  const below = viewport.height - trigger.bottom - GAP - MARGIN;
-  const above = trigger.top - GAP - MARGIN;
+  const below = vTop + viewport.height - trigger.bottom - GAP - MARGIN;
+  const above = trigger.top - vTop - GAP - MARGIN;
   const useBelow = size.height <= below || below >= above;
   const maxHeight = Math.max(0, useBelow ? below : above);
   const height = Math.min(size.height, maxHeight);
@@ -66,6 +69,8 @@ export function useFloating(
     const viewport = {
       width: vv?.width ?? window.innerWidth,
       height: vv?.height ?? window.innerHeight,
+      left: vv?.offsetLeft ?? 0,
+      top: vv?.offsetTop ?? 0,
     };
     // Natural size under the width cap (height cap is applied by the result).
     const prev = {
@@ -79,10 +84,10 @@ export function useFloating(
     floating.style.maxWidth = prev.maxWidth;
     const rect = trigger.getBoundingClientRect();
     const offscreen =
-      rect.bottom <= 0 ||
-      rect.top >= viewport.height ||
-      rect.right <= 0 ||
-      rect.left >= viewport.width;
+      rect.bottom <= viewport.top ||
+      rect.top >= viewport.top + viewport.height ||
+      rect.right <= viewport.left ||
+      rect.left >= viewport.left + viewport.width;
     if (offscreen && onOffscreen) {
       onOffscreen();
       return;
