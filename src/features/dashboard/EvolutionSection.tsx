@@ -1,9 +1,7 @@
 import { useMemo, useState } from "react";
 import { useLocale, useT } from "../../shared/i18n/locale-context";
-import { formatMonthShort } from "../../shared/lib/format-locale";
 import { usePrivacy } from "../../shared/privacy/privacy-context";
 import { CurrencyText } from "../../shared/ui/CurrencyText";
-import { revealOnOpen } from "../../shared/ui/motion";
 import { ResponsiveTable } from "../../shared/ui/ResponsiveTable";
 import { HelpTip } from "../../shared/ui/Tooltip";
 import { ChartControls } from "./ChartControls";
@@ -43,11 +41,14 @@ export function EvolutionSection({
   selectedMonth,
   onSelectMonth,
   today,
+  initialView = "chart",
 }: {
   months: MonthRow[];
   selectedMonth: string | null;
   onSelectMonth: (month: string) => void;
   today: string;
+  /** Chart or table mode of the same card (tests). */
+  initialView?: "chart" | "table";
 }) {
   const t = useT();
   const locale = useLocale();
@@ -79,12 +80,25 @@ export function EvolutionSection({
   const money = (cents: number | null) => (
     <CurrencyText cents={cents} locale={locale} />
   );
+  // Month name only (the year is composed once below, never repeated).
   const short = (m: string | undefined) =>
-    m ? formatMonthShort(m, locale, m) : "";
+    m
+      ? new Intl.DateTimeFormat(locale, {
+          month: "short",
+          timeZone: "UTC",
+        }).format(new Date(`${m}-01T00:00:00Z`))
+      : "";
   const year = (m: string | undefined) => (m ? m.slice(0, 4) : "");
-  const windowLabel = first
-    ? `${short(first)} ${year(first)} – ${short(last)} ${year(last)}`
-    : "—";
+  // Localized interval; the year is not repeated when both ends share it.
+  const windowLabel = !first
+    ? "—"
+    : first === last
+      ? `${short(first)} ${year(first)}`
+      : year(first) === year(last)
+        ? `${short(first)} – ${short(last)} ${year(last)}`
+        : `${short(first)} ${year(first)} – ${short(last)} ${year(last)}`;
+  const showToday = !win.slice.some((p) => p.month === today.slice(0, 7));
+  const [view, setView] = useState<"chart" | "table">(initialView);
   const step = (delta: number) =>
     range === "custom"
       ? moveTo(shiftWindow(win, delta, points.length))
@@ -141,6 +155,9 @@ export function EvolutionSection({
                 );
               } else setEnd(endForMonth(points, today));
             }}
+            showToday={showToday}
+            view={view}
+            onView={setView}
             windowLabel={windowLabel}
             monthOptions={monthOptions}
             from={win.slice[0]?.month ?? ""}
@@ -156,59 +173,60 @@ export function EvolutionSection({
               {t("chart.emptyRange")}
             </p>
           )}
-          <MonthlyChart
-            points={win.slice}
-            type={type}
-            series={series}
-            selectedMonth={selectedMonth}
-            currentMonth={today}
-            onSelectMonth={onSelectMonth}
-          />
+          {view === "chart" && (
+            <MonthlyChart
+              points={win.slice}
+              type={type}
+              series={series}
+              selectedMonth={selectedMonth}
+              currentMonth={today}
+              onSelectMonth={onSelectMonth}
+            />
+          )}
         </>
       )}
-      <details className="fs-card p-3" onToggle={revealOnOpen}>
-        <summary className="cursor-pointer font-semibold">
-          {t("dash.monthTable")}
-        </summary>
-        <div className="pt-3">
-          <ResponsiveTable
-            caption={t("dash.chart")}
-            rows={months}
-            rowKey={(r) => r.month}
-            columns={[
-              {
-                key: "m",
-                header: t("dash.col.month"),
-                render: (r) => formatMonth(r.month, locale),
-              },
-              {
-                key: "p",
-                header: t("dash.planned"),
-                align: "end",
-                render: (r) => money(r.plannedCents),
-              },
-              {
-                key: "r",
-                header: t("dash.received"),
-                align: "end",
-                render: (r) => money(r.receivedCents),
-              },
-              {
-                key: "o",
-                header: t("dash.open"),
-                align: "end",
-                render: (r) => money(r.openCents),
-              },
-              {
-                key: "x",
-                header: t("dash.paidOut"),
-                align: "end",
-                render: (r) => money(r.paidOutCents),
-              },
-            ]}
-          />
-        </div>
-      </details>
+      {(valuesHidden || view === "table") && (
+        <ResponsiveTable
+          caption={t("dash.chart")}
+          rows={
+            valuesHidden
+              ? months
+              : months.filter((m) => win.slice.some((p) => p.month === m.month))
+          }
+          rowKey={(r) => r.month}
+          columns={[
+            {
+              key: "m",
+              header: t("dash.col.month"),
+              render: (r) => formatMonth(r.month, locale),
+            },
+            {
+              key: "p",
+              header: t("dash.planned"),
+              align: "end",
+              render: (r) => money(r.plannedCents),
+            },
+            {
+              key: "r",
+              header: t("dash.received"),
+              align: "end",
+              render: (r) => money(r.receivedCents),
+            },
+            {
+              key: "o",
+              header: t("dash.open"),
+              align: "end",
+              render: (r) => money(r.openCents),
+            },
+            {
+              key: "x",
+              header: t("dash.paidOut"),
+              align: "end",
+              render: (r) => money(r.paidOutCents),
+            },
+          ]}
+        />
+      )}
     </section>
   );
 }

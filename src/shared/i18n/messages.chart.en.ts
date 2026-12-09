@@ -31,4 +31,7 @@ export const chartEn = {
   "chart.keyboardHelpLabel": "How to use the chart",
   "chart.selected": "Selected month",
   "chart.current": "Current month",
+  "chart.view": "View",
+  "chart.view.chart": "Chart",
+  "chart.view.table": "Table",
 } as const;

@@ -48,7 +48,7 @@ describe("dashboard integrado", () => {
       "Vencimentos nos próximos 7 dias",
       "Próximos vencimentos",
       "Evolução mensal",
-      "Tabela mensal detalhada",
+      "Tabela",
       "Por pessoa",
       "Eventos provisórios",
     ])
@@ -77,7 +77,7 @@ describe("dashboard integrado", () => {
       "Attention center",
       "Upcoming due dates",
       "Net balance",
-      "Detailed monthly table",
+      "Table",
     ])
       expect(html).toContain(txt);
   });

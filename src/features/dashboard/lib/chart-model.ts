@@ -49,7 +49,7 @@ export const DEFAULT_SERIES: readonly SeriesKey[] = [
 
 export type RangeKey = "3" | "6" | "12" | "all" | "custom";
 export const RANGES: readonly RangeKey[] = ["3", "6", "12", "all", "custom"];
-export const DEFAULT_RANGE: RangeKey = "12";
+export const DEFAULT_RANGE: RangeKey = "6";
 
 export interface ChartPoint {
   month: string;
