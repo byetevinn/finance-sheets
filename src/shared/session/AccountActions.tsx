@@ -27,10 +27,15 @@ function Action(p: {
 }
 
 /** Switch / forget / sign out, always with the difference explained. Demo mode never touches the preference. */
+export type AccountAction = "switch" | "forget" | "signOut";
+
 export function AccountActions({
   onDone,
   withIdentity = true,
+  actions = ["switch", "forget", "signOut"],
 }: {
+  /** Which actions this surface offers: Settings > Account has switch/forget, the menu has sign out. */
+  actions?: AccountAction[];
   onDone?: () => void;
   /** The account menu already shows the identity; other callers keep the remembered line. */
   withIdentity?: boolean;
@@ -47,7 +52,7 @@ export function AccountActions({
       {withIdentity && s.mode !== "demo" && (
         <RememberedAccount className="px-3" />
       )}
-      {s.mode === "private" && (
+      {actions.includes("switch") && s.mode === "private" && (
         <Action
           icon={<ArrowLeftRight size={20} aria-hidden="true" />}
           label={t("account.switch")}
@@ -55,7 +60,7 @@ export function AccountActions({
           onClick={run(() => c.switchAccount())}
         />
       )}
-      {s.mode !== "demo" && s.account && (
+      {actions.includes("forget") && s.mode !== "demo" && s.account && (
         <Action
           icon={<Eraser size={20} aria-hidden="true" />}
           label={t("account.forget")}
@@ -63,7 +68,7 @@ export function AccountActions({
           onClick={run(() => c.forgetAccount())}
         />
       )}
-      {s.phase !== "idle" && (
+      {actions.includes("signOut") && s.phase !== "idle" && (
         <Action
           icon={<LogOut size={20} aria-hidden="true" />}
           label={t("session.signOut")}

@@ -95,3 +95,27 @@ describe("posicionamento adaptativo de tooltip/popover", () => {
     expect(p.top).toBe(656 - 6 - 80);
   });
 });
+
+describe("alinhamento de dropdown (#61)", () => {
+  it("align start alinha a borda esquerda ao gatilho e prende na viewport", () => {
+    const wide = { left: 100, right: 200, top: 100, bottom: 144 };
+    expect(
+      computePlacement(wide, { width: 150, height: 80 }, VP, 288, "start").left,
+    ).toBe(100);
+    const edge = { left: 250, right: 310, top: 100, bottom: 144 };
+    expect(
+      computePlacement(edge, { width: 200, height: 80 }, VP, 288, "start").left,
+    ).toBe(320 - 8 - 200);
+  });
+  it("abre acima quando não há espaço abaixo", () => {
+    const low = { left: 20, right: 120, top: 560, bottom: 604 };
+    const p = computePlacement(
+      low,
+      { width: 120, height: 300 },
+      VP,
+      288,
+      "start",
+    );
+    expect(p.top).toBeLessThan(560);
+  });
+});

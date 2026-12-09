@@ -13,6 +13,7 @@ import {
   Wallet,
 } from "../../shared/ui/icons";
 import { MetricCard } from "../../shared/ui/MetricCard";
+import { SelectField } from "../../shared/ui/SelectField";
 import { SectionHeader } from "../../shared/ui/SectionHeader";
 import {
   peekSearchIntent,
@@ -69,20 +70,16 @@ export function EventsView({ snapshot }: { snapshot: SnapshotView }) {
         title={t("nav.events")}
         actions={
           <div className="flex flex-wrap items-end gap-3">
-            <label className="grid gap-1 text-sm font-medium text-[var(--color-muted)]">
-              {t("ev.select")}
-              <select
-                value={id}
-                onChange={(e) => setChosen(e.target.value)}
-                className="fs-control px-2 text-sm font-normal"
-              >
-                {events.map((e) => (
-                  <option key={e.id} value={e.id}>
-                    {e.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <SelectField
+              label={t("ev.select")}
+              value={id}
+              onChange={setChosen}
+              className="w-full sm:w-64"
+              options={events.map((e) => ({
+                value: e.id,
+                label: e.name ?? e.id,
+              }))}
+            />
             <div
               role="group"
               aria-label={t("ev.scope")}

@@ -67,7 +67,7 @@ describe("quatro modos de privacidade nas rotas (demo sintética)", () => {
     },
   );
 
-  it("as duas chaves do menu são independentes e sinalizam o atalho", () => {
+  it("as duas chaves do menu têm rótulos fixos, são independentes e não exibem badge de atalho", () => {
     const rows = (values: boolean, personal: boolean) =>
       renderToString(
         <Privacy values={values} personal={personal}>
@@ -76,17 +76,25 @@ describe("quatro modos de privacidade nas rotas (demo sintética)", () => {
           </LocaleContext.Provider>
         </Privacy>,
       );
-    const a = rows(true, false);
-    expect(a).toContain("Mostrar valores");
-    expect(a).toContain("Valores ocultos no momento.");
-    expect(a).toContain("Ocultar identificação");
-    expect(a).toContain("Alt+Shift+V");
-    expect(a).toContain("Alt+Shift+P");
-    expect((a.match(/aria-checked="true"/g) ?? []).length).toBe(1);
-    const b = rows(false, true);
-    expect(b).toContain("Ocultar valores");
-    expect(b).toContain("Identificação oculta no momento.");
-    expect((b.match(/aria-checked="true"/g) ?? []).length).toBe(1);
+    for (const [v, p] of [
+      [true, false],
+      [false, true],
+      [true, true],
+      [false, false],
+    ] as const) {
+      const html = rows(v, p);
+      expect(html).toContain("Ocultar valores");
+      expect(html).toContain("Ocultar identificação");
+      expect(html).not.toContain("Mostrar valores");
+      expect(html).not.toContain("Mostrar identificação");
+      expect(html).not.toContain("<kbd");
+      expect(html).toContain('aria-keyshortcuts="Alt+Shift+V"');
+      expect(html).toContain('aria-keyshortcuts="Alt+Shift+P"');
+      const checked = [
+        ...html.matchAll(/role="switch"[^>]*aria-checked="(true|false)"/g),
+      ].map((m) => m[1]);
+      expect(checked).toEqual([String(v), String(p)]);
+    }
   });
 
   it("pseudônimos são estáveis, coerentes entre pessoa/participante e sem IDs reais", () => {

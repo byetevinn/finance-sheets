@@ -4,7 +4,9 @@ import {
   useSession,
   useSessionController,
 } from "../../shared/session/session-context";
+import { AccountActions } from "../../shared/session/AccountActions";
 import { LoginPanel } from "../../shared/session/LoginPanel";
+import { AppVersion } from "../../shared/ui/AppVersion";
 import { SectionHeader } from "../../shared/ui/SectionHeader";
 import { InstallGuide } from "./InstallGuide";
 import { ManualConfig } from "./ManualConfig";
@@ -29,9 +31,15 @@ export function SettingsPage() {
             {t("settings.published")}
           </p>
           {signedIn ? (
-            <p className="text-sm text-[var(--color-muted)]">
-              {t("settings.accountInMenu")}
-            </p>
+            <section aria-labelledby="account-title" className="grid gap-3">
+              <h3 id="account-title" className="font-semibold">
+                {t("settings.account")}
+              </h3>
+              <AccountActions actions={["switch", "forget"]} />
+              <p className="m-0 text-xs text-[var(--color-muted)]">
+                {t("settings.accountInMenu")}
+              </p>
+            </section>
           ) : (
             <LoginPanel />
           )}
@@ -49,6 +57,15 @@ export function SettingsPage() {
       )}
       <IntegrationDiagnostics availability={session.snapshot?.availability} />
       <InstallGuide />
+      <section aria-labelledby="about-title" className="grid gap-1">
+        <h3 id="about-title" className="font-semibold">
+          {t("settings.about")}
+        </h3>
+        <AppVersion />
+        <p className="m-0 text-xs text-[var(--color-muted)]">
+          {t("settings.license")}: {t("settings.licenseName")}
+        </p>
+      </section>
     </section>
   );
 }

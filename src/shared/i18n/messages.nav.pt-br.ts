@@ -19,7 +19,5 @@ export const navPtBr = {
   "nav.collapse": "Recolher menu",
   "nav.expand": "Expandir menu",
   "filter.clear": "Limpar filtros",
-  "filter.search": "Filtrar opções",
-  "filter.noOptions": "Nenhuma opção encontrada.",
   "filter.emptyFiltered": "Nenhum item com esses filtros.",
 } as const;
