@@ -58,7 +58,13 @@ test("manutenção incorporada compartilha apenas a versão e milestone correspo
     p.config.maintenance.find((v) => v.version === "2.3.0").incorporated,
     true,
   );
-  assert.deepEqual([validate(p).scope, validate(p).done], [202, 79]);
+  const before = validate(p);
+  const item = p.items.find((i) => i.maintenance === "2.3.0");
+  assert.ok(item);
+  item.state = "CLOSED";
+  item.stateReason = "COMPLETED";
+  item.status = "Done";
+  assert.deepEqual(validate(p), before);
   p.config.maintenance.find((v) => v.version === "2.3.0").milestone =
     p.config.versions[0].milestone;
   assert.throws(() => validate(p), /Milestone de manutenção duplicada/);
