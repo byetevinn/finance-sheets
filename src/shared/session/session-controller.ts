@@ -133,7 +133,7 @@ export class SessionController extends SessionConnect {
     if (!auth || this.state.mode !== "private") return;
     if (this.state.phase === "forbidden") return; // keep the clearer access-denied state
     if (this.recovery === "trying") return; // connect() decides the fallback
-    const { status, error } = auth.getState();
+    const { status, reason } = auth.getState();
     if (status === "expired" || status === "signed-out") {
       this.cancelWork();
       this.set({
@@ -151,7 +151,7 @@ export class SessionController extends SessionConnect {
         phase: "error",
         mode: "private",
         snapshot: null,
-        error: error ?? "auth",
+        error: reason === "scope-denied" ? "scope not granted" : "auth",
       });
     }
   }

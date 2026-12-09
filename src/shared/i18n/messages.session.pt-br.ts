@@ -1,14 +1,14 @@
 /** Conta lembrada, recuperação, atualização de dados e versão (#60). */
 export const sessionPtBR = {
-  "login.remember": "Lembrar esta conta neste dispositivo",
+  "login.remember": "Entrar automaticamente neste dispositivo",
   "login.rememberHelp":
-    "Guarda só uma preferência neste navegador (identificador da conta verificado pelo Google; sem senha, token ou dados da planilha). Você pode esquecer quando quiser.",
+    "Lembre sua conta para facilitar o acesso nas próximas visitas. O Google pode pedir nova autorização. Não salva senha nem token; evite em dispositivos compartilhados.",
   "notice.accountMismatch":
     "A conta que autorizou é diferente da conta lembrada, então nenhum dado foi exibido. Use “Usar outra conta” para trocar de conta ou tente de novo com a conta lembrada.",
   "notice.identityRequired":
-    "Não foi possível confirmar a conta lembrada. Nenhum dado foi carregado. Tente novamente, use outra conta ou esqueça a conta neste dispositivo.",
+    "Não foi possível confirmar a conta lembrada. Nenhum dado foi carregado. Autorize a identificação e o e-mail para entrar automaticamente, tente novamente ou use outra conta.",
   "notice.identityUnavailable":
-    "Acesso concedido, mas não foi possível identificar a conta (consentimento parcial ou falha temporária). Ela não será lembrada neste dispositivo.",
+    "Acesso concedido, mas não foi possível identificar a conta (consentimento parcial ou falha temporária). Para entrar automaticamente, autorize a identificação e o e-mail. A conta não será lembrada neste dispositivo.",
   "session.scopeDenied":
     "A permissão de leitura da planilha não foi concedida. Autorize novamente e mantenha a permissão de planilhas marcada.",
   "login.continue": "Continuar com Google",

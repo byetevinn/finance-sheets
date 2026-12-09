@@ -102,7 +102,7 @@ describe("atualizar dados", () => {
     expect(r.c.getState()).toMatchObject({
       phase: "ready",
       syncStatus: "error",
-      syncError: "rede",
+      syncError: "unknown",
       lastSyncedAt: synced,
     });
     r.source.getSnapshot.mockClear();
