@@ -116,7 +116,7 @@ export function EventExpenses({
           {detail.categories.map((c) => (
             <li
               key={c.category ?? "none"}
-              className="flex items-center justify-between rounded-lg border border-[var(--color-border)] p-3 text-sm"
+              className="flex items-center justify-between rounded-lg border border-[var(--color-border-subtle)] p-3 text-sm"
             >
               <span className="inline-flex items-center gap-2">
                 <CategoryIcon category={c.category} />

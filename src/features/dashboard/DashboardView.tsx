@@ -26,8 +26,7 @@ import { ChartHidden } from "./ChartHidden";
 import { MonthlyChart } from "./MonthlyChart";
 import { usePrivacy } from "../../shared/privacy/privacy-context";
 
-const SELECT =
-  "min-h-11 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-2 text-sm";
+const SELECT = "fs-control px-2 text-sm";
 
 export function DashboardView({
   snapshot,

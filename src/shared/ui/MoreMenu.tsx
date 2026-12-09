@@ -19,7 +19,7 @@ export interface MoreMenuProps extends HeaderControlsProps {
 }
 
 const ROW =
-  "flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm font-semibold";
+  "fs-hover flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm font-semibold";
 
 /** Mobile "More": settings, theme, language and sign out. Privacy stays in the header. */
 export function MoreMenu(p: MoreMenuProps) {
@@ -55,7 +55,7 @@ export function MoreMenu(p: MoreMenuProps) {
         aria-controls={id}
         aria-current={p.settingsActive ? "page" : undefined}
         onClick={() => setOpen((v) => !v)}
-        className={`flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-0.5 text-[11px] font-semibold tracking-tight ${p.settingsActive || open ? "bg-[var(--color-primary)] text-[var(--color-on-primary)]" : "text-[var(--color-fg)]"}`}
+        className={`flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-0.5 text-[11px] font-semibold tracking-tight ${p.settingsActive || open ? "fs-selected" : "fs-hover text-[var(--color-fg)]"}`}
       >
         <Ellipsis size={20} />
         {t("nav.more")}
@@ -65,7 +65,7 @@ export function MoreMenu(p: MoreMenuProps) {
           id={id}
           role="group"
           aria-label={t("nav.moreTitle")}
-          className="fixed inset-x-2 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 grid max-h-[70vh] gap-3 overflow-y-auto rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3 shadow-lg"
+          className="fixed inset-x-2 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 grid max-h-[70vh] gap-3 overflow-y-auto rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-3 shadow-[var(--shadow-pop)]"
         >
           <button
             type="button"

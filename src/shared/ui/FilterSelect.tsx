@@ -14,12 +14,12 @@ export function FilterSelect({
   allLabel,
 }: FilterSelectProps) {
   return (
-    <label className="grid gap-1 text-sm font-medium">
+    <label className="grid gap-1 text-sm font-medium text-[var(--color-muted)]">
       {label}
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="min-h-11 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-2 text-sm"
+        className="fs-control px-2 text-sm font-normal"
       >
         <option value="">{allLabel}</option>
         {options.map((o) => (

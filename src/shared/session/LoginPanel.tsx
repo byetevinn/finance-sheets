@@ -40,7 +40,7 @@ export function LoginPanel({ signedOut = false }: { signedOut?: boolean }) {
       </div>
       {!switching && <RememberedAccount />}
       <div className="grid w-full max-w-sm gap-3 text-left">
-        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 text-sm focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-indigo-600">
+        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-4 text-sm focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-indigo-600">
           <input
             type="checkbox"
             checked={remember ?? continuing}
@@ -95,7 +95,7 @@ export function LoginPanel({ signedOut = false }: { signedOut?: boolean }) {
           </p>
         )}
       </div>
-      <div className="grid gap-1 border-t border-[var(--color-border)] pt-4">
+      <div className="grid gap-1 border-t border-[var(--color-border-subtle)] pt-4">
         <Button variant="ghost" onClick={() => controller.startDemo()}>
           {t("session.demo")}
         </Button>

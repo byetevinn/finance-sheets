@@ -54,7 +54,7 @@ export function SessionGate({
           {session.mode === "demo" && (
             <p
               role="note"
-              className="mb-4 rounded-lg border border-[var(--color-warning)] p-3 text-sm text-[var(--color-warning)]"
+              className="mb-4 rounded-lg border border-[var(--color-warning)] bg-[var(--tint-warning)] p-3 text-sm text-[var(--color-warning)]"
             >
               {t("session.demoBanner")}
             </p>
@@ -113,7 +113,7 @@ export function SessionGate({
           action={
             <Link
               to="/settings"
-              className="inline-flex min-h-11 items-center rounded-lg border border-[var(--color-border)] px-4 text-sm font-semibold"
+              className="inline-flex min-h-11 items-center rounded-lg border border-[var(--color-border-subtle)] px-4 text-sm font-semibold"
             >
               {t("session.goSettings")}
             </Link>
@@ -140,7 +140,7 @@ export function SessionGate({
               {controller.privateAvailable && (
                 <Link
                   to="/settings"
-                  className="inline-flex min-h-11 items-center rounded-lg border border-[var(--color-border)] px-4 text-sm font-semibold"
+                  className="inline-flex min-h-11 items-center rounded-lg border border-[var(--color-border-subtle)] px-4 text-sm font-semibold"
                 >
                   {t("session.goSettings")}
                 </Link>

@@ -46,7 +46,7 @@ export function IntegrationDiagnostics({
   return (
     <section
       role={blocked ? "alert" : "status"}
-      className="grid gap-2 rounded-xl border border-[var(--color-warning)] p-4 text-sm"
+      className="grid gap-2 rounded-xl border border-[var(--color-warning)] bg-[var(--tint-warning)] p-4 text-sm"
     >
       <strong>
         {blocked

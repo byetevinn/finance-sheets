@@ -32,7 +32,7 @@ const checksum = (s: string) =>
   [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, s.length);
 
 const OPTION =
-  "flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-[var(--color-border)] px-3 text-sm has-[:checked]:border-[var(--color-primary)] has-[:checked]:bg-[var(--color-surface)] has-[:focus-visible]:outline has-[:focus-visible]:outline-2";
+  "flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-[var(--color-border-subtle)] px-3 text-sm has-[:checked]:border-[var(--color-primary)] has-[:checked]:bg-[var(--color-surface)] has-[:focus-visible]:outline has-[:focus-visible]:outline-2";
 
 function Choice<T extends string>({
   legend,
@@ -158,7 +158,7 @@ export function CopySummaryContent({
           <select
             value={month}
             onChange={(e) => setMonth(e.target.value)}
-            className="min-h-11 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-2 text-sm"
+            className="fs-control px-2 text-sm"
           >
             {[...new Set([...months, month])].sort().map((m) => (
               <option key={m} value={m}>
@@ -229,7 +229,7 @@ export function CopySummaryContent({
                   readOnly
                   rows={10}
                   value={text}
-                  className="w-full min-w-0 resize-y rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] p-3 font-mono text-sm"
+                  className="w-full min-w-0 resize-y rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-bg)] p-3 font-mono text-sm"
                 />
               ) : (
                 // Partial totals are for conference only: not selectable, not copyable.
@@ -238,7 +238,7 @@ export function CopySummaryContent({
                   aria-labelledby="copy-preview-label"
                   onCopy={(e) => e.preventDefault()}
                   onCut={(e) => e.preventDefault()}
-                  className="m-0 max-h-80 w-full min-w-0 select-none overflow-auto whitespace-pre-wrap rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] p-3 font-mono text-sm"
+                  className="m-0 max-h-80 w-full min-w-0 select-none overflow-auto whitespace-pre-wrap rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-bg)] p-3 font-mono text-sm"
                 >
                   {text}
                 </pre>

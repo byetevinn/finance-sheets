@@ -9,7 +9,7 @@ export function DebtCard({ row }: { row: DebtRow }) {
   const locale = useLocale();
   const buckets = debtBuckets(row.debt);
   return (
-    <details className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
+    <details className="fs-card p-4">
       <summary className="flex flex-wrap items-center justify-between gap-3">
         <span className="grid gap-1">
           <span className="font-semibold">{row.debt.description}</span>

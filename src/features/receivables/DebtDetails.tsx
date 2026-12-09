@@ -129,7 +129,7 @@ export function DebtDetails({ row }: { row: DebtRow }) {
             {row.agreements.map((a) => (
               <li
                 key={a.id}
-                className="rounded-lg border border-[var(--color-border)] p-3"
+                className="rounded-lg border border-[var(--color-border-subtle)] p-3"
               >
                 <strong>v{a.version}</strong> · {a.modality ?? "—"} ·{" "}
                 {a.status ?? "—"}
@@ -157,7 +157,7 @@ export function DebtDetails({ row }: { row: DebtRow }) {
             {row.history.map((h) => (
               <li
                 key={h.id}
-                className="rounded-lg border border-[var(--color-border)] p-3"
+                className="rounded-lg border border-[var(--color-border-subtle)] p-3"
               >
                 {date(h.effectiveDate)} · {h.kind ?? "—"}
                 {(h.before || h.after) && (

@@ -37,7 +37,7 @@ export function PwaStatus() {
       {!online && (
         <p
           role="status"
-          className="m-0 rounded-lg border border-[var(--color-warning)] p-3 text-sm text-[var(--color-warning)]"
+          className="m-0 rounded-lg border border-[var(--color-warning)] bg-[var(--tint-warning)] p-3 text-sm text-[var(--color-warning)]"
         >
           {t("pwa.offline")}
         </p>

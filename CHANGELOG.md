@@ -2,6 +2,13 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [Versionamento Semântico](https://semver.org/lang/pt-BR/). / Format based on Keep a Changelog and Semantic Versioning.
 
+## [Não lançado / Unreleased] — v2.3.0 (em desenvolvimento)
+
+### Adicionado / Added
+
+- **Fundação visual Slate/Indigo** (#61, parcial: base compartilhada): camadas de superfície, bordas sutis, sombras discretas, hover escuro sem branco, estados pointer/foco/hover/active/selected/disabled com check, `MetricCard` com ícone semântico e valor dominante, estados vazio/erro com ícone, `HelpPopover` (Escape com retorno de foco, clique fora, um aberto por vez) e testes de contraste dos tokens. Sem alteração de cálculo, schema ou OAuth. / Shared visual foundation; see `docs/guides/design-system.md`.
+- Diagnóstico de troca Eventos → Receber → Pagar: sem requisições e sem refetch; a única regressão medida (transições de cor) foi removida. / Route-switch diagnosis: no requests; the only measured regression was removed.
+
 ## [2.2.0] — 2026-12-08
 
 Estabilidade estrutural (#79, #80, #81). **Aceite técnico**, não homologação real: nenhum teste real com Google ou a planilha do proprietário foi executado. Technical acceptance, not real homologation.

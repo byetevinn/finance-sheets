@@ -44,7 +44,7 @@ export function SyncControl() {
           aria-busy={syncing}
           disabled={syncing}
           onClick={() => void controller.refresh("manual")}
-          className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border border-[var(--color-border)] disabled:opacity-60"
+          className="inline-flex min-h-10 min-w-10 items-center justify-center fs-control min-w-11 disabled:cursor-not-allowed"
         >
           <RefreshCw
             size={18}
@@ -70,7 +70,7 @@ export function SyncNotice() {
   return (
     <div
       role="alert"
-      className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-[var(--color-warning)] p-3 text-sm text-[var(--color-warning)]"
+      className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-[var(--color-warning)] bg-[var(--tint-warning)] p-3 text-sm text-[var(--color-warning)]"
     >
       <span>
         {t(s.syncError === "offline" ? "sync.offline" : "sync.failed")} {when}

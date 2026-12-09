@@ -61,7 +61,7 @@ export function EventSettlements({ detail }: { detail: EventDetail }) {
             {detail.formalized.map((x) => (
               <li
                 key={x.id}
-                className="rounded-lg border border-[var(--color-border)] p-3"
+                className="rounded-lg border border-[var(--color-border-subtle)] p-3"
               >
                 {name(x.debtorId)} → {name(x.creditorId)}:{" "}
                 <strong>{money(x.amountCents)}</strong> · {t("pay.paid")}:{" "}

@@ -10,7 +10,7 @@ export function ChartHidden() {
   return (
     <div
       role="note"
-      className="flex h-64 w-full items-center justify-center gap-3 rounded-xl border border-dashed border-[var(--color-border)] p-4 text-sm text-[var(--color-muted)]"
+      className="flex h-64 w-full items-center justify-center gap-3 rounded-xl border border-dashed border-[var(--color-border-subtle)] p-4 text-sm text-[var(--color-muted)]"
     >
       <EyeOff size={20} />
       {t("privacy.chartHidden")}

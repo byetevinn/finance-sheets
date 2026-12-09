@@ -3,6 +3,7 @@ import { translate, type Locale, type MessageKey } from "../i18n/messages";
 import { BrazilFlag, UsFlag } from "./flags";
 import { usePersonalPrivacy, usePrivacy } from "../privacy/privacy-context";
 import {
+  Check,
   Eye,
   EyeOff,
   Monitor,
@@ -24,10 +25,10 @@ const THEMES: { id: Theme; key: MessageKey; Icon: ComponentType<IconProps> }[] =
   ];
 
 export const GROUP =
-  "inline-flex rounded-lg border border-[var(--color-border)] p-0.5";
+  "inline-flex rounded-[var(--radius-md)] bg-[var(--color-surface-2)] p-0.5";
 export const ITEM =
-  "inline-flex min-h-10 min-w-10 items-center whitespace-nowrap justify-center gap-1.5 rounded-md px-2 text-sm font-semibold";
-export const ON = "bg-[var(--color-primary)] text-[var(--color-on-primary)]";
+  "fs-hover inline-flex min-h-10 min-w-10 items-center whitespace-nowrap justify-center gap-1.5 rounded-lg px-2 text-sm font-semibold";
+export const ON = "fs-selected shadow-[var(--shadow-card)]";
 
 export interface HeaderControlsProps {
   theme: Theme;
@@ -44,7 +45,7 @@ export function PrivacyControls({ locale }: { locale: Locale }) {
   const personal = usePersonalPrivacy();
   const personalAction = t(personal.hidden ? "personal.show" : "personal.hide");
   const PersonalIcon = personal.hidden ? UserRoundX : UserRound;
-  const btn = `${ITEM} rounded-lg border border-[var(--color-border)]`;
+  const btn = `${ITEM} min-h-11 min-w-11 border border-[var(--color-border-subtle)] bg-[var(--color-surface)]`;
   return (
     <>
       <Tooltip text={personalAction}>
@@ -109,6 +110,7 @@ export function LocaleControl(
       >
         <BrazilFlag size={14} />
         PT-BR
+        {p.locale === "pt-BR" && <Check size={14} aria-hidden="true" />}
       </button>
       <button
         type="button"
@@ -118,6 +120,7 @@ export function LocaleControl(
       >
         <UsFlag size={14} />
         EN
+        {p.locale === "en" && <Check size={14} aria-hidden="true" />}
       </button>
     </div>
   );

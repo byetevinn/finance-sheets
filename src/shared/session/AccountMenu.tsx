@@ -39,7 +39,7 @@ export function AccountMenu() {
           aria-expanded={open}
           aria-controls={id}
           onClick={() => setOpen((v) => !v)}
-          className="grid size-10 place-items-center rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)]"
+          className="grid size-10 place-items-center rounded-full fs-solid"
         >
           <svg
             viewBox="0 0 24 24"
@@ -58,7 +58,7 @@ export function AccountMenu() {
           id={id}
           role="group"
           aria-label={t("account.menu")}
-          className="absolute right-0 top-full z-20 mt-2 grid w-80 max-w-[calc(100vw-2rem)] gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3 shadow-lg"
+          className="absolute right-0 top-full z-20 mt-2 grid w-80 max-w-[calc(100vw-2rem)] gap-2 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-3 shadow-lg"
         >
           <AccountActions onDone={() => setOpen(false)} />
         </div>

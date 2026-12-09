@@ -7,7 +7,7 @@ export function LoadingState({ label }: { label: string }) {
     >
       <span
         aria-hidden="true"
-        className="size-5 animate-spin rounded-full border-2 border-[var(--color-border)] border-t-[var(--color-primary)]"
+        className="size-5 animate-spin rounded-full border-2 border-[var(--color-border-subtle)] border-t-[var(--color-primary)]"
       />
       <span>{label}</span>
     </div>
