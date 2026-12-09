@@ -106,11 +106,13 @@ export function useFloating(
       maxHeight: floating.style.maxHeight,
       maxWidth: floating.style.maxWidth,
     };
+    const scrollTop = floating.scrollTop;
     floating.style.maxHeight = "none";
     floating.style.maxWidth = `${Math.min(preferredMaxWidth, viewport.width - 2 * MARGIN)}px`;
     const size = { width: floating.offsetWidth, height: floating.offsetHeight };
     floating.style.maxHeight = prev.maxHeight;
     floating.style.maxWidth = prev.maxWidth;
+    floating.scrollTop = scrollTop;
     const rect = trigger.getBoundingClientRect();
     const offscreen =
       rect.bottom <= viewport.top ||
@@ -142,11 +144,43 @@ export function useFloating(
     const onScroll = (event: Event) => {
       if (!floatRef.current?.contains(event.target as Node)) update();
     };
+    // Content/size changes while open (e.g. "custom" adds fields, a search shortens the list) re-measure
+    // too. Coalesced per frame; safe from loops because `update` only changes `style` (not observed by
+    // the MutationObserver), restores its transient styles synchronously, and an equivalent
+    // measurement keeps the previous placement (no state change, no render).
+    const floating = floatRef.current;
+    let frame = 0;
+    const schedule = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        update();
+      });
+    };
+    const resizeObs =
+      floating && typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(schedule)
+        : null;
+    const mutationObs =
+      floating && typeof MutationObserver !== "undefined"
+        ? new MutationObserver(schedule)
+        : null;
+    if (floating) {
+      resizeObs?.observe(floating);
+      mutationObs?.observe(floating, {
+        childList: true,
+        subtree: true,
+        characterData: true,
+      });
+    }
     window.addEventListener("resize", update);
     window.addEventListener("scroll", onScroll, true);
     window.visualViewport?.addEventListener("resize", update);
     window.visualViewport?.addEventListener("scroll", update);
     return () => {
+      cancelAnimationFrame(frame);
+      resizeObs?.disconnect();
+      mutationObs?.disconnect();
       window.removeEventListener("resize", update);
       window.removeEventListener("scroll", onScroll, true);
       window.visualViewport?.removeEventListener("resize", update);
