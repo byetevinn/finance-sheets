@@ -5,8 +5,6 @@ import type { MessageKey } from "./messages";
 
 export const en: Record<MessageKey, string> = {
   appName: "Finance Sheets",
-  "nav.more": "More",
-  "nav.moreTitle": "More options",
   "nav.receivablesShort": "Receive",
   "nav.payablesShort": "Pay",
   "nav.primary": "Primary navigation",

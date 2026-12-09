@@ -147,13 +147,14 @@ export abstract class SessionConnect extends SessionBase {
     identity: AccountIdentity | null,
   ): void {
     this.endRecovery();
+    this.verifiedEmail = identity?.email ?? null;
     this.bench?.mark("ready");
     this.bench?.finish("ready");
     const next = preferenceAfterSuccess(options, this.pref, identity);
     const warn = !identity && !options.recover;
     if (warn) this.notice = "identityUnavailable";
     if (next !== "keep") this.setPref(next);
-    if (next !== "keep" || warn) this.set(this.state);
+    this.set(this.state);
   }
 
   private onConnectError(error: unknown, options: ConnectOptions): void {

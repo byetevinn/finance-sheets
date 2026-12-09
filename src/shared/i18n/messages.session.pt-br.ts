@@ -20,7 +20,16 @@ export const sessionPtBR = {
     "Não foi possível retomar automaticamente. Continue com o Google para autorizar de novo.",
   "login.expired":
     "A autorização expirou e os dados foram removidos da tela. Continue com o Google para reautorizar.",
+  "settings.accountInMenu":
+    "Trocar, esquecer a conta e sair ficam no menu da conta, no canto superior direito.",
   "account.menu": "Conta",
+  "account.verified": "Conta verificada",
+  "account.identityHidden": "Identificação oculta",
+  "account.demo": "Modo demonstração",
+  "account.privacy": "Privacidade",
+  "account.privacyActive": "Ocultação ativa",
+  "account.preferences": "Preferências",
+  "account.settings": "Configurações",
   "account.switch": "Trocar conta",
   "account.switchHelp":
     "Limpa os dados da tela e abre o seletor de contas do Google, sem usar a conta anterior.",

@@ -18,6 +18,7 @@ export {
   CircleAlert,
   CircleHelp,
   Check,
+  ChevronDown,
   Info,
   Inbox,
   PanelLeftClose,

@@ -108,3 +108,28 @@ describe("componentes base", () => {
     expect(err).toContain("<svg");
   });
 });
+
+describe("variantes de card e foco integrado (#61)", () => {
+  it("texto principal e secundário mantêm contraste nas superfícies de variante", () => {
+    for (const name of [":root", ".dark"] as const) {
+      const t = theme(name);
+      for (const surface of ["tint-warning", "tint-info", "color-primary-soft"])
+        for (const [text, min] of [
+          ["color-fg", 7],
+          ["color-muted", 4.5],
+        ] as const)
+          expect(ratio(t[text], t[surface])).toBeGreaterThanOrEqual(min);
+    }
+  });
+  it("cada variante tem classe própria e o foco de campos fica dentro do raio", () => {
+    for (const v of ["primary", "financial", "attention", "info", "content"])
+      expect(css).toContain(`.fs-card--${v}`);
+    expect(renderToString(<MetricCard label="x" value="1" />)).toContain(
+      "fs-card--content",
+    );
+    expect(
+      renderToString(<MetricCard label="x" value="1" variant="primary" />),
+    ).toContain("fs-card--primary");
+    expect(css).toMatch(/input:focus-visible[\s\S]*outline-offset: -2px/);
+  });
+});

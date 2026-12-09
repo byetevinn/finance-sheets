@@ -121,42 +121,44 @@ export function SearchDialog({
         onKeyDown={onKeyDown}
         className="mx-auto grid max-h-[calc(100dvh-1rem)] w-full max-w-lg grid-rows-[auto_auto_1fr] overflow-hidden rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)] shadow-[var(--shadow-pop)]"
       >
-        <div className="fs-field-row flex items-center gap-2 border-b border-[var(--color-border-subtle)] px-3">
-          <Search
-            size={18}
-            aria-hidden="true"
-            className="shrink-0 text-[var(--color-muted)]"
-          />
-          <input
-            ref={input}
-            role="combobox"
-            aria-expanded={results.length > 0}
-            aria-controls={listId}
-            aria-activedescendant={
-              results[current] ? `${uid}-${results[current].key}` : undefined
-            }
-            aria-label={t("search.label")}
-            aria-autocomplete="list"
-            autoComplete="off"
-            autoCorrect="off"
-            spellCheck={false}
-            value={query}
-            placeholder={t("search.placeholder")}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setActive(0);
-            }}
-            className="fs-bare min-h-12 min-w-0 flex-1 bg-transparent text-base"
-          />
-          <button
-            ref={closeBtn}
-            type="button"
-            aria-label={t("search.close")}
-            onClick={onClose}
-            className="fs-hover grid size-11 shrink-0 place-items-center rounded-full"
-          >
-            <X size={18} aria-hidden="true" />
-          </button>
+        <div className="border-b border-[var(--color-border-subtle)] p-3">
+          <div className="fs-field-row flex min-w-0 items-center gap-2 pl-3 pr-1">
+            <Search
+              size={18}
+              aria-hidden="true"
+              className="shrink-0 text-[var(--color-muted)]"
+            />
+            <input
+              ref={input}
+              role="combobox"
+              aria-expanded={results.length > 0}
+              aria-controls={listId}
+              aria-activedescendant={
+                results[current] ? `${uid}-${results[current].key}` : undefined
+              }
+              aria-label={t("search.label")}
+              aria-autocomplete="list"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              value={query}
+              placeholder={t("search.placeholder")}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setActive(0);
+              }}
+              className="fs-bare min-h-11 min-w-0 flex-1 bg-transparent text-base"
+            />
+            <button
+              ref={closeBtn}
+              type="button"
+              aria-label={t("search.close")}
+              onClick={onClose}
+              className="fs-hover grid size-9 shrink-0 place-items-center rounded-lg"
+            >
+              <X size={18} aria-hidden="true" />
+            </button>
+          </div>
         </div>
         {stale && (
           <p
