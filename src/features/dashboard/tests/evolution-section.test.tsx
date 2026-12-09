@@ -10,6 +10,7 @@ const months = buildDashboard(demoSnapshot).months;
 const render = (
   locale: "pt-BR" | "en",
   Wrap: typeof VisibleValues = VisibleValues,
+  extra: { today?: string; initialView?: "chart" | "table" } = {},
 ) =>
   renderToString(
     <LocaleContext.Provider value={locale}>
@@ -18,30 +19,45 @@ const render = (
           months={months}
           selectedMonth="2026-11"
           onSelectMonth={() => {}}
-          today="2026-12"
+          today={extra.today ?? "2026-12"}
+          initialView={extra.initialView}
         />
       </Wrap>
     </LocaleContext.Provider>,
   ).replace(/<!-- -->/g, "");
 
 describe("EvolutionSection", () => {
-  it("PT-BR: linha como padrão, alternativas, séries, períodos e navegação acessíveis", () => {
+  it("PT-BR: controles compactos, linha/6 meses/previsto+recebido como padrão", () => {
     const html = render("pt-BR");
     expect(html).toContain('role="radiogroup"');
-    expect(html).toMatch(
-      /aria-checked="true"[^>]*>(?:<svg[^>]*>.*?<\/svg>)?Linha/s,
-    );
+    // tipo por ícone com nome acessível; linha selecionada
+    expect(html).toMatch(/aria-checked="true"[^>]*aria-label="Linha"/);
     for (const txt of [
       "Barras",
       "Área",
-      "12 meses",
-      "Tudo",
-      "Hoje",
+      "6 meses",
       "Em aberto",
+      "Gráfico",
+      "Tabela",
     ])
       expect(html).toContain(txt);
+    // período único: presets só dentro do popover (fechado)
+    expect(html).not.toContain("Personalizado");
+    expect(html).toContain('aria-haspopup="dialog"');
     expect(html).toContain('aria-label="Período anterior"');
     expect(html).toContain('aria-pressed="true"');
+    // Hoje é contextual: mês atual dentro da janela → ausente
+    expect(html).not.toContain(">Hoje<");
+    // intervalo sem ano repetido
+    expect(html).toMatch(/Exibindo: <\/span>[^<\d]+ 20\d\d – [^<\d]+ 20\d\d</);
+    expect(html).not.toMatch(/20\d\d 20\d\d/);
+    expect(html).not.toMatch(/2026 – [^<]*2026</);
+  });
+
+  it("Hoje aparece só quando o mês atual está fora da janela", () => {
+    expect(render("pt-BR", VisibleValues, { today: "2027-06" })).toContain(
+      "Hoje",
+    );
   });
 
   it("EN: rótulos em inglês", () => {
@@ -50,18 +66,23 @@ describe("EvolutionSection", () => {
       "Line",
       "Bars",
       "Area",
-      "All",
-      "Today",
+      "6 months",
       "Previous period",
+      "Table",
     ])
       expect(html).toContain(txt);
   });
 
-  it("a tabela traz exatamente os valores do modelo (um por mês)", () => {
-    const html = render("pt-BR");
-    expect((html.match(/<tr/g) ?? []).length).toBeGreaterThanOrEqual(
-      months.length,
-    );
+  it("gráfico e tabela são modos do mesmo card; a tabela traz as quatro séries do recorte", () => {
+    const chart = render("pt-BR");
+    expect(chart).not.toContain("<table");
+    const table = render("pt-BR", VisibleValues, { initialView: "table" });
+    expect(table).toContain("<table");
+    for (const h of ["Previsto", "Recebido", "Em aberto", "Pago"])
+      expect(table).toContain(h);
+    const rows = (table.match(/<tr/g) ?? []).length - 1;
+    expect(rows).toBeLessThanOrEqual(6);
+    expect(rows).toBeGreaterThan(0);
   });
 
   it("com valores ocultos não há controles nem gráfico, só o aviso neutro", () => {
