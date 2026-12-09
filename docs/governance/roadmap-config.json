@@ -94,6 +94,12 @@
       "scope": 199,
       "done": 61,
       "note": "Escopo UX aprovado: +8 SP; aceite permanece 61 SP."
+    },
+    {
+      "date": "2026-12-08",
+      "scope": 199,
+      "done": 66,
+      "note": "Observação GitHub; aceite formal e escopo aprovado."
     }
   ],
   "schemaVersion": "1.0.0",
