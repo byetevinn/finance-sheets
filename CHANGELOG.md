@@ -2,9 +2,13 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [Versionamento Semântico](https://semver.org/lang/pt-BR/). / Format based on Keep a Changelog and Semantic Versioning.
 
-## [Não publicado] — candidata 2.1.0 (#60)
+## [2.1.0] — 2026-12-08
 
-Candidata: **não publicada**; `package.json` permanece 2.0.2 até o aceite do proprietário. Candidate, unpublished; version bump only after owner acceptance.
+Continuidade de sessão (#60). Aceite funcional do proprietário (6/6 verificações básicas de navegador) e aceite técnico; expiração longa, múltiplas abas, PWA e benchmark real não foram executados. Owner functional acceptance (6/6 basic browser checks); long expiry, multi-tab, PWA and benchmarks not run.
+
+### Política / Policy
+
+- Aceite técnico como padrão para entregas, sem homologação manual rotineira; não equivale a homologação real. / Technical acceptance is the default; it is not real homologation.
 
 ### Adicionado / Added
 
@@ -17,7 +21,7 @@ Candidata: **não publicada**; `package.json` permanece 2.0.2 até o aceite do p
 ### Limites / Limits
 
 - Identificação verificada da conta (`openid email`) é decisão pendente do proprietário; não implementada. / Verified account identity is pending an owner decision.
-- Comportamento real do Google (recuperação sem gesto, duração) depende de navegador/PWA e deve ser medido pelo proprietário (`docs/quality/homologacao-v2-1-0.md`). / Real Google behaviour must be measured by the owner.
+- Comportamento real do Google (recuperação sem gesto, duração) depende de navegador/PWA e não foi medido além do checklist básico (`docs/quality/homologacao-v2-1-0.md`). / Real Google behaviour was not measured beyond the basic checklist.
 
 ## [2.0.2] — 2026-12-08
 
