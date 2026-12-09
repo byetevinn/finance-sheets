@@ -22,13 +22,21 @@ export const KIND_ICON: Record<AgendaKind, ComponentType<IconProps>> = {
   payment: CheckCircle,
   event: CalendarDays,
 };
-export const KIND_KEY: Record<AgendaKind, MessageKey> = {
+const KIND_KEY: Record<AgendaKind, MessageKey> = {
   receivable: "agenda.kind.receivable",
   receipt: "agenda.kind.receipt",
   payable: "agenda.kind.payable",
   payment: "agenda.kind.payment",
   event: "agenda.kind.event",
 };
+/** A settled obligation is not a dated receipt/payment: the two have different labels. */
+export function kindKey(item: AgendaItem): MessageKey {
+  if (item.settled && item.kind === "receivable")
+    return "agenda.kind.receivableSettled";
+  if (item.settled && item.kind === "payable")
+    return "agenda.kind.payableSettled";
+  return KIND_KEY[item.kind];
+}
 export const STATUS_KEY: Record<AgendaItem["status"], MessageKey> = {
   paid: "status.paid",
   pending: "status.pending",
@@ -65,7 +73,7 @@ export function AgendaRow({
         <span className="grid min-w-0 gap-1">
           <span className="flex min-w-0 items-center gap-2 text-xs font-semibold text-[var(--color-muted)]">
             <Icon size={14} aria-hidden="true" />
-            {t(KIND_KEY[item.kind])}
+            {t(kindKey(item))}
             {showDay && item.date && (
               <span className="font-normal">
                 · {weekday(item.date, locale, "short")}
@@ -100,6 +108,11 @@ export function AgendaRow({
             status={item.status}
             label={t(STATUS_KEY[item.status])}
           />
+          {item.uncertain && (
+            <span className="text-xs font-semibold text-[var(--color-warning)]">
+              {t("agenda.uncertainBadge")}
+            </span>
+          )}
           {hasDetails && (
             <ChevronDown
               size={16}
@@ -111,6 +124,14 @@ export function AgendaRow({
       </button>
       {open && hasDetails && (
         <dl className="grid grid-cols-2 gap-2 border-t border-[var(--color-border-subtle)] pt-2 text-sm">
+          {item.uncertain && (
+            <>
+              <dt className="text-[var(--color-muted)]">
+                {t("agenda.uncertainBadge")}
+              </dt>
+              <dd>{t(`agenda.uncertain.${item.uncertain}`)}</dd>
+            </>
+          )}
           {item.installmentNumber !== null && (
             <>
               <dt className="text-[var(--color-muted)]">
