@@ -58,9 +58,9 @@
     "domain": "quality",
     "parent": 103,
     "blockedBy": [62, 63, 89, 90],
-    "status": "In review",
+    "status": "Done",
     "counted": false,
-    "state": "OPEN",
-    "stateReason": null
+    "state": "CLOSED",
+    "stateReason": "COMPLETED"
   }
 ]
