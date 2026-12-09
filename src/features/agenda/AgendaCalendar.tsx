@@ -9,6 +9,7 @@ import {
   CheckCircle,
   CircleHelp,
   CalendarDays,
+  Wallet,
 } from "../../shared/ui/icons";
 import { isNavKey, moveFocus } from "./lib/agenda-dates";
 import { weekdayHeaders } from "./lib/agenda-format";
@@ -108,8 +109,7 @@ export function AgendaCalendar({
               const sum = summarizeDay(list);
               const isToday = day === today;
               const isSel = day === selected;
-              const others =
-                sum.realized + sum.settled + sum.events + sum.uncertain;
+
               const name = [
                 formatDate(day, locale, day),
                 isToday ? t("agenda.todayMark") : "",
@@ -138,7 +138,7 @@ export function AgendaCalendar({
                     onSelect(day);
                   }}
                   onKeyDown={(e) => onKeyDown(e, day)}
-                  className={`fs-control relative grid min-h-12 min-w-0 cursor-pointer content-start gap-0.5 rounded-lg border p-1 text-left text-xs @xl:min-h-24 @xl:p-2 ${
+                  className={`fs-control relative grid h-14 min-w-0 cursor-pointer grid-rows-[1.25rem_minmax(0,1fr)] gap-0.5 overflow-hidden rounded-lg border p-1 text-left text-xs @xl:h-[6.5rem] @xl:grid-rows-[1.25rem_1rem_1rem_1rem] @xl:p-1.5 ${
                     isSel ? "fs-selected" : ""
                   } ${isToday ? "border-2 border-[var(--color-primary)]" : ""}`}
                 >
@@ -164,35 +164,67 @@ export function AgendaCalendar({
                       </span>
                     )}
                   </span>
-                  {/* wide cells: summary lines */}
-                  <span className="hidden gap-0.5 @xl:grid" aria-hidden="true">
+                  {/* wide cells: three fixed slots (receive, pay, markers) so every cell has the same layout */}
+                  <span
+                    className="hidden h-4 items-center gap-1 truncate @xl:flex"
+                    aria-hidden="true"
+                  >
                     {sum.receivable.count > 0 && (
-                      <span className="flex items-center gap-1 truncate">
+                      <>
                         <ArrowDownLeft size={12} />
                         <CurrencyText
                           cents={sum.receivable.cents}
                           locale={locale}
                         />
-                      </span>
+                      </>
                     )}
+                  </span>
+                  <span
+                    className="hidden h-4 items-center gap-1 truncate @xl:flex"
+                    aria-hidden="true"
+                  >
                     {sum.payable.count > 0 && (
-                      <span className="flex items-center gap-1 truncate">
+                      <>
                         <ArrowUpRight size={12} />
                         <CurrencyText
                           cents={sum.payable.cents}
                           locale={locale}
                         />
+                      </>
+                    )}
+                  </span>
+                  <span
+                    className="hidden h-4 items-center gap-1.5 text-[var(--color-muted)] @xl:flex"
+                    aria-hidden="true"
+                  >
+                    {sum.realized > 0 && (
+                      <span className="inline-flex items-center gap-0.5">
+                        <Wallet size={11} />
+                        {sum.realized}
                       </span>
                     )}
-                    {others > 0 && (
-                      <span className="text-[var(--color-muted)]">
-                        +{others} {t("agenda.moreItems")}
+                    {sum.settled > 0 && (
+                      <span className="inline-flex items-center gap-0.5">
+                        <CheckCircle size={11} />
+                        {sum.settled}
+                      </span>
+                    )}
+                    {sum.events > 0 && (
+                      <span className="inline-flex items-center gap-0.5">
+                        <CalendarDays size={11} />
+                        {sum.events}
+                      </span>
+                    )}
+                    {sum.uncertain > 0 && (
+                      <span className="inline-flex items-center gap-0.5">
+                        <CircleHelp size={11} />
+                        {sum.uncertain}
                       </span>
                     )}
                   </span>
                   {/* narrow cells: markers with counts */}
                   <span
-                    className="flex flex-wrap gap-x-1 @xl:hidden"
+                    className="flex min-h-0 flex-wrap content-start gap-x-1 overflow-hidden @xl:hidden"
                     aria-hidden="true"
                   >
                     {sum.receivable.count > 0 && (
@@ -207,10 +239,16 @@ export function AgendaCalendar({
                         {sum.payable.count}
                       </span>
                     )}
-                    {sum.realized + sum.settled > 0 && (
+                    {sum.realized > 0 && (
+                      <span className="inline-flex items-center">
+                        <Wallet size={10} />
+                        {sum.realized}
+                      </span>
+                    )}
+                    {sum.settled > 0 && (
                       <span className="inline-flex items-center">
                         <CheckCircle size={10} />
-                        {sum.realized + sum.settled}
+                        {sum.settled}
                       </span>
                     )}
                     {sum.events > 0 && (

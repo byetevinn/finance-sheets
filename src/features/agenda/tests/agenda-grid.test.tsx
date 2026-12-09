@@ -125,3 +125,58 @@ describe("F4: navegação acessível da grade", () => {
     expect(kindKey(agenda.items[0])).toBe("agenda.kind.receivable");
   });
 });
+
+describe("células uniformes (#63 acabamento)", () => {
+  const render = (month: string, sel: string | null, focus: string) =>
+    renderToString(
+      <LocaleContext.Provider value="pt-BR">
+        <VisibleValues>
+          <AgendaCalendar
+            month={month}
+            items={buildAgenda(demoSnapshot, month, TODAY).items}
+            today={TODAY}
+            selected={sel}
+            focusDay={focus}
+            onFocusDay={() => {}}
+            onSelect={() => {}}
+          />
+        </VisibleValues>
+      </LocaleContext.Provider>,
+    );
+  const sizeOf = (html: string) =>
+    [...html.matchAll(/role="gridcell"[^>]*class="([^"]*)"/g)]
+      .map((m) => m[1])
+      .map((c) => c.match(/\bh-14\b[^"]*?@xl:h-\[6\.5rem\]/)?.[0] ?? "")
+      .filter(Boolean);
+
+  it("toda célula (vazia, lotada, hoje, selecionada) tem as mesmas dimensões fixas, em 4 a 6 semanas", () => {
+    for (const month of ["2026-02", "2026-12", "2026-08"]) {
+      const days = daysInMonth(month);
+      const plain = render(month, null, `${month}-01`);
+      const picked = render(month, `${month}-10`, `${month}-10`);
+      expect(sizeOf(plain)).toHaveLength(days);
+      expect(new Set(sizeOf(plain)).size).toBe(1);
+      // selecionar não altera dimensões (só estado visual)
+      expect(sizeOf(picked)).toEqual(sizeOf(plain));
+    }
+    expect(
+      render("2026-08", null, "2026-08-01").match(/role="row"/g),
+    ).toHaveLength(7); // cabeçalho + 6 semanas
+    expect(
+      render("2026-02", null, "2026-02-01").match(/role="row"/g),
+    ).toHaveLength(5); // cabeçalho + 4 semanas
+  });
+
+  it("detalhe do dia: lista com altura limitada e rolagem própria, focável", () => {
+    const html = renderToString(
+      <LocaleContext.Provider value="pt-BR">
+        <VisibleValues>
+          <AgendaDayPanel day="2026-12-10" items={agenda.items} />
+        </VisibleValues>
+      </LocaleContext.Provider>,
+    );
+    expect(html).toContain("max-h-[26rem]");
+    expect(html).toContain("overflow-y-auto");
+    expect(html).toContain('tabindex="0"');
+  });
+});
