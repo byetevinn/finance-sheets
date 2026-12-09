@@ -41,7 +41,9 @@ test("nomes inválidos geram diagnóstico acionável", () => {
     "src/shared/i18n/messages.agenda.fr.ts": /locale/,
     "src/shared/lib/a.helper.ts": /sufixo "\.helper"/,
     "src/shared/lib/a.test.ts": /tests\//,
-    "Notes.txt": /raiz/,
+    "Notes.txt": /kebab-case.*raiz/,
+    "bad_name.ts": /kebab-case.*raiz/,
+    "BadName.ts": /kebab-case/,
     "docs/Guia Final.md": /kebab-case/,
   };
   for (const [path, re] of Object.entries(cases)) {
@@ -97,4 +99,74 @@ test("limites: 300 implementação, 400 testes, exceção pontual e escopo", () 
     "src/b.ts": { limit: 310, reason: "gerado" },
   });
   assert.deepEqual(withException, []);
+});
+
+test("F2: raiz segue a convenção; padrões e ferramentas continuam aceitos", () => {
+  const ok = [
+    "README.md",
+    "LICENSE",
+    ".editorconfig",
+    "index.html",
+    "package.json",
+    "pnpm-lock.yaml",
+    "tsconfig.json",
+    "vite.config.ts",
+    "eslint.config.js",
+    "playwright.config.ts",
+  ];
+  assert.deepEqual(checkNaming(ok, reader({})), []);
+  for (const bad of ["bad_name.ts", "BadName.ts", "Notes.txt", "CHANGELOG2.md"])
+    assert.equal(checkNaming([bad], reader({})).length, 1, bad);
+});
+
+const bad = {
+  "type-only reexport": 'export type { Person } from "./types";\n',
+  "valor não componente": "export const NotComponent = 123;\n",
+  "função sem JSX": "export function NotComponent() { return 1; }\n",
+  "reexport de valor": 'export { NotComponent } from "./other";\n',
+  "apenas tipos":
+    "export interface NotComponentProps { a: number }\nexport type X = string;\n",
+  "componente não exportado":
+    "function NotComponent() { return <div />; }\nexport const other = 1;\n",
+  "constante UPPER": "export const NOT_COMPONENT = () => <div />;\n",
+  "classe sem render": "export class NotComponent { run() { return 1; } }\n",
+};
+const good = {
+  "função com JSX": "export function NotComponent() { return <div />; }\n",
+  "arrow com JSX": "export const NotComponent = () => <><b /></>;\n",
+  "retorna null": "export function NotComponent() { return null; }\n",
+  memo: 'import { memo } from "react";\nexport const NotComponent = memo(function Inner() { return <i />; });\n',
+  "forwardRef React.":
+    'import React from "react";\nexport const NotComponent = React.forwardRef(() => <i />);\n',
+  "classe com render":
+    'import { Component } from "react";\nexport class NotComponent extends Component { render() { return <i />; } }\n',
+  default: "export default function Screen() { return <div />; }\n",
+  "export nomeado posterior":
+    'const NotComponent = () => <div />;\nexport { NotComponent };\nexport type { Person } from "./types";\n',
+  "componente + tipo":
+    "export interface Props { a: number }\nexport function NotComponent(_: Props) { return <p />; }\n",
+};
+
+test("F2: NotComponent.tsx só passa se declarar componente React real", () => {
+  for (const [label, code] of Object.entries(bad)) {
+    const v = checkNaming(
+      ["src/shared/ui/NotComponent.tsx"],
+      reader({ "src/shared/ui/NotComponent.tsx": code }),
+    );
+    assert.equal(v.length, 1, label);
+    assert.match(
+      v[0],
+      /declarar e exportar ao menos um componente React/,
+      label,
+    );
+  }
+  for (const [label, code] of Object.entries(good))
+    assert.deepEqual(
+      checkNaming(
+        ["src/shared/ui/NotComponent.tsx"],
+        reader({ "src/shared/ui/NotComponent.tsx": code }),
+      ),
+      [],
+      label,
+    );
 });

@@ -1,4 +1,4 @@
-import ts from "typescript";
+import { exportsComponent } from "./component-exports.mjs";
 import {
   FILE_SUFFIXES,
   KEBAB_TSX_EXCEPTIONS,
@@ -10,39 +10,6 @@ import {
 
 const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const PASCAL = /^[A-Z][A-Za-z0-9]*$/;
-
-/** O módulo exporta ao menos um componente (função/const PascalCase)? Se `name` for dado, exige esse nome. */
-export function exportsComponent(text, name) {
-  const sf = ts.createSourceFile(
-    "m.tsx",
-    text,
-    ts.ScriptTarget.ES2022,
-    true,
-    ts.ScriptKind.TSX,
-  );
-  const exported = (n) =>
-    n.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword);
-  const ok = (id) =>
-    !!id && (name ? id === name : PASCAL.test(id) && id !== id.toUpperCase());
-  return sf.statements.some((s) => {
-    if (
-      (ts.isFunctionDeclaration(s) || ts.isClassDeclaration(s)) &&
-      exported(s)
-    )
-      return ok(s.name?.text);
-    if (ts.isVariableStatement(s) && exported(s))
-      return s.declarationList.declarations.some(
-        (d) => ts.isIdentifier(d.name) && ok(d.name.text),
-      );
-    if (
-      ts.isExportDeclaration(s) &&
-      s.exportClause &&
-      ts.isNamedExports(s.exportClause)
-    )
-      return s.exportClause.elements.some((e) => ok(e.name.text));
-    return false;
-  });
-}
 
 /** Valida o nome do arquivo (sem diretório). Devolve mensagem ou null. */
 function checkFileName(path, base, readText) {
@@ -64,7 +31,7 @@ function checkFileName(path, base, readText) {
   if (ext === "tsx" && !testSuffix && PASCAL.test(stem) && rest.length === 0) {
     const text = readText?.(path);
     if (text !== undefined && !exportsComponent(text))
-      return `${base} em PascalCase deve exportar ao menos um componente React; módulos sem componente (hooks, contexto, utilitários) usam kebab-case`;
+      return `${base} em PascalCase deve declarar e exportar ao menos um componente React (função/classe/memo/forwardRef que renderiza JSX ou null); hooks, contexto, utilitários, valores, tipos e módulos só de reexport usam kebab-case`;
     return null;
   }
   if (!KEBAB.test(stem))
@@ -120,13 +87,14 @@ export function checkNaming(paths, readText) {
     const segs = p.split("/");
     const base = segs[segs.length - 1];
     if (segs.length === 1) {
-      if (
-        !base.startsWith(".") &&
-        !ROOT_STANDARD_FILES.includes(base) &&
-        base !== base.toLowerCase()
-      )
+      // Raiz: dotfiles e arquivos padrão são exceções; o resto segue a convenção (kebab-case + sufixos).
+      if (base.startsWith(".") || ROOT_STANDARD_FILES.includes(base)) continue;
+      const rootMsg = NAME_EXCEPTIONS[p]
+        ? null
+        : checkFileName(p, base, readText);
+      if (rootMsg)
         violations.push(
-          `${p}: arquivo da raiz deve ser minúsculo ou um padrão (${ROOT_STANDARD_FILES.join(", ")})`,
+          `${p}: ${rootMsg} (raiz; padrões: ${ROOT_STANDARD_FILES.join(", ")})`,
         );
       continue;
     }
