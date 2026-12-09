@@ -1,15 +1,26 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type FocusEvent,
+  type ReactNode,
+} from "react";
 import { CircleHelp } from "./icons";
+import { useFloating } from "./use-floating";
 
-/** Mobile: fixed between the screen margins at its natural vertical spot; from sm: centered under the trigger. */
 const BUBBLE =
-  "pointer-events-none fixed inset-x-4 z-30 mt-2 rounded-lg bg-[var(--color-fg)] px-3 py-2 text-xs font-medium text-[var(--color-bg)] shadow-[var(--shadow-pop)] sm:absolute sm:inset-x-auto sm:left-1/2 sm:top-full sm:w-max sm:max-w-64 sm:-translate-x-1/2";
+  "z-30 w-max rounded-lg bg-[var(--color-fg)] px-3 py-2 text-xs font-medium text-[var(--color-bg)] shadow-[var(--shadow-pop)]";
 const POPOVER =
-  "fixed inset-x-4 z-30 mt-2 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] px-3 py-2 text-sm text-[var(--color-fg)] shadow-[var(--shadow-pop)] sm:absolute sm:inset-x-auto sm:left-1/2 sm:top-full sm:w-72 sm:max-w-[min(18rem,calc(100vw-2rem))] sm:-translate-x-1/2";
+  "z-30 w-72 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] px-3 py-2 text-sm text-[var(--color-fg)] shadow-[var(--shadow-pop)]";
+const CLOSE_DELAY_MS = 120;
 
 /**
- * Hover/focus tooltip. It only repeats or complements visible text and the accessible name;
- * essential information must never live only here. Escape dismisses it.
+ * Hover/keyboard-focus tooltip for icon actions (the action keeps its own accessible name; the
+ * tooltip only repeats it). Not shown for touch: a tap performs the action and never opens it.
+ * Hoverable (stays open over the bubble), dismissible with Escape, positioned inside the viewport.
+ * Essential information must never live only here.
  */
 export function Tooltip({
   text,
@@ -20,19 +31,45 @@ export function Tooltip({
 }) {
   const id = useId();
   const [open, setOpen] = useState(false);
+  const root = useRef<HTMLSpanElement>(null);
+  const bubble = useRef<HTMLSpanElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const dismiss = useCallback(() => setOpen(false), []);
+  const style = useFloating(open, root, bubble, 256, dismiss);
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const show = () => {
+    clearTimeout(timer.current);
+    setOpen(true);
+  };
+  const hideSoon = () => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setOpen(false), CLOSE_DELAY_MS);
+  };
+  const onFocus = (e: FocusEvent<HTMLSpanElement>) => {
+    const target = e.target as HTMLElement;
+    if (target.matches(":focus-visible")) show();
+  };
   return (
     <span
+      ref={root}
       className="relative inline-flex"
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
-      onFocus={() => setOpen(true)}
+      onPointerEnter={(e) => e.pointerType !== "touch" && show()}
+      onPointerLeave={(e) => e.pointerType !== "touch" && hideSoon()}
+      onFocus={onFocus}
       onBlur={() => setOpen(false)}
       onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
       aria-describedby={open ? id : undefined}
     >
       {children}
       {open && (
-        <span role="tooltip" id={id} className={BUBBLE}>
+        <span
+          role="tooltip"
+          id={id}
+          ref={bubble}
+          className={BUBBLE}
+          style={style}
+        >
           {text}
         </span>
       )}
@@ -44,13 +81,18 @@ const OPEN_EVENT = "fs-help-open";
 
 /**
  * Concept help (click/tap/Enter/Space). Closes on Escape (focus returns to the trigger), outside
- * pointer and focus leaving; only one is open at a time. Never holds essential information.
+ * pointer, focus leaving and scroll-independent repositioning; only one is open at a time.
+ * The outside pointer is observed without preventing it, so it never hijacks the action beneath.
+ * Never holds essential information.
  */
 export function HelpPopover({ label, text }: { label: string; text: string }) {
   const id = useId();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLSpanElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLSpanElement>(null);
+  const dismiss = useCallback(() => setOpen(false), []);
+  const style = useFloating(open, trigger, panel, 288, dismiss);
 
   useEffect(() => {
     if (!open) return;
@@ -77,6 +119,7 @@ export function HelpPopover({ label, text }: { label: string; text: string }) {
       className="relative inline-flex"
       onKeyDown={(e) => {
         if (e.key === "Escape" && open) {
+          e.stopPropagation();
           setOpen(false);
           trigger.current?.focus();
         }
@@ -97,7 +140,14 @@ export function HelpPopover({ label, text }: { label: string; text: string }) {
         <CircleHelp size={18} aria-hidden="true" />
       </button>
       {open && (
-        <span role="note" id={id} className={POPOVER}>
+        <span
+          role="note"
+          id={id}
+          ref={panel}
+          tabIndex={-1}
+          className={`${POPOVER} outline-none`}
+          style={style}
+        >
           {text}
         </span>
       )}
