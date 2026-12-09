@@ -1,9 +1,11 @@
 import { useMemo, useState } from "react";
+import { usePrivacy } from "../../shared/privacy/privacy-context";
+import { formatMonth } from "../dashboard/lib/month";
 import { useLocale, useT } from "../../shared/i18n/locale-context";
 import type { SnapshotView } from "../../shared/lib/snapshot-view";
 import { DetailPanel } from "../../shared/lists/DetailPanel";
 import type { Density } from "../../shared/lists/list-model";
-import { ListToolbar } from "../../shared/lists/ListToolbar";
+import { ListToolbar, type Chip } from "../../shared/lists/ListToolbar";
 import { Button } from "../../shared/ui/Button";
 import { CurrencyText } from "../../shared/ui/CurrencyText";
 import { EmptyState } from "../../shared/ui/EmptyState";
@@ -22,12 +24,13 @@ import {
 } from "../search/search-intent";
 import { CopySummaryAction } from "./copy/CopySummaryDialog";
 import { DebtDetails } from "./DebtDetails";
-import { AdvancedFilters, MainFilters } from "./ReceivableFilters";
+import { AdvancedFilters, BUCKETS, MainFilters } from "./ReceivableFilters";
 import { ReceivableRows } from "./ReceivableRows";
 import {
   buildReceivables,
   hasActiveFilters,
   NO_FILTERS,
+  type DebtBucket,
   type ReceivableFilters,
 } from "./lib/receivables-model";
 import {
@@ -58,7 +61,15 @@ export function ReceivablesView({
   });
   const [sort, setSort] = useState<ReceivableSort>("due");
   const [groupBy, setGroupBy] = useState<ReceivableGroupBy>("");
-  const [density, setDensity] = useState<Density>("detailed");
+  const [density, setDensity] = useState<Density>("compact");
+  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
+  const toggleGroup = (k: string) =>
+    setCollapsed((c) => {
+      const n = new Set(c);
+      if (!n.delete(k)) n.add(k);
+      return n;
+    });
+  const { hidden } = usePrivacy();
   const [selectedId, setSelectedId] = useState<string | null>(
     initialSelectedId,
   );
@@ -78,6 +89,34 @@ export function ReceivablesView({
   const set = (patch: Partial<ReceivableFilters>) =>
     setFilters((f) => ({ ...f, ...patch }));
   const clear = () => setFilters(NO_FILTERS);
+  const personName = snapshot.people.find((p) => p.id === filters.personId);
+  const chips = [
+    filters.personId && {
+      key: "person",
+      label: personName?.name ?? filters.personId,
+      onRemove: () => set({ personId: "" }),
+    },
+    filters.month && {
+      key: "month",
+      label: formatMonth(filters.month, locale),
+      onRemove: () => set({ month: "" }),
+    },
+    filters.category && {
+      key: "category",
+      label: filters.category,
+      onRemove: () => set({ category: "" }),
+    },
+    filters.grouping && {
+      key: "grouping",
+      label: t(`list.grouping.${filters.grouping}`),
+      onRemove: () => set({ grouping: "" }),
+    },
+    filters.origin && {
+      key: "origin",
+      label: t(`list.origin.${filters.origin}`),
+      onRemove: () => set({ origin: "" }),
+    },
+  ].filter((c): c is Chip => Boolean(c));
   const money = (c: number | null) => (
     <CurrencyText cents={c} locale={locale} />
   );
@@ -93,43 +132,55 @@ export function ReceivablesView({
         query={filters.query}
         onQuery={(query) => set({ query })}
         placeholder={t("list.searchPlaceholder")}
+        status={{
+          value: filters.bucket,
+          options: BUCKETS.map((b) => ({ value: b.id, label: t(b.key) })),
+          onChange: (v) => set({ bucket: v as DebtBucket | "" }),
+        }}
         filters={
-          <MainFilters
-            snapshot={snapshot}
-            filters={filters}
-            months={model.months}
-            set={set}
-          />
+          <>
+            <MainFilters
+              snapshot={snapshot}
+              filters={filters}
+              months={model.months}
+              set={set}
+            />
+            <AdvancedFilters
+              filters={filters}
+              categories={model.categories}
+              set={set}
+              showAmounts={!hidden}
+            />
+          </>
         }
-        advanced={
-          <AdvancedFilters
-            filters={filters}
-            categories={model.categories}
-            set={set}
-          />
+        filtersCount={
+          [
+            filters.personId,
+            filters.month,
+            filters.category,
+            filters.grouping,
+            filters.origin,
+            !hidden && filters.min,
+            !hidden && filters.max,
+          ].filter(Boolean).length
         }
-        advancedActive={Boolean(
-          filters.category ||
-          filters.grouping ||
-          filters.origin ||
-          filters.min ||
-          filters.max,
-        )}
+        chips={chips}
         sort={sort}
-        sortOptions={RECEIVABLE_SORTS.map((s) => ({
-          value: s,
-          label: t(`list.sort.${s}`),
-        }))}
+        sortOptions={RECEIVABLE_SORTS.filter(
+          (x) => !(hidden && x === "balance"),
+        ).map((x) => ({ value: x, label: t(`list.sort.${x}`) }))}
         onSort={(v) => setSort(v as ReceivableSort)}
         groupBy={groupBy}
         groupOptions={(["person", "group", "status"] as const).map((g) => ({
           value: g,
           label: t(`list.group.${g}`),
         }))}
-        onGroupBy={(v) => setGroupBy(v as ReceivableGroupBy)}
+        onGroupBy={(v) => {
+          setGroupBy(v as ReceivableGroupBy);
+          setCollapsed(new Set());
+        }}
         density={density}
         onDensity={setDensity}
-        hasFilters={filtered}
         onClear={clear}
       />
 
@@ -225,6 +276,8 @@ export function ReceivablesView({
               selectedId={selectedId}
               onSelect={setSelectedId}
               stale={stale}
+              collapsed={collapsed}
+              onToggleGroup={toggleGroup}
             />
           </div>
           {selected && (

@@ -21,6 +21,12 @@ export function DebtDetails({ row }: { row: DebtRow }) {
     formatIsoDate(d, locale, t("date.unknown"));
   return (
     <div className="grid gap-5 pt-3">
+      {row.group && (
+        <p className="m-0 text-sm text-[var(--color-muted)]">
+          <strong>{row.group.name}</strong> · {t("rec.groupNote")}:{" "}
+          {money(row.group.balanceCents)}
+        </p>
+      )}
       <dl className="detail-grid text-sm">
         {[
           [t("rec.original"), row.debt.originalCents],

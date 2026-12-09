@@ -4,7 +4,7 @@ import type { SnapshotView } from "../../shared/lib/snapshot-view";
 import { sumKnown } from "../../shared/lib/snapshot-view";
 import { GroupHeader } from "../../shared/lists/GroupHeader";
 import type { Density } from "../../shared/lists/list-model";
-import { ListRow } from "../../shared/lists/ListRow";
+import { ListRow, RowList } from "../../shared/lists/ListRow";
 import { CurrencyText } from "../../shared/ui/CurrencyText";
 import { DueInfo } from "../../shared/ui/DueInfo";
 import { StatusBadge } from "../../shared/ui/StatusBadge";
@@ -53,6 +53,8 @@ export function ReceivableRows({
   selectedId,
   onSelect,
   stale,
+  collapsed,
+  onToggleGroup,
 }: {
   snapshot: SnapshotView;
   rows: DebtRow[];
@@ -61,6 +63,8 @@ export function ReceivableRows({
   selectedId: string | null;
   onSelect: (id: string) => void;
   stale: boolean;
+  collapsed: ReadonlySet<string>;
+  onToggleGroup: (key: string) => void;
 }) {
   const t = useT();
   const locale = useLocale();
@@ -85,6 +89,8 @@ export function ReceivableRows({
               title={title(g.key, g.label)}
               count={g.rows.length}
               balance={money(sumKnown(g.rows.map((r) => r.debt.balanceCents)))}
+              collapsed={collapsed.has(g.key)}
+              onToggle={() => onToggleGroup(g.key)}
               action={
                 groupBy === "person" && g.key ? (
                   <CopySummaryAction
@@ -96,45 +102,48 @@ export function ReceivableRows({
               }
             />
           )}
-          <ul className="m-0 grid list-none gap-2 p-0">
-            {g.rows.map((r) => {
-              const due = nextDueInfo(r);
-              return (
-                <ListRow
-                  key={r.debt.id}
-                  title={r.debt.description ?? "—"}
-                  subtitle={r.personName ?? t("list.noPerson")}
-                  badges={<ReceivableBadges row={r} />}
-                  amount={money(r.debt.balanceCents)}
-                  density={density}
-                  selected={selectedId === r.debt.id}
-                  onSelect={() => onSelect(r.debt.id)}
-                  extra={
-                    <>
-                      {due ? (
+          {!(groupBy && collapsed.has(g.key)) && (
+            <RowList density={density}>
+              {g.rows.map((r) => {
+                const due = nextDueInfo(r);
+                return (
+                  <ListRow
+                    key={r.debt.id}
+                    title={r.debt.description ?? "—"}
+                    subtitle={r.personName ?? t("list.noPerson")}
+                    due={
+                      due ? (
                         <DueInfo date={due.date} kind={due.kind} />
+                      ) : debtBuckets(r.debt).includes("undated") ? (
+                        <DueInfo date={null} kind="none" />
                       ) : (
-                        debtBuckets(r.debt).includes("undated") && (
-                          <DueInfo date={null} kind="none" />
-                        )
-                      )}
-                      {r.group && (
-                        <span className="text-[var(--color-muted)]">
-                          <strong>{r.group.name}</strong> · {t("rec.groupNote")}
-                          : {money(r.group.balanceCents)}
-                        </span>
-                      )}
-                      {r.debt.category && (
-                        <span className="text-[var(--color-muted)]">
-                          {r.debt.category}
-                        </span>
-                      )}
-                    </>
-                  }
-                />
-              );
-            })}
-          </ul>
+                        "—"
+                      )
+                    }
+                    badges={<ReceivableBadges row={r} />}
+                    amount={money(r.debt.balanceCents)}
+                    density={density}
+                    selected={selectedId === r.debt.id}
+                    onSelect={() => onSelect(r.debt.id)}
+                    extra={
+                      <>
+                        {r.group && groupBy !== "group" && (
+                          <span className="text-[var(--color-muted)]">
+                            {r.group.name}
+                          </span>
+                        )}
+                        {r.debt.category && (
+                          <span className="text-[var(--color-muted)]">
+                            {r.debt.category}
+                          </span>
+                        )}
+                      </>
+                    }
+                  />
+                );
+              })}
+            </RowList>
+          )}
         </section>
       ))}
     </div>

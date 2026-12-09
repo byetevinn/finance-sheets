@@ -24,6 +24,7 @@ export {
   ChartColumn,
   ChartLine,
   ListFilter,
+  SlidersHorizontal,
   ChevronLeft,
   ChevronDown,
   ChevronRight,
