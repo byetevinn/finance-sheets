@@ -46,5 +46,21 @@
     "counted": false,
     "state": "OPEN",
     "stateReason": null
+  },
+  {
+    "number": 150,
+    "title": "Engenharia | Padronização estrutural, nomenclatura e qualidade automatizada",
+    "type": "Task",
+    "version": null,
+    "maintenance": "2.4.1",
+    "sp": null,
+    "priority": "medium",
+    "domain": "quality",
+    "parent": 103,
+    "blockedBy": [62, 63, 89, 90],
+    "status": "Backlog",
+    "counted": false,
+    "state": "OPEN",
+    "stateReason": null
   }
 ]

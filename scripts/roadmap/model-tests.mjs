@@ -74,3 +74,20 @@ test("manutenção listada na configuração exige item correspondente", () => {
   p.config.maintenance[0].issues.push(999999);
   assert.throws(() => validate(p), /Manutenção divergente #999999/);
 });
+
+test("manutenção pode depender de entregas funcionais anteriores sem peso adicional", () => {
+  const p = readPlan();
+  const before = validate(p);
+  const item = p.items.find((i) => i.maintenance === "2.4.1");
+  assert.ok(item);
+  assert.deepEqual(item.blockedBy, [62, 63, 89, 90]);
+  item.blockedBy = [];
+  assert.deepEqual(validate(p), before);
+});
+test("manutenção não pode depender de entrega funcional futura", () => {
+  const p = readPlan();
+  const item = p.items.find((i) => i.maintenance === "2.4.1");
+  assert.ok(item);
+  item.blockedBy = [92];
+  assert.throws(() => validate(p), /Dependência futura/);
+});

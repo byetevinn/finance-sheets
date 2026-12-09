@@ -84,6 +84,7 @@ Correções sem peso e sem alteração do histórico, em patches próprios ou in
 | [v2.0.1](https://github.com/byetevinn/finance-sheets/milestone/13)              | [#116](https://github.com/byetevinn/finance-sheets/issues/116) | Recebíveis \| Corrigir semântica, estado indeterminado e conciliação da cópia de resumo (patch v2.0.1) | Done      |
 | [v2.0.2](https://github.com/byetevinn/finance-sheets/milestone/14)              | [#120](https://github.com/byetevinn/finance-sheets/issues/120) | Recebíveis \| Compatibilizar datas e previsões com o vocabulário da planilha (patch v2.0.2)            | Done      |
 | [v2.3.0](https://github.com/byetevinn/finance-sheets/milestone/5) (incorporada) | [#140](https://github.com/byetevinn/finance-sheets/issues/140) | Auth/PWA \| Recuperação automática de sessão e orientação de pop-ups                                   | In review |
+| [v2.4.1](https://github.com/byetevinn/finance-sheets/milestone/15)              | [#150](https://github.com/byetevinn/finance-sheets/issues/150) | Engenharia \| Padronização estrutural, nomenclatura e qualidade automatizada                           | Backlog   |
 
 ## Indicadores
 

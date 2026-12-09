@@ -175,6 +175,12 @@
       "milestone": 5,
       "incorporated": true,
       "issues": [140]
+    },
+    {
+      "version": "2.4.1",
+      "objective": "Fundação de engenharia: nomenclatura, organização e qualidade automatizada antes da v2.5.0",
+      "milestone": 15,
+      "issues": [150]
     }
   ]
 }
