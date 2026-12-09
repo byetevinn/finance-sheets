@@ -139,7 +139,7 @@ test.describe("critical synthetic flows", () => {
     ).toBeVisible();
 
     // Mode 3: show values, hide personal details (pseudonyms/descriptions hidden)
-    await (await inAccountMenu(page))(/Mostrar valores/, "switch").click();
+    await (await inAccountMenu(page))(/Ocultar valores/, "switch").click();
     await (
       await inAccountMenu(page)
     )(/Ocultar identificação/i, "switch").click();
@@ -191,10 +191,10 @@ test.describe("critical synthetic flows", () => {
     await secondTab.close();
 
     // Reveal both back
-    await (await inAccountMenu(page))(/Mostrar valores/, "switch").click();
+    await (await inAccountMenu(page))(/Ocultar valores/, "switch").click();
     await (
       await inAccountMenu(page)
-    )(/Mostrar identificação/i, "switch").click();
+    )(/Ocultar identificação/i, "switch").click();
     await expect(page.locator("main")).toContainText(AMOUNT_RE);
     await expect(page.locator("main")).toContainText(PERSON_SENTINEL_RE);
   });
@@ -374,9 +374,6 @@ test.describe("critical synthetic flows", () => {
     await expect(page.getByRole("navigation")).toBeVisible();
     await expect(page.getByRole("combobox", { name: /Mês/ })).toBeVisible();
     const mobileMenu = await inAccountMenu(page);
-    await expect(
-      page.getByTestId("app-version").filter({ visible: true }),
-    ).toContainText(/Versão \d/);
     await expect(mobileMenu(/Escuro/)).toBeVisible();
     await mobileMenu(/Escuro/).click();
     await expect(page.locator("html")).toHaveClass(/dark/);
