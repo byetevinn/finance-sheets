@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 import { useT } from "../../shared/i18n/locale-context";
-import { SelectField } from "../../shared/ui/SelectField";
+import { ChartPeriodMenu } from "./ChartPeriodMenu";
 import type { MessageKey } from "../../shared/i18n/messages";
 import {
   Check,
@@ -13,7 +13,6 @@ import {
 } from "../../shared/ui/icons";
 import {
   CHART_TYPES,
-  RANGES,
   SERIES,
   type ChartType,
   type RangeKey,
@@ -47,6 +46,10 @@ export interface ChartControlsProps {
   onPrev: () => void;
   onNext: () => void;
   onToday: () => void;
+  /** "Today" only matters when the current month is outside the window. */
+  showToday: boolean;
+  view: "chart" | "table";
+  onView: (v: "chart" | "table") => void;
   /** Localized description of the period shown, e.g. "jan. 2026 – dez. 2026". */
   windowLabel: string;
   /** Monthly axis options for the custom interval. */
@@ -57,12 +60,16 @@ export interface ChartControlsProps {
   onTo: (m: string) => void;
 }
 
-/** Type, series, period and navigation. Every state is exposed as text/aria, never by color alone. */
+/**
+ * One compact row: type (icons), single period menu, arrows + localized window, contextual "Today",
+ * chart/table mode; then the clickable legend. Every state is text/aria, never color alone.
+ */
 export function ChartControls(p: ChartControlsProps) {
   const t = useT();
+  const sq = `${btn} w-11 px-0`;
   return (
-    <div className="grid gap-3">
-      <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
+    <div className="grid gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <div
           role="radiogroup"
           aria-label={t("chart.type")}
@@ -77,85 +84,78 @@ export function ChartControls(p: ChartControlsProps) {
                 type="button"
                 role="radio"
                 aria-checked={on}
+                aria-label={t(`chart.type.${ty}`)}
+                title={t(`chart.type.${ty}`)}
                 onClick={() => p.onType(ty)}
-                className={`${btn} ${on ? "fs-selected" : ""}`}
+                className={`${sq} ${on ? "fs-selected" : ""}`}
               >
                 <Icon size={16} aria-hidden="true" />
-                {t(`chart.type.${ty}`)}
               </button>
             );
           })}
         </div>
-        <div
-          role="radiogroup"
-          aria-label={t("chart.period")}
-          className="flex flex-wrap gap-1"
-        >
-          {RANGES.map((r) => (
-            <button
-              key={r}
-              type="button"
-              role="radio"
-              aria-checked={p.range === r}
-              onClick={() => p.onRange(r)}
-              className={`${btn} ${p.range === r ? "fs-selected" : ""}`}
-            >
-              {t(`chart.range.${r}`)}
-            </button>
-          ))}
-        </div>
-      </div>
-      {p.range === "custom" && (
-        <div className="flex flex-wrap items-end gap-3">
-          <SelectField
-            label={t("chart.from")}
-            value={p.from}
-            onChange={p.onFrom}
-            options={p.monthOptions}
-            className="w-full sm:w-44"
-          />
-          <SelectField
-            label={t("chart.to")}
-            value={p.to}
-            onChange={p.onTo}
-            options={p.monthOptions.filter((o) => o.value >= p.from)}
-            className="w-full sm:w-44"
-          />
-          <p className="text-xs text-[var(--color-muted)]">
-            {t("chart.customHint")}
-          </p>
-        </div>
-      )}
-      <div className="flex flex-wrap items-center gap-2">
+        <ChartPeriodMenu
+          range={p.range}
+          onRange={p.onRange}
+          monthOptions={p.monthOptions}
+          from={p.from}
+          to={p.to}
+          onFrom={p.onFrom}
+          onTo={p.onTo}
+        />
         <button
           type="button"
           aria-label={t("chart.prev")}
           disabled={!p.canPrev}
           onClick={p.onPrev}
-          className={`${btn} w-11 px-0`}
+          className={sq}
         >
           <ChevronLeft size={18} aria-hidden="true" />
         </button>
+        <p
+          className="m-0 min-w-0 text-sm text-[var(--color-muted)]"
+          aria-live="polite"
+        >
+          <span className="sr-only">{t("chart.window")}: </span>
+          {p.windowLabel}
+        </p>
         <button
           type="button"
           aria-label={t("chart.next")}
           disabled={!p.canNext}
           onClick={p.onNext}
-          className={`${btn} w-11 px-0`}
+          className={sq}
         >
           <ChevronRight size={18} aria-hidden="true" />
         </button>
-        <button type="button" onClick={p.onToday} className={btn}>
-          {t("chart.today")}
-        </button>
-        <p className="text-sm text-[var(--color-muted)]" aria-live="polite">
-          {t("chart.window")}: {p.windowLabel}
-        </p>
+        {p.showToday && (
+          <button type="button" onClick={p.onToday} className={btn}>
+            {t("chart.today")}
+          </button>
+        )}
+        <div
+          role="radiogroup"
+          aria-label={t("chart.view")}
+          className="ml-auto flex gap-1"
+        >
+          {(["chart", "table"] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              role="radio"
+              aria-checked={p.view === v}
+              onClick={() => p.onView(v)}
+              className={`${btn} ${p.view === v ? "fs-selected" : ""}`}
+            >
+              {t(`chart.view.${v}`)}
+            </button>
+          ))}
+        </div>
       </div>
       <div
         role="group"
         aria-label={t("chart.series")}
-        className="flex flex-wrap gap-2"
+        className="flex flex-wrap gap-1.5"
       >
         {SERIES.map((s) => {
           const on = p.series.includes(s.key);
@@ -165,21 +165,19 @@ export function ChartControls(p: ChartControlsProps) {
               type="button"
               aria-pressed={on}
               onClick={() => p.onToggleSeries(s.key)}
-              className={`${btn} ${on ? "fs-selected" : ""}`}
+              className={`fs-control inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold ${on ? "fs-selected" : "opacity-70"}`}
             >
               <span
                 aria-hidden="true"
-                className="inline-block h-0 w-5 border-t-[3px]"
+                className="inline-block h-0 w-4 border-t-[3px]"
                 style={{
                   borderColor: s.color,
                   borderTopStyle: s.kind !== "actual" ? "dashed" : "solid",
                 }}
               />
               {t(SERIES_LABEL[s.key])}
-              <span className="text-xs font-normal text-[var(--color-muted)]">
-                ({t(`chart.series.${s.kind}`)})
-              </span>
-              {on && <Check size={14} aria-hidden="true" />}
+              <span className="sr-only">({t(`chart.series.${s.kind}`)})</span>
+              {on && <Check size={12} aria-hidden="true" />}
             </button>
           );
         })}
