@@ -4,21 +4,19 @@ import console from "node:console";
 // CLI do laboratório Google Sheets sintético (#162/#163/#164). Só arquivos locais: sem rede, sem
 // credenciais, sem .env, sem servidor em porta. Carrega os módulos TypeScript de src/data/lab pelo
 // próprio Vite em modo middleware (nada escuta porta; 5173/4173 nunca são usadas).
-import {
-  mkdirSync,
-  readFileSync,
-  realpathSync,
-  statSync,
-  writeFileSync,
-} from "node:fs";
-import { basename, join, resolve } from "node:path";
+import { readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
+import { basename, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createServer } from "vite";
+import { exportCommand } from "./export-command.mjs";
 
 const USAGE = `Uso: node scripts/lab/cli.mjs <comando> [opções]
   run        [--scenario S] [--seed N] [--volume N] [--json]   geração -> reset -> importação -> comparação -> leitura -> conciliação (mock)
   expected   [--scenario S] [--seed N] [--volume N]            totais esperados do oráculo (centavos) em JSON
-  export-input --out DIR [--scenario S] [--seed N] [--volume N] TSV por aba, só colunas de entrada, para colar na sandbox sintética
+  export-input --out DIR --observed CAPTURA.json --expected BASELINE.json --confirm-sandbox ROTULO [--scenario S] [--seed N] [--volume N]
+             TSV por aba, só colunas de entrada, para a carga manual na sandbox FICTÍCIA (captura completa + baseline independente; falha sem gerar arquivos)
+  export-input --out DIR --mock [--scenario S] [--seed N] [--volume N]   TSV do MOCK local (estrutura sintética; NÃO autoriza colagem real)
+  verify-input --dir DIR --observed NOVA.json --expected BASELINE.json --confirm-sandbox ROTULO   revalida a saída contra uma captura nova antes da carga
   capture-request                                              requisições spreadsheets.get (uma por aba, grade inteira) para a captura N2
   capture    RAW.json [RAW2.json ...] --label L [--out FILE]   sanitiza respostas salvas de spreadsheets.get (combina abas/blocos; resumo do que ficou desconhecido em stderr)
   compare    OBSERVED.json [--expected EXPECTED.json]          drift estrutural (padrão: estrutura sintética local)
@@ -32,8 +30,46 @@ const VALUE_FLAGS = new Set([
   "out",
   "expected",
   "label",
+  "observed",
+  "confirm-sandbox",
+  "dir",
 ]);
-const BOOLEAN_FLAGS = new Set(["json", "help"]);
+const BOOLEAN_FLAGS = new Set(["json", "help", "mock"]);
+const SCENARIO = ["scenario", "seed", "volume"];
+// Parâmetro não usado pelo comando é erro (nunca ignorado em silêncio): ex.: --expected em export-input
+// sem --observed, ou --out em reconcile. `positional` = nº de arquivos posicionais.
+const ALLOWED = {
+  run: { flags: [...SCENARIO, "json"], positional: [0, 0] },
+  expected: { flags: SCENARIO, positional: [0, 0] },
+  "export-input": {
+    flags: [
+      ...SCENARIO,
+      "out",
+      "mock",
+      "observed",
+      "expected",
+      "confirm-sandbox",
+    ],
+    positional: [0, 0],
+  },
+  "verify-input": {
+    flags: ["dir", "observed", "expected", "confirm-sandbox"],
+    positional: [0, 0],
+  },
+  "capture-request": { flags: [], positional: [0, 0] },
+  capture: { flags: ["label", "out"], positional: [1, Infinity] },
+  compare: { flags: ["expected"], positional: [1, 1] },
+  reconcile: { flags: SCENARIO, positional: [1, 1] },
+};
+function checkUsage(command, args, rest) {
+  const rule = ALLOWED[command];
+  if (!rule) return;
+  for (const key of Object.keys(args))
+    if (key !== "_" && key !== "help" && !rule.flags.includes(key))
+      throw new Error(`unused_flag:--${key}`);
+  if (rest.length < rule.positional[0] || rest.length > rule.positional[1])
+    throw new Error("unexpected_arguments");
+}
 function parse(argv) {
   const args = { _: [] };
   for (let i = 0; i < argv.length; i++) {
@@ -71,7 +107,14 @@ export async function main(argv) {
     return command ? 0 : 2;
   }
   // Recusas baratas antes de subir o Vite: caminhos de .env nunca são lidos nem escritos.
-  for (const path of [args.out, args.expected, ...rest].filter(Boolean))
+  checkUsage(command, args, rest);
+  for (const path of [
+    args.out,
+    args.dir,
+    args.observed,
+    args.expected,
+    ...rest,
+  ].filter(Boolean))
     if (command !== "run" && command !== "expected") safePath(path);
   const server = await createServer({
     configFile: false,
@@ -118,35 +161,15 @@ export async function main(argv) {
       out(generateLab(options.scenario, options).oracle);
       return 0;
     }
-    if (command === "export-input") {
-      const { generateLab } = await load("lab-seeds");
-      const { inputBlocks, inputColumnsOf } = await load("lab-export");
-      const { buildSyntheticStructure } = await load("lab-synthetic-structure");
-      const dir = safePath(args.out);
-      mkdirSync(dir, { recursive: true });
-      const structure = buildSyntheticStructure();
-      const blocks = inputBlocks(
-        structure,
-        generateLab(options.scenario, options).tables,
-      );
-      const index = blocks.map((b, i) => {
-        const file = `${String(i + 1).padStart(2, "0")}-${b.sheet.replace(/[^\p{L}\p{N}]+/gu, "-")}-${b.paste}.tsv`;
-        writeFileSync(join(dir, file), b.tsv + "\n");
-        return { file, sheet: b.sheet, paste: b.paste, columns: b.headers };
+    if (command === "export-input" || command === "verify-input")
+      return await exportCommand({
+        command,
+        args,
+        options,
+        load,
+        readJson,
+        safePath,
       });
-      writeFileSync(
-        join(dir, "indice.json"),
-        JSON.stringify(index, null, 2) + "\n",
-      );
-      writeFileSync(
-        join(dir, "colunas-de-entrada.json"),
-        JSON.stringify(inputColumnsOf(structure), null, 2) + "\n",
-      );
-      console.log(
-        `${index.length} blocos em ${dir}: cole cada .tsv na célula indicada em indice.json (só colunas de entrada; nunca nas automáticas)`,
-      );
-      return 0;
-    }
     if (command === "capture-request") {
       const { captureRequests } = await load("lab-capture-api");
       out(captureRequests());

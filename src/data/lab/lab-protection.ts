@@ -66,16 +66,22 @@ export function protectionOf(
  * fórmula/auxiliar declarada recai sobre coluna que o contrato define como entrada, e
  * `contract_width_unknown` se o limite canônico não pode ser provado.
  */
-export function inputRunsOf(sheet: SheetStructure): [number, number][] {
+export function inputRunsOf(
+  sheet: SheetStructure,
+  /** Estruturas capturadas da mesma aba: largura/cabeçalhos seguem `sheet` (contrato); elas só acrescentam proteções. */
+  seen: readonly SheetStructure[] = [],
+): [number, number][] {
   const width = contractWidth(sheet);
   if (width < 0)
     throw new ProtectionError("contract_width_unknown", sheet.name);
   const guard = guardOf(sheet, width);
+  const others = seen.map((s) => guardOf(s, width));
   const runs: [number, number][] = [];
   for (let c = 0; c < width; c++) {
     const reason = protectionOf(guard, c);
     if (reason === "auto") continue;
-    if (reason) throw new ProtectionError("input_column_conflict", sheet.name);
+    if (reason || others.some((g) => protectionOf(g, c)))
+      throw new ProtectionError("input_column_conflict", sheet.name);
     const last = runs[runs.length - 1];
     if (last && last[1] === c - 1) last[1] = c;
     else runs.push([c, c]);

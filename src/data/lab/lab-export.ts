@@ -24,9 +24,12 @@ function cellText(value: unknown, decimal: string): string {
   if (UNSAFE.test(text)) throw new ExportError("unsafe_value");
   return text;
 }
-function runsOrThrow(sheet: SheetStructure): [number, number][] {
+function runsOrThrow(
+  sheet: SheetStructure,
+  seen: readonly SheetStructure[] = [],
+): [number, number][] {
   try {
-    return inputRunsOf(sheet);
+    return inputRunsOf(sheet, seen);
   } catch (error) {
     if (error instanceof ProtectionError) throw new ExportError(error.code);
     throw error;
@@ -46,13 +49,18 @@ export type InputBlock = {
 export function inputBlocks(
   structure: StructureManifest,
   tables: Record<string, unknown[][]>,
+  /** Capturas (baseline/observada): largura canônica é a de `structure`; fórmulas/auxiliares delas protegem. */
+  captures: readonly StructureManifest[] = [],
 ): InputBlock[] {
   const blocks: InputBlock[] = [];
   // Colar texto segue o locale da planilha: em pt_BR o separador decimal é a vírgula.
   const decimal = structure.locale === "pt_BR" ? "," : ".";
   for (const sheet of structure.sheets.filter((s) => s.operational)) {
     // Estrutura desconhecida ou fórmula/auxiliar sobre entrada esperada: erro, nunca omissão silenciosa.
-    const runs = runsOrThrow(sheet);
+    const runs = runsOrThrow(
+      sheet,
+      captures.flatMap((c) => c.sheets.filter((s) => s.name === sheet.name)),
+    );
     const headers = sheet.headers!;
     for (const [from, to] of runs)
       blocks.push({

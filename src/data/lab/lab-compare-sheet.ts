@@ -87,8 +87,15 @@ export function compareHeaders(
 ) {
   if (!want.headers || !have.headers) return ctx.unknown(want, "headers");
   // Duplicidade só importa dentro do intervalo do contrato (a área auxiliar repete rótulos, ex.: "ID pessoa").
+  // Numa captura real os cabeçalhos já incluem a área auxiliar: o limite é onde ela começa.
+  const limit = Math.min(
+    want.headers.length,
+    ...[...(want.auxiliary ?? []), ...(have.auxiliary ?? [])].flatMap(
+      (area) => auxiliaryColumns(area)?.[0] ?? [],
+    ),
+  );
   const seen = new Set<string>();
-  have.headers.slice(0, want.headers.length).forEach((header, index) => {
+  have.headers.slice(0, limit).forEach((header, index) => {
     if (header && seen.has(header))
       ctx.add({
         sheet: want.name,
