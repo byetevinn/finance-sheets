@@ -2,6 +2,8 @@
 export const copyEn = {
   "copy.action": "Copy summary",
   "copy.title": "Debt summary",
+  "copy.stale":
+    "The last refresh failed, so these balances may be out of date. Refresh the data before copying a summary to avoid billing the wrong amount.",
   "copy.period": "Period",
   "copy.period.thisMonth": "This month",
   "copy.period.month": "Specific month",
