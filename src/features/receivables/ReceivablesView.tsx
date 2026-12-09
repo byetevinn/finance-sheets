@@ -1,10 +1,13 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { usePrivacy } from "../../shared/privacy/privacy-context";
 import { formatMonth } from "../dashboard/lib/month";
 import { useLocale, useT } from "../../shared/i18n/locale-context";
 import type { SnapshotView } from "../../shared/lib/snapshot-view";
 import { DetailPanel } from "../../shared/lists/DetailPanel";
-import type { Density } from "../../shared/lists/list-model";
+import {
+  neutralizeSensitive,
+  type Density,
+} from "../../shared/lists/list-model";
 import { ListToolbar, type Chip } from "../../shared/lists/ListToolbar";
 import { Button } from "../../shared/ui/Button";
 import { CurrencyText } from "../../shared/ui/CurrencyText";
@@ -53,13 +56,26 @@ export function ReceivablesView({
   const t = useT();
   const locale = useLocale();
   useClearSearchIntent("receivables");
-  const [filters, setFilters] = useState<ReceivableFilters>(() => {
+  const { hidden } = usePrivacy();
+  const [rawFilters, setFilters] = useState<ReceivableFilters>(() => {
     const id = peekSearchIntent("receivables")?.personId;
     return id && snapshot.people.some((p) => p.id === id)
       ? { ...NO_FILTERS, personId: id }
       : NO_FILTERS;
   });
-  const [sort, setSort] = useState<ReceivableSort>("due");
+  const [rawSort, setSort] = useState<ReceivableSort>("due");
+  // Hidden values: monetary range and balance sort are neutralized (derived) and the typed state is
+  // dropped, so nothing is restored invisibly when values are shown again.
+  const { filters, sort } = useMemo(
+    () =>
+      neutralizeSensitive(rawFilters, rawSort, hidden, "due" as ReceivableSort),
+    [rawFilters, rawSort, hidden],
+  );
+  useEffect(() => {
+    if (!hidden) return;
+    setFilters((f) => (f.min || f.max ? { ...f, min: "", max: "" } : f));
+    setSort((x) => (x === "balance" ? "due" : x));
+  }, [hidden]);
   const [groupBy, setGroupBy] = useState<ReceivableGroupBy>("");
   const [density, setDensity] = useState<Density>("compact");
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
@@ -69,7 +85,6 @@ export function ReceivablesView({
       if (!n.delete(k)) n.add(k);
       return n;
     });
-  const { hidden } = usePrivacy();
   const [selectedId, setSelectedId] = useState<string | null>(
     initialSelectedId,
   );

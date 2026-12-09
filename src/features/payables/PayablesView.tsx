@@ -1,9 +1,12 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { usePrivacy } from "../../shared/privacy/privacy-context";
 import { useLocale, useT } from "../../shared/i18n/locale-context";
 import type { SnapshotView } from "../../shared/lib/snapshot-view";
 import { DetailPanel } from "../../shared/lists/DetailPanel";
-import type { Density } from "../../shared/lists/list-model";
+import {
+  neutralizeSensitive,
+  type Density,
+} from "../../shared/lists/list-model";
 import { ListToolbar, type Chip } from "../../shared/lists/ListToolbar";
 import { Button } from "../../shared/ui/Button";
 import { CurrencyText } from "../../shared/ui/CurrencyText";
@@ -60,13 +63,26 @@ export function PayablesView({
   const t = useT();
   const locale = useLocale();
   useClearSearchIntent("payables");
-  const [filters, setFilters] = useState<PayableFilters>(() => {
+  const { hidden } = usePrivacy();
+  const [rawFilters, setFilters] = useState<PayableFilters>(() => {
     const id = peekSearchIntent("payables")?.creditorId;
     return id && snapshot.payables.some((x) => x.creditorId === id)
       ? { ...NO_PAYABLE_FILTERS, creditorId: id }
       : NO_PAYABLE_FILTERS;
   });
-  const [sort, setSort] = useState<PayableSort>("due");
+  const [rawSort, setSort] = useState<PayableSort>("due");
+  // Hidden values: monetary range and balance sort are neutralized (derived) and the typed state is
+  // dropped, so nothing is restored invisibly when values are shown again.
+  const { filters, sort } = useMemo(
+    () =>
+      neutralizeSensitive(rawFilters, rawSort, hidden, "due" as PayableSort),
+    [rawFilters, rawSort, hidden],
+  );
+  useEffect(() => {
+    if (!hidden) return;
+    setFilters((f) => (f.min || f.max ? { ...f, min: "", max: "" } : f));
+    setSort((x) => (x === "balance" ? "due" : x));
+  }, [hidden]);
   const [groupBy, setGroupBy] = useState<PayableGroupBy>("");
   const [density, setDensity] = useState<Density>("compact");
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
@@ -76,7 +92,6 @@ export function PayablesView({
       if (!n.delete(k)) n.add(k);
       return n;
     });
-  const { hidden } = usePrivacy();
   const [selectedId, setSelectedId] = useState<string | null>(
     initialSelectedId,
   );

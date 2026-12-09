@@ -58,6 +58,16 @@ describe("listas compartilhadas (#90)", () => {
     expect(open).toContain('aria-pressed="true"');
   });
 
+  it("detalhe simplificado: saldo primeiro, técnico recolhido sob demanda sem perder informação", () => {
+    const open = wrap(
+      <ReceivablesView snapshot={demoSnapshot} initialSelectedId="d3" />,
+    );
+    expect(open).toContain("<details");
+    expect(open).toContain("Versões, acordos e histórico");
+    expect(open.indexOf("Saldo")).toBeLessThan(open.indexOf("Original"));
+    expect(open).toContain("Acordos e renegociações");
+  });
+
   it("estados vazios distintos: nada registrado × tudo quitado", () => {
     const none = wrap(
       <ReceivablesView

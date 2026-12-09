@@ -60,4 +60,5 @@ export const listsPtBr = {
   "list.openDetail": "Abrir detalhes",
   "list.min.chip": "Saldo mínimo",
   "list.max.chip": "Saldo máximo",
+  "rec.technical": "Versões, acordos e histórico",
 } as const;

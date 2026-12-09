@@ -28,15 +28,19 @@ export function PayableDetails({ row }: { row: PayableRow }) {
         )}
       </p>
       <dl className="detail-grid text-sm">
-        {[
-          [t("rec.original"), p.originalCents],
-          [t("rec.adjustment"), p.adjustmentCents],
-          [t("pay.paid"), p.paidCents],
-          [t("rec.balance"), p.balanceCents],
-        ].map(([label, cents]) => (
-          <div key={String(label)}>
+        {(
+          [
+            [t("rec.balance"), p.balanceCents],
+            [t("rec.original"), p.originalCents],
+            [t("pay.paid"), p.paidCents],
+            ...(p.adjustmentCents
+              ? [[t("rec.adjustment"), p.adjustmentCents]]
+              : []),
+          ] as [string, number | null][]
+        ).map(([label, cents]) => (
+          <div key={label}>
             <dt className="text-[var(--color-muted)]">{label}</dt>
-            <dd className="m-0 font-semibold">{money(Number(cents))}</dd>
+            <dd className="m-0 font-semibold">{money(cents)}</dd>
           </div>
         ))}
       </dl>
