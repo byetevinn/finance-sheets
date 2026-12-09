@@ -71,3 +71,11 @@ export function buildRow(
   }
   return row;
 }
+
+export type LabTables = Record<string, unknown[][]>;
+export const BASE_DATE = 46023; // 2026-01-01 (serial do Sheets)
+export const monthOf = (serial: number) =>
+  new Date(Date.UTC(1899, 11, 30) + serial * 86400000)
+    .toISOString()
+    .slice(0, 7);
+export const pad = (n: number): string => String(n).padStart(3, "0");
