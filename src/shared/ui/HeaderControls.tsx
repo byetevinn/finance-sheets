@@ -1,18 +1,7 @@
 import type { ComponentType } from "react";
 import { translate, type Locale, type MessageKey } from "../i18n/messages";
 import { BrazilFlag, UsFlag } from "./flags";
-import { usePersonalPrivacy, usePrivacy } from "../privacy/privacy-context";
-import {
-  Check,
-  Eye,
-  EyeOff,
-  Monitor,
-  Moon,
-  Sun,
-  UserRound,
-  UserRoundX,
-  type IconProps,
-} from "./icons";
+import { Check, Monitor, Moon, Sun, type IconProps } from "./icons";
 import { Tooltip } from "./Tooltip";
 
 export type Theme = "light" | "dark" | "system";
@@ -35,41 +24,6 @@ export interface HeaderControlsProps {
   onThemeChange: (theme: Theme) => void;
   locale: Locale;
   onLocaleChange: (locale: Locale) => void;
-}
-
-export function PrivacyControls({ locale }: { locale: Locale }) {
-  const t = (k: MessageKey) => translate(locale, k);
-  const { hidden, toggle } = usePrivacy();
-  const action = t(hidden ? "privacy.show" : "privacy.hide");
-  const PrivacyIcon = hidden ? EyeOff : Eye;
-  const personal = usePersonalPrivacy();
-  const personalAction = t(personal.hidden ? "personal.show" : "personal.hide");
-  const PersonalIcon = personal.hidden ? UserRoundX : UserRound;
-  const btn = `${ITEM} min-h-11 min-w-11 border border-[var(--color-border-subtle)] bg-[var(--color-surface)]`;
-  return (
-    <>
-      <Tooltip text={personalAction}>
-        <button
-          type="button"
-          aria-label={`${personalAction}. ${t(personal.hidden ? "personal.stateHidden" : "personal.stateVisible")}`}
-          onClick={personal.toggle}
-          className={`${btn} ${personal.hidden ? ON : ""}`}
-        >
-          <PersonalIcon size={18} />
-        </button>
-      </Tooltip>
-      <Tooltip text={action}>
-        <button
-          type="button"
-          aria-label={`${action}. ${t(hidden ? "privacy.stateHidden" : "privacy.stateVisible")}`}
-          onClick={toggle}
-          className={`${btn} ${hidden ? ON : ""}`}
-        >
-          <PrivacyIcon size={18} />
-        </button>
-      </Tooltip>
-    </>
-  );
 }
 
 /** Icon-only theme buttons carry aria-label; tooltips repeat the label but never replace it. */
@@ -123,16 +77,5 @@ export function LocaleControl(
         {p.locale === "en" && <Check size={14} aria-hidden="true" />}
       </button>
     </div>
-  );
-}
-
-/** Full set (desktop header): privacy, theme, language. Mobile keeps theme/language under "More". */
-export function HeaderControls(p: HeaderControlsProps) {
-  return (
-    <>
-      <PrivacyControls locale={p.locale} />
-      <ThemeControl {...p} />
-      <LocaleControl {...p} />
-    </>
   );
 }

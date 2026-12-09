@@ -24,6 +24,8 @@ export abstract class SessionBase {
   protected recoveryTimer: ReturnType<typeof setTimeout> | undefined;
   protected pref: AccountRecord | null;
   protected notice: SessionState["notice"] = null;
+  /** Verified e-mail of the current authorization; cleared with it (switch, sign-out, expiry, new connect). */
+  protected verifiedEmail: string | null = null;
 
   constructor(
     protected readonly accounts: AccountStore,
@@ -62,6 +64,7 @@ export abstract class SessionBase {
     clearTimeout(this.recoveryTimer);
     this.recovery = "idle";
     this.notice = null;
+    this.verifiedEmail = null;
     this.onCancel();
   }
   protected onCancel(): void {}
@@ -75,6 +78,7 @@ export abstract class SessionBase {
     this.unsubscribeAuth = null;
     this.auth?.signOut(options);
     this.auth = null;
+    this.verifiedEmail = null;
   }
 
   protected recoveryFailed(stopTrying: boolean): void {
@@ -114,6 +118,11 @@ export abstract class SessionBase {
       ...next,
       recovery: this.recovery,
       notice: this.notice,
+      // Only while data is shown for the live private session; never derived from the stored preference.
+      identityEmail:
+        next.phase === "ready" && next.mode === "private"
+          ? this.verifiedEmail
+          : null,
       account: saved
         ? {
             label:

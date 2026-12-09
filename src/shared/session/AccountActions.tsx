@@ -27,7 +27,14 @@ function Action(p: {
 }
 
 /** Switch / forget / sign out, always with the difference explained. Demo mode never touches the preference. */
-export function AccountActions({ onDone }: { onDone?: () => void }) {
+export function AccountActions({
+  onDone,
+  withIdentity = true,
+}: {
+  onDone?: () => void;
+  /** The account menu already shows the identity; other callers keep the remembered line. */
+  withIdentity?: boolean;
+}) {
   const t = useT();
   const c = useSessionController();
   const s = useSession();
@@ -37,7 +44,9 @@ export function AccountActions({ onDone }: { onDone?: () => void }) {
   };
   return (
     <div className="grid gap-2">
-      {s.mode !== "demo" && <RememberedAccount className="px-3" />}
+      {withIdentity && s.mode !== "demo" && (
+        <RememberedAccount className="px-3" />
+      )}
       {s.mode === "private" && (
         <Action
           icon={<ArrowLeftRight size={20} aria-hidden="true" />}

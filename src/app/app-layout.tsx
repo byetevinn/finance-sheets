@@ -15,9 +15,9 @@ import {
   useSession,
   useSessionController,
 } from "../shared/session/session-context";
-import { AccountActions } from "../shared/session/AccountActions";
 import { AccountMenu } from "../shared/session/AccountMenu";
-import { SyncControl, SyncStatusText } from "../shared/session/SyncControl";
+import { SyncControl } from "../shared/session/SyncControl";
+import { usePrivacyShortcuts } from "../shared/privacy/use-privacy-shortcuts";
 import { usePreferences } from "./use-preferences";
 import { useSessionLifecycle } from "./use-session-lifecycle";
 
@@ -40,6 +40,7 @@ export function AppLayout() {
   }, [canSearch]);
   const openSearch = useCallback(() => setSearchOpen(true), []);
   useSearchShortcut(canSearch, openSearch);
+  usePrivacyShortcuts();
   const selectResult = (entry: SearchEntry) => {
     setSearchIntent(entry.target);
     setSearchOpen(false);
@@ -56,17 +57,17 @@ export function AppLayout() {
         onThemeChange={setTheme}
         locale={locale}
         onLocaleChange={setLocale}
-        onSignOut={
-          session.phase === "idle" ? undefined : () => controller.signOut()
-        }
         searchSlot={canSearch ? <SearchButton onClick={openSearch} /> : null}
         syncSlot={<SyncControl />}
-        accountSlot={<AccountMenu />}
-        moreSlot={
-          <>
-            <SyncStatusText className="px-3" />
-            <AccountActions />
-          </>
+        accountSlot={
+          <AccountMenu
+            theme={theme}
+            onThemeChange={setTheme}
+            locale={locale}
+            onLocaleChange={setLocale}
+            settingsActive={sectionFromPath(pathname) === "settings"}
+            onOpenSettings={() => navigate(SECTION_PATHS.settings)}
+          />
         }
       >
         <PwaStatus />

@@ -7,13 +7,11 @@ import {
 } from "../lib/preferences";
 import { Tooltip } from "./Tooltip";
 import { useMediaQuery } from "./use-media-query";
-import { HeaderControls, PrivacyControls, type Theme } from "./HeaderControls";
+import type { Theme } from "./HeaderControls";
 import { AppVersion } from "./AppVersion";
-import { MoreMenu } from "./MoreMenu";
 import {
   Home,
   Plane,
-  Settings,
   PanelLeftClose,
   PanelLeftOpen,
   ArrowDownLeft,
@@ -23,6 +21,7 @@ import {
 import type { ComponentType } from "react";
 import { translate, type Locale, type MessageKey } from "../i18n/messages";
 
+/** `settings` has no navigation item: it is reached from the account menu. */
 export type Section =
   "dashboard" | "receivables" | "payables" | "events" | "settings";
 export type { Theme };
@@ -35,14 +34,10 @@ export interface AppShellProps {
   onThemeChange: (theme: Theme) => void;
   locale: Locale;
   onLocaleChange: (locale: Locale) => void;
-  /** Present only while a session can be ended. */
-  onSignOut?: () => void;
-  /** Header slots owned by the session layer (refresh action, desktop account menu, mobile "More" content). */
-  /** Global search trigger (present only while there is data to search). */
+  /** Header slots owned by the session layer: search trigger (only with data), refresh, account menu. */
   searchSlot?: ReactNode;
   syncSlot?: ReactNode;
   accountSlot?: ReactNode;
-  moreSlot?: ReactNode;
 }
 
 const NAV: {
@@ -65,7 +60,6 @@ const NAV: {
     Icon: ArrowUpRight,
   },
   { id: "events", key: "nav.events", Icon: Plane },
-  { id: "settings", key: "nav.settings", Icon: Settings },
 ];
 
 const GRID: Record<SidebarMode, string> = {
@@ -179,39 +173,10 @@ export function AppShell(p: AppShellProps) {
           <h1 className="whitespace-nowrap text-lg font-bold md:sr-only">
             {t("appName")}
           </h1>
-          <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
-            <div className="hidden flex-wrap items-center justify-end gap-2 md:flex">
-              <HeaderControls
-                theme={p.theme}
-                onThemeChange={p.onThemeChange}
-                locale={p.locale}
-                onLocaleChange={p.onLocaleChange}
-              />
-            </div>
-            <div className="flex items-center gap-2 md:hidden">
-              <PrivacyControls locale={p.locale} />
-            </div>
+          <div className="ml-auto flex items-center justify-end gap-2">
             {p.searchSlot}
             {p.syncSlot}
-            {p.accountSlot && (
-              <div className="hidden md:block">{p.accountSlot}</div>
-            )}
-            <span
-              role="img"
-              aria-label={t("user.generic")}
-              className={`grid size-9 place-items-center rounded-full bg-[var(--color-primary)] text-[var(--color-on-primary)] ${p.accountSlot ? "md:hidden" : ""}`}
-            >
-              <svg
-                viewBox="0 0 24 24"
-                width="20"
-                height="20"
-                fill="currentColor"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="8" r="4" />
-                <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" />
-              </svg>
-            </span>
+            {p.accountSlot}
           </div>
         </header>
 
@@ -228,19 +193,7 @@ export function AppShell(p: AppShellProps) {
         aria-label={t("nav.primary")}
         className="fixed inset-x-0 bottom-0 z-10 flex border-t border-[var(--color-border-subtle)] bg-[var(--color-surface)] pb-[env(safe-area-inset-bottom)] md:hidden"
       >
-        {NAV.filter((i) => i.id !== "settings").map((i) =>
-          navButton(i, "bottom"),
-        )}
-        <MoreMenu
-          theme={p.theme}
-          onThemeChange={p.onThemeChange}
-          locale={p.locale}
-          onLocaleChange={p.onLocaleChange}
-          settingsActive={p.activeSection === "settings"}
-          onOpenSettings={() => p.onNavigate("settings")}
-          onSignOut={p.onSignOut}
-          extra={p.moreSlot}
-        />
+        {NAV.map((i) => navButton(i, "bottom"))}
       </nav>
     </div>
   );

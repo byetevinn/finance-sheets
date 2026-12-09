@@ -20,7 +20,16 @@ export const sessionEn = {
     "Automatic resume was not possible. Continue with Google to authorize again.",
   "login.expired":
     "The authorization expired and the data was removed from the screen. Continue with Google to authorize again.",
+  "settings.accountInMenu":
+    "Switch, forget the account and sign out live in the account menu, top right.",
   "account.menu": "Account",
+  "account.verified": "Verified account",
+  "account.identityHidden": "Identification hidden",
+  "account.demo": "Demo mode",
+  "account.privacy": "Privacy",
+  "account.privacyActive": "Hiding active",
+  "account.preferences": "Preferences",
+  "account.settings": "Settings",
   "account.switch": "Switch account",
   "account.switchHelp":
     "Clears the data on screen and opens the Google account chooser, without using the previous account.",

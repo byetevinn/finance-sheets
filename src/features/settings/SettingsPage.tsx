@@ -5,7 +5,6 @@ import {
   useSessionController,
 } from "../../shared/session/session-context";
 import { LoginPanel } from "../../shared/session/LoginPanel";
-import { AccountActions } from "../../shared/session/AccountActions";
 import { SectionHeader } from "../../shared/ui/SectionHeader";
 import { InstallGuide } from "./InstallGuide";
 import { ManualConfig } from "./ManualConfig";
@@ -29,7 +28,13 @@ export function SettingsPage() {
           <p role="note" className="text-sm">
             {t("settings.published")}
           </p>
-          {signedIn ? <AccountActions /> : <LoginPanel />}
+          {signedIn ? (
+            <p className="text-sm text-[var(--color-muted)]">
+              {t("settings.accountInMenu")}
+            </p>
+          ) : (
+            <LoginPanel />
+          )}
         </div>
       ) : (
         <>
