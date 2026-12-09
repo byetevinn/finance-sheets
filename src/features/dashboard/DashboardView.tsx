@@ -19,7 +19,7 @@ import { formatMonth } from "./lib/month";
 
 export function DashboardView({
   snapshot,
-  today = localToday().slice(0, 7),
+  today,
   todayDate,
   onDrill,
 }: {
@@ -40,8 +40,16 @@ export function DashboardView({
     [snapshot, personId],
   );
   const { totals, months, people, provisional } = model;
-  const currentMonth = today.slice(0, 7);
-  const date = todayDate ?? (today.length === 10 ? today : `${today}-01`);
+  // Real path (no injection): the complete local date, so the 7-day window starts on the actual day.
+  // An explicit month-only `today` (tests) keeps its day-1 reference.
+  const date =
+    todayDate ??
+    (today === undefined
+      ? localToday()
+      : today.length === 10
+        ? today
+        : `${today}-01`);
+  const currentMonth = (today ?? date).slice(0, 7);
   const month =
     months.find((m) => m.month === chosenMonth) ??
     defaultMonth(months, currentMonth);
