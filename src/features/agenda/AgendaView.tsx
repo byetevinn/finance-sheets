@@ -24,13 +24,12 @@ import {
 import {
   NO_AGENDA_FILTERS,
   buildAgenda,
-  cutItems,
   itemsByDay,
   shiftMonth,
-  type AgendaCut,
   type AgendaFilters,
   type AgendaGroupBy,
 } from "./lib/agenda-model";
+import { cutItems, type AgendaCut } from "./lib/agenda-cut";
 
 /** Content width (not viewport) where the calendar becomes the default and where it splits 70/30. */
 const CALENDAR_DEFAULT_PX = 720;

@@ -4,7 +4,7 @@ import { HiddenValues, VisibleValues } from "../../../../tests/helpers/privacy";
 import { LocaleContext } from "../../../shared/i18n/locale-context";
 import { demoSnapshot } from "../../../shared/session/demo-snapshot";
 import { AgendaView } from "../../agenda/AgendaView";
-import { cutItems } from "../../agenda/lib/agenda-model";
+import { cutItems } from "../../agenda/lib/agenda-cut";
 import { EventsView } from "../../events/EventsView";
 import { clearSearchIntent, setSearchIntent } from "../../search/search-intent";
 import { buildAttention, upcomingWindow } from "../lib/attention";

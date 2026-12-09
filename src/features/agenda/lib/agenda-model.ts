@@ -253,4 +253,3 @@ export {
   type AgendaGroup,
   type DaySummary,
 } from "./agenda-days";
-export { cutItems, type AgendaCut } from "./agenda-cut";

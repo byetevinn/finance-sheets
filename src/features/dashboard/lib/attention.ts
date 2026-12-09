@@ -1,7 +1,8 @@
 import { sumKnown, type SnapshotView } from "../../../shared/lib/snapshot-view";
 import { moduleAvailable } from "../../../domain/availability";
 import { addDays } from "../../agenda/lib/agenda-dates";
-import { cutItems, type AgendaItem } from "../../agenda/lib/agenda-model";
+import { cutItems } from "../../agenda/lib/agenda-cut";
+import type { AgendaItem } from "../../agenda/lib/agenda-model";
 import { settlementEvents } from "../../events/lib/event-model";
 import { buildPayables } from "../../payables/lib/payables-model";
 import { debtBuckets } from "../../receivables/lib/receivables-model";
