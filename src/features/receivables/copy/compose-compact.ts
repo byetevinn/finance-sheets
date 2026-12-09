@@ -5,35 +5,17 @@ import { formatNumericDate, formatMonthTitle } from "./debt-summary-format";
 import type { CopyOptions } from "./copy-options";
 import type { PlanProgress } from "./plan-progress";
 import type { DebtSummary, SummaryItem } from "./debt-summary-types";
-
-type Nature = "overdue" | "confirmed" | "estimated" | "monthly" | "undated";
-const ORDER: Nature[] = [
-  "overdue",
-  "confirmed",
-  "estimated",
-  "monthly",
-  "undated",
-];
-const HEADING: Record<Nature, MessageKey> = {
-  overdue: "copy.out.overdue",
-  confirmed: "copy.out.h.confirmed",
-  estimated: "copy.out.estimated",
-  monthly: "copy.out.monthly",
-  undated: "copy.out.undated",
-};
-const TAG: Record<Nature, MessageKey> = {
-  overdue: "copy.out.c.overdue",
-  confirmed: "copy.out.c.confirmed",
-  estimated: "copy.out.c.estimated",
-  monthly: "copy.out.c.monthly",
-  undated: "copy.out.c.undated",
-};
-
-interface Entry {
-  item: SummaryItem;
-  nature: Nature;
-  month: string | null;
-}
+import {
+  HEADING,
+  ORDER,
+  TAG,
+  byDebt,
+  entriesOf,
+  runs,
+  sum,
+  type Entry,
+  type Nature,
+} from "./compact-entries";
 
 export interface ComposeInput {
   summary: DebtSummary;
@@ -42,22 +24,6 @@ export interface ComposeInput {
   /** Verified plan progress by debt id; null/absent = not provable (never guessed). */
   plans: ReadonlyMap<string, PlanProgress | null>;
   today: string;
-}
-
-const sum = (xs: readonly { amountCents: number }[]) =>
-  xs.reduce((a, x) => a + x.amountCents, 0);
-
-function entriesOf(s: DebtSummary): Entry[] {
-  const out: Entry[] = [];
-  const add = (items: SummaryItem[], nature: Nature, month: string | null) =>
-    items.forEach((item) => out.push({ item, nature, month }));
-  add(s.others.overdue, "overdue", null);
-  for (const m of s.months) add(m.items, "confirmed", m.month);
-  add([...s.estimated, ...s.others.approximate], "estimated", null);
-  for (const m of s.monthly) add(m.items, "monthly", m.month);
-  add(s.others.monthly, "monthly", null);
-  add(s.others.undated, "undated", null);
-  return out;
 }
 
 /**
@@ -95,32 +61,6 @@ export function composeCompact(input: ComposeInput): string {
       ? `${n}–${b.planNumber}/${plan.total}`
       : `${a.number}–${b.number}`;
     return `${t("copy.out.installments")} ${range}`;
-  };
-
-  /** Consecutive installments with the same amount and nature are one run; different amounts never merge. */
-  const runs = (list: Entry[]): Entry[][] => {
-    const sorted = [...list].sort(
-      (x, y) =>
-        (x.item.planNumber ?? 0) - (y.item.planNumber ?? 0) ||
-        (x.item.dueDate ?? "9999").localeCompare(y.item.dueDate ?? "9999"),
-    );
-    const out: Entry[][] = [];
-    for (const e of sorted) {
-      const last = out[out.length - 1]?.at(-1);
-      const run = out[out.length - 1];
-      if (
-        last &&
-        run &&
-        last.nature === e.nature &&
-        last.item.amountCents === e.item.amountCents &&
-        last.item.dueKind === e.item.dueKind &&
-        last.item.planNumber != null &&
-        e.item.planNumber === last.item.planNumber + 1
-      )
-        run.push(e);
-      else out.push([e]);
-    }
-    return out;
   };
 
   const dueText = (items: SummaryItem[]): string => {
@@ -196,14 +136,6 @@ export function composeCompact(input: ComposeInput): string {
     ];
   };
 
-  const byDebt = (list: Entry[]): Entry[][] => {
-    const map = new Map<string, Entry[]>();
-    for (const e of list)
-      map.set(e.item.debtId, [...(map.get(e.item.debtId) ?? []), e]);
-    return [...map.values()].sort((a, b) =>
-      (a[0].item.description ?? "").localeCompare(b[0].item.description ?? ""),
-    );
-  };
   const lines = (list: Entry[], tag: boolean) =>
     byDebt(list).flatMap((g) => debtBlock(g, tag));
 
