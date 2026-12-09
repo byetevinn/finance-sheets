@@ -14,6 +14,10 @@ import {
 } from "../../shared/ui/icons";
 import { MetricCard } from "../../shared/ui/MetricCard";
 import { SectionHeader } from "../../shared/ui/SectionHeader";
+import {
+  peekSearchIntent,
+  useClearSearchIntent,
+} from "../search/search-intent";
 import { EventExpenses } from "./EventExpenses";
 import { EventParticipants } from "./EventParticipants";
 import { EventSettlements } from "./EventSettlements";
@@ -33,7 +37,10 @@ export function EventsView({ snapshot }: { snapshot: SnapshotView }) {
   const t = useT();
   const locale = useLocale();
   const events = eventsOf(snapshot);
-  const [chosen, setChosen] = useState<string>("");
+  useClearSearchIntent("events");
+  const [chosen, setChosen] = useState<string>(
+    () => peekSearchIntent("events")?.eventId ?? "",
+  );
   const [scope, setScope] = useState<EventScope>("all");
   if (events.length === 0) {
     return (

@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useLocale, useT } from "../../shared/i18n/locale-context";
 import type { SnapshotView } from "../../shared/lib/snapshot-view";
+import { Button } from "../../shared/ui/Button";
 import { CurrencyText } from "../../shared/ui/CurrencyText";
 import { EmptyState } from "../../shared/ui/EmptyState";
 import { FilterSelect } from "../../shared/ui/FilterSelect";
@@ -13,6 +14,10 @@ import {
 import { MetricCard } from "../../shared/ui/MetricCard";
 import { SectionHeader } from "../../shared/ui/SectionHeader";
 import { formatMonth } from "../dashboard/lib/month";
+import {
+  peekSearchIntent,
+  useClearSearchIntent,
+} from "../search/search-intent";
 import { CopySummaryAction } from "./copy/CopySummaryDialog";
 import { DebtCard } from "./DebtCard";
 import {
@@ -41,10 +46,19 @@ export function ReceivablesView({
 }) {
   const t = useT();
   const locale = useLocale();
-  const [filters, setFilters] = useState<ReceivableFilters>(NO_FILTERS);
+  useClearSearchIntent("receivables");
+  const [filters, setFilters] = useState<ReceivableFilters>(() => {
+    const id = peekSearchIntent("receivables")?.personId;
+    return id && snapshot.people.some((p) => p.id === id)
+      ? { ...NO_FILTERS, personId: id }
+      : NO_FILTERS;
+  });
   const model = useMemo(
     () => buildReceivables(snapshot, filters),
     [snapshot, filters],
+  );
+  const hasFilters = Boolean(
+    filters.personId || filters.bucket || filters.month,
   );
   const set = (patch: Partial<ReceivableFilters>) =>
     setFilters((f) => ({ ...f, ...patch }));
@@ -90,6 +104,13 @@ export function ReceivablesView({
             label: formatMonth(m, locale),
           }))}
         />
+        {(filters.personId || filters.bucket || filters.month) && (
+          <div className="flex items-end">
+            <Button variant="ghost" onClick={() => setFilters(NO_FILTERS)}>
+              {t("filter.clear")}
+            </Button>
+          </div>
+        )}
         {filters.personId && (
           <div className="flex items-end">
             <CopySummaryAction
@@ -128,8 +149,18 @@ export function ReceivablesView({
 
       {model.rows.length === 0 ? (
         <EmptyState
-          title={t("state.emptyTitle")}
-          description={t("state.emptyBody")}
+          title={t(hasFilters ? "filter.emptyFiltered" : "state.emptyTitle")}
+          description={hasFilters ? undefined : t("state.emptyBody")}
+          action={
+            hasFilters ? (
+              <Button
+                variant="secondary"
+                onClick={() => setFilters(NO_FILTERS)}
+              >
+                {t("filter.clear")}
+              </Button>
+            ) : undefined
+          }
         />
       ) : (
         <div className="grid gap-4">

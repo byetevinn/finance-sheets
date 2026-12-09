@@ -1,5 +1,6 @@
 import { sessionPtBR } from "./messages.session.pt-br";
 import { copyPtBr } from "./messages.copy.pt-br";
+import { navPtBr } from "./messages.nav.pt-br";
 export const ptBR = {
   appName: "Finance Sheets",
   "nav.more": "Mais",
@@ -250,4 +251,5 @@ export const ptBR = {
     "O login Google só funciona na origem autorizada pelo proprietário do projeto.",
   ...copyPtBr,
   ...sessionPtBR,
+  ...navPtBr,
 } as const;

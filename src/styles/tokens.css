@@ -158,3 +158,12 @@ button:disabled,
 select:disabled {
   opacity: 0.55;
 }
+
+/* Bare inner input: the focus ring is drawn once, around its whole row (never a box inside a box). */
+.fs-bare:focus-visible {
+  outline: none;
+}
+.fs-field-row:has(.fs-bare:focus-visible) {
+  outline: 3px solid var(--color-primary);
+  outline-offset: -3px;
+}

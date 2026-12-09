@@ -1,5 +1,6 @@
 import { sessionEn } from "./messages.session.en";
 import { copyEn } from "./messages.copy.en";
+import { navEn } from "./messages.nav.en";
 import type { MessageKey } from "./messages";
 
 export const en: Record<MessageKey, string> = {
@@ -253,4 +254,5 @@ export const en: Record<MessageKey, string> = {
     "Google sign-in only works on the origin authorized by the project owner.",
   ...copyEn,
   ...sessionEn,
+  ...navEn,
 };

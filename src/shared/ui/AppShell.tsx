@@ -1,4 +1,12 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import {
+  loadSidebar,
+  savePreference,
+  SIDEBAR_KEY,
+  type SidebarMode,
+} from "../lib/preferences";
+import { Tooltip } from "./Tooltip";
+import { useMediaQuery } from "./use-media-query";
 import { HeaderControls, PrivacyControls, type Theme } from "./HeaderControls";
 import { AppVersion } from "./AppVersion";
 import { MoreMenu } from "./MoreMenu";
@@ -6,6 +14,8 @@ import {
   Home,
   Plane,
   Settings,
+  PanelLeftClose,
+  PanelLeftOpen,
   ArrowDownLeft,
   ArrowUpRight,
   type IconProps,
@@ -28,6 +38,8 @@ export interface AppShellProps {
   /** Present only while a session can be ended. */
   onSignOut?: () => void;
   /** Header slots owned by the session layer (refresh action, desktop account menu, mobile "More" content). */
+  /** Global search trigger (present only while there is data to search). */
+  searchSlot?: ReactNode;
   syncSlot?: ReactNode;
   accountSlot?: ReactNode;
   moreSlot?: ReactNode;
@@ -56,8 +68,39 @@ const NAV: {
   { id: "settings", key: "nav.settings", Icon: Settings },
 ];
 
+const GRID: Record<SidebarMode, string> = {
+  auto: "md:grid-cols-[72px_1fr] lg:grid-cols-[240px_1fr]",
+  collapsed: "md:grid-cols-[72px_1fr]",
+  expanded: "md:grid-cols-[240px_1fr]",
+};
+/** Label visibility in the side menu; collapsed shows an icon rail with the label for screen readers. */
+const LABEL: Record<SidebarMode, string> = {
+  auto: "md:sr-only lg:not-sr-only",
+  collapsed: "md:sr-only",
+  expanded: "",
+};
+
+function browserStorage() {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
 export function AppShell(p: AppShellProps) {
   const t = (k: MessageKey) => translate(p.locale, k);
+  const [sidebar, setSidebar] = useState<SidebarMode>(() =>
+    loadSidebar(browserStorage()),
+  );
+  const wide = useMediaQuery("(min-width: 1024px)");
+  // Visual state, not the stored preference: `auto` is an icon rail on tablets and full from 1024px.
+  const expanded = sidebar === "expanded" || (sidebar === "auto" && wide);
+  const toggleSidebar = () => {
+    const next: SidebarMode = expanded ? "collapsed" : "expanded";
+    setSidebar(next);
+    savePreference(browserStorage(), SIDEBAR_KEY, next);
+  };
 
   const navButton = (item: (typeof NAV)[number], layout: "side" | "bottom") => {
     const active = item.id === p.activeSection;
@@ -65,9 +108,9 @@ export function AppShell(p: AppShellProps) {
     const base = active ? "fs-selected" : "fs-hover text-[var(--color-fg)]";
     const shape =
       layout === "side"
-        ? "flex min-h-11 w-full items-center gap-3 rounded-[var(--radius-md)] px-3 text-sm font-semibold"
+        ? `flex min-h-11 w-full items-center gap-3 rounded-[var(--radius-md)] px-3 text-sm font-semibold ${sidebar === "expanded" ? "" : sidebar === "collapsed" ? "md:justify-center md:px-0" : "md:justify-center md:px-0 lg:justify-start lg:px-3"}`
         : "flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-0.5 text-[11px] font-semibold tracking-tight";
-    return (
+    const button = (
       <button
         key={item.id}
         type="button"
@@ -76,15 +119,26 @@ export function AppShell(p: AppShellProps) {
         className={`${shape} ${base} ${focus}`}
       >
         <item.Icon size={20} aria-hidden="true" />
-        <span className="min-w-0 truncate">
+        <span
+          className={`min-w-0 truncate ${layout === "side" ? LABEL[sidebar] : ""}`}
+        >
           {t(layout === "bottom" && item.short ? item.short : item.key)}
         </span>
       </button>
     );
+    return layout === "side" && !expanded ? (
+      <Tooltip key={item.id} text={t(item.key)}>
+        {button}
+      </Tooltip>
+    ) : (
+      button
+    );
   };
 
   return (
-    <div className="min-h-screen bg-[var(--color-bg)] text-[var(--color-fg)] md:grid md:grid-cols-[240px_1fr]">
+    <div
+      className={`min-h-screen bg-[var(--color-bg)] text-[var(--color-fg)] md:grid ${GRID[sidebar]}`}
+    >
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-[var(--color-primary)] focus:p-3 focus:text-[var(--color-on-primary)]"
@@ -96,9 +150,28 @@ export function AppShell(p: AppShellProps) {
         aria-label={t("nav.primary")}
         className="hidden border-r border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-4 md:sticky md:top-0 md:flex md:h-screen md:flex-col"
       >
-        <p className="mb-6 text-lg font-bold">{t("appName")}</p>
+        <div className="mb-6 flex items-center justify-between gap-2">
+          <p className={`m-0 truncate text-lg font-bold ${LABEL[sidebar]}`}>
+            {t("appName")}
+          </p>
+          <Tooltip text={t(expanded ? "nav.collapse" : "nav.expand")}>
+            <button
+              type="button"
+              aria-label={t(expanded ? "nav.collapse" : "nav.expand")}
+              aria-expanded={expanded}
+              onClick={toggleSidebar}
+              className="fs-hover grid size-11 shrink-0 place-items-center rounded-lg"
+            >
+              {expanded ? (
+                <PanelLeftClose size={20} aria-hidden="true" />
+              ) : (
+                <PanelLeftOpen size={20} aria-hidden="true" />
+              )}
+            </button>
+          </Tooltip>
+        </div>
         <div className="grid gap-1">{NAV.map((i) => navButton(i, "side"))}</div>
-        <AppVersion className="mt-auto px-3 pt-4" />
+        <AppVersion className={`mt-auto px-3 pt-4 ${LABEL[sidebar]}`} />
       </nav>
 
       <div className="flex min-w-0 flex-col">
@@ -118,6 +191,7 @@ export function AppShell(p: AppShellProps) {
             <div className="flex items-center gap-2 md:hidden">
               <PrivacyControls locale={p.locale} />
             </div>
+            {p.searchSlot}
             {p.syncSlot}
             {p.accountSlot && (
               <div className="hidden md:block">{p.accountSlot}</div>

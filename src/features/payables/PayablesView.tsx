@@ -1,12 +1,17 @@
 import { useMemo, useState } from "react";
 import { useLocale, useT } from "../../shared/i18n/locale-context";
 import type { SnapshotView } from "../../shared/lib/snapshot-view";
+import { Button } from "../../shared/ui/Button";
 import { CurrencyText } from "../../shared/ui/CurrencyText";
 import { EmptyState } from "../../shared/ui/EmptyState";
 import { FilterSelect } from "../../shared/ui/FilterSelect";
 import { ArrowUpRight, CheckCircle } from "../../shared/ui/icons";
 import { MetricCard } from "../../shared/ui/MetricCard";
 import { SectionHeader } from "../../shared/ui/SectionHeader";
+import {
+  peekSearchIntent,
+  useClearSearchIntent,
+} from "../search/search-intent";
 import { formatMonth } from "../dashboard/lib/month";
 import {
   buildPayables,
@@ -35,10 +40,19 @@ export function PayablesView({
 }) {
   const t = useT();
   const locale = useLocale();
-  const [filters, setFilters] = useState<PayableFilters>(NO_PAYABLE_FILTERS);
+  useClearSearchIntent("payables");
+  const [filters, setFilters] = useState<PayableFilters>(() => {
+    const id = peekSearchIntent("payables")?.creditorId;
+    return id && snapshot.payables.some((x) => x.creditorId === id)
+      ? { ...NO_PAYABLE_FILTERS, creditorId: id }
+      : NO_PAYABLE_FILTERS;
+  });
   const model = useMemo(
     () => buildPayables(snapshot, today, filters),
     [snapshot, today, filters],
+  );
+  const hasFilters = Boolean(
+    filters.creditorId || filters.bucket || filters.month,
   );
   const set = (patch: Partial<PayableFilters>) =>
     setFilters((f) => ({ ...f, ...patch }));
@@ -80,6 +94,16 @@ export function PayablesView({
             label: formatMonth(m, locale),
           }))}
         />
+        {hasFilters && (
+          <div className="flex items-end">
+            <Button
+              variant="ghost"
+              onClick={() => setFilters(NO_PAYABLE_FILTERS)}
+            >
+              {t("filter.clear")}
+            </Button>
+          </div>
+        )}
       </div>
       <div className="metric-grid">
         <MetricCard
@@ -96,8 +120,18 @@ export function PayablesView({
       </div>
       {model.rows.length === 0 ? (
         <EmptyState
-          title={t("state.emptyTitle")}
-          description={t("state.emptyBody")}
+          title={t(hasFilters ? "filter.emptyFiltered" : "state.emptyTitle")}
+          description={hasFilters ? undefined : t("state.emptyBody")}
+          action={
+            hasFilters ? (
+              <Button
+                variant="secondary"
+                onClick={() => setFilters(NO_PAYABLE_FILTERS)}
+              >
+                {t("filter.clear")}
+              </Button>
+            ) : undefined
+          }
         />
       ) : (
         <div className="grid gap-3">
