@@ -68,14 +68,14 @@ describe("#120: vocabulário real da planilha", () => {
         datePrecision: precision,
         forecastKind: nature,
       });
-    const D = "2026-12-31";
-    expect(bad(D, "Mínimo mensal flexível", "Exata").kind).toBe("unknown");
-    expect(bad(D, "Vencimento confirmado", "Somente mês").kind).toBe("unknown");
-    expect(bad(D, "Previsão aproximada", "Exata").kind).toBe("unknown");
-    expect(bad(D, "Previsão aproximada", null).kind).toBe("unknown");
-    expect(bad(D, "Vencimento confirmado", "Aproximada").kind).toBe("unknown");
-    expect(bad(D, "Mínimo mensal flexível", null).kind).toBe("unknown");
-    expect(bad(D, "flexible", "Somente mês").kind).toBe("unknown");
+    const day = "2026-12-31";
+    expect(bad(day, "Mínimo mensal flexível", "Exata").kind).toBe("unknown");
+    expect(bad(day, "Vencimento confirmado", "Somente mês").kind).toBe("unknown");
+    expect(bad(day, "Previsão aproximada", "Exata").kind).toBe("unknown");
+    expect(bad(day, "Previsão aproximada", null).kind).toBe("unknown");
+    expect(bad(day, "Vencimento confirmado", "Aproximada").kind).toBe("unknown");
+    expect(bad(day, "Mínimo mensal flexível", null).kind).toBe("unknown");
+    expect(bad(day, "flexible", "Somente mês").kind).toBe("unknown");
     expect(bad(null, "Mínimo mensal flexível", "Somente mês").kind).toBe(
       "unknown",
     );
@@ -83,8 +83,8 @@ describe("#120: vocabulário real da planilha", () => {
     expect(
       bad("2026-02-31", "Mínimo mensal flexível", "Somente mês").kind,
     ).toBe("unknown");
-    expect(bad(D, "Mínimo mensal", "Somente mês").kind).toBe("unknown"); // sem prefixo/aproximação
-    expect(bad(D, "Mínimo mensal flexível", "Somente").kind).toBe("unknown");
+    expect(bad(day, "Mínimo mensal", "Somente mês").kind).toBe("unknown"); // sem prefixo/aproximação
+    expect(bad(day, "Mínimo mensal flexível", "Somente").kind).toBe("unknown");
   });
 });
 
