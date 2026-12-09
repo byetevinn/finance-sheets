@@ -1,41 +1,35 @@
-import type { Drift, StructureManifest } from "./lab-structure";
+import type { Drift } from "./lab-compare";
+import type { StructureManifest } from "./lab-manifest";
 
-export function findDuplicateStructure(
-  expected: StructureManifest,
-  actual: StructureManifest,
-): Drift[] {
+/** Duplicidades dentro de um mesmo manifesto: abas e regras por coluna (cabeçalhos: compareHeaders). */
+export function findDuplicateStructure(manifest: StructureManifest): Drift[] {
   const drifts: Drift[] = [];
-  const add = (item: Drift) => drifts.push(item);
-  for (const manifest of [expected, actual]) {
-    const seen = new Set<string>();
-    for (const sheet of manifest.sheets) {
-      if (seen.has(sheet.name))
-        add({
-          sheet: sheet.name,
-          aspect: "sheet",
-          code: "duplicate_sheet",
-          severity: "error",
-        });
-      seen.add(sheet.name);
-      for (const [aspect, rules] of [
-        ["formulas", sheet.formulas],
-        ["validations", sheet.validations],
-      ] as const) {
-        const columns = new Set<string>();
-        for (const rule of rules ?? []) {
-          if (columns.has(rule.column))
-            add({
-              sheet: sheet.name,
-              aspect,
-              code:
-                aspect === "formulas"
-                  ? "formula_duplicate"
-                  : "validation_duplicate",
-              column: rule.column,
-              severity: "error",
-            });
-          columns.add(rule.column);
-        }
+  const seen = new Set<string>();
+  for (const sheet of manifest.sheets) {
+    if (seen.has(sheet.name))
+      drifts.push({
+        sheet: sheet.name,
+        aspect: "sheet",
+        code: "duplicate_sheet",
+        severity: "error",
+      });
+    seen.add(sheet.name);
+    for (const [aspect, rules] of [
+      ["formulas", sheet.formulas],
+      ["validations", sheet.validations],
+      ["formats", sheet.formats],
+    ] as const) {
+      const columns = new Set<string>();
+      for (const rule of rules ?? []) {
+        if (columns.has(rule.column))
+          drifts.push({
+            sheet: sheet.name,
+            aspect,
+            code: "rule_duplicate",
+            column: rule.column,
+            severity: "error",
+          });
+        columns.add(rule.column);
       }
     }
   }

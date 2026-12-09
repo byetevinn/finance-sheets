@@ -1,30 +1,28 @@
-import {
-  buildStructureManifest,
-  type StructureManifest,
-} from "./lab-structure";
-
 /**
  * Separação inequívoca mock/sandbox/produção do laboratório (#162). Produção é sempre recusada:
- * agentes e a CI nunca apontam o laboratório para dados reais. Sandbox exige destino e
- * autorização de escrita explícitos e vinculados ao mesmo ID; sem eles, o alvo é somente leitura.
+ * agentes e a CI nunca apontam o laboratório para dados reais. Resolver um alvo NÃO autoriza
+ * escrita: a escrita exige uma concessão (lab-authorization.ts) confirmada por um operador,
+ * vinculada ao ID e ao plano. Negar por padrão.
  */
 export type LabTargetKind = "mock" | "sandbox";
-export type LabTarget = {
+export type LabTarget = Readonly<{
   kind: LabTargetKind;
   /** Rótulo visual obrigatório em qualquer saída do laboratório. */
   label: string;
-  spreadsheetId: string | null;
-  canWrite: boolean;
-};
+  /** `mock:local` no mock; ID da sandbox confirmada nos demais casos. */
+  spreadsheetId: string;
+}>;
 export type LabConfig = {
   LAB_TARGET?: string;
   LAB_SPREADSHEET_ID?: string;
   /** Deve ser exatamente `sandbox:<id>` para confirmar o destino. */
   LAB_SANDBOX_CONFIRM?: string;
-  /** Deve ser exatamente `write:<id>` para autorizar escrita nesse destino. */
+  /** Intenção de escrita `write:<id>`; sozinha NÃO autoriza (exige confirmação do operador). */
   LAB_WRITE_AUTH?: string;
   /** IDs conhecidos de produção que nunca podem ser alvo (fornecidos pelo operador). */
   LAB_FORBIDDEN_IDS?: string;
+  /** Allowlist de sandboxes sintéticas, mantida pelo operador (lista separada por vírgulas). */
+  LAB_SANDBOX_ALLOWLIST?: string;
 };
 
 export class LabTargetError extends Error {
@@ -34,85 +32,50 @@ export class LabTargetError extends Error {
   }
 }
 
+export const MOCK_ID = "mock:local";
+// Registro de alvos emitidos por este módulo: um objeto literal forjado nunca consta aqui.
+const resolved = new WeakSet<object>();
+export const isResolvedTarget = (target: unknown): target is LabTarget =>
+  typeof target === "object" && target !== null && resolved.has(target);
+const issue = (target: LabTarget): LabTarget => {
+  const frozen = Object.freeze({ ...target });
+  resolved.add(frozen);
+  return frozen;
+};
+/** IDs que nunca são alvo: lista do operador e ID de produção do ambiente, se definido. */
+const splitIds = (value: string | undefined) =>
+  (value ?? "")
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+
 export function resolveLabTarget(config: LabConfig = {}): LabTarget {
   const kind = config.LAB_TARGET || "mock";
   const id = config.LAB_SPREADSHEET_ID || null;
   if (kind === "production") throw new LabTargetError("production_forbidden");
   if (kind === "mock") {
     if (id) throw new LabTargetError("mock_with_destination");
-    return {
+    return issue({
       kind: "mock",
       label: "MOCK (local, sem Google)",
-      spreadsheetId: null,
-      canWrite: false,
-    };
+      spreadsheetId: MOCK_ID,
+    });
   }
   if (kind !== "sandbox") throw new LabTargetError("unknown_target");
   if (!id) throw new LabTargetError("sandbox_without_destination");
-  const forbidden = (config.LAB_FORBIDDEN_IDS ?? "").split(",").filter(Boolean);
+  if (id === MOCK_ID) throw new LabTargetError("reserved_id");
+  const forbidden = [
+    ...splitIds(config.LAB_FORBIDDEN_IDS),
+    ...splitIds(globalThis.process?.env?.VITE_SPREADSHEET_ID),
+  ];
   if (forbidden.includes(id))
     throw new LabTargetError("destination_is_forbidden");
   if (config.LAB_SANDBOX_CONFIRM !== `sandbox:${id}`)
     throw new LabTargetError("destination_not_confirmed");
-  return {
+  return issue({
     kind: "sandbox",
     label: "SANDBOX SINTÉTICA (somente dados fictícios)",
     spreadsheetId: id,
-    canWrite: config.LAB_WRITE_AUTH === `write:${id}`,
-  };
+  });
 }
-
-export type ResetStep =
-  | { action: "clear"; sheet: string; range: string }
-  | { action: "write"; sheet: string; range: string; values: unknown[][] };
-export type SheetWriter = {
-  clear(range: string): Promise<void>;
-  write(range: string, values: unknown[][]): Promise<void>;
-};
-
-const quote = (sheet: string) => `'${sheet.replaceAll("'", "''")}'`;
-
-/** Plano histórico inseguro; não pode ser executado enquanto o preflight estiver indisponível. */
-export function buildResetPlan(
-  manifest: StructureManifest = buildStructureManifest(),
-  seed: Record<string, unknown[][]> = {},
-): ResetStep[] {
-  const steps: ResetStep[] = [];
-  for (const sheet of manifest.sheets) {
-    if (!sheet.operational || !sheet.headers || !sheet.end) continue;
-    const name = quote(sheet.name);
-    steps.push({
-      action: "clear",
-      sheet: sheet.name,
-      range: `${name}!A2:${sheet.end}`,
-    });
-    steps.push({
-      action: "write",
-      sheet: sheet.name,
-      range: `${name}!A1:${sheet.end}1`,
-      values: [[...sheet.headers]],
-    });
-    const rows = (seed[sheet.name] ?? []).slice(1);
-    if (rows.length)
-      steps.push({
-        action: "write",
-        sheet: sheet.name,
-        range: `${name}!A2:${sheet.end}${rows.length + 1}`,
-        values: rows,
-      });
-  }
-  return steps;
-}
-
-/** Bloqueia a execução enquanto o manifesto e a autorização não são verificáveis. */
-export async function executeResetPlan(
-  _steps: readonly ResetStep[],
-  _target: LabTarget,
-  _writer: SheetWriter,
-): Promise<number> {
-  void _steps;
-  void _target;
-  void _writer;
-  // O manifesto parcial e o writer sem identidade não permitem preflight seguro.
-  throw new LabTargetError("reset_preflight_unavailable");
-}
+export { splitIds };
