@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./helpers/fixtures";
 import {
   AMOUNT_RE,
   DESC_SENTINEL_RE,
@@ -10,6 +10,11 @@ import {
   listCachedUrls,
   seedLegacyNoAutoAccount,
 } from "./helpers/browser-state";
+import {
+  exerciseHelpAndFilters,
+  exercisePeriodMenu,
+  exercisePeriodMenuMobile,
+} from "./helpers/popovers";
 import { routeSyntheticGoogle } from "./helpers/google-routes";
 import { inAccountMenu } from "./helpers/account-menu";
 import { assertSessionContinuity } from "./helpers/session-continuity";
@@ -24,6 +29,9 @@ test.describe("critical synthetic flows", () => {
       page.getByText(/Demonstração com dados fictícios/),
     ).toBeVisible();
     await expect(page.getByText(/Avisos de consistência/)).toHaveCount(0);
+    // #155: popovers/seletores abrem e fecham sem crash (pageerror é observado pela fixture).
+    await exercisePeriodMenu(page);
+    await exerciseHelpAndFilters(page);
 
     // Representative reconciliation assertions against synthetic demoSnapshot
     for (const expectedAmount of [
@@ -365,6 +373,8 @@ test.describe("critical synthetic flows", () => {
     await expect(
       page.getByText(/Demonstração com dados fictícios/),
     ).toBeVisible();
+
+    await exercisePeriodMenuMobile(page);
 
     // Check mobile layout without horizontal overflow across 390px and 320px, bottom nav + Mais menu, month selector, and dark theme
     await expect(page.getByRole("navigation")).toBeVisible();
