@@ -4,7 +4,7 @@ Referência metodológica: repositório `byetevinn/byetevinn` (Engineering Analy
 
 ## Escopo, peso e estado
 
-- 13 entregas / 54 SP aceitas no MVP; 35 entregas / 151 SP adicionais aprovadas para planejamento. #16 desdobrada em #104–#108 (25 SP, substituindo estimativa de 21). #103, #16, #77 e as sete ideias ficam fora do denominador. Não contar encerramentos Not planned/Duplicate como progresso.
+- 13 entregas / 54 SP aceitas no MVP; 42 entregas / 178 SP adicionais aprovadas para planejamento. #16 desdobrada em #104–#108 (25 SP, substituindo estimativa de 21). #103, #16, #77 e as sete ideias ficam fora do denominador. Não contar encerramentos Not planned/Duplicate como progresso.
 - Escala Fibonacci 1/2/3/5/8/13; peso relativo, nunca horas/tokens. Mudança aprovada de escopo deve registrar motivo, data e delta na configuração. Reestimar antes da implementação se necessário.
 - Milestones v2.0.0 a v3.3.0; 5–20 SP por lançamento como referência; exceção aprovada: v2.3.0 com 24 SP após inclusão de #139. Sem prazos artificiais. Tipo nativo Task/Feature/Bug, assignee byetevinn, prioridade e domínio, SP, status e relações. Categorias planned, idea e maintenance não substituem status.
 - Backlog → Todo → In progress → In review → Done; Done somente após aceite, merge e evidências. Not planned/Duplicate com justificativa; manter histórico. Gate de aceite em Relationships: sub_issues e dependencies/blocked_by. Permitir trabalho paralelo independente com fixtures; label needs:maintainer para decisão externa, com ação e motivo. Sem label blocked para dependência.
@@ -32,3 +32,10 @@ Referência metodológica: repositório `byetevinn/byetevinn` (Engineering Analy
 | `node scripts/roadmap/cli.mjs render` | Regenera roadmap e SVGs localmente a partir da configuração aprovada.                                                                                                                                                                       |
 
 Burnup/burndown partem de baseline observada, sem série retroativa ou prazo inventado. Uma observação nova é registrada quando escopo ou SP aceitos mudam. Não atualizar snapshots para simular progresso. Toda alteração de escopo/relações exige revisão do orquestrador e atualização versionada. O status pode evoluir pelo ciclo nativo; a sincronização não fecha issues.
+
+## Robustez e laboratório — decisão de 09/12/2026
+
+- #161–#164 (v2.5.0, 16 SP) e #165–#167 (v2.6.0, 11 SP); antigas v2.5.0/v2.6.0 passam a v2.7.0/v2.8.0. Escopo e SP anteriores preservados, sem novo aceite. #157 incorporada ao patch v2.4.3, sem peso.
+- Testes locais determinísticos são o padrão; manter os gates vigentes. Sandbox Google exclusivamente sintética, sob demanda para alterações de estrutura, fórmulas, comportamento real da API e escrita autorizada. Sem dependência Google na CI padrão, sincronização contínua, emulador próprio ou nova infraestrutura. Medir regressões relevantes de custo/tempo e não duplicar verificações válidas.
+- Evoluir contrato, representação estrutural sanitizada, sandbox e cenários juntos quando uma funcionalidade mudar o esquema; mudanças na produção exigem autorização, compatibilidade e backup conforme #81. Nunca transferir dados reais para Git, agentes, fixtures ou evidências.
+- Preservar trabalho iniciado da #92; publicação funcional na v2.7.0 após as fundações. A integração deve reconciliar dependências e catálogo, sem recomeçar trabalho útil.
