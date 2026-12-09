@@ -1,6 +1,7 @@
 import type { ComponentType, ReactNode } from "react";
 import { usePrivacy } from "../privacy/privacy-context";
 import type { IconProps } from "./icons";
+import { CountUpProvider } from "./count-up";
 import { useTextChangeAnimation } from "./motion";
 
 export interface MetricCardProps {
@@ -48,7 +49,7 @@ export function MetricCard({
         ref={valueRef}
         className="mt-2 break-words text-2xl font-bold leading-tight tracking-tight"
       >
-        {value}
+        <CountUpProvider>{value}</CountUpProvider>
       </p>
       {hint && <p className="mt-1 text-xs text-[var(--color-muted)]">{hint}</p>}
     </section>

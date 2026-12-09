@@ -1,4 +1,9 @@
-import { useLayoutEffect, useRef, type RefObject } from "react";
+import {
+  useLayoutEffect,
+  useRef,
+  type RefObject,
+  type SyntheticEvent,
+} from "react";
 
 /** One short duration for every discreet transition (UI range 120–250 ms). */
 export const MOTION_MS = 160;
@@ -65,4 +70,45 @@ export function useTextChangeAnimation<T extends HTMLElement>(
     previous.current = suppress ? null : text;
   });
   return ref;
+}
+
+/** `<details onToggle>`: fades the revealed content in (opacity/translate only; height never animates). */
+export function revealOnOpen(e: SyntheticEvent<HTMLDetailsElement>): void {
+  const d = e.currentTarget;
+  if (d.open) playChange(d.lastElementChild as HTMLElement | null);
+}
+
+/** Selection feedback for toggles (`aria-pressed` false→true, `aria-current` set): a brief scale+fade. */
+export function playSelected(el: HTMLElement): void {
+  if (typeof el.animate !== "function" || prefersReducedMotion()) return;
+  el.getAnimations().forEach((a) => a.cancel());
+  el.animate(
+    [
+      { opacity: 0.6, transform: "scale(0.94)" },
+      { opacity: 1, transform: "none" },
+    ],
+    { duration: MOTION_MS, easing: "ease-out" },
+  );
+}
+
+/** Watches only attribute flips (never mount), so first render and rerenders stay still. */
+export function watchSelection(root: HTMLElement = document.body): () => void {
+  const mo = new MutationObserver((records) => {
+    for (const r of records) {
+      const el = r.target as HTMLElement;
+      const now = el.getAttribute(r.attributeName ?? "");
+      const became =
+        r.attributeName === "aria-pressed"
+          ? r.oldValue === "false" && now === "true"
+          : r.oldValue === null && now !== null && now !== "false";
+      if (became) playSelected(el);
+    }
+  });
+  mo.observe(root, {
+    subtree: true,
+    attributes: true,
+    attributeOldValue: true,
+    attributeFilter: ["aria-pressed"],
+  });
+  return () => mo.disconnect();
 }

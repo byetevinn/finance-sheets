@@ -77,7 +77,22 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Skeleton: opacity pulse only (compositor), no layout. */
+.fs-skeleton {
+  display: block;
+  background: var(--color-border-subtle);
+  animation: fs-skeleton-pulse 1.2s ease-in-out infinite;
+}
+@keyframes fs-skeleton-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .fs-skeleton {
+    animation: none;
+  }
   * {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;

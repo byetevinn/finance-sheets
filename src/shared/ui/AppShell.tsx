@@ -1,10 +1,11 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   loadSidebar,
   savePreference,
   SIDEBAR_KEY,
   type SidebarMode,
 } from "../lib/preferences";
+import { watchSelection } from "./motion";
 import { Tooltip } from "./Tooltip";
 import { useMediaQuery } from "./use-media-query";
 import { HeaderControls, PrivacyControls, type Theme } from "./HeaderControls";
@@ -94,6 +95,7 @@ export function AppShell(p: AppShellProps) {
     loadSidebar(browserStorage()),
   );
   const wide = useMediaQuery("(min-width: 1024px)");
+  useEffect(() => watchSelection(), []);
   // Visual state, not the stored preference: `auto` is an icon rail on tablets and full from 1024px.
   const expanded = sidebar === "expanded" || (sidebar === "auto" && wide);
   const toggleSidebar = () => {
