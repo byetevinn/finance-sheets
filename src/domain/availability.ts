@@ -5,7 +5,13 @@ export type SheetKey = Exclude<
   "diagnostics" | "availability"
 >;
 export type ModuleKey =
-  "dashboard" | "receivables" | "payables" | "events" | "copy" | "agenda";
+  | "dashboard"
+  | "receivables"
+  | "payables"
+  | "events"
+  | "copy"
+  | "agenda"
+  | "people";
 export interface IntegrationDiagnostic {
   sheet: string;
   field: string | null;
@@ -63,6 +69,8 @@ export const moduleDependencies: Record<ModuleKey, readonly SheetKey[]> = {
     "events",
     "participants",
   ],
+  /** The Central only needs the person registry; each financial side degrades on its own. */
+  people: ["people"],
   copy: [
     "people",
     "debts",

@@ -16,6 +16,8 @@ export const navPtBr = {
   "search.kind.payable": "Conta a pagar",
   "search.kind.event": "Evento",
   "search.in": "em",
+  "nav.people": "Pessoas",
+  "nav.peopleShort": "Pessoas",
   "nav.collapse": "Recolher menu",
   "nav.expand": "Expandir menu",
   "filter.clear": "Limpar filtros",

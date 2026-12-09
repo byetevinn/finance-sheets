@@ -18,6 +18,7 @@ import {
   PanelLeftOpen,
   ArrowDownLeft,
   ArrowUpRight,
+  Users,
   type IconProps,
 } from "./icons";
 import type { ComponentType } from "react";
@@ -28,6 +29,7 @@ export type Section =
   | "dashboard"
   | "receivables"
   | "payables"
+  | "people"
   | "agenda"
   | "events"
   | "settings"
@@ -67,6 +69,7 @@ const NAV: {
     short: "nav.payablesShort",
     Icon: ArrowUpRight,
   },
+  { id: "people", key: "nav.people", Icon: Users },
   { id: "agenda", key: "nav.agenda", Icon: CalendarDays },
   { id: "events", key: "nav.events", Icon: Plane },
 ];

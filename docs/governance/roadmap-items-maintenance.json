@@ -106,9 +106,9 @@
     "domain": "financial",
     "parent": 103,
     "blockedBy": [79, 80],
-    "status": "In review",
+    "status": "Done",
     "counted": false,
-    "state": "OPEN",
-    "stateReason": null
+    "state": "CLOSED",
+    "stateReason": "COMPLETED"
   }
 ]
