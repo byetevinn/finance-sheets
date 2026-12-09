@@ -69,7 +69,7 @@ Regra curta em `AGENTS.md`; o detalhe e as exceções vivem aqui e são verifica
 - Subpastas (`lib/`, `copy/`, `tests/`) somente quando justificadas por responsabilidade ou tamanho.
 - Colisões que diferem só por maiúsculas/minúsculas são proibidas (Windows/WSL/Linux); renomear apenas a caixa exige `git mv` em duas etapas.
 - Identificadores internos são verificados pelo ESLint (`@typescript-eslint/naming-convention`, em `eslint.config.js`).
-- **Exceções explícitas** (em `scripts/checks/structure-config.mjs`, cada uma com razão): `.github/` e `.agents/` (nomes exigidos por ferramentas, só colisões são verificadas); arquivos padrão da raiz (`README.md`, `AGENTS.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `LICENSE`, `SECURITY.md`) e dotfiles; `scripts/backup/Code.gs` e `Managed.gs` (Apps Script, nomes do projeto implantado pelo proprietário); `.tsx` kebab-case que não são componente dedicado: `main.tsx` (entrypoint), `flags.tsx`, `icons.tsx` (coleções) e `count-up.tsx` (contexto + funções puras); globais `__APP_VERSION__`/`__APP_CANDIDATE__` (Vite `define`); versões em nomes de docs (`mvp-v1.0.md`).
+- **Exceções explícitas** (em `scripts/checks/structure-config.mjs`, cada uma com razão): `.github/` e `.agents/` (nomes exigidos por ferramentas, só colisões são verificadas); arquivos padrão da raiz (`README.md`, `AGENTS.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `LICENSE`, `SECURITY.md`) e dotfiles; `scripts/backup/Code.gs` e `Managed.gs` (Apps Script, nomes do projeto implantado pelo proprietário); `.tsx` kebab-case que não são componente dedicado: `main.tsx` (entrypoint), `flags.tsx`, `icons.tsx` (coleções) e `count-up.tsx` (contexto + funções puras); versões em nomes de docs (`mvp-v1.0.md`).
 
 ## Camadas, fronteiras e ciclos
 

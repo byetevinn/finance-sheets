@@ -193,6 +193,13 @@
       "objective": "Correção P1: estabilidade de seletores e popovers e prevenção de regressões interativas",
       "milestone": 16,
       "issues": [155]
+    },
+    {
+      "version": "2.5.0",
+      "objective": "Atualização automática do ambiente dev e indicador de versão, incorporada à v2.5.0",
+      "milestone": 7,
+      "incorporated": true,
+      "issues": [157]
     }
   ]
 }
