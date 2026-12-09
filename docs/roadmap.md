@@ -86,7 +86,8 @@ Correções sem peso e sem alteração do histórico, em patches próprios ou in
 | [v2.3.0](https://github.com/byetevinn/finance-sheets/milestone/5) (incorporada) | [#140](https://github.com/byetevinn/finance-sheets/issues/140) | Auth/PWA \| Recuperação automática de sessão e orientação de pop-ups                                   | In review |
 | [v2.4.1](https://github.com/byetevinn/finance-sheets/milestone/15)              | [#150](https://github.com/byetevinn/finance-sheets/issues/150) | Engenharia \| Padronização estrutural, nomenclatura e qualidade automatizada                           | Done      |
 | [v2.4.2](https://github.com/byetevinn/finance-sheets/milestone/16)              | [#155](https://github.com/byetevinn/finance-sheets/issues/155) | Bug \| Evitar crash por loop de atualização em seletores e popovers                                    | Done      |
-| [v2.5.0](https://github.com/byetevinn/finance-sheets/milestone/7) (incorporada) | [#157](https://github.com/byetevinn/finance-sheets/issues/157) | Engenharia \| Atualização automática do ambiente dev e indicador de versão                             | In review |
+| [v2.5.0](https://github.com/byetevinn/finance-sheets/milestone/7) (incorporada) | [#157](https://github.com/byetevinn/finance-sheets/issues/157) | Engenharia \| Atualização automática do ambiente dev e indicador de versão                             | Done      |
+| [v2.4.3](https://github.com/byetevinn/finance-sheets/milestone/17)              | [#159](https://github.com/byetevinn/finance-sheets/issues/159) | Bug \| Aceitar competência mensal legítima de Pagamentos sem indisponibilizar módulos                  | In review |
 
 ## Indicadores
 

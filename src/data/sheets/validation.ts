@@ -1,4 +1,10 @@
 import type { FinancialSnapshot } from "../../domain/financial-snapshot";
+import {
+  isMonthBasisValid,
+  type MonthBasisEntity,
+  settlementKinds,
+  settlementStatuses,
+} from "./vocabulary";
 
 type Ref = { id: string };
 function reference(
@@ -44,7 +50,7 @@ export function validateSnapshot(s: FinancialSnapshot) {
     reference(item.debtId, s.debts, "receipt debt");
     reference(item.installmentId, s.installments, "receipt installment", false);
     reference(item.personId, s.people, "receipt person");
-    validateBasis(item.monthBasis);
+    validateBasis("receipts", item.monthBasis);
     const installment = s.installments.find(
       (entry) => entry.id === item.installmentId,
     );
@@ -60,7 +66,7 @@ export function validateSnapshot(s: FinancialSnapshot) {
     reference(item.payableId, s.payables, "payment payable");
     reference(item.personId, s.people, "payment person");
     reference(item.settlementId, s.settlements, "payment settlement", false);
-    validateBasis(item.monthBasis);
+    validateBasis("payments", item.monthBasis);
   }
   for (const item of s.events) reference(item.ownerId, s.people, "event owner");
   for (const item of s.participants) {
@@ -100,9 +106,15 @@ export function validateSnapshot(s: FinancialSnapshot) {
     reference(item.debtorId, s.people, "settlement debtor");
     reference(item.creditorId, s.people, "settlement creditor");
     reference(item.parentId, s.settlements, "settlement parent", false);
-    if (item.kind && !["Definido", "Transferência"].includes(item.kind))
+    if (
+      item.kind &&
+      !(settlementKinds as readonly string[]).includes(item.kind)
+    )
       throw new Error("Invalid settlement kind");
-    if (item.status && !["Ativo", "Cancelado"].includes(item.status))
+    if (
+      item.status &&
+      !(settlementStatuses as readonly string[]).includes(item.status)
+    )
       throw new Error("Invalid settlement status");
   }
   for (const expense of s.expenses) {
@@ -121,12 +133,8 @@ export function validateSnapshot(s: FinancialSnapshot) {
     }
   }
 }
-function validateBasis(basis: string | null) {
-  if (
-    basis &&
-    !["Data real", "Competência da parcela", "Sem referência"].includes(basis)
-  )
-    throw new Error("Invalid month basis");
+function validateBasis(entity: MonthBasisEntity, basis: string | null) {
+  if (!isMonthBasisValid(entity, basis)) throw new Error("Invalid month basis");
 }
 
 /** Validates documented references retained only in the source rows. */
