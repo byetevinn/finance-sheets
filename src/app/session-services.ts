@@ -1,4 +1,4 @@
-import { ensureGoogleIdentity } from "./gis-loader";
+import { ensureGoogleIdentity } from "../shared/session/gis-loader";
 import { createGoogleAuth } from "../auth/google-auth";
 import { createGoogleSheetsDataSource } from "../data/google-sheets-data-source";
 import type { SessionServices } from "../shared/session/ports";

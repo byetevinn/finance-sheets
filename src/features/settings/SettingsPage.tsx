@@ -8,7 +8,7 @@ import { AccountActions } from "../../shared/session/AccountActions";
 import { LoginPanel } from "../../shared/session/LoginPanel";
 import { AppVersion } from "../../shared/ui/AppVersion";
 import { useNavigate } from "react-router-dom";
-import { SECTION_PATHS } from "../../app/sections";
+import { SECTION_PATHS } from "../../shared/lib/sections";
 import { ChevronRight, Keyboard } from "../../shared/ui/icons";
 import { SectionHeader } from "../../shared/ui/SectionHeader";
 import { InstallGuide } from "./InstallGuide";

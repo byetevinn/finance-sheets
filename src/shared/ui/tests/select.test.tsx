@@ -31,7 +31,7 @@ const field = (n: number, extra = {}) =>
     </LocaleContext.Provider>,
   );
 const css = readFileSync(
-  new URL("../../../styles/tokens.css", import.meta.url),
+  new URL("../../../styles/controls.css", import.meta.url),
   "utf8",
 );
 

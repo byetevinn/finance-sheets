@@ -2,7 +2,20 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [Versionamento Semântico](https://semver.org/lang/pt-BR/). / Format based on Keep a Changelog and Semantic Versioning.
 
-## [Não lançado / Unreleased] — v2.4.0 (em desenvolvimento)
+## [2.4.1] — 2026-12-09
+
+### Alterado / Changed
+
+- **Fundação de engenharia (#150):** convenções de nomenclatura, camadas, entradas públicas, limites de 300/400 linhas e exceções explícitas documentadas; reorganização de módulos e estilos sem mudança funcional. / Documented naming, layering, public entries, line limits and explicit exceptions; reorganized modules and styles without functional changes.
+- Gates automatizados de nomenclatura, tamanho, imports e ciclos de runtime integrados à CI existente, com análise por AST, resolução TypeScript e caminhos locais Vite; regressões dos casos legítimos e proibidos. / Automated structural checks in the existing CI, including TypeScript and Vite local resolution.
+- Catálogo de manutenção reconciliado; sem SP adicionais. / Maintenance catalog reconciled; no additional story points.
+
+### Validação e limites / Validation and limits
+
+- Aceite técnico N0 após auditoria independente e correções F1–F4, inclusive a resolução absoluta do Vite. Nenhuma mudança de cálculo, interface, esquema, OAuth, escrita ou infraestrutura. / Technical acceptance after independent audit; no changes to financial calculations, UI, schema, OAuth, writes or infrastructure.
+- Análise estática com limites documentados; ciclos envolvendo tipos informativos; homologação real Android/PWA (#140) continua independente e pendente. / Documented static-analysis limits; real Android/PWA acceptance remains pending.
+
+## Detalhamento de desenvolvimento da v2.4.0 / v2.4.0 development notes
 
 ### Adicionado / Added
 

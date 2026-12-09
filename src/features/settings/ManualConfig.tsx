@@ -10,7 +10,7 @@ import {
   extractSpreadsheetId,
   isClientId,
 } from "../../shared/session/public-config";
-import { useGoogleIdentity } from "../../app/gis-loader";
+import { useGoogleIdentity } from "../../shared/session/gis-loader";
 
 export const INPUT = "fs-control w-full px-3 text-sm";
 

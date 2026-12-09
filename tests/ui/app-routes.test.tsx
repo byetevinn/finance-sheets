@@ -1,8 +1,8 @@
 import { renderToString } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
-import { AppLayout } from "../../src/app/app-layout";
-import { sectionFromPath } from "../../src/app/sections";
+import { AppLayout } from "../../src/app/AppLayout";
+import { sectionFromPath } from "../../src/shared/lib/sections";
 import { VisibleValues } from "../helpers/privacy";
 import { SessionProvider } from "../../src/shared/session/session-context";
 import { SessionController } from "../../src/shared/session/session-controller";

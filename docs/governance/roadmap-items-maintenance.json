@@ -58,7 +58,7 @@
     "domain": "quality",
     "parent": 103,
     "blockedBy": [62, 63, 89, 90],
-    "status": "Backlog",
+    "status": "In review",
     "counted": false,
     "state": "OPEN",
     "stateReason": null

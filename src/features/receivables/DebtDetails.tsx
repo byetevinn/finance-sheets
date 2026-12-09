@@ -5,7 +5,7 @@ import { formatMonthLong } from "../../shared/lib/format-locale";
 import { CurrencyText } from "../../shared/ui/CurrencyText";
 import { DueInfo, formatIsoDate } from "../../shared/ui/DueInfo";
 import { ResponsiveTable } from "../../shared/ui/ResponsiveTable";
-import { planStateOf } from "./copy/plan-state";
+import { planStateOf } from "../../domain/plan-state";
 import type { DebtRow } from "./lib/receivables-model";
 
 export function DebtDetails({ row }: { row: DebtRow }) {

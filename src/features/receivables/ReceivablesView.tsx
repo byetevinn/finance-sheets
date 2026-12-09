@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { usePrivacy } from "../../shared/privacy/privacy-context";
-import { formatMonth } from "../dashboard/lib/month";
+import { formatMonth } from "../../shared/lib/month";
 import { useLocale, useT } from "../../shared/i18n/locale-context";
 import type { SnapshotView } from "../../shared/lib/snapshot-view";
 import { ListEmptyState } from "../../shared/lists/ListEmptyState";

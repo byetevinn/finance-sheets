@@ -1,4 +1,4 @@
-import type { InstallmentView } from "../../../shared/lib/snapshot-view";
+import type { Installment as InstallmentView } from "./financial-snapshot";
 
 export type PlanState = "active" | "inactive" | "unknown";
 

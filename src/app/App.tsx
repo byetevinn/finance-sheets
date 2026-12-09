@@ -10,7 +10,7 @@ import { createAccountStore } from "../shared/session/account-preference";
 import { SessionBench } from "../shared/session/session-bench";
 import { readBuildConfig } from "../shared/session/public-config";
 import { createSessionServices } from "./session-services";
-import { AppLayout } from "./app-layout";
+import { AppLayout } from "./AppLayout";
 
 function browserAccountStore() {
   try {

@@ -1,7 +1,7 @@
 import { renderToString } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
-import { AppLayout } from "../../src/app/app-layout";
+import { AppLayout } from "../../src/app/AppLayout";
 import { parsePublicConfig } from "../../src/shared/session/public-config";
 import { SessionProvider } from "../../src/shared/session/session-context";
 import { SessionController } from "../../src/shared/session/session-controller";

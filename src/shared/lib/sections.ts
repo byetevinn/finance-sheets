@@ -1,4 +1,4 @@
-import type { Section } from "../shared/ui/AppShell";
+import type { Section } from "../ui/AppShell";
 
 export const SECTION_PATHS: Record<Section, string> = {
   dashboard: "/",

@@ -3,7 +3,7 @@ import type { SnapshotView } from "../../shared/lib/snapshot-view";
 import { FilterSelect } from "../../shared/ui/FilterSelect";
 import { SelectField } from "../../shared/ui/SelectField";
 import { useLocale } from "../../shared/i18n/locale-context";
-import { formatMonth } from "../dashboard/lib/month";
+import { formatMonth } from "../../shared/lib/month";
 import type { DebtBucket, ReceivableFilters } from "./lib/receivables-model";
 
 export const BUCKETS: {

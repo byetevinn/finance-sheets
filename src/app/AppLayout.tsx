@@ -12,8 +12,8 @@ import {
 import { LocaleContext } from "../shared/i18n/locale-context";
 import { AppShell } from "../shared/ui/AppShell";
 import { PwaStatus } from "./pwa/PwaStatus";
-import { AppRoutes } from "./routes";
-import { SECTION_PATHS, sectionFromPath } from "./sections";
+import { AppRoutes } from "./AppRoutes";
+import { SECTION_PATHS, sectionFromPath } from "../shared/lib/sections";
 import {
   useSession,
   useSessionController,

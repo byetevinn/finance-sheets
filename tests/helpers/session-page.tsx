@@ -1,6 +1,6 @@
 import { renderToString } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
-import { AppLayout } from "../../src/app/app-layout";
+import { AppLayout } from "../../src/app/AppLayout";
 import type { FinancialSnapshot } from "../../src/domain/financial-snapshot";
 import type { SessionServices } from "../../src/shared/session/ports";
 import { SessionProvider } from "../../src/shared/session/session-context";

@@ -1,5 +1,5 @@
 import type { SnapshotView } from "../../../shared/lib/snapshot-view";
-import { planStateOf } from "./plan-state";
+import { planStateOf } from "../../../domain/plan-state";
 
 /** Verified state of the current plan of one debt, in integer centavos. */
 export interface PlanProgress {

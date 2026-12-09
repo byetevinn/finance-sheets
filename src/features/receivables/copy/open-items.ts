@@ -2,7 +2,7 @@ import { requireModule } from "../../../domain/availability";
 import { isLate } from "../../../shared/lib/due-kind";
 import type { SnapshotView } from "../../../shared/lib/snapshot-view";
 import { classifyDue } from "./due-classification";
-import { planStateOf } from "./plan-state";
+import { planStateOf } from "../../../domain/plan-state";
 import type { SummaryItem, SummaryWarning } from "./debt-summary-types";
 
 export interface OpenItems {

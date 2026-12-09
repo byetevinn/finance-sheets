@@ -1,7 +1,7 @@
 import { useLocale, useT } from "../../shared/i18n/locale-context";
 import type { MessageKey } from "../../shared/i18n/messages";
 import { formatCents } from "../../shared/ui/CurrencyText";
-import { formatMonth } from "./lib/month";
+import { formatMonth } from "../../shared/lib/month";
 import { SERIES, type ChartPoint, type SeriesKey } from "./lib/chart-model";
 
 const LABEL: Record<SeriesKey, MessageKey> = {

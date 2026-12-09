@@ -1,7 +1,7 @@
 import { renderToString } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
-import { AppLayout } from "../../src/app/app-layout";
+import { AppLayout } from "../../src/app/AppLayout";
 import { LocaleContext } from "../../src/shared/i18n/locale-context";
 import { createAccountStore } from "../../src/shared/session/account-preference";
 import type { SessionServices } from "../../src/shared/session/ports";

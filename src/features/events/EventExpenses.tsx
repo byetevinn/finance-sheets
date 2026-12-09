@@ -4,7 +4,7 @@ import { useLocale, useT } from "../../shared/i18n/locale-context";
 import { CurrencyText } from "../../shared/ui/CurrencyText";
 import { formatIsoDate } from "../../shared/ui/DueInfo";
 import { ResponsiveTable } from "../../shared/ui/ResponsiveTable";
-import { CategoryIcon, categoryLabelKey } from "./category-icon";
+import { CategoryIcon, categoryLabelKey } from "./CategoryIcon";
 import type { EventDetail, EventScope } from "./lib/event-model";
 import {
   installmentDetail,
