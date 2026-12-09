@@ -13,18 +13,20 @@
 <text x="12" y="96.71356783919597">149</text>
 <path d="M60 50 H660" stroke="#e2e8f0"/>
 <text x="12" y="54">199</text>
-<polyline fill="none" stroke="#64748b" stroke-width="2" points="60,56.83417085427135 260,56.83417085427135 460,50 660,50"/>
+<polyline fill="none" stroke="#64748b" stroke-width="2" points="60,56.83417085427135 210,56.83417085427135 360,50 510,50 660,50"/>
 <circle cx="60" cy="56.83417085427135" r="4" fill="#64748b"/>
-<circle cx="260" cy="56.83417085427135" r="4" fill="#64748b"/>
-<circle cx="460" cy="50" r="4" fill="#64748b"/>
+<circle cx="210" cy="56.83417085427135" r="4" fill="#64748b"/>
+<circle cx="360" cy="50" r="4" fill="#64748b"/>
+<circle cx="510" cy="50" r="4" fill="#64748b"/>
 <circle cx="660" cy="50" r="4" fill="#64748b"/>
 <text x="340" y="43" fill="#64748b">Escopo: 199 SP</text>
-<polyline fill="none" stroke="#047857" stroke-width="2" points="60,173.86934673366835 260,167.8894472361809 460,167.8894472361809 660,163.6180904522613"/>
+<polyline fill="none" stroke="#047857" stroke-width="2" points="60,173.86934673366835 210,167.8894472361809 360,167.8894472361809 510,163.6180904522613 660,152.51256281407035"/>
 <circle cx="60" cy="173.86934673366835" r="4" fill="#047857"/>
-<circle cx="260" cy="167.8894472361809" r="4" fill="#047857"/>
-<circle cx="460" cy="167.8894472361809" r="4" fill="#047857"/>
-<circle cx="660" cy="163.6180904522613" r="4" fill="#047857"/>
-<text x="500" y="43" fill="#047857">Aceitos: 66 SP</text>
+<circle cx="210" cy="167.8894472361809" r="4" fill="#047857"/>
+<circle cx="360" cy="167.8894472361809" r="4" fill="#047857"/>
+<circle cx="510" cy="163.6180904522613" r="4" fill="#047857"/>
+<circle cx="660" cy="152.51256281407035" r="4" fill="#047857"/>
+<text x="500" y="43" fill="#047857">Aceitos: 79 SP</text>
 <text x="60" y="242">2026-12-08</text>
 <text x="585" y="242">2026-12-08</text>
 <text x="60" y="265">Observações registradas; sem projeção de prazo.</text>
