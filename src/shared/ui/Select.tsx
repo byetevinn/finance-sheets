@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useT } from "../i18n/locale-context";
 import { Check, ChevronDown, Search } from "./icons";
 import {
