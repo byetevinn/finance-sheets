@@ -20,8 +20,14 @@ export const sessionEn = {
     "Automatic resume was not possible. Continue with Google to authorize again.",
   "login.expired":
     "The authorization expired and the data was removed from the screen. Continue with Google to authorize again.",
+  "account.appearance": "Appearance",
+  "account.language": "Language",
+  "settings.account": "Account",
+  "settings.about": "About",
+  "settings.license": "License",
+  "settings.licenseName": "PolyForm Noncommercial 1.0.0",
   "settings.accountInMenu":
-    "Switch, forget the account and sign out live in the account menu, top right.",
+    "To sign out and clear the data on screen, use the account menu (top right).",
   "account.menu": "Account",
   "account.verified": "Verified account",
   "account.identityHidden": "Identification hidden",
