@@ -49,14 +49,20 @@ describe("CLI do laboratório (#162/#163/#164): só arquivos, sem rede", () => {
     );
     const out = join(dir, "capture.json");
     // Processos independentes em paralelo: cada um sobe seu próprio Vite em modo middleware.
-    const [full, capture, env, unknown, missing] = await Promise.all([
-      run("run", "--scenario", "basic", "--seed", "2", "--json"),
-      run("capture", raw, "--label", "sandbox-ficticia-1", "--out", out),
-      run("capture", join(dir, ".env"), "--label", "x"),
-      run("run", "--inexistente"),
-      run("run", "--seed", "--json"),
-    ]);
-    expect([unknown.status, missing.status]).toEqual([2, 2]);
+    const [full, capture, env, unknown, missing, requests, noLabel] =
+      await Promise.all([
+        run("run", "--scenario", "basic", "--seed", "2", "--json"),
+        run("capture", raw, "--label", "sandbox-ficticia-1", "--out", out),
+        run("capture", join(dir, ".env"), "--label", "x"),
+        run("run", "--inexistente"),
+        run("run", "--seed", "--json"),
+        run("capture-request"),
+        run("capture", raw),
+      ]);
+    expect([unknown.status, missing.status, noLabel.status]).toEqual([2, 2, 2]);
+    const listed = JSON.parse(requests.stdout);
+    expect(listed).toHaveLength(17);
+    expect(listed[0].path).toContain("{SPREADSHEET_ID}");
     expect(full.status).toBe(0);
     const report = JSON.parse(full.stdout);
     expect(report).toMatchObject({

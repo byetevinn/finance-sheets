@@ -1,3 +1,4 @@
+import { inputRunsOf } from "../lab/lab-protection";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { compareStructure, type DriftReport } from "../lab/lab-compare";
@@ -7,7 +8,6 @@ import {
   columnIndex,
   columnLetter,
   coverageOf,
-  inputRuns,
   isCompleteCoverage,
   type SheetStructure,
   type StructureManifest,
@@ -82,7 +82,7 @@ describe("manifesto estrutural (#162)", () => {
       "O",
       "P",
     ]);
-    expect(inputRuns(debts.headers!)).toEqual([
+    expect(inputRunsOf(debts)).toEqual([
       [0, 2],
       [4, 7],
       [16, 21],
@@ -90,7 +90,7 @@ describe("manifesto estrutural (#162)", () => {
     const groups = documented.sheets.find((s) => s.key === "debtGroups")!;
     expect(groups.auxiliary?.[0]).toMatchObject({ range: "Q1:X1" });
     expect(groups.auxiliary?.[0].headers).toHaveLength(8);
-    expect(inputRuns(groups.headers!).flat()).not.toContain(16);
+    expect(inputRunsOf(groups).flat()).not.toContain(16);
   });
 });
 

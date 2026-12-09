@@ -2,10 +2,10 @@ import { READ_LIMITS } from "../sheets/read-sheet-values";
 import { sheetSchemas } from "../sheets/schema";
 import {
   columnLetter,
-  inputRuns,
-  isAutoHeader,
+  type SheetStructure,
   type StructureManifest,
 } from "./lab-manifest";
+import { inputRunsOf, ProtectionError } from "./lab-protection";
 
 /**
  * Pontes de arquivo para o procedimento N2 (#162/#163), sem rede e sem credenciais:
@@ -23,6 +23,14 @@ function cellText(value: unknown, decimal: string): string {
   const text = String(value ?? "");
   if (UNSAFE.test(text)) throw new ExportError("unsafe_value");
   return text;
+}
+function runsOrThrow(sheet: SheetStructure): [number, number][] {
+  try {
+    return inputRunsOf(sheet);
+  } catch (error) {
+    if (error instanceof ProtectionError) throw new ExportError(error.code);
+    throw error;
+  }
 }
 export type InputBlock = {
   sheet: string;
@@ -42,11 +50,11 @@ export function inputBlocks(
   const blocks: InputBlock[] = [];
   // Colar texto segue o locale da planilha: em pt_BR o separador decimal é a vírgula.
   const decimal = structure.locale === "pt_BR" ? "," : ".";
-  for (const sheet of structure.sheets.filter(
-    (s) => s.operational && s.headers,
-  )) {
+  for (const sheet of structure.sheets.filter((s) => s.operational)) {
+    // Estrutura desconhecida ou fórmula/auxiliar sobre entrada esperada: erro, nunca omissão silenciosa.
+    const runs = runsOrThrow(sheet);
     const headers = sheet.headers!;
-    for (const [from, to] of inputRuns(headers))
+    for (const [from, to] of runs)
       blocks.push({
         sheet: sheet.name,
         paste: `${columnLetter(from)}2`,
@@ -69,8 +77,11 @@ export function inputColumnsOf(
 ): Record<string, string[]> {
   return Object.fromEntries(
     structure.sheets
-      .filter((s) => s.operational && s.headers)
-      .map((s) => [s.name, s.headers!.filter((h) => !isAutoHeader(h))]),
+      .filter((s) => s.operational)
+      .map((s) => [
+        s.name,
+        runsOrThrow(s).flatMap(([from, to]) => s.headers!.slice(from, to + 1)),
+      ]),
   );
 }
 

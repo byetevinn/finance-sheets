@@ -2,11 +2,11 @@ import { READ_LIMITS } from "../sheets/read-sheet-values";
 import {
   columnIndex,
   columnLetter,
-  inputRuns,
   isAutoHeader,
   type SheetStructure,
   type StructureManifest,
 } from "./lab-manifest";
+import { inputRunsOf, ProtectionError } from "./lab-protection";
 
 /**
  * Plano de reset (#162): SOMENTE colunas de entrada (cabeçalho sem "(auto)", dentro do contrato).
@@ -56,23 +56,30 @@ export function parseRange(range: string): ParsedRange | null {
   return parsed.c1 <= parsed.c2 && parsed.r1 <= parsed.r2 ? parsed : null;
 }
 
-const maxRows = (sheet: SheetStructure) =>
+export const maxRows = (sheet: SheetStructure) =>
   Math.min(sheet.grid?.rows ?? READ_LIMITS.rows, READ_LIMITS.rows);
-const operational = (manifest: StructureManifest) =>
+/** Abas operacionais com cabeçalho e limite canônico conhecidos (as únicas que o plano pode tocar). */
+export const operational = (manifest: StructureManifest) =>
   manifest.sheets.filter((s) => s.operational && s.headers && s.end);
+/** Toda aba operacional precisa de estrutura conhecida: nada é omitido silenciosamente. */
+function requireKnown(manifest: StructureManifest) {
+  for (const sheet of manifest.sheets)
+    if (sheet.operational && (!sheet.headers || !sheet.end))
+      throw new ProtectionError("contract_width_unknown", sheet.name);
+}
 
 export function buildResetPlan(
   manifest: StructureManifest,
   tables: Record<string, readonly (readonly unknown[])[]> = {},
 ): ResetStep[] {
   const steps: ResetStep[] = [];
+  requireKnown(manifest);
   for (const sheet of operational(manifest)) {
-    const headers = sheet.headers!;
     const rows = (tables[sheet.name] ?? []).slice(1);
     const limit = maxRows(sheet);
     if (rows.length > limit - 1) throw new Error("plan_exceeds_grid");
     const name = quote(sheet.name);
-    const runs = inputRuns(headers);
+    const runs = inputRunsOf(sheet);
     for (const [from, to] of runs)
       steps.push({
         action: "clear",
@@ -109,9 +116,19 @@ export function buildRestorePlan(
       const found = have?.formulas?.find((f) => f.column === rule.column);
       if (found && found.formula === rule.formula) continue;
       const rows = /^(\d+):(\d+)$/.exec(rule.range ?? "");
+      const ambiguous =
+        want.formulas!.filter((f) => f.column === rule.column).length > 1 ||
+        (have?.formulas ?? []).filter((f) => f.column === rule.column).length >
+          1 ||
+        !isAutoHeader(want.headers![columnIndex(rule.column)] ?? "");
       // Só fórmulas ancoradas em uma célula (ex.: ARRAYFORMULA, intervalo `2:2`): fórmulas por linha
       // exigiriam traduzir referências relativas, o que seria inferir estrutura.
-      if (!rows || rows[1] !== rows[2] || !rule.formula.startsWith("=")) {
+      if (
+        ambiguous ||
+        !rows ||
+        rows[1] !== rows[2] ||
+        !rule.formula.startsWith("=")
+      ) {
         unrestorable.push(`${want.name}!${rule.column}`);
         continue;
       }
@@ -124,84 +141,4 @@ export function buildRestorePlan(
     }
   }
   return { steps, unrestorable };
-}
-
-/** Valida o plano INTEIRO antes de qualquer chamada. Retorna o código da 1ª violação ou null. */
-export function validateResetPlan(
-  steps: readonly ResetStep[],
-  manifest: StructureManifest,
-): string | null {
-  if (!Array.isArray(steps) || steps.length === 0 || steps.length > MAX_STEPS)
-    return "plan_size";
-  let cells = 0;
-  const writes: ParsedRange[] = [];
-  for (const step of steps) {
-    if (!step || !["clear", "write", "formula"].includes(step.action))
-      return "plan_action";
-    const range =
-      typeof step.range === "string" ? parseRange(step.range) : null;
-    if (!range || range.sheet !== step.sheet) return "plan_range";
-    const sheet = operational(manifest).find((s) => s.name === step.sheet);
-    if (!sheet) return "plan_sheet";
-    const headers = sheet.headers!;
-    if (range.r1 < 2 || range.r2 > maxRows(sheet)) return "plan_rows";
-    if (range.c2 >= headers.length) return "plan_columns";
-    const columns = Array.from(
-      { length: range.c2 - range.c1 + 1 },
-      (_, i) => range.c1 + i,
-    );
-    if (step.action === "formula") {
-      const rule = sheet.formulas?.find(
-        (f) => f.column === columnLetter(range.c1),
-      );
-      const value = (step as { values: unknown[][] }).values?.[0]?.[0];
-      const anchor = /^(\d+):\1$/.exec(rule?.range ?? "");
-      if (
-        columns.length !== 1 ||
-        !anchor ||
-        range.r1 !== range.r2 ||
-        range.r1 !== Number(anchor[1]) ||
-        !rule ||
-        !isAutoHeader(headers[range.c1]) ||
-        value !== rule.formula
-      )
-        return "plan_formula";
-      continue;
-    }
-    if (columns.some((c) => isAutoHeader(headers[c])))
-      return "plan_auto_column";
-    if (step.action === "clear") continue;
-    const values = step.values;
-    const height = range.r2 - range.r1 + 1;
-    const width = columns.length;
-    if (!Array.isArray(values) || values.length !== height) return "plan_shape";
-    for (const row of values) {
-      if (!Array.isArray(row) || row.length !== width) return "plan_shape";
-      for (const value of row) {
-        if (
-          typeof value === "number"
-            ? !Number.isFinite(value)
-            : typeof value === "string"
-              ? value.length > MAX_TEXT || /^[=+\-@]/.test(value)
-              : value !== null && typeof value !== "boolean"
-        )
-          return "plan_value";
-      }
-    }
-    cells += height * width;
-    if (cells > READ_LIMITS.cells) return "plan_cells";
-    if (
-      writes.some(
-        (w) =>
-          w.sheet === range.sheet &&
-          w.c1 <= range.c2 &&
-          range.c1 <= w.c2 &&
-          w.r1 <= range.r2 &&
-          range.r1 <= w.r2,
-      )
-    )
-      return "plan_overlap";
-    writes.push(range);
-  }
-  return null;
 }

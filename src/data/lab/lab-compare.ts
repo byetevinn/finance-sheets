@@ -3,8 +3,9 @@ import {
   compareHeaders,
   compareRules,
   type Ctx,
+  type Same,
 } from "./lab-compare-sheet";
-import type { StructureManifest } from "./lab-manifest";
+import type { StructureManifest, ValidationSpec } from "./lab-manifest";
 import { findDuplicateStructure } from "./lab-structure-duplicates";
 
 /**
@@ -63,6 +64,23 @@ export type DriftReport = {
   /** Suficiente para reset: operacionais verificadas, sem erro, independente. */
   resetReady: boolean;
 };
+
+/** Condição e operandos exatos; opções só se especificadas pelo esperado (ausente no observado = desconhecido). */
+function sameValidation(a: ValidationSpec, b: ValidationSpec): Same {
+  if (
+    a.condition !== b.condition ||
+    a.values.length !== b.values.length ||
+    a.values.some((value, i) => value !== b.values[i])
+  )
+    return false;
+  let result: Same = true;
+  for (const key of ["strict", "showCustomUi"] as const) {
+    if (a[key] === undefined) continue;
+    if (b[key] === undefined) result = "unknown";
+    else if (a[key] !== b[key]) return false;
+  }
+  return result;
+}
 
 const errors = (drifts: Drift[]) =>
   drifts.filter((d) => d.severity === "error");
@@ -149,7 +167,7 @@ export function compareStructure(
       "validations",
       want.validations,
       have.validations,
-      (a, b) => a.values.join("\u0000") === b.values.join("\u0000"),
+      sameValidation,
     );
     compareRules(
       ctx,

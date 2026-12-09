@@ -72,12 +72,23 @@ const nullable = <T>(
   max: number,
   map: (item: unknown) => T,
 ) => (value === null ? null : list(value, code, max, map));
+const validRows = (value: string): boolean => {
+  const match = /^([1-9]\d*):([1-9]\d*)$/.exec(value);
+  return !!match && Number(match[1]) <= Number(match[2]);
+};
 const range = (value: unknown, code: string): string | null =>
   value === undefined || value === null
     ? null
-    : typeof value === "string" && /^\d+:\d+$/.test(value)
+    : typeof value === "string" && validRows(value)
       ? value
       : bad(code);
+/** Booleano opcional: ausente = não especificado/desconhecido (nunca `false`). */
+const flag = (rule: Raw, key: "strict" | "showCustomUi") =>
+  rule[key] === undefined
+    ? {}
+    : typeof rule[key] === "boolean"
+      ? { [key]: rule[key] as boolean }
+      : bad("validation");
 const column = (value: unknown, code: string): string =>
   typeof value === "string" && /^[A-Z]{1,3}$/.test(value) ? value : bad(code);
 
@@ -134,11 +145,18 @@ function parseSheet(value: unknown): SheetStructure {
     CAPTURE_LIMITS.rules,
     (item): ValidationSpec => {
       const rule = obj(item, "validation");
-      only(rule, ["column", "values", "range"], "validation");
+      only(
+        rule,
+        ["column", "condition", "values", "strict", "showCustomUi", "range"],
+        "validation",
+      );
       return {
         column: column(rule.column, "validation"),
+        condition: text(rule.condition, "validation_condition", 60),
+        ...flag(rule, "strict"),
+        ...flag(rule, "showCustomUi"),
         values: list(rule.values, "validation", CAPTURE_LIMITS.list, (v) =>
-          text(v, "validation", 200),
+          text(v, "validation"),
         ),
         range: range(rule.range, "validation"),
       };

@@ -4,13 +4,13 @@ import {
   resolveLabTarget,
   type LabConfig,
 } from "../lab/lab-environment";
-import { inputRuns } from "../lab/lab-manifest";
+import { inputRunsOf } from "../lab/lab-protection";
 import {
   buildResetPlan,
   parseRange,
-  validateResetPlan,
   type ResetStep,
 } from "../lab/lab-reset-plan";
+import { validateResetPlan } from "../lab/lab-reset-validate";
 import { generateLab } from "../lab/lab-seeds";
 import { buildSyntheticStructure } from "../lab/lab-synthetic-structure";
 
@@ -88,7 +88,7 @@ describe("plano de reset: só entradas (#162/F2)", () => {
     for (const step of plan) {
       const range = parseRange(step.range)!;
       const sheet = structure.sheets.find((s) => s.name === step.sheet)!;
-      const runs = inputRuns(sheet.headers!);
+      const runs = inputRunsOf(sheet);
       expect(range.r1).toBeGreaterThanOrEqual(2);
       expect(runs.some(([a, b]) => range.c1 >= a && range.c2 <= b)).toBe(true);
     }

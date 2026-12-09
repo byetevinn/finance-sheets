@@ -4,7 +4,13 @@ import console from "node:console";
 // CLI do laboratório Google Sheets sintético (#162/#163/#164). Só arquivos locais: sem rede, sem
 // credenciais, sem .env, sem servidor em porta. Carrega os módulos TypeScript de src/data/lab pelo
 // próprio Vite em modo middleware (nada escuta porta; 5173/4173 nunca são usadas).
-import { mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  readFileSync,
+  realpathSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createServer } from "vite";
@@ -13,7 +19,8 @@ const USAGE = `Uso: node scripts/lab/cli.mjs <comando> [opções]
   run        [--scenario S] [--seed N] [--volume N] [--json]   geração -> reset -> importação -> comparação -> leitura -> conciliação (mock)
   expected   [--scenario S] [--seed N] [--volume N]            totais esperados do oráculo (centavos) em JSON
   export-input --out DIR [--scenario S] [--seed N] [--volume N] TSV por aba, só colunas de entrada, para colar na sandbox sintética
-  capture    RAW.json --label L [--out FILE]                   sanitiza a resposta salva de spreadsheets.get
+  capture-request                                              requisições spreadsheets.get (uma por aba, grade inteira) para a captura N2
+  capture    RAW.json [RAW2.json ...] --label L [--out FILE]   sanitiza respostas salvas de spreadsheets.get (combina abas/blocos; resumo do que ficou desconhecido em stderr)
   compare    OBSERVED.json [--expected EXPECTED.json]          drift estrutural (padrão: estrutura sintética local)
   reconcile  EXPORT.json [--scenario S] [--seed N] [--volume N] concilia valores salvos de values.batchGet com o oráculo
 Cenários: empty, basic, complete, limits, volume. Saídas: 0 ok; 1 divergência; 2 não verificado/inválido.`;
@@ -48,7 +55,12 @@ function safePath(path) {
     throw new Error("path_refused");
   return resolve(path);
 }
-const readJson = (path) => JSON.parse(readFileSync(safePath(path), "utf8"));
+const RAW_LIMIT = 128 * 1024 * 1024; // respostas brutas de grade inteira (#81: limite explícito)
+function readJson(path) {
+  const file = safePath(path);
+  if (statSync(file).size > RAW_LIMIT) throw new Error("raw_too_large");
+  return JSON.parse(readFileSync(file, "utf8"));
+}
 const num = (v) => (v === undefined ? undefined : Number(v));
 
 export async function main(argv) {
@@ -59,7 +71,7 @@ export async function main(argv) {
     return command ? 0 : 2;
   }
   // Recusas baratas antes de subir o Vite: caminhos de .env nunca são lidos nem escritos.
-  for (const path of [args.out, args.expected, rest[0]].filter(Boolean))
+  for (const path of [args.out, args.expected, ...rest].filter(Boolean))
     if (command !== "run" && command !== "expected") safePath(path);
   const server = await createServer({
     configFile: false,
@@ -135,12 +147,21 @@ export async function main(argv) {
       );
       return 0;
     }
+    if (command === "capture-request") {
+      const { captureRequests } = await load("lab-capture-api");
+      out(captureRequests());
+      return 0;
+    }
     if (command === "capture") {
-      const { captureFromSheetsApi } = await load("lab-capture-api");
+      if (rest.length === 0 || !args.label)
+        throw new Error("missing_value:capture");
+      const { captureFromSheetsApi, describeCapture } =
+        await load("lab-capture-api");
       const { serializeStructure } = await load("lab-capture");
-      const text = serializeStructure(
-        captureFromSheetsApi(readJson(rest[0]), args.label),
-      );
+      const manifest = captureFromSheetsApi(rest.map(readJson), args.label);
+      // Resumo para o operador: o que foi comprovado e o que permanece desconhecido.
+      for (const line of describeCapture(manifest)) console.error(line);
+      const text = serializeStructure(manifest);
       if (args.out) writeFileSync(safePath(args.out), text);
       else process.stdout.write(text);
       return 0;

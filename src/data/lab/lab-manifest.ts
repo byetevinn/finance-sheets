@@ -23,9 +23,18 @@ export type FormulaSpec = {
   formula: string;
   range?: RuleRange;
 };
+/**
+ * Regra de validação de dados: condição (`ONE_OF_LIST`, `NUMBER_GREATER`, ...), operandos na ordem
+ * (itens da lista ou valores/referências/fórmulas da condição; datas relativas como `relative:TODAY`)
+ * e opções. `strict`/`showCustomUi` `undefined` = não especificado (esperado) ou desconhecido
+ * (observado): nunca equivalente a `false`.
+ */
 export type ValidationSpec = {
   column: string;
+  condition: string;
   values: readonly string[];
+  strict?: boolean;
+  showCustomUi?: boolean;
   range?: RuleRange;
 };
 export type FormatSpec = {
@@ -86,18 +95,6 @@ export function autoColumns(headers: readonly string[]): string[] {
     isAutoHeader(header) ? [columnLetter(index)] : [],
   );
 }
-/** Colunas de entrada contíguas (A..): [início, fim] base 0, fim inclusivo. */
-export function inputRuns(headers: readonly string[]): [number, number][] {
-  const runs: [number, number][] = [];
-  headers.forEach((header, index) => {
-    if (isAutoHeader(header)) return;
-    const last = runs[runs.length - 1];
-    if (last && last[1] === index - 1) last[1] = index;
-    else runs.push([index, index]);
-  });
-  return runs;
-}
-
 // Única fórmula comprovada no esquema de referência (schema-google-sheets.md, Grupos de dívidas!N).
 const documentedFormulas: Partial<Record<string, readonly FormulaSpec[]>> = {
   debtGroups: [
@@ -133,6 +130,7 @@ export function buildStructureManifest(): StructureManifest {
       .filter((spec) => spec.vocabulary)
       .map((spec) => ({
         column: columnLetter(spec.column),
+        condition: "ONE_OF_LIST",
         values: spec.vocabulary!.values,
       }));
     return {

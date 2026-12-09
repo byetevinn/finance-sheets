@@ -21,50 +21,63 @@ export type Ctx = {
 };
 
 type Rule = { column: string; range?: string | null };
+/** `unknown` = igualdade não demonstrável (opção ausente num dos lados). */
+export type Same = boolean | "unknown";
+/**
+ * Compara regras por coluna. Uma regra por lado: conteúdo + intervalo. Várias regras na mesma
+ * coluna (lacunas, intervalos distintos): pareadas por intervalo explícito; sem intervalo
+ * conhecido não há pareamento (intervalos não verificados). Regra sem par é ausente/extra.
+ */
 export function compareRules<T extends Rule>(
   ctx: Ctx,
   sheet: SheetStructure,
   aspect: "formulas" | "validations" | "formats",
   want: readonly T[] | null,
   have: readonly T[] | null,
-  same: (a: T, b: T) => boolean,
+  same: (a: T, b: T) => Same,
 ) {
   if (!want || !have) return ctx.unknown(sheet, aspect);
-  for (const rule of want) {
-    const found = have.find((item) => item.column === rule.column);
-    if (!found)
-      ctx.add({
-        sheet: sheet.name,
-        aspect,
-        code: "rule_missing",
-        column: rule.column,
-      });
-    else {
-      if (!same(rule, found))
-        ctx.add({
-          sheet: sheet.name,
-          aspect,
-          code: "rule_changed",
-          column: rule.column,
-        });
-      if (!rule.range || !found.range) ctx.unknown(sheet, "ranges");
-      else if (rule.range !== found.range)
+  const add = (
+    code: "rule_missing" | "rule_changed" | "rule_extra",
+    column: string,
+  ) => ctx.add({ sheet: sheet.name, aspect, code, column });
+  const check = (a: T, b: T) => {
+    const result = same(a, b);
+    if (result === "unknown") ctx.unknown(sheet, aspect);
+    else if (!result) add("rule_changed", a.column);
+  };
+  const columns = [
+    ...new Set([...want.map((r) => r.column), ...have.map((r) => r.column)]),
+  ];
+  for (const column of columns) {
+    const w = want.filter((r) => r.column === column);
+    const h = have.filter((r) => r.column === column);
+    if (!h.length) w.forEach(() => add("rule_missing", column));
+    else if (!w.length) h.forEach(() => add("rule_extra", column));
+    else if (w.length === 1 && h.length === 1) {
+      check(w[0], h[0]);
+      if (!w[0].range || !h[0].range) ctx.unknown(sheet, "ranges");
+      else if (w[0].range !== h[0].range)
         ctx.add({
           sheet: sheet.name,
           aspect: "ranges",
           code: "range_changed",
-          column: rule.column,
+          column,
         });
+    } else if ([...w, ...h].some((r) => !r.range)) ctx.unknown(sheet, "ranges");
+    else {
+      const matched = new Set<T>();
+      for (const rule of w) {
+        const pair = h.find((r) => r.range === rule.range && !matched.has(r));
+        if (!pair) add("rule_missing", column);
+        else {
+          matched.add(pair);
+          check(rule, pair);
+        }
+      }
+      h.filter((r) => !matched.has(r)).forEach(() => add("rule_extra", column));
     }
   }
-  for (const rule of have)
-    if (!want.some((item) => item.column === rule.column))
-      ctx.add({
-        sheet: sheet.name,
-        aspect,
-        code: "rule_extra",
-        column: rule.column,
-      });
 }
 
 export function compareHeaders(

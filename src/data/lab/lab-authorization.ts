@@ -10,7 +10,8 @@ import {
   isCompleteCoverage,
   type StructureManifest,
 } from "./lab-manifest";
-import { validateResetPlan, type ResetStep } from "./lab-reset-plan";
+import { type ResetStep } from "./lab-reset-plan";
+import { validateResetPlan } from "./lab-reset-validate";
 
 /**
  * Concessão de reset (#162/F3). Deny-by-default: a escrita só ocorre com uma concessão emitida
