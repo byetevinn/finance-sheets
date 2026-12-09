@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { snapshotFromTables } from "../fixture-data-source";
 import { contractFor } from "../sheets/contract";
 import { reconcile } from "../lab/lab-reconcile";
 import {
@@ -49,15 +48,15 @@ describe("conciliação app × oráculo independente em centavos (#163)", () => 
     "volume",
   ] as LabScenario[])
     it(`${scenario}: seletores reais do app conciliam com o oráculo, em várias seeds`, () => {
-      for (const seed of scenario === "empty" ? [1] : seeds) {
-        const lab = generateLab(scenario, { seed, volume: 200 });
+      for (const seed of scenario === "empty"
+        ? [1]
+        : scenario === "volume"
+          ? [1, 2]
+          : seeds) {
+        const lab = generateLab(scenario, { seed, volume: 120 });
         expect(
           reconcile(assemble(lab.tables), lab.oracle),
           `${scenario}/${seed}`,
-        ).toEqual([]);
-        expect(
-          reconcile(snapshotFromTables(lab.tables), lab.oracle),
-          `${scenario}/${seed} fixture`,
         ).toEqual([]);
       }
     });

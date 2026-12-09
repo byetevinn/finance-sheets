@@ -1,0 +1,189 @@
+#!/usr/bin/env node
+import process from "node:process";
+import console from "node:console";
+// CLI do laboratório Google Sheets sintético (#162/#163/#164). Só arquivos locais: sem rede, sem
+// credenciais, sem .env, sem servidor em porta. Carrega os módulos TypeScript de src/data/lab pelo
+// próprio Vite em modo middleware (nada escuta porta; 5173/4173 nunca são usadas).
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { basename, join, resolve } from "node:path";
+import { createServer } from "vite";
+
+const USAGE = `Uso: node scripts/lab/cli.mjs <comando> [opções]
+  run        [--scenario S] [--seed N] [--volume N] [--json]   geração -> reset -> importação -> comparação -> leitura -> conciliação (mock)
+  expected   [--scenario S] [--seed N] [--volume N]            totais esperados do oráculo (centavos) em JSON
+  export-input --out DIR [--scenario S] [--seed N] [--volume N] TSV por aba, só colunas de entrada, para colar na sandbox sintética
+  capture    RAW.json --label L [--out FILE]                   sanitiza a resposta salva de spreadsheets.get
+  compare    OBSERVED.json [--expected EXPECTED.json]          drift estrutural (padrão: estrutura sintética local)
+  reconcile  EXPORT.json [--scenario S] [--seed N] [--volume N] concilia valores salvos de values.batchGet com o oráculo
+Cenários: empty, basic, complete, limits, volume. Saídas: 0 ok; 1 divergência; 2 não verificado/inválido.`;
+
+function parse(argv) {
+  const args = { _: [] };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === "--json") args.json = true;
+    else if (a.startsWith("--")) args[a.slice(2)] = argv[++i];
+    else args._.push(a);
+  }
+  return args;
+}
+function safePath(path) {
+  if (!path || basename(path).startsWith(".env"))
+    throw new Error("path_refused");
+  return resolve(path);
+}
+const readJson = (path) => JSON.parse(readFileSync(safePath(path), "utf8"));
+const num = (v) => (v === undefined ? undefined : Number(v));
+
+export async function main(argv) {
+  const args = parse(argv);
+  const [command, ...rest] = args._;
+  if (!command || args.help) {
+    console.log(USAGE);
+    return command ? 0 : 2;
+  }
+  // Recusas baratas antes de subir o Vite: caminhos de .env nunca são lidos nem escritos.
+  for (const path of [args.out, args.expected, rest[0]].filter(Boolean))
+    if (command !== "run" && command !== "expected") safePath(path);
+  const server = await createServer({
+    configFile: false,
+    appType: "custom",
+    logLevel: "silent",
+    server: { middlewareMode: true, hmr: false, watch: null },
+    optimizeDeps: { noDiscovery: true, include: [] },
+  });
+  try {
+    const load = (name) => server.ssrLoadModule(`/src/data/lab/${name}.ts`);
+    const options = {
+      scenario: args.scenario ?? "complete",
+      seed: num(args.seed),
+      volume: num(args.volume),
+    };
+    const out = (value) => console.log(JSON.stringify(value, null, 2));
+    if (command === "run") {
+      const { runLocalLab } = await load("lab-pipeline");
+      const report = await runLocalLab(options);
+      if (args.json) out(report);
+      else {
+        console.log(
+          `Laboratório local (${report.evidence}) — ${report.target}`,
+        );
+        console.log(`cenário=${report.scenario} seed=${report.seed}`);
+        console.log(
+          `reset: ${report.reset.steps} passos, ${report.reset.cells} células, idempotente=${report.reset.idempotent}, fórmulas destruídas=${report.reset.formulasDestroyed}`,
+        );
+        console.log(
+          `estrutura: erros=${report.structure.errors} não verificados=${report.structure.notVerified} independente=${report.structure.independent} equivalente=${report.structure.equivalent}`,
+        );
+        console.log(
+          `conciliação: ${report.reconciliation.length ? report.reconciliation.join("\n  ") : "sem discrepâncias"}`,
+        );
+        console.log(
+          `NÃO comprovado por esta execução: ${report.notProven.join("; ")}`,
+        );
+        console.log(report.ok ? "OK" : "FALHA");
+      }
+      return report.ok ? 0 : 1;
+    }
+    if (command === "expected") {
+      const { generateLab } = await load("lab-seeds");
+      out(generateLab(options.scenario, options).oracle);
+      return 0;
+    }
+    if (command === "export-input") {
+      const { generateLab } = await load("lab-seeds");
+      const { inputTsv, inputColumnsOf } = await load("lab-export");
+      const { buildSyntheticStructure } = await load("lab-synthetic-structure");
+      const dir = safePath(args.out);
+      mkdirSync(dir, { recursive: true });
+      const structure = buildSyntheticStructure();
+      const tsv = inputTsv(
+        structure,
+        generateLab(options.scenario, options).tables,
+      );
+      for (const [name, text] of Object.entries(tsv))
+        writeFileSync(
+          join(dir, `${name.replace(/[^\p{L}\p{N}]+/gu, "-")}.tsv`),
+          text + "\n",
+        );
+      writeFileSync(
+        join(dir, "colunas-de-entrada.json"),
+        JSON.stringify(inputColumnsOf(structure), null, 2) + "\n",
+      );
+      console.log(
+        `${Object.keys(tsv).length} abas exportadas em ${dir} (só colunas de entrada; automáticas não são colunas de destino)`,
+      );
+      return 0;
+    }
+    if (command === "capture") {
+      const { captureFromSheetsApi } = await load("lab-capture-api");
+      const { serializeStructure } = await load("lab-capture");
+      const text = serializeStructure(
+        captureFromSheetsApi(readJson(rest[0]), args.label),
+      );
+      if (args.out) writeFileSync(safePath(args.out), text);
+      else process.stdout.write(text);
+      return 0;
+    }
+    if (command === "compare") {
+      const { parseStructureCapture } = await load("lab-capture");
+      const { compareStructure } = await load("lab-compare");
+      const { buildSyntheticStructure } = await load("lab-synthetic-structure");
+      const expected = args.expected
+        ? parseStructureCapture(readJson(args.expected))
+        : buildSyntheticStructure();
+      const report = compareStructure(
+        expected,
+        parseStructureCapture(readJson(rest[0])),
+      );
+      out(report);
+      return report.drifts.some((d) => d.severity === "error")
+        ? 1
+        : report.equivalent
+          ? 0
+          : 2;
+    }
+    if (command === "reconcile") {
+      const { generateLab } = await load("lab-seeds");
+      const { tablesFromBatchGet } = await load("lab-export");
+      const { reconcile } = await load("lab-reconcile");
+      const { assembleSnapshot } = await server.ssrLoadModule(
+        "/src/data/sheets/assemble-snapshot.ts",
+      );
+      const { sheetSchemas } = await server.ssrLoadModule(
+        "/src/data/sheets/schema.ts",
+      );
+      const lab = generateLab(options.scenario, options);
+      const tables = tablesFromBatchGet(readJson(rest[0]));
+      const snapshot = assembleSnapshot(
+        sheetSchemas.map((s) => ({
+          key: s.key,
+          sheet: s.name,
+          ok: true,
+          rows: tables[s.name],
+        })),
+      );
+      const found = reconcile(snapshot, lab.oracle);
+      console.log(
+        found.length
+          ? `Discrepâncias (${found.length}):\n  ${found.join("\n  ")}`
+          : "Concilia: app × oráculo sem discrepâncias (centavos exatos)",
+      );
+      return found.length ? 1 : 0;
+    }
+    console.error(USAGE);
+    return 2;
+  } finally {
+    await server.close();
+  }
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  main(process.argv.slice(2)).then(
+    (code) => process.exit(code),
+    (error) => {
+      console.error(`Erro: ${error.code ?? error.message}`);
+      process.exit(2);
+    },
+  );
+}

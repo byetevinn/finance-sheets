@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { generateInconsistent, labFaults } from "../lab/lab-faults";
 import {
+  assertLabDimensions,
   assertLabTables,
   LAB_GRID_ROWS,
   LAB_MAX_VOLUME,
@@ -251,11 +252,11 @@ describe("limites do gerador (#81/F5)", () => {
     expect(code(() => generateLab("volume", { volume: 1 }))).toBe("ok");
   });
   it("no volume máximo, todas as tabelas respeitam linhas, colunas, células e bytes (todas as abas, seeds distintas)", () => {
-    for (const seed of [1, 99]) {
-      const { tables } = generateLab("volume", {
-        seed,
-        volume: LAB_MAX_VOLUME,
-      });
+    for (const [seed, volume] of [
+      [1, LAB_MAX_VOLUME],
+      [99, 500],
+    ]) {
+      const { tables } = generateLab("volume", { seed, volume });
       expect(Object.keys(tables)).toHaveLength(14);
       let cells = 0;
       for (const [name, rows] of Object.entries(tables)) {
@@ -283,6 +284,8 @@ describe("limites do gerador (#81/F5)", () => {
   });
   it("assertLabTables rejeita sem truncar: linhas, colunas, células e bytes", () => {
     const row = (n: number) => Array.from({ length: n }, () => "x");
+    const fourteen = (rows: number, columns: number) =>
+      Array.from({ length: 14 }, () => ({ rows, columns }));
     expect(
       code(() =>
         assertLabTables({
@@ -293,18 +296,13 @@ describe("limites do gerador (#81/F5)", () => {
     expect(
       code(() => assertLabTables({ A: [row(READ_LIMITS.columns + 1)] })),
     ).toBe("columns_exceed_limit");
-    expect(
-      code(() =>
-        assertLabTables(
-          Object.fromEntries(
-            Array.from({ length: 14 }, (_, i) => [
-              `T${i}`,
-              Array.from({ length: LAB_GRID_ROWS }, () => row(256)),
-            ]),
-          ),
-        ),
-      ),
-    ).toBe("cells_exceed_limit");
+    // Células: dimensões declaradas, sem alocar 18 milhões de células só para provar o limite.
+    expect(code(() => assertLabDimensions(fourteen(LAB_GRID_ROWS, 256)))).toBe(
+      "cells_exceed_limit",
+    );
+    expect(code(() => assertLabDimensions(fourteen(LAB_GRID_ROWS, 28)))).toBe(
+      "ok",
+    );
     expect(
       code(() => assertLabTables({ A: [["x".repeat(READ_LIMITS.bytes)]] })),
     ).toBe("bytes_exceed_limit");

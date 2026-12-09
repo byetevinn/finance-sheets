@@ -50,18 +50,29 @@ export function estimateMaxRows(scenario: LabScenario, volume: number): number {
   return scenario === "volume" ? VOLUME_RECEIPTS_PER_DEBT * volume + 1 : 64;
 }
 
-/** Valida tabelas já geradas contra TODOS os limites de leitura; nunca trunca. */
-export function assertLabTables(tables: Record<string, unknown[][]>): void {
+/** Dimensões (linhas com cabeçalho × colunas) de cada tabela: base comum, sem alocar células. */
+export function assertLabDimensions(
+  dimensions: readonly { rows: number; columns: number }[],
+): void {
   let cells = 0;
-  for (const rows of Object.values(tables)) {
-    const columns = Math.max(1, ...rows.map((row) => row.length));
-    if (rows.length > LAB_GRID_ROWS || rows.length > READ_LIMITS.rows)
+  for (const { rows, columns } of dimensions) {
+    if (rows > LAB_GRID_ROWS || rows > READ_LIMITS.rows)
       throw new LabLimitError("rows_exceed_limit");
     if (columns > READ_LIMITS.columns)
       throw new LabLimitError("columns_exceed_limit");
-    cells += rows.length * columns;
+    cells += rows * Math.max(1, columns);
   }
   if (cells > READ_LIMITS.cells) throw new LabLimitError("cells_exceed_limit");
+}
+
+/** Valida tabelas já geradas contra TODOS os limites de leitura; nunca trunca. */
+export function assertLabTables(tables: Record<string, unknown[][]>): void {
+  assertLabDimensions(
+    Object.values(tables).map((rows) => ({
+      rows: rows.length,
+      columns: rows.reduce((max, row) => Math.max(max, row.length), 0),
+    })),
+  );
   if (
     new TextEncoder().encode(JSON.stringify(tables)).length > READ_LIMITS.bytes
   )
