@@ -15,6 +15,9 @@ export interface MonthlyChartProps {
   labels: { planned: string; received: string; open: string; title: string };
   formatValue: (cents: number) => string;
   formatTick: (cents: number) => string;
+  /** Axis (short) and tooltip (long) month text; the internal YYYY-MM key never reaches the UI. */
+  formatMonthTick: (month: string) => string;
+  formatMonthLabel: (month: string) => string;
 }
 
 export function MonthlyChart({
@@ -22,6 +25,8 @@ export function MonthlyChart({
   labels,
   formatValue,
   formatTick,
+  formatMonthTick,
+  formatMonthLabel,
 }: MonthlyChartProps) {
   const data = rows.map((r) => ({
     month: r.month,
@@ -49,7 +54,11 @@ export function MonthlyChart({
               stroke="var(--color-border-subtle)"
               vertical={false}
             />
-            <XAxis dataKey="month" stroke="var(--color-muted)" />
+            <XAxis
+              dataKey="month"
+              stroke="var(--color-muted)"
+              tickFormatter={(m: string) => formatMonthTick(m)}
+            />
             <YAxis
               stroke="var(--color-muted)"
               width={64}
@@ -57,6 +66,7 @@ export function MonthlyChart({
             />
             <Tooltip
               formatter={(v) => formatValue(Number(v))}
+              labelFormatter={(m) => formatMonthLabel(String(m))}
               cursor={{ fill: "var(--color-border-subtle)", fillOpacity: 0.6 }}
               contentStyle={{
                 background: "var(--color-surface)",

@@ -1,4 +1,5 @@
 import { useLocale, useT } from "../../shared/i18n/locale-context";
+import { formatMonthLong } from "../../shared/lib/format-locale";
 import { CurrencyText } from "../../shared/ui/CurrencyText";
 import { DueInfo, formatIsoDate } from "../../shared/ui/DueInfo";
 import { ResponsiveTable } from "../../shared/ui/ResponsiveTable";
@@ -95,7 +96,8 @@ export function PayableCard({ row }: { row: PayableRow }) {
               {
                 key: "m",
                 header: t("dash.col.month"),
-                render: (x) => x.referenceMonth ?? t("rec.noMonth"),
+                render: (x) =>
+                  formatMonthLong(x.referenceMonth, locale, t("rec.noMonth")),
               },
               {
                 key: "a",

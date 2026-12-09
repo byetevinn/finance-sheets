@@ -10,6 +10,8 @@ describe("layout do gráfico (regressão de overflow a 320px)", () => {
         labels={{ title: "t", planned: "p", received: "r", open: "o" }}
         formatValue={String}
         formatTick={String}
+        formatMonthTick={String}
+        formatMonthLabel={String}
       />,
     );
     const root = /<div role="img"[^>]*class="([^"]*)"/.exec(html)?.[1] ?? "";

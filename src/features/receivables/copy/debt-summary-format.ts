@@ -2,6 +2,7 @@ import type { Locale, MessageKey } from "../../../shared/i18n/messages";
 import { translate } from "../../../shared/i18n/messages";
 import { formatCents } from "../../../shared/ui/CurrencyText";
 import { formatMonth } from "../../dashboard/lib/month";
+import { formatDate } from "../../../shared/lib/format-locale";
 import { monthOf } from "../../../shared/lib/due-kind";
 import type {
   DebtSummary,
@@ -12,10 +13,8 @@ import type {
 export type SummaryFormat = "plain" | "whatsapp";
 
 /** PT-BR DD/MM/YYYY, EN YYYY-MM-DD. */
-export function formatNumericDate(iso: string, locale: Locale): string {
-  const [y, m, d] = iso.split("-");
-  return locale === "en" ? iso : `${d}/${m}/${y}`;
-}
+export const formatNumericDate = (iso: string, locale: Locale): string =>
+  formatDate(iso, locale, iso);
 
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 

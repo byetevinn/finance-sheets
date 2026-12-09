@@ -7,6 +7,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 ### Adicionado / Added
 
 - **Fundação visual Slate/Indigo** (#61, parcial: base compartilhada): camadas de superfície, bordas sutis, sombras discretas, hover escuro sem branco, estados pointer/foco/hover/active/selected/disabled com check, `MetricCard` com ícone semântico e valor dominante, estados vazio/erro com ícone, `HelpPopover` (Escape com retorno de foco, clique fora, um aberto por vez) e testes de contraste dos tokens. Sem alteração de cálculo, schema ou OAuth. / Shared visual foundation; see `docs/guides/design-system.md`.
+- **Localização de datas, meses e números** (#94): formatadores centrais (`format-locale`), PT-BR `DD/MM/YYYY` e EN `YYYY-MM-DD`, meses completos/abreviados sem `YYYY-MM` cru (eixo e tooltip do gráfico, tabelas de recebimentos/pagamentos), fuso explícito para instantes, sem deslocar datas. / Shared localized formatters.
 - Diagnóstico de troca Eventos → Receber → Pagar: sem requisições e sem refetch; a única regressão medida (transições de cor) foi removida. / Route-switch diagnosis: no requests; the only measured regression was removed.
 
 ## [2.2.0] — 2026-12-08

@@ -28,3 +28,9 @@ Segue [ajuda-contextual-ux.md](../governance/ajuda-contextual-ux.md): rótulo an
 ## Fora de escopo desta fundação / Out of scope
 
 Redesenho específico de módulos (#88–#93), localização (#94), histórico (#129), gráficos/calendário (#62/#63), animações (#64; as transições de cor foram removidas porque a medição mostrou +1 frame na troca de rota sob CPU 6×). Nenhum cálculo, schema ou OAuth foi alterado.
+
+## Formatação localizada / Localized formatting (#94, `src/shared/lib/format-locale.ts`)
+
+- **PT-BR:** datas somente-data `DD/MM/YYYY`; **EN:** `YYYY-MM-DD` (ISO por decisão do proprietário). Meses completos (`dezembro de 2026` / `December 2026`) e abreviados (`dez. de 26` / `Dec 26`) via `Intl` com UTC: datas e meses são formatados pelas partes do calendário, nunca pelo fuso local, então nada se desloca. Só instantes reais (`formatDateTime`, hora da última atualização) usam fuso, sempre explícito. Ausente ou malformado mostra o texto de data desconhecida, nunca um palpite. Números e percentuais com separadores do idioma; BRL em centavos inteiros, sem conversão.
+- **EN:** Numeric dates PT-BR `DD/MM/YYYY`, EN `YYYY-MM-DD`; long/short months through `Intl` on UTC calendar parts (no local-timezone shift); real instants take an explicit timezone; missing or malformed values show the unknown-date text; locale separators; BRL integer cents, no conversion.
+- A chave interna `YYYY-MM`, inputs ISO e o contrato de dados não mudam; apenas o texto exibido. Trocar o idioma é só contexto React: sem nova leitura da planilha e com filtros preservados. / The internal key and data contract are unchanged; switching language never refetches and keeps filters.
