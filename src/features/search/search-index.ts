@@ -11,6 +11,8 @@ export interface SearchTarget {
   personId?: string;
   creditorId?: string;
   eventId?: string;
+  /** Dashboard drill-down: initial status filter of the target list (validated by the page). */
+  bucket?: string;
 }
 
 export interface SearchEntry {

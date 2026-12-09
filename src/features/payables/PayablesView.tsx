@@ -60,10 +60,15 @@ export function PayablesView({
   const locale = useLocale();
   useClearSearchIntent("payables");
   const [filters, setFilters] = useState<PayableFilters>(() => {
-    const id = peekSearchIntent("payables")?.creditorId;
-    return id && snapshot.payables.some((x) => x.creditorId === id)
-      ? { ...NO_PAYABLE_FILTERS, creditorId: id }
-      : NO_PAYABLE_FILTERS;
+    const intent = peekSearchIntent("payables");
+    const id = intent?.creditorId;
+    const bucket = BUCKETS.find((b) => b.id === intent?.bucket)?.id ?? "";
+    return {
+      ...NO_PAYABLE_FILTERS,
+      creditorId:
+        id && snapshot.payables.some((x) => x.creditorId === id) ? id : "",
+      bucket,
+    };
   });
   const [sort, setSort] = useState<PayableSort>("due");
   const [groupBy, setGroupBy] = useState<PayableGroupBy>("");

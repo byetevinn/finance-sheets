@@ -1,11 +1,19 @@
 import { useLocale, useT } from "../../shared/i18n/locale-context";
+import { Button } from "../../shared/ui/Button";
+import type { SearchTarget } from "../search/search-index";
 import { CurrencyText } from "../../shared/ui/CurrencyText";
 import { ArrowDownLeft, ArrowUpRight } from "../../shared/ui/icons";
 import { MetricCard } from "../../shared/ui/MetricCard";
 import { ResponsiveTable } from "../../shared/ui/ResponsiveTable";
 import type { PersonRow, Provisional } from "./lib/dashboard-model";
 
-export function PeopleSection({ people }: { people: PersonRow[] }) {
+export function PeopleSection({
+  people,
+  onDrill,
+}: {
+  people: PersonRow[];
+  onDrill?: (target: SearchTarget) => void;
+}) {
   const t = useT();
   const locale = useLocale();
   const money = (cents: number | null) => (
@@ -52,6 +60,45 @@ export function PeopleSection({ people }: { people: PersonRow[] }) {
             align: "end",
             render: (r) => money(r.payableCents),
           },
+          ...(onDrill
+            ? [
+                {
+                  key: "d",
+                  header: t("dash.col.actions"),
+                  align: "end" as const,
+                  render: (r: PersonRow) => (
+                    <span className="flex flex-wrap justify-end gap-1">
+                      <button
+                        type="button"
+                        className="fs-control min-h-11 rounded-[var(--radius-md)] border px-3 text-sm font-semibold"
+                        aria-label={`${t("dash.openReceivables")}: ${r.name ?? ""}`}
+                        onClick={() =>
+                          onDrill({
+                            section: "receivables",
+                            personId: r.personId,
+                          })
+                        }
+                      >
+                        {t("dash.openReceivables")}
+                      </button>
+                      <button
+                        type="button"
+                        className="fs-control min-h-11 rounded-[var(--radius-md)] border px-3 text-sm font-semibold"
+                        aria-label={`${t("dash.openPayables")}: ${r.name ?? ""}`}
+                        onClick={() =>
+                          onDrill({
+                            section: "payables",
+                            creditorId: r.personId,
+                          })
+                        }
+                      >
+                        {t("dash.openPayables")}
+                      </button>
+                    </span>
+                  ),
+                },
+              ]
+            : []),
         ]}
       />
     </section>
@@ -60,8 +107,10 @@ export function PeopleSection({ people }: { people: PersonRow[] }) {
 
 export function ProvisionalSection({
   provisional,
+  onDrill,
 }: {
   provisional: Provisional;
+  onDrill?: (target: SearchTarget) => void;
 }) {
   const t = useT();
   const locale = useLocale();
@@ -91,6 +140,16 @@ export function ProvisionalSection({
           value={money(provisional.payableCents)}
         />
       </div>
+      {onDrill && (
+        <div>
+          <Button
+            variant="ghost"
+            onClick={() => onDrill({ section: "events" })}
+          >
+            {t("dash.openEvents")}
+          </Button>
+        </div>
+      )}
     </section>
   );
 }

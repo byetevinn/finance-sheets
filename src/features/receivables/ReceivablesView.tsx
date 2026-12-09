@@ -22,7 +22,7 @@ import {
 } from "../search/search-intent";
 import { CopySummaryAction } from "./copy/CopySummaryDialog";
 import { DebtDetails } from "./DebtDetails";
-import { AdvancedFilters, MainFilters } from "./ReceivableFilters";
+import { AdvancedFilters, BUCKETS, MainFilters } from "./ReceivableFilters";
 import { ReceivableRows } from "./ReceivableRows";
 import {
   buildReceivables,
@@ -51,10 +51,14 @@ export function ReceivablesView({
   const locale = useLocale();
   useClearSearchIntent("receivables");
   const [filters, setFilters] = useState<ReceivableFilters>(() => {
-    const id = peekSearchIntent("receivables")?.personId;
-    return id && snapshot.people.some((p) => p.id === id)
-      ? { ...NO_FILTERS, personId: id }
-      : NO_FILTERS;
+    const intent = peekSearchIntent("receivables");
+    const id = intent?.personId;
+    const bucket = BUCKETS.find((b) => b.id === intent?.bucket)?.id ?? "";
+    return {
+      ...NO_FILTERS,
+      personId: id && snapshot.people.some((p) => p.id === id) ? id : "",
+      bucket,
+    };
   });
   const [sort, setSort] = useState<ReceivableSort>("due");
   const [groupBy, setGroupBy] = useState<ReceivableGroupBy>("");

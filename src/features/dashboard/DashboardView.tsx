@@ -1,36 +1,34 @@
 import { useMemo, useState } from "react";
 import { useLocale, useT } from "../../shared/i18n/locale-context";
 import type { SnapshotView } from "../../shared/lib/snapshot-view";
-import {
-  AlertTriangle,
-  ArrowDownLeft,
-  ArrowUpRight,
-  CalendarClock,
-  CalendarDays,
-  CheckCircle,
-  CircleHelp,
-  Clock,
-  Wallet,
-} from "../../shared/ui/icons";
-import { HelpTip } from "../../shared/ui/Tooltip";
-import { CurrencyText, useMoneyText } from "../../shared/ui/CurrencyText";
-import { EmptyState } from "../../shared/ui/EmptyState";
-import { MetricCard } from "../../shared/ui/MetricCard";
 import { SelectField } from "../../shared/ui/SelectField";
 import { SectionHeader } from "../../shared/ui/SectionHeader";
-import { buildDashboard, defaultMonth } from "./lib/dashboard-model";
-import { formatMonth } from "./lib/month";
+import { localToday } from "../receivables/copy/CopySummaryDialog";
+import type { SearchTarget } from "../search/search-index";
+import { AttentionCenter } from "./AttentionCenter";
+import { BalancesSection } from "./BalancesSection";
 import { DiagnosticsPanel } from "./DiagnosticsPanel";
 import { PeopleSection, ProvisionalSection } from "./DashboardSections";
 import { EvolutionSection } from "./EvolutionSection";
+import { MonthResult } from "./MonthResult";
+import { UpcomingSection } from "./UpcomingSection";
+import { buildAttention, upcomingItems } from "./lib/attention";
+import { buildDashboard, defaultMonth } from "./lib/dashboard-model";
+import { formatMonth } from "./lib/month";
 
 export function DashboardView({
   snapshot,
-  today = new Date().toISOString().slice(0, 7),
+  today = localToday().slice(0, 7),
+  todayDate,
+  onDrill,
 }: {
   snapshot: SnapshotView;
-  /** Current month (yyyy-mm); injectable for tests. */
+  /** Current month (yyyy-mm) or full date; injectable for tests. */
   today?: string;
+  /** Current date (yyyy-mm-dd) for attention/upcoming; defaults to `today` (day 1 when only a month). */
+  todayDate?: string;
+  /** Real drill-down to a list/agenda; without it the indicators stay static (no fake links). */
+  onDrill?: (target: SearchTarget) => void;
 }) {
   const t = useT();
   const locale = useLocale();
@@ -41,11 +39,21 @@ export function DashboardView({
     [snapshot, personId],
   );
   const { totals, months, people, provisional } = model;
+  const currentMonth = today.slice(0, 7);
+  const date = todayDate ?? (today.length === 10 ? today : `${today}-01`);
   const month =
-    months.find((m) => m.month === chosenMonth) ?? defaultMonth(months, today);
-  const moneyText = useMoneyText(locale);
-  const money = (cents: number | null) => (
-    <CurrencyText cents={cents} locale={locale} />
+    months.find((m) => m.month === chosenMonth) ??
+    defaultMonth(months, currentMonth);
+  const attention = useMemo(
+    () => buildAttention(snapshot, date, personId || null),
+    [snapshot, date, personId],
+  );
+  const upcoming = useMemo(
+    () =>
+      upcomingItems(snapshot, date).filter(
+        (i) => !personId || i.personId === personId,
+      ),
+    [snapshot, date, personId],
   );
 
   return (
@@ -80,122 +88,26 @@ export function DashboardView({
 
       <DiagnosticsPanel diagnostics={snapshot.diagnostics} />
 
-      <section aria-labelledby="dash-balances" className="grid gap-4">
-        <h3 id="dash-balances" className="font-semibold">
-          {t("dash.balances")}
-        </h3>
-        <div className="metric-grid">
-          <MetricCard
-            tone="income"
-            icon={ArrowDownLeft}
-            label={t("dash.receivable")}
-            value={money(totals.receivableCents)}
-          />
-          <MetricCard
-            tone="expense"
-            icon={ArrowUpRight}
-            label={t("dash.payable")}
-            value={money(totals.payableCents)}
-          />
-          <MetricCard
-            variant="primary"
-            icon={Wallet}
-            label={t("dash.net")}
-            value={money(totals.netCents)}
-          />
-        </div>
-        <div className="metric-grid">
-          <MetricCard
-            tone="expense"
-            variant="attention"
-            icon={AlertTriangle}
-            label={t("dash.overdue")}
-            value={money(totals.overdueCents)}
-          />
-          <MetricCard
-            icon={CircleHelp}
-            label={t("dash.undated")}
-            value={money(totals.undatedCents)}
-          />
-          <MetricCard
-            icon={CalendarClock}
-            label={t("dash.scheduled")}
-            value={money(totals.scheduledCents)}
-          />
-        </div>
-      </section>
+      <BalancesSection totals={totals} personId={personId} onDrill={onDrill} />
 
-      <section aria-labelledby="dash-month" className="grid gap-4">
-        <div className="flex items-center gap-1">
-          <h3 id="dash-month" className="font-semibold">
-            {t("dash.monthTitle")}
-            {month ? ` · ${formatMonth(month.month, locale)}` : ""}
-          </h3>
-          <HelpTip label={t("dash.helpLabel")} text={t("dash.helpText")} />
-        </div>
-        {month ? (
-          <>
-            <div className="metric-grid">
-              <MetricCard
-                icon={CalendarDays}
-                label={t("dash.planned")}
-                value={money(month.plannedCents)}
-              />
-              <MetricCard
-                tone="income"
-                icon={CheckCircle}
-                label={t("dash.received")}
-                value={money(month.receivedCents)}
-                hint={
-                  month.receivedByInstallmentCents
-                    ? `${t("dash.byInstallment")}: ${moneyText(month.receivedByInstallmentCents)}`
-                    : undefined
-                }
-              />
-              <MetricCard
-                icon={Clock}
-                label={t("dash.open")}
-                value={money(month.openCents)}
-              />
-              <MetricCard
-                tone="expense"
-                icon={ArrowUpRight}
-                label={t("dash.paidOut")}
-                value={money(month.paidOutCents)}
-              />
-            </div>
-            <p className="text-sm text-[var(--color-muted)]">
-              {t("dash.competence")}
-            </p>
-            <p className="text-sm">
-              {t("dash.lifetime")}: {money(totals.lifetimeReceivedCents)}
-              {(totals.unreferencedReceivedCents === null ||
-                totals.unreferencedReceivedCents > 0) && (
-                <>
-                  {" "}
-                  · {t("dash.unreferenced")}:{" "}
-                  {money(totals.unreferencedReceivedCents)}
-                </>
-              )}
-            </p>
-          </>
-        ) : (
-          <EmptyState title={t("dash.noMonths")} />
-        )}
-      </section>
+      <AttentionCenter items={attention} onDrill={onDrill} />
+
+      <MonthResult month={month} totals={totals} />
 
       {months.length > 0 && (
         <EvolutionSection
           months={months}
           selectedMonth={month?.month ?? null}
           onSelectMonth={setChosenMonth}
-          today={today}
+          today={currentMonth}
         />
       )}
 
-      <PeopleSection people={people} />
+      <UpcomingSection items={upcoming} onDrill={onDrill} />
 
-      <ProvisionalSection provisional={provisional} />
+      <PeopleSection people={people} onDrill={onDrill} />
+
+      <ProvisionalSection provisional={provisional} onDrill={onDrill} />
     </div>
   );
 }
