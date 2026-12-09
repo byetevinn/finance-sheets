@@ -1,6 +1,7 @@
 import { useT } from "../../shared/i18n/locale-context";
 import { Search } from "../../shared/ui/icons";
 import { Tooltip } from "../../shared/ui/Tooltip";
+import { ariaKeyShortcuts } from "../../shared/shortcuts/registry";
 
 const isApple =
   typeof navigator !== "undefined" &&
@@ -15,7 +16,7 @@ export function SearchButton({ onClick }: { onClick: () => void }) {
         type="button"
         aria-label={t("search.open")}
         aria-haspopup="dialog"
-        aria-keyshortcuts="Control+K Meta+K"
+        aria-keyshortcuts={ariaKeyShortcuts("search.open")}
         onClick={onClick}
         className="fs-hover inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-border-subtle)] bg-[var(--color-surface)] px-2 text-sm font-semibold"
       >

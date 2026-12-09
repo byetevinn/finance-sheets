@@ -21,6 +21,7 @@ export {
   CircleHelp,
   Check,
   ChevronDown,
+  ChevronRight,
   Info,
   Inbox,
   PanelLeftClose,

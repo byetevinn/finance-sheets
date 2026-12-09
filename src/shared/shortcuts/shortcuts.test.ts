@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { comboTokens } from "./platform";
-import { matches, shortcut } from "./registry";
+import { ariaKeyShortcuts, matches, shortcut } from "./registry";
 import { keyTokens, shortcutMatches } from "./search";
 
 const event = (overrides: Partial<KeyboardEvent> = {}) => ({
@@ -21,6 +21,7 @@ describe("registro de atalhos", () => {
   });
 
   it("reconhece busca com Ctrl ou Command", () => {
+    expect(ariaKeyShortcuts("search.open")).toBe("Control+k Meta+k");
     expect(
       matches(
         "search.open",

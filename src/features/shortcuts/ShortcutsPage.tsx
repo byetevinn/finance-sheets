@@ -79,7 +79,7 @@ export function ShortcutsPage() {
     items: shown.filter(({ def }) => def.category === cat),
   })).filter((g) => g.items.length);
   return (
-    <section className="grid max-w-3xl gap-5">
+    <section className="grid w-full min-w-0 gap-5">
       <SectionHeader
         title={t("shortcuts.title")}
         description={t("shortcuts.intro")}
@@ -153,27 +153,29 @@ export function ShortcutsPage() {
           )}
         </div>
       ) : (
-        groups.map(({ cat, items }) => (
-          <section
-            key={cat}
-            aria-labelledby={`sc-${cat}`}
-            className="grid gap-2"
-          >
-            <h3 id={`sc-${cat}`} className="m-0 text-sm font-semibold">
-              {t(`shortcut.cat.${cat}` as MessageKey)}
-            </h3>
-            <ul className="m-0 grid list-none gap-2 p-0">
-              {items.map(({ def }) => (
-                <ShortcutRow
-                  key={def.id}
-                  def={def}
-                  platform={platform}
-                  t={t as Messages}
-                />
-              ))}
-            </ul>
-          </section>
-        ))
+        <div className="grid min-w-0 items-start gap-5 xl:grid-cols-2 2xl:grid-cols-3">
+          {groups.map(({ cat, items }) => (
+            <section
+              key={cat}
+              aria-labelledby={`sc-${cat}`}
+              className="grid gap-2"
+            >
+              <h3 id={`sc-${cat}`} className="m-0 text-sm font-semibold">
+                {t(`shortcut.cat.${cat}` as MessageKey)}
+              </h3>
+              <ul className="m-0 grid list-none gap-2 p-0">
+                {items.map(({ def }) => (
+                  <ShortcutRow
+                    key={def.id}
+                    def={def}
+                    platform={platform}
+                    t={t as Messages}
+                  />
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
       )}
       <p className="m-0 text-xs text-[var(--color-muted)]">
         {t("shortcuts.note")}

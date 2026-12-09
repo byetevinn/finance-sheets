@@ -216,15 +216,17 @@ export function matches(id: ShortcutId, e: KeyLike): boolean {
 /** Value for aria-keyshortcuts (space-separated alternatives, "Control" spelled per ARIA). */
 export function ariaKeyShortcuts(id: ShortcutId): string {
   return shortcut(id)
-    .combos.map((c) =>
-      [
-        c.mod ? "Control" : null,
-        c.alt ? "Alt" : null,
-        c.shift ? "Shift" : null,
-        c.code ? c.code.replace(/^Key/, "") : (c.key ?? ""),
-      ]
-        .filter(Boolean)
-        .join("+"),
+    .combos.flatMap((c) =>
+      (c.mod ? ["Control", "Meta"] : [null]).map((mod) =>
+        [
+          mod,
+          c.alt ? "Alt" : null,
+          c.shift ? "Shift" : null,
+          c.code ? c.code.replace(/^Key/, "") : (c.key ?? ""),
+        ]
+          .filter(Boolean)
+          .join("+"),
+      ),
     )
     .join(" ");
 }

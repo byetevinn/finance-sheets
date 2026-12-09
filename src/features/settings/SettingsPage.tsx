@@ -9,8 +9,7 @@ import { LoginPanel } from "../../shared/session/LoginPanel";
 import { AppVersion } from "../../shared/ui/AppVersion";
 import { useNavigate } from "react-router-dom";
 import { SECTION_PATHS } from "../../app/sections";
-import { Button } from "../../shared/ui/Button";
-import { Keyboard } from "../../shared/ui/icons";
+import { ChevronRight, Keyboard } from "../../shared/ui/icons";
 import { SectionHeader } from "../../shared/ui/SectionHeader";
 import { InstallGuide } from "./InstallGuide";
 import { ManualConfig } from "./ManualConfig";
@@ -30,6 +29,24 @@ export function SettingsPage() {
       <p className="text-sm text-[var(--color-muted)]">
         {t("settings.readOnly")}
       </p>
+      <button
+        type="button"
+        className="fs-card fs-hover flex min-h-11 w-full items-center gap-3 p-4 text-left"
+        onClick={() =>
+          navigate(SECTION_PATHS.shortcuts, {
+            state: { from: SECTION_PATHS.settings },
+          })
+        }
+      >
+        <Keyboard size={20} aria-hidden="true" className="shrink-0" />
+        <span className="grid min-w-0 flex-1 gap-1">
+          <span className="font-semibold">{t("shortcuts.menu")}</span>
+          <span className="text-sm text-[var(--color-muted)]">
+            {t("shortcuts.settingsHelp")}
+          </span>
+        </span>
+        <ChevronRight size={20} aria-hidden="true" className="shrink-0" />
+      </button>
       {controller.hasPublishedConfig ? (
         <div className="grid gap-4">
           <p role="note" className="text-sm">
@@ -61,27 +78,6 @@ export function SettingsPage() {
         </>
       )}
       <IntegrationDiagnostics availability={session.snapshot?.availability} />
-      <section aria-labelledby="shortcuts-title" className="grid gap-2">
-        <h3 id="shortcuts-title" className="font-semibold">
-          {t("shortcuts.title")}
-        </h3>
-        <p className="m-0 text-sm text-[var(--color-muted)]">
-          {t("shortcuts.settingsHelp")}
-        </p>
-        <div>
-          <Button
-            variant="secondary"
-            onClick={() =>
-              navigate(SECTION_PATHS.shortcuts, {
-                state: { from: SECTION_PATHS.settings },
-              })
-            }
-          >
-            <Keyboard size={18} aria-hidden="true" />
-            {t("shortcuts.menu")}
-          </Button>
-        </div>
-      </section>
       <InstallGuide />
       <section aria-labelledby="about-title" className="grid gap-1">
         <h3 id="about-title" className="font-semibold">
