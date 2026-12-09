@@ -2,7 +2,7 @@
 
 ## Responsabilidades
 
-Claude: checkout principal, UI, rotas, sessão e composição da aplicação, privacidade, CSP e publicação. Antigravity: worktree fs-12 existente, dependências/lockfile, segurança, testes E2E e homologação técnica. Codex pausado. Coordenação de interfaces antes de mudanças cruzadas. Sem backend, MCP, pagamentos, escrita web ou dados reais nos ambientes dos agentes.
+Claude: checkout principal, UI, rotas, sessão e composição da aplicação, privacidade, CSP e publicação. Antigravity: histórico (worktree fs-12 removido); worktrees secundários só quando autorizados e necessários. Codex pausado. Coordenação de interfaces antes de mudanças cruzadas. Sem backend, MCP, pagamentos, escrita web ou dados reais nos ambientes dos agentes.
 
 ## Contrato de leitura
 

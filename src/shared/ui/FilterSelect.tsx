@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { ChevronDown } from "./icons";
 import { SearchableSelect } from "./SearchableSelect";
 import { SEARCHABLE_FROM, type SelectOption } from "./searchable-select-logic";
 
@@ -34,19 +35,26 @@ export function FilterSelect({
           allLabel={allLabel}
         />
       ) : (
-        <select
-          id={id}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          className="fs-control w-full px-2 text-sm font-normal"
-        >
-          <option value="">{allLabel}</option>
-          {options.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
+        <div className="relative">
+          <select
+            id={id}
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            className="fs-control w-full appearance-none py-0 pl-2 pr-8 text-sm font-normal"
+          >
+            <option value="">{allLabel}</option>
+            {options.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+          <ChevronDown
+            size={16}
+            aria-hidden="true"
+            className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2"
+          />
+        </div>
       )}
     </div>
   );
