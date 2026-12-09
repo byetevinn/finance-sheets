@@ -204,7 +204,18 @@ describe("logical Sheets headers", () => {
     const receipts = tables["Recebimentos"];
     move(receipts, 9, 0);
     receipts[1][0] = "GRP-inexistente";
-    await expect(snapshot(tables)).rejects.toThrow("Invalid reference");
+    expect((await snapshot(tables)).availability).toMatchObject({
+      unavailable: ["receipts"],
+      diagnostics: [
+        {
+          sheet: "Recebimentos",
+          field: "groupId",
+          category: "invalid_reference",
+          severity: "error",
+          action: "check_sheet",
+        },
+      ],
+    });
   });
   it("ignores rows without a primary ID even when the ID column is moved", async () => {
     const tables = fixture();
