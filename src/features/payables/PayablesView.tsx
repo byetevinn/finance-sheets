@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useLocale, useT } from "../../shared/i18n/locale-context";
 import type { SnapshotView } from "../../shared/lib/snapshot-view";
+import { useChangeAnimation } from "../../shared/ui/motion";
 import { Button } from "../../shared/ui/Button";
 import { CurrencyText } from "../../shared/ui/CurrencyText";
 import { EmptyState } from "../../shared/ui/EmptyState";
@@ -51,6 +52,7 @@ export function PayablesView({
     () => buildPayables(snapshot, today, filters),
     [snapshot, today, filters],
   );
+  const listRef = useChangeAnimation<HTMLDivElement>(JSON.stringify(filters));
   const hasFilters = Boolean(
     filters.creditorId || filters.bucket || filters.month,
   );
@@ -134,7 +136,7 @@ export function PayablesView({
           }
         />
       ) : (
-        <div className="grid gap-3">
+        <div ref={listRef} className="grid gap-3">
           {model.rows.map((r) => (
             <PayableCard key={r.payable.id} row={r} />
           ))}

@@ -20,10 +20,6 @@ import { ResponsiveTable } from "../../shared/ui/ResponsiveTable";
 import { SectionHeader } from "../../shared/ui/SectionHeader";
 import { buildDashboard, defaultMonth } from "./lib/dashboard-model";
 import { formatMonth } from "./lib/month";
-import {
-  formatCompact,
-  formatMonthShort,
-} from "../../shared/lib/format-locale";
 import { DiagnosticsPanel } from "./DiagnosticsPanel";
 import { PeopleSection, ProvisionalSection } from "./DashboardSections";
 import { ChartHidden } from "./ChartHidden";
@@ -212,23 +208,7 @@ export function DashboardView({
               text={t("dash.chartHint")}
             />
           </div>
-          {valuesHidden ? (
-            <ChartHidden />
-          ) : (
-            <MonthlyChart
-              rows={months}
-              formatValue={(c) => moneyText(c)}
-              formatMonthTick={(m) => formatMonthShort(m, locale, m)}
-              formatMonthLabel={(m) => formatMonth(m, locale)}
-              formatTick={(c) => formatCompact(c / 100, locale)}
-              labels={{
-                title: t("dash.chart"),
-                planned: t("dash.planned"),
-                received: t("dash.received"),
-                open: t("dash.open"),
-              }}
-            />
-          )}
+          {valuesHidden ? <ChartHidden /> : <MonthlyChart rows={months} />}
           <ResponsiveTable
             caption={t("dash.chart")}
             rows={months}

@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useLocale, useT } from "../../shared/i18n/locale-context";
 import type { SnapshotView } from "../../shared/lib/snapshot-view";
+import { useChangeAnimation } from "../../shared/ui/motion";
 import { Button } from "../../shared/ui/Button";
 import { CurrencyText } from "../../shared/ui/CurrencyText";
 import { EmptyState } from "../../shared/ui/EmptyState";
@@ -57,6 +58,7 @@ export function ReceivablesView({
     () => buildReceivables(snapshot, filters),
     [snapshot, filters],
   );
+  const listRef = useChangeAnimation<HTMLDivElement>(JSON.stringify(filters));
   const hasFilters = Boolean(
     filters.personId || filters.bucket || filters.month,
   );
@@ -163,7 +165,7 @@ export function ReceivablesView({
           }
         />
       ) : (
-        <div className="grid gap-4">
+        <div ref={listRef} className="grid gap-4">
           {[...grouped.entries()].map(([key, rows]) => (
             <section
               key={key}

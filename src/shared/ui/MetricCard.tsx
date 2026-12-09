@@ -1,5 +1,7 @@
 import type { ComponentType, ReactNode } from "react";
+import { usePrivacy } from "../privacy/privacy-context";
 import type { IconProps } from "./icons";
+import { useTextChangeAnimation } from "./motion";
 
 export interface MetricCardProps {
   label: string;
@@ -26,6 +28,10 @@ export function MetricCard({
   icon: Icon,
   tone = "neutral",
 }: MetricCardProps) {
+  // The new value is exact at once; a brief fade marks a real change (never while values are hidden).
+  const valueRef = useTextChangeAnimation<HTMLParagraphElement>(
+    usePrivacy().hidden,
+  );
   return (
     <section className="fs-card min-w-0 p-4">
       <h3 className="flex items-center gap-2 text-sm font-medium text-[var(--color-muted)]">
@@ -38,7 +44,10 @@ export function MetricCard({
         )}
         <span className="min-w-0">{label}</span>
       </h3>
-      <p className="mt-2 break-words text-2xl font-bold leading-tight tracking-tight">
+      <p
+        ref={valueRef}
+        className="mt-2 break-words text-2xl font-bold leading-tight tracking-tight"
+      >
         {value}
       </p>
       {hint && <p className="mt-1 text-xs text-[var(--color-muted)]">{hint}</p>}
