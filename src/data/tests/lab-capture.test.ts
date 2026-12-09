@@ -273,6 +273,14 @@ describe("sanitização da resposta spreadsheets.get (#162/F6)", () => {
     expect(report.equivalent).toBe(false);
     expect(report.drifts.some((d) => d.code === "missing_sheet")).toBe(true);
   });
+  it("rejeita resposta sem dimensões da grade", () => {
+    const missing = payload();
+    delete (missing.sheets[0].properties as { gridProperties?: unknown })
+      .gridProperties;
+    expect(
+      code(() => captureFromSheetsApi(missing, "sandbox-ficticia-1")),
+    ).toBe("grid");
+  });
   it("rejeita fórmulas com referência externa e tipos de aba não suportados", () => {
     const bad = payload();
     (

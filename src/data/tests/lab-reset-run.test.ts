@@ -20,6 +20,7 @@ const config: LabConfig = {
   LAB_SANDBOX_CONFIRM: `sandbox:${ID}`,
   LAB_WRITE_AUTH: `write:${ID}`,
   LAB_SANDBOX_ALLOWLIST: ID,
+  LAB_FORBIDDEN_IDS: "",
 };
 const structure = buildSyntheticStructure();
 const operator = { ask: async () => ID };
@@ -101,7 +102,8 @@ describe("execução do reset na sandbox vinculada (#162/F2/F3)", () => {
       expect(error).toBeInstanceOf(ResetFailure);
       expect((error as ResetFailure).code).toBe("step_failed");
       expect((error as ResetFailure).completed).toBe(at - 1);
-      expect((error as ResetFailure).partial).toBe(at > 1);
+      expect((error as ResetFailure).partial).toBe(true);
+      expect((error as ResetFailure).detail).toEqual(["write_error"]);
       expect(b.destroyedFormulas).toBe(0);
       // Recuperação: novo writer sobre o mesmo estado não existe em memória; reaplica sem falha injetada.
       const recovered = createMemorySandbox({
@@ -179,15 +181,14 @@ describe("execução do reset na sandbox vinculada (#162/F2/F3)", () => {
   it("restaura fórmulas ancoradas ausentes e informa as irrestauráveis", async () => {
     const b = box();
     await b.write(ID, "'Dívidas'!K2:K2", [["x"]]);
-    await b.write(ID, "'Grupos de dívidas'!N2:N2", [["x"]]);
     const observed = await b.readStructure();
     const { steps, unrestorable } = buildRestorePlan(structure, observed);
+    expect(unrestorable).toEqual([]);
     expect(steps).toHaveLength(1);
     expect(steps[0]).toMatchObject({
       action: "formula",
       range: "'Dívidas'!K2:K2",
     });
-    expect(unrestorable).toEqual(["Grupos de dívidas!N"]); // fórmula documentada sem "=": não executável
     await executeReset(await grant(steps), b);
     const byColumn = async (x: ReturnType<typeof box>) =>
       (await x.readStructure()).sheets
@@ -195,6 +196,49 @@ describe("execução do reset na sandbox vinculada (#162/F2/F3)", () => {
         .formulas!.map((f) => f)
         .sort((m, n) => m.column.localeCompare(n.column));
     expect(await byColumn(b)).toEqual(await byColumn(box()));
+  });
+  it("drift de fórmula fora das colunas restauradas bloqueia a restauração e é listado como irrestaurável", async () => {
+    const b = box();
+    await b.write(ID, "'Dívidas'!K2:K2", [["x"]]);
+    await b.write(ID, "'Grupos de dívidas'!N2:N2", [["x"]]); // fórmula documentada sem "=": não restaurável
+    const { steps, unrestorable } = buildRestorePlan(
+      structure,
+      await b.readStructure(),
+    );
+    expect(unrestorable).toEqual(["Grupos de dívidas!N"]);
+    const error = await executeReset(await grant(steps), b).catch(
+      (e) => e as ResetFailure,
+    );
+    expect((error as ResetFailure).code).toBe("preflight_failed");
+    expect((error as ResetFailure).detail).toContain(
+      "Grupos de dívidas:formulas:rule_missing",
+    );
+    expect(b.calls).toHaveLength(2); // só as duas escritas de preparação do teste
+  });
+  it("distingue recusa de ID de falha de E/S e marca falha no 1º passo como possivelmente parcial", async () => {
+    const real = box();
+    const writer: SheetWriter = {
+      kind: real.kind,
+      spreadsheetId: ID,
+      readStructure: () => real.readStructure(),
+      clear: () =>
+        Promise.reject(
+          Object.assign(new Error("x"), { code: "writer_id_mismatch" }),
+        ),
+      write: real.write,
+      writeFormulas: real.writeFormulas,
+    };
+    const lab = generateLab("basic");
+    const error = (await executeReset(
+      await grant(buildResetPlan(structure, lab.tables)),
+      writer,
+    ).catch((e) => e)) as ResetFailure;
+    expect(error).toMatchObject({
+      code: "step_failed",
+      completed: 0,
+      partial: true,
+      detail: ["writer_id_mismatch"],
+    });
   });
   it("o caminho mock local funciona com manifesto parcial e declara a cobertura parcial", async () => {
     const documented = buildStructureManifest();

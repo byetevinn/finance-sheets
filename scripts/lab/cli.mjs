@@ -4,8 +4,9 @@ import console from "node:console";
 // CLI do laboratório Google Sheets sintético (#162/#163/#164). Só arquivos locais: sem rede, sem
 // credenciais, sem .env, sem servidor em porta. Carrega os módulos TypeScript de src/data/lab pelo
 // próprio Vite em modo middleware (nada escuta porta; 5173/4173 nunca são usadas).
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { createServer } from "vite";
 
 const USAGE = `Uso: node scripts/lab/cli.mjs <comando> [opções]
@@ -17,13 +18,28 @@ const USAGE = `Uso: node scripts/lab/cli.mjs <comando> [opções]
   reconcile  EXPORT.json [--scenario S] [--seed N] [--volume N] concilia valores salvos de values.batchGet com o oráculo
 Cenários: empty, basic, complete, limits, volume. Saídas: 0 ok; 1 divergência; 2 não verificado/inválido.`;
 
+const VALUE_FLAGS = new Set([
+  "scenario",
+  "seed",
+  "volume",
+  "out",
+  "expected",
+  "label",
+]);
+const BOOLEAN_FLAGS = new Set(["json", "help"]);
 function parse(argv) {
   const args = { _: [] };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (a === "--json") args.json = true;
-    else if (a.startsWith("--")) args[a.slice(2)] = argv[++i];
-    else args._.push(a);
+    if (!a.startsWith("--")) args._.push(a);
+    else if (BOOLEAN_FLAGS.has(a.slice(2))) args[a.slice(2)] = true;
+    else if (VALUE_FLAGS.has(a.slice(2))) {
+      const value = argv[i + 1];
+      if (value === undefined || value.startsWith("--"))
+        throw new Error(`missing_value:${a}`);
+      args[a.slice(2)] = value;
+      i++;
+    } else throw new Error(`unknown_flag:${a}`);
   }
   return args;
 }
@@ -182,7 +198,10 @@ export async function main(argv) {
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href
+) {
   main(process.argv.slice(2)).then(
     (code) => process.exit(code),
     (error) => {

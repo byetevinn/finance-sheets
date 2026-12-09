@@ -13,6 +13,17 @@ import {
  * sintética; (2) converte a resposta salva de `values.batchGet` (UNFORMATTED_VALUE) nas tabelas
  * que o adaptador lê, para conciliar Google × app × oráculo.
  */
+const UNSAFE = /^[=+\-@]|[\t\r\n]/;
+/** Célula de colagem: recusa (sem alterar) texto que viraria fórmula ou quebraria o TSV. */
+function cellText(value: unknown, decimal: string): string {
+  if (typeof value === "number")
+    return Number.isInteger(value)
+      ? String(value)
+      : String(value).replace(".", decimal);
+  const text = String(value ?? "");
+  if (UNSAFE.test(text)) throw new ExportError("unsafe_value");
+  return text;
+}
 export type InputBlock = {
   sheet: string;
   /** Célula inicial da colagem (ex.: `A2`); cada bloco é um trecho CONTÍGUO de colunas de entrada. */
@@ -29,6 +40,8 @@ export function inputBlocks(
   tables: Record<string, unknown[][]>,
 ): InputBlock[] {
   const blocks: InputBlock[] = [];
+  // Colar texto segue o locale da planilha: em pt_BR o separador decimal é a vírgula.
+  const decimal = structure.locale === "pt_BR" ? "," : ".";
   for (const sheet of structure.sheets.filter(
     (s) => s.operational && s.headers,
   )) {
@@ -42,7 +55,7 @@ export function inputBlocks(
           .slice(1)
           .map((row) =>
             Array.from({ length: to - from + 1 }, (_, i) =>
-              String(row[from + i] ?? "").replace(/[\t\r\n]/g, " "),
+              cellText(row[from + i], decimal),
             ).join("\t"),
           )
           .join("\n"),
@@ -78,14 +91,14 @@ export function tablesFromBatchGet(
     new TextEncoder().encode(JSON.stringify(payload)).length > READ_LIMITS.bytes
   )
     throw new ExportError("too_large");
-  const tables: Record<string, unknown[][]> = {};
+  const tables: Record<string, unknown[][]> = Object.create(null);
   for (const item of ranges) {
     const { range, values } = item as { range?: unknown; values?: unknown };
     const match =
       typeof range === "string" ? /^'?((?:[^'!]|'')+)'?!/.exec(range) : null;
     if (!match || !Array.isArray(values)) throw new ExportError("bad_range");
     const name = match[1].replaceAll("''", "'");
-    if (name in tables) throw new ExportError("duplicate_range");
+    if (Object.hasOwn(tables, name)) throw new ExportError("duplicate_range");
     if (
       values.length > READ_LIMITS.rows ||
       values.some((r) => !Array.isArray(r) || r.length > READ_LIMITS.columns)

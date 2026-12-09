@@ -49,11 +49,14 @@ describe("CLI do laboratório (#162/#163/#164): só arquivos, sem rede", () => {
     );
     const out = join(dir, "capture.json");
     // Processos independentes em paralelo: cada um sobe seu próprio Vite em modo middleware.
-    const [full, capture, env] = await Promise.all([
+    const [full, capture, env, unknown, missing] = await Promise.all([
       run("run", "--scenario", "basic", "--seed", "2", "--json"),
       run("capture", raw, "--label", "sandbox-ficticia-1", "--out", out),
       run("capture", join(dir, ".env"), "--label", "x"),
+      run("run", "--inexistente"),
+      run("run", "--seed", "--json"),
     ]);
+    expect([unknown.status, missing.status]).toEqual([2, 2]);
     expect(full.status).toBe(0);
     const report = JSON.parse(full.stdout);
     expect(report).toMatchObject({

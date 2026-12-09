@@ -70,9 +70,16 @@ export function captureFromSheetsApi(
     if (typeof title !== "string" || properties.sheetType !== "GRID")
       return bad("sheet");
     const grid = rec(properties.gridProperties);
-    const rows = grid.rowCount as number;
-    const columns = grid.columnCount as number;
-    const { headers, first, last } = sample(sheet, rows);
+    const rows = grid.rowCount;
+    const columns = grid.columnCount;
+    if (
+      !Number.isSafeInteger(rows) ||
+      !Number.isSafeInteger(columns) ||
+      (rows as number) < 1 ||
+      (columns as number) < 1
+    )
+      return bad("grid");
+    const { headers, first, last } = sample(sheet, rows as number);
     const formulas: unknown[] = [];
     const validations: unknown[] = [];
     const formats: unknown[] = [];

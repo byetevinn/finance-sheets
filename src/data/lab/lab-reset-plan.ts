@@ -61,20 +61,6 @@ const maxRows = (sheet: SheetStructure) =>
 const operational = (manifest: StructureManifest) =>
   manifest.sheets.filter((s) => s.operational && s.headers && s.end);
 
-/** Separa uma tabela completa (com automáticas) em entradas e derivadas, por cabeçalho. */
-export function splitTable(
-  headers: readonly string[],
-  rows: readonly (readonly unknown[])[],
-) {
-  const input = rows.map((row) =>
-    headers.map((h, i) => (isAutoHeader(h) ? null : row[i])),
-  );
-  const derived = rows.map((row) =>
-    headers.map((h, i) => (isAutoHeader(h) ? row[i] : null)),
-  );
-  return { input, derived };
-}
-
 export function buildResetPlan(
   manifest: StructureManifest,
   tables: Record<string, readonly (readonly unknown[])[]> = {},
@@ -169,8 +155,12 @@ export function validateResetPlan(
         (f) => f.column === columnLetter(range.c1),
       );
       const value = (step as { values: unknown[][] }).values?.[0]?.[0];
+      const anchor = /^(\d+):\1$/.exec(rule?.range ?? "");
       if (
         columns.length !== 1 ||
+        !anchor ||
+        range.r1 !== range.r2 ||
+        range.r1 !== Number(anchor[1]) ||
         !rule ||
         !isAutoHeader(headers[range.c1]) ||
         value !== rule.formula
@@ -192,7 +182,7 @@ export function validateResetPlan(
           typeof value === "number"
             ? !Number.isFinite(value)
             : typeof value === "string"
-              ? value.length > MAX_TEXT || /^[=+@]/.test(value)
+              ? value.length > MAX_TEXT || /^[=+\-@]/.test(value)
               : value !== null && typeof value !== "boolean"
         )
           return "plan_value";

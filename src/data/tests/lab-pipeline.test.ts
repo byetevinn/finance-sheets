@@ -55,6 +55,22 @@ describe("pontes do procedimento N2 (arquivos, sem rede)", () => {
       "Saldo aberto (auto)",
     );
   });
+  it("recusa células que virariam fórmula ou quebrariam o TSV e usa vírgula decimal em pt_BR", () => {
+    const tables = structuredClone(lab.tables);
+    expect(inputBlocks(structure, tables).length).toBeGreaterThan(0);
+    const fx = inputBlocks(structure, tables).find(
+      (b) =>
+        b.sheet === "Despesas compartilhadas" &&
+        b.headers.includes("Câmbio BRL"),
+    )!;
+    expect(fx.tsv).toMatch(/\t\d+,\d\d\t/);
+    expect(fx.tsv).not.toMatch(/\d\.\d/);
+    for (const bad of ["=SOMA(A1)", "-2+3", "+55", "@x", "a\tb", "a\nb"]) {
+      const copy = structuredClone(tables);
+      copy["Pessoas"][1][1] = bad;
+      expect(() => inputBlocks(structure, copy)).toThrow("unsafe_value");
+    }
+  });
   const batch = (tables: Record<string, unknown[][]>) => ({
     valueRanges: Object.entries(tables).map(([name, values]) => ({
       range: `'${name}'!A1:Z5000`,
@@ -101,6 +117,19 @@ describe("pontes do procedimento N2 (arquivos, sem rede)", () => {
       }
     };
     expect(code({})).toBe("no_value_ranges");
+    const whole = Object.fromEntries(sheetSchemas.map((s) => [s.name, [[1]]]));
+    // Nomes herdados de Object.prototype não são "duplicados".
+    expect(
+      code({
+        valueRanges: [
+          { range: "'constructor'!A1", values: [[1]] },
+          ...Object.entries(whole).map(([n, v]) => ({
+            range: `'${n}'!A1`,
+            values: v,
+          })),
+        ],
+      }),
+    ).toBe("ok");
     expect(code({ valueRanges: [{ range: "A1:B2", values: [] }] })).toBe(
       "bad_range",
     );

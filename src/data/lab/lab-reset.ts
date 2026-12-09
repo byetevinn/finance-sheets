@@ -40,9 +40,12 @@ export class ResetFailure extends Error {
     super(`Lab reset failed: ${code} (${completed}/${total})`);
     this.name = "ResetFailure";
   }
-  /** Estado parcial é possível só em `step_failed`; reexecutar com nova concessão recupera. */
+  /**
+   * Estado parcial possível: qualquer falha após o início das escritas (inclusive no 1º passo,
+   * que pode ter sido aplicado antes do erro) ou pós-verificação. Reexecutar com nova concessão recupera.
+   */
   get partial(): boolean {
-    return this.code === "step_failed" && this.completed > 0;
+    return this.code !== "preflight_failed";
   }
 }
 export type ResetResult = {
@@ -76,9 +79,21 @@ export async function executeReset(
   const before = await writer.readStructure();
   const report = compareStructure(manifest, before);
   const restoring = steps.some((s: ResetStep) => s.action === "formula");
-  // Restaurar fórmulas é justamente corrigir drift de fórmulas; qualquer outro drift bloqueia.
+  const restored = new Set(
+    steps
+      .filter((s) => s.action === "formula")
+      .map((s) => `${s.sheet}!${/!([A-Z]+)/.exec(s.range)?.[1]}`),
+  );
+  // Restaurar fórmulas é corrigir justamente o drift das colunas do plano; todo o resto bloqueia.
   const errors = report.drifts.filter(
-    (d) => d.severity === "error" && !(restoring && d.aspect === "formulas"),
+    (d) =>
+      d.severity === "error" &&
+      !(
+        restoring &&
+        d.aspect === "formulas" &&
+        (d.code === "rule_missing" || d.code === "rule_changed") &&
+        restored.has(`${d.sheet}!${d.column}`)
+      ),
   );
   const sandbox = grant.targetKind === "sandbox";
   const verified = report.notVerified.every((n) => !n.operational);
@@ -106,21 +121,18 @@ export async function executeReset(
       } else await writer.writeFormulas(id, step.range, step.values);
       done++;
     }
-  } catch {
-    throw new ResetFailure("step_failed", done, steps.length);
+  } catch (error) {
+    // Só o código da causa (nunca mensagem/valores): distingue recusa de ID de falha de E/S.
+    const cause = (error as { code?: unknown })?.code;
+    throw new ResetFailure("step_failed", done, steps.length, [
+      typeof cause === "string" ? cause : "write_error",
+    ]);
   }
-  // 4) Pós-verificação: a estrutura não pode ter mudado (fórmulas/cabeçalhos preservados).
+  // 4) Pós-verificação: estrutura inalterada (ou, na restauração, sem nenhum drift restante).
   const after = await writer.readStructure();
-  const restored = new Set(
-    steps
-      .filter((s) => s.action === "formula")
-      .map((s) => `${s.sheet}!${/!([A-Z]+)/.exec(s.range)?.[1]}`),
-  );
-  // Restauração: só as colunas restauradas precisam estar corretas; demais seguem o preflight.
   const drift = restoring
     ? compareStructure(manifest, after).drifts.filter(
-        (d) =>
-          d.aspect === "formulas" && restored.has(`${d.sheet}!${d.column}`),
+        (d) => d.severity === "error",
       )
     : stable(before) === stable(after)
       ? []

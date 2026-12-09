@@ -19,7 +19,7 @@ export type LabConfig = {
   LAB_SANDBOX_CONFIRM?: string;
   /** Intenção de escrita `write:<id>`; sozinha NÃO autoriza (exige confirmação do operador). */
   LAB_WRITE_AUTH?: string;
-  /** IDs conhecidos de produção que nunca podem ser alvo (fornecidos pelo operador). */
+  /** IDs conhecidos de produção que nunca podem ser alvo (fornecidos pelo operador; `""` = nenhum conhecido, declarado). */
   LAB_FORBIDDEN_IDS?: string;
   /** Allowlist de sandboxes sintéticas, mantida pelo operador (lista separada por vírgulas). */
   LAB_SANDBOX_ALLOWLIST?: string;
@@ -42,7 +42,6 @@ const issue = (target: LabTarget): LabTarget => {
   resolved.add(frozen);
   return frozen;
 };
-/** IDs que nunca são alvo: lista do operador e ID de produção do ambiente, se definido. */
 const splitIds = (value: string | undefined) =>
   (value ?? "")
     .split(",")
@@ -64,10 +63,12 @@ export function resolveLabTarget(config: LabConfig = {}): LabTarget {
   if (kind !== "sandbox") throw new LabTargetError("unknown_target");
   if (!id) throw new LabTargetError("sandbox_without_destination");
   if (id === MOCK_ID) throw new LabTargetError("reserved_id");
-  const forbidden = [
-    ...splitIds(config.LAB_FORBIDDEN_IDS),
-    ...splitIds(globalThis.process?.env?.VITE_SPREADSHEET_ID),
-  ];
+  // IDs que nunca são alvo: lista do operador e ID de produção do ambiente, se definido. Falha
+  // fechada: sem nenhuma das duas fontes (nem a lista vazia declarada) não há como excluir a produção.
+  const envId = splitIds(globalThis.process?.env?.VITE_SPREADSHEET_ID);
+  if (config.LAB_FORBIDDEN_IDS === undefined && envId.length === 0)
+    throw new LabTargetError("forbidden_list_required");
+  const forbidden = [...splitIds(config.LAB_FORBIDDEN_IDS), ...envId];
   if (forbidden.includes(id))
     throw new LabTargetError("destination_is_forbidden");
   if (config.LAB_SANDBOX_CONFIRM !== `sandbox:${id}`)
