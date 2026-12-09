@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { comboTokens } from "./platform";
-import { ariaKeyShortcuts, matches, shortcut } from "./registry";
-import { keyTokens, shortcutMatches } from "./search";
+import { comboTokens } from "../platform";
+import { ariaKeyShortcuts, matches, shortcut } from "../registry";
+import { keyTokens, shortcutMatches } from "../search";
 
 const event = (overrides: Partial<KeyboardEvent> = {}) => ({
   key: "v",
