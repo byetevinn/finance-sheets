@@ -8,9 +8,12 @@ import type { SearchTarget } from "../search/search-index";
 /** Next due dates (agenda entries, no double counting) with a link to the full agenda. */
 export function UpcomingSection({
   items,
+  agendaTarget,
   onDrill,
 }: {
   items: AgendaItem[];
+  /** Same cut as the attention entry, so the agenda lists exactly the population shown here. */
+  agendaTarget?: SearchTarget;
   onDrill?: (target: SearchTarget) => void;
 }) {
   const t = useT();
@@ -26,7 +29,7 @@ export function UpcomingSection({
         {onDrill && (
           <Button
             variant="ghost"
-            onClick={() => onDrill({ section: "agenda" })}
+            onClick={() => onDrill(agendaTarget ?? { section: "agenda" })}
           >
             {t("dash.upcoming.seeAgenda")}
           </Button>

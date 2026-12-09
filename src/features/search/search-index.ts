@@ -13,6 +13,10 @@ export interface SearchTarget {
   eventId?: string;
   /** Dashboard drill-down: initial status filter of the target list (validated by the page). */
   bucket?: string;
+  /** Dashboard drill-down (agenda): inclusive yyyy-mm-dd interval of open receivables/payables. */
+  window?: { from: string; to: string };
+  /** Dashboard drill-down (events): lifecycle status of the events to list (validated by the page). */
+  status?: string;
 }
 
 export interface SearchEntry {

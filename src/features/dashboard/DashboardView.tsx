@@ -12,7 +12,8 @@ import { PeopleSection, ProvisionalSection } from "./DashboardSections";
 import { EvolutionSection } from "./EvolutionSection";
 import { MonthResult } from "./MonthResult";
 import { UpcomingSection } from "./UpcomingSection";
-import { buildAttention, upcomingItems } from "./lib/attention";
+import { moduleAvailable } from "../../domain/availability";
+import { buildAttention, upcomingItems, upcomingWindow } from "./lib/attention";
 import { buildDashboard, defaultMonth } from "./lib/dashboard-model";
 import { formatMonth } from "./lib/month";
 
@@ -48,12 +49,10 @@ export function DashboardView({
     () => buildAttention(snapshot, date, personId || null),
     [snapshot, date, personId],
   );
+  const agendaOk = moduleAvailable(snapshot, "agenda");
   const upcoming = useMemo(
-    () =>
-      upcomingItems(snapshot, date).filter(
-        (i) => !personId || i.personId === personId,
-      ),
-    [snapshot, date, personId],
+    () => (agendaOk ? upcomingItems(snapshot, date, 7, personId) : []),
+    [snapshot, date, personId, agendaOk],
   );
 
   return (
@@ -103,7 +102,17 @@ export function DashboardView({
         />
       )}
 
-      <UpcomingSection items={upcoming} onDrill={onDrill} />
+      {agendaOk && (
+        <UpcomingSection
+          items={upcoming}
+          agendaTarget={{
+            section: "agenda",
+            personId: personId || undefined,
+            window: upcomingWindow(date),
+          }}
+          onDrill={onDrill}
+        />
+      )}
 
       <PeopleSection people={people} onDrill={onDrill} />
 

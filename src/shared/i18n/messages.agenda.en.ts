@@ -79,4 +79,12 @@ export const agendaEn = {
   "agenda.legend.uncertain": "Undetermined",
   "agenda.legend.overdue": "Overdue (confirmed date)",
   "agenda.activeFilters": "active filter(s)",
+  "cut.label": "Dashboard cut",
+  "cut.upcoming": "Open items in the interval",
+  "cut.person": "Person",
+  "cut.remove": "Remove cut",
+  "cut.count": "in this cut",
+  "cut.empty": "No open items in this cut.",
+  "cut.events": "Events awaiting settlement",
+  "cut.unavailable": "Cut unavailable: module data incomplete.",
 } as const;

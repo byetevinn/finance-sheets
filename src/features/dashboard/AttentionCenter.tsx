@@ -58,6 +58,11 @@ export function AttentionCenter({
                   <Icon size={18} aria-hidden="true" />
                   <span className="min-w-0 text-left font-semibold">
                     {label}
+                    {(it.uncertainCount ?? 0) > 0 && (
+                      <span className="block text-xs font-normal text-[var(--color-muted)]">
+                        +{it.uncertainCount} {t("dash.attention.uncertain")}
+                      </span>
+                    )}
                   </span>
                 </span>
                 <span className="flex items-center gap-2">
@@ -67,6 +72,9 @@ export function AttentionCenter({
                     </span>
                   )}
                   <strong className="tabular-nums">{it.count}</strong>
+                  <span className="text-xs text-[var(--color-muted)]">
+                    {t(`dash.unit.${it.unit}` as MessageKey)}
+                  </span>
                   {onDrill && <ChevronRight size={16} aria-hidden="true" />}
                 </span>
               </>
@@ -79,7 +87,7 @@ export function AttentionCenter({
                   <button
                     type="button"
                     onClick={() => onDrill(it.target)}
-                    aria-label={`${label}: ${it.count}. ${t("dash.attention.open")}`}
+                    aria-label={`${label}: ${it.count} ${t(`dash.unit.${it.unit}` as MessageKey)}. ${t("dash.attention.open")}`}
                     className={`${cls} fs-card--interactive`}
                   >
                     {body}

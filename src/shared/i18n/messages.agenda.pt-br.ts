@@ -79,4 +79,12 @@ export const agendaPtBr = {
   "agenda.legend.uncertain": "Indeterminado",
   "agenda.legend.overdue": "Em atraso (data confirmada)",
   "agenda.activeFilters": "filtro(s) ativo(s)",
+  "cut.label": "Recorte do painel",
+  "cut.upcoming": "Itens em aberto no intervalo",
+  "cut.person": "Pessoa",
+  "cut.remove": "Remover recorte",
+  "cut.count": "no recorte",
+  "cut.empty": "Nenhum item em aberto neste recorte.",
+  "cut.events": "Eventos aguardando acerto",
+  "cut.unavailable": "Recorte indisponível: dados do módulo incompletos.",
 } as const;

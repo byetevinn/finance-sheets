@@ -31,4 +31,11 @@ export const dashboardPtBr = {
   "dash.openEvents": "Ver eventos",
   "dash.col.actions": "Registros",
   "dash.drillHint": "Abre a lista já filtrada.",
+  "dash.unit.debts": "dívidas",
+  "dash.unit.payables": "contas",
+  "dash.unit.entries": "parcelas/contas",
+  "dash.unit.events": "eventos",
+  "dash.attention.uncertain": "com plano indeterminado, fora da contagem",
+  "dash.attention.unitNote":
+    "Cada contagem usa sua unidade (dívidas, contas, parcelas ou eventos); unidades diferentes não são somadas.",
 } as const;

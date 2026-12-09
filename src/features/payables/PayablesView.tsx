@@ -108,7 +108,13 @@ export function PayablesView({
     snapshot.payables.some((x) => x.creditorId === p.id),
   );
   const creditorName = creditors.find((p) => p.id === filters.creditorId);
+  const bucketDef = BUCKETS.find((b) => b.id === filters.bucket);
   const chips = [
+    filters.bucket && {
+      key: "bucket",
+      label: `${t("filter.status")}: ${bucketDef ? t(bucketDef.key) : filters.bucket}`,
+      onRemove: () => set({ bucket: "" }),
+    },
     filters.creditorId && {
       key: "creditor",
       label: creditorName?.name ?? filters.creditorId,

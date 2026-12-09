@@ -94,7 +94,13 @@ export function ReceivablesView({
     setFilters((f) => ({ ...f, ...patch }));
   const clear = () => setFilters(NO_FILTERS);
   const personName = snapshot.people.find((p) => p.id === filters.personId);
+  const bucketDef = BUCKETS.find((b) => b.id === filters.bucket);
   const chips = [
+    filters.bucket && {
+      key: "bucket",
+      label: `${t("filter.status")}: ${bucketDef ? t(bucketDef.key) : filters.bucket}`,
+      onRemove: () => set({ bucket: "" }),
+    },
     filters.personId && {
       key: "person",
       label: personName?.name ?? filters.personId,

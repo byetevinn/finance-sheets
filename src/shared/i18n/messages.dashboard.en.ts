@@ -31,4 +31,11 @@ export const dashboardEn = {
   "dash.openEvents": "View events",
   "dash.col.actions": "Records",
   "dash.drillHint": "Opens the list already filtered.",
+  "dash.unit.debts": "debts",
+  "dash.unit.payables": "bills",
+  "dash.unit.entries": "installments/bills",
+  "dash.unit.events": "events",
+  "dash.attention.uncertain": "with an undetermined plan, not counted",
+  "dash.attention.unitNote":
+    "Each count uses its own unit (debts, bills, installments or events); different units are never added up.",
 } as const;
