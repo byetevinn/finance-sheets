@@ -30,4 +30,7 @@ export const chartPtBr = {
   "chart.keyboardHelpLabel": "Como usar o gráfico",
   "chart.selected": "Mês selecionado",
   "chart.current": "Mês atual",
+  "chart.view": "Exibição",
+  "chart.view.chart": "Gráfico",
+  "chart.view.table": "Tabela",
 } as const;
