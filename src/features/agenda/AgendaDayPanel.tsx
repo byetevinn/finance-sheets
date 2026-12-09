@@ -17,7 +17,7 @@ export function AgendaDayPanel({
   return (
     <section
       aria-label={t("agenda.dayPanel")}
-      className="grid min-w-0 content-start gap-2"
+      className="grid min-w-0 content-start gap-2 lg:sticky lg:top-4"
     >
       <h4 className="text-sm font-semibold">
         {day
@@ -33,7 +33,11 @@ export function AgendaDayPanel({
           {t("agenda.dayEmpty")}
         </p>
       ) : (
-        <ul className="m-0 grid list-none grid-cols-[minmax(0,1fr)] gap-2 p-0">
+        <ul
+          tabIndex={0}
+          aria-label={t("agenda.dayPanel")}
+          className="m-0 grid max-h-[26rem] list-none grid-cols-[minmax(0,1fr)] gap-2 overflow-y-auto p-0 pr-1"
+        >
           {items.map((i) => (
             <AgendaRow key={i.id} item={i} showDay={false} />
           ))}
