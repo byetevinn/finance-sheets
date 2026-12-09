@@ -9,7 +9,7 @@
     "domain": "frontend",
     "parent": 103,
     "blockedBy": [61, 79, 80, 81, 94],
-    "status": "Backlog",
+    "status": "In review",
     "counted": true,
     "state": "OPEN",
     "stateReason": null
@@ -24,7 +24,7 @@
     "domain": "frontend",
     "parent": 103,
     "blockedBy": [61, 79, 80, 81, 94],
-    "status": "Backlog",
+    "status": "In review",
     "counted": true,
     "state": "OPEN",
     "stateReason": null
@@ -39,7 +39,7 @@
     "domain": "frontend",
     "parent": 103,
     "blockedBy": [61, 62, 63],
-    "status": "Backlog",
+    "status": "In review",
     "counted": true,
     "state": "OPEN",
     "stateReason": null
@@ -54,7 +54,7 @@
     "domain": "frontend",
     "parent": 103,
     "blockedBy": [61, 79, 80, 81, 94],
-    "status": "Backlog",
+    "status": "In review",
     "counted": true,
     "state": "OPEN",
     "stateReason": null
