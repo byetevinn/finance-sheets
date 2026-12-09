@@ -114,10 +114,10 @@
     "domain": "design",
     "parent": 103,
     "blockedBy": [],
-    "status": "In review",
+    "status": "Done",
     "counted": true,
-    "state": "OPEN",
-    "stateReason": null
+    "state": "CLOSED",
+    "stateReason": "COMPLETED"
   },
   {
     "number": 88,
@@ -129,10 +129,10 @@
     "domain": "frontend",
     "parent": 103,
     "blockedBy": [61, 60, 80],
-    "status": "In review",
+    "status": "Done",
     "counted": true,
-    "state": "OPEN",
-    "stateReason": null
+    "state": "CLOSED",
+    "stateReason": "COMPLETED"
   },
   {
     "number": 94,
@@ -144,10 +144,10 @@
     "domain": "frontend",
     "parent": 103,
     "blockedBy": [61],
-    "status": "In review",
+    "status": "Done",
     "counted": true,
-    "state": "OPEN",
-    "stateReason": null
+    "state": "CLOSED",
+    "stateReason": "COMPLETED"
   },
   {
     "number": 64,
@@ -159,9 +159,9 @@
     "domain": "design",
     "parent": 103,
     "blockedBy": [61],
-    "status": "In review",
+    "status": "Done",
     "counted": true,
-    "state": "OPEN",
-    "stateReason": null
+    "state": "CLOSED",
+    "stateReason": "COMPLETED"
   }
 ]
