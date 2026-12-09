@@ -63,7 +63,7 @@ export function ResponsiveTable<T>({
         className="m-0 grid list-none gap-3 p-0 lg:hidden"
       >
         {rows.map((r) => (
-          <li key={rowKey(r)} className="fs-card p-3">
+          <li key={rowKey(r)} className="fs-card fs-card--content p-3">
             <dl className="m-0 grid gap-2">
               {columns.map((c) => (
                 <div key={c.key} className="flex justify-between gap-4">
