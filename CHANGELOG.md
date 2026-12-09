@@ -2,6 +2,12 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [Versionamento Semântico](https://semver.org/lang/pt-BR/). / Format based on Keep a Changelog and Semantic Versioning.
 
+## [Não lançado / Unreleased] — v2.4.0 (em desenvolvimento)
+
+### Adicionado / Added
+
+- **Evolução mensal interativa** (#62): linha como padrão, barras e área alternativas; séries Previsto, Recebido, Em aberto e Pago no mês selecionáveis (ao menos uma); períodos 3/6/12 meses e Tudo com anterior/próximo e "Hoje"; destaque do mês selecionado e do atual, clique/toque seleciona o mês com registros; tooltip nos tokens do tema com meses completos e eixo abreviado localizado. Meses sem registros são lacunas (nunca zero), nada é interpolado ou acumulado; previsto/pendente tracejados e realizado contínuo. Só o tipo de gráfico é lembrado (preferência visual não sensível); com valores ocultos o gráfico e os controles nem são criados. Sem alteração de cálculo. / Interactive monthly evolution: line default, bars and area, selectable series, period navigation, gaps instead of zeros.
+
 ## [2.3.0] — 2026-12-09
 
 Aceite técnico das funcionalidades; publicação autorizada pelo proprietário antes da homologação real da manutenção #140, que permanece aberta até N2 no Chrome Android/PWA. / Technical acceptance of features; owner authorized publication before real Android/PWA acceptance of #140, which remains open.

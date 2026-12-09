@@ -115,12 +115,12 @@ describe("gráfico com valores ocultos", () => {
   it("com valores visíveis o gráfico recebe os meses e continua funcionando", async () => {
     await renderPage(demoSnapshot, "/", false, false);
     expect(chartCalls).toHaveLength(1);
-    const props = chartCalls[0] as { rows: { plannedCents: number | null }[] };
-    expect(props.rows.length).toBeGreaterThan(0);
+    const props = chartCalls[0] as { points: { planned: number | null }[] };
+    expect(props.points.length).toBeGreaterThan(0);
     // nulo continua nulo, nunca vira zero
     expect(
-      props.rows.every(
-        (r) => r.plannedCents === null || Number.isInteger(r.plannedCents),
+      props.points.every(
+        (r) => r.planned === null || Number.isInteger(r.planned),
       ),
     ).toBe(true);
   });

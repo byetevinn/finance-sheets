@@ -1,3 +1,4 @@
+import { chartEn } from "./messages.chart.en";
 import { sessionEn } from "./messages.session.en";
 import { copyEn } from "./messages.copy.en";
 import { navEn } from "./messages.nav.en";
@@ -259,5 +260,6 @@ export const en: Record<MessageKey, string> = {
   ...copyEn,
   ...sessionEn,
   ...navEn,
+  ...chartEn,
   ...shortcutsEn,
 };

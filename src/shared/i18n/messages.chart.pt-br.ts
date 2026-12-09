@@ -1,0 +1,27 @@
+/** Evolução mensal interativa (#62). */
+export const chartPtBr = {
+  "chart.type": "Tipo de gráfico",
+  "chart.type.line": "Linha",
+  "chart.type.bar": "Barras",
+  "chart.type.area": "Área",
+  "chart.series": "Séries exibidas",
+  "chart.series.forecast": "previsto",
+  "chart.series.pending": "pendente",
+  "chart.series.actual": "realizado",
+  "chart.period": "Período",
+  "chart.range.3": "3 meses",
+  "chart.range.6": "6 meses",
+  "chart.range.12": "12 meses",
+  "chart.range.all": "Tudo",
+  "chart.prev": "Período anterior",
+  "chart.next": "Próximo período",
+  "chart.today": "Hoje",
+  "chart.window": "Exibindo",
+  "chart.noRecords": "Sem registros neste mês",
+  "chart.unknown": "Indisponível",
+  "chart.keyboardHelp":
+    "Com o gráfico em foco, use as setas esquerda e direita para percorrer os meses; toque ou clique em um mês com registros para selecioná-lo. Meses sem registros aparecem como lacunas, não como zero, e nada é interpolado ou acumulado.",
+  "chart.keyboardHelpLabel": "Como usar o gráfico",
+  "chart.selected": "Mês selecionado",
+  "chart.current": "Mês atual",
+} as const;

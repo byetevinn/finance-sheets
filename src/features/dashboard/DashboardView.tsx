@@ -16,16 +16,13 @@ import { HelpTip } from "../../shared/ui/Tooltip";
 import { CurrencyText, useMoneyText } from "../../shared/ui/CurrencyText";
 import { EmptyState } from "../../shared/ui/EmptyState";
 import { MetricCard } from "../../shared/ui/MetricCard";
-import { ResponsiveTable } from "../../shared/ui/ResponsiveTable";
 import { SelectField } from "../../shared/ui/SelectField";
 import { SectionHeader } from "../../shared/ui/SectionHeader";
 import { buildDashboard, defaultMonth } from "./lib/dashboard-model";
 import { formatMonth } from "./lib/month";
 import { DiagnosticsPanel } from "./DiagnosticsPanel";
 import { PeopleSection, ProvisionalSection } from "./DashboardSections";
-import { ChartHidden } from "./ChartHidden";
-import { MonthlyChart } from "./MonthlyChart";
-import { usePrivacy } from "../../shared/privacy/privacy-context";
+import { EvolutionSection } from "./EvolutionSection";
 
 export function DashboardView({
   snapshot,
@@ -47,7 +44,6 @@ export function DashboardView({
   const month =
     months.find((m) => m.month === chosenMonth) ?? defaultMonth(months, today);
   const moneyText = useMoneyText(locale);
-  const { hidden: valuesHidden } = usePrivacy();
   const money = (cents: number | null) => (
     <CurrencyText cents={cents} locale={locale} />
   );
@@ -189,54 +185,12 @@ export function DashboardView({
       </section>
 
       {months.length > 0 && (
-        <section aria-labelledby="dash-chart" className="grid gap-3">
-          <div className="flex items-center gap-2">
-            <h3 id="dash-chart" className="font-semibold">
-              {t("dash.chart")}
-            </h3>
-            <HelpTip
-              label={t("dash.chartHelpLabel")}
-              text={t("dash.chartHint")}
-            />
-          </div>
-          {valuesHidden ? <ChartHidden /> : <MonthlyChart rows={months} />}
-          <ResponsiveTable
-            caption={t("dash.chart")}
-            rows={months}
-            rowKey={(r) => r.month}
-            columns={[
-              {
-                key: "m",
-                header: t("dash.col.month"),
-                render: (r) => formatMonth(r.month, locale),
-              },
-              {
-                key: "p",
-                header: t("dash.planned"),
-                align: "end",
-                render: (r) => money(r.plannedCents),
-              },
-              {
-                key: "r",
-                header: t("dash.received"),
-                align: "end",
-                render: (r) => money(r.receivedCents),
-              },
-              {
-                key: "o",
-                header: t("dash.open"),
-                align: "end",
-                render: (r) => money(r.openCents),
-              },
-              {
-                key: "x",
-                header: t("dash.paidOut"),
-                align: "end",
-                render: (r) => money(r.paidOutCents),
-              },
-            ]}
-          />
-        </section>
+        <EvolutionSection
+          months={months}
+          selectedMonth={month?.month ?? null}
+          onSelectMonth={setChosenMonth}
+          today={today}
+        />
       )}
 
       <PeopleSection people={people} />
