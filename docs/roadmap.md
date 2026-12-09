@@ -4,16 +4,16 @@ Gerado pela configuração versionada. [Governança](governance/roadmap-governan
 
 **v1.0.0 concluída em 08/12/2026:** 13/13 issues, 54/54 SP, [release MIT histórica](https://github.com/byetevinn/finance-sheets/releases/tag/v1.0.0).
 
-**Evolução:** 3/31 entregas, 7/137 SP. **Histórico total:** 61/191 SP (31,94%). Escopo e estimativas revisáveis; sem prazo artificial.
+**Evolução:** 3/33 entregas, 7/145 SP. **Histórico total:** 61/199 SP (30,65%). Escopo e estimativas revisáveis; sem prazo artificial.
 
 | Versão                                                             | Objetivo                            | Entregas | SP aceitos / total |
 | ------------------------------------------------------------------ | ----------------------------------- | -------: | -----------------: |
 | [v2.0.0](https://github.com/byetevinn/finance-sheets/milestone/2)  | Licenciamento e melhorias imediatas |      3/3 |                7/7 |
 | [v2.1.0](https://github.com/byetevinn/finance-sheets/milestone/3)  | Continuidade de sessão              |      0/1 |                0/5 |
 | [v2.2.0](https://github.com/byetevinn/finance-sheets/milestone/4)  | Estabilidade estrutural             |      0/3 |               0/13 |
-| [v2.3.0](https://github.com/byetevinn/finance-sheets/milestone/5)  | Identidade visual e navegação       |      0/4 |               0/16 |
+| [v2.3.0](https://github.com/byetevinn/finance-sheets/milestone/5)  | Identidade visual e navegação       |      0/5 |               0/21 |
 | [v2.4.0](https://github.com/byetevinn/finance-sheets/milestone/6)  | Experiência financeira principal    |      0/4 |               0/18 |
-| [v2.5.0](https://github.com/byetevinn/finance-sheets/milestone/7)  | Expansão da experiência             |      0/3 |               0/13 |
+| [v2.5.0](https://github.com/byetevinn/finance-sheets/milestone/7)  | Expansão da experiência             |      0/4 |               0/16 |
 | [v2.6.0](https://github.com/byetevinn/finance-sheets/milestone/8)  | Integrações e relatórios            |      0/4 |               0/20 |
 | [v3.0.0](https://github.com/byetevinn/finance-sheets/milestone/9)  | Edição financeira segura            |      0/3 |               0/15 |
 | [v3.1.0](https://github.com/byetevinn/finance-sheets/milestone/10) | Gestão financeira avançada          |      0/2 |               0/10 |
@@ -28,9 +28,9 @@ Gerado pela configuração versionada. [Governança](governance/roadmap-governan
 | [#95](https://github.com/byetevinn/finance-sheets/issues/95)   | Recebíveis \| Copiar resumo de débitos por pessoa e período             | v2.0.0 |   3 | high       | Done        | —                            |
 | [#87](https://github.com/byetevinn/finance-sheets/issues/87)   | Eventos \| Não exibir parcelas ou quotas desconhecidas como zero        | v2.0.0 |   2 | high       | Done        | —                            |
 | [#60](https://github.com/byetevinn/finance-sheets/issues/60)   | FS-20 \| Continuidade de sessão segura e atualização dos dados          | v2.1.0 |   5 | critical   | In progress | —                            |
-| [#79](https://github.com/byetevinn/finance-sheets/issues/79)   | FS-25 \| Compatibilidade dinâmica e versionamento da planilha           | v2.2.0 |   5 | critical   | Backlog     | #86                          |
-| [#81](https://github.com/byetevinn/finance-sheets/issues/81)   | FS-27 \| Evolução segura da planilha e limites de leitura               | v2.2.0 |   3 | critical   | Backlog     | #79                          |
-| [#80](https://github.com/byetevinn/finance-sheets/issues/80)   | FS-26 \| Resiliência dos módulos e diagnóstico da integração            | v2.2.0 |   5 | critical   | Backlog     | #79                          |
+| [#79](https://github.com/byetevinn/finance-sheets/issues/79)   | FS-25 \| Compatibilidade dinâmica e versionamento da planilha           | v2.2.0 |   5 | critical   | In review   | #86                          |
+| [#81](https://github.com/byetevinn/finance-sheets/issues/81)   | FS-27 \| Evolução segura da planilha e limites de leitura               | v2.2.0 |   3 | critical   | In review   | #79                          |
+| [#80](https://github.com/byetevinn/finance-sheets/issues/80)   | FS-26 \| Resiliência dos módulos e diagnóstico da integração            | v2.2.0 |   5 | critical   | In review   | #79                          |
 | [#61](https://github.com/byetevinn/finance-sheets/issues/61)   | FS-21 \| Refinamento visual global, cards e controles                   | v2.3.0 |   5 | high       | Backlog     | —                            |
 | [#88](https://github.com/byetevinn/finance-sheets/issues/88)   | UX \| Navegação global, busca e filtros consistentes                    | v2.3.0 |   5 | high       | Backlog     | #61, #60, #80                |
 | [#94](https://github.com/byetevinn/finance-sheets/issues/94)   | UX \| Localização de datas, meses, números e moedas                     | v2.3.0 |   3 | high       | Backlog     | #61                          |
@@ -46,6 +46,8 @@ Gerado pela configuração versionada. [Governança](governance/roadmap-governan
 | [#14](https://github.com/byetevinn/finance-sheets/issues/14)   | Agenda e integração Google Calendar                                     | v2.6.0 |   5 | high       | Backlog     | #63                          |
 | [#18](https://github.com/byetevinn/finance-sheets/issues/18)   | Exportações e relatórios avançados                                      | v2.6.0 |   5 | high       | Backlog     | #79, #80, #81, #62, #94      |
 | [#99](https://github.com/byetevinn/finance-sheets/issues/99)   | Relatórios \| Histórico unificado de movimentações financeiras          | v2.6.0 |   5 | medium     | Backlog     | #79, #80, #81, #92           |
+| [#128](https://github.com/byetevinn/finance-sheets/issues/128) | Recebíveis \| Resumos inteligentes e cópia rápida                       | v2.3.0 |   5 | high       | Backlog     | #61, #79, #80, #81, #95      |
+| [#129](https://github.com/byetevinn/finance-sheets/issues/129) | Pessoas \| Compartilhamento de histórico financeiro individual          | v2.5.0 |   3 | medium     | Backlog     | #128, #92                    |
 | [#104](https://github.com/byetevinn/finance-sheets/issues/104) | Escrita \| Autorização por arquivo, validação, concorrência e auditoria | v3.0.0 |   5 | high       | Backlog     | #60, #79, #80, #81, #86      |
 | [#105](https://github.com/byetevinn/finance-sheets/issues/105) | Escrita \| Cadastro e edição de pessoas, dívidas e contas               | v3.0.0 |   5 | high       | Backlog     | #104, #90                    |
 | [#106](https://github.com/byetevinn/finance-sheets/issues/106) | Escrita \| Registro de recebimentos e pagamentos                        | v3.0.0 |   5 | high       | Backlog     | #104, #105                   |
@@ -73,7 +75,7 @@ Gerado pela configuração versionada. [Governança](governance/roadmap-governan
 
 ## Manutenção (fora do denominador)
 
-Patches de correção sem peso e sem alteração do histórico (61/191 SP). A entrega original permanece registrada; o aceite funcional é registrado após homologação do proprietário.
+Patches de correção sem peso e sem alteração do histórico (61/199 SP). A entrega original permanece registrada; o aceite funcional é registrado após homologação do proprietário.
 
 | Versão                                                             | Issue                                                          | Entrega                                                                                                | Status |
 | ------------------------------------------------------------------ | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------ |

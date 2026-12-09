@@ -44,7 +44,7 @@
 - Usar uma biblioteca SVG única, Lucide React, com imports individuais, tamanhos e traços consistentes; ícones semânticos em navegação, ações, métricas, cards, eventos e categorias quando agregarem significado. Não usar emojis como substitutos de ícones de interface. Ícones decorativos aria-hidden; controles apenas com ícone têm nome acessível.
 - Seletor de idioma com bandeira SVG local do Brasil e texto PT-BR; inglês com bandeira SVG local dos EUA e texto EN (inglês americano). Identificação por texto, não apenas bandeira; sem CDN ou requisições externas para bandeiras.
 - Seletor de tema com SVG Sun, Moon e Monitor para claro, escuro e sistema, respectivamente, estado selecionado explícito, rótulos acessíveis e tooltip. Preservar preferência e contraste em ambos os temas.
-- Tooltips reutilizáveis, localizados em PT-BR/EN, para ações com ícone, métricas e conceitos não óbvios. Acionar por hover e foco, oferecer ajuda acessível por toque em mobile, fechar com Escape e ao sair; não ocultar informação essencial exclusivamente em tooltip. Evitar tooltip redundante em textos autoexplicativos. Não depender somente de title nativo.
+- Interfaces autoexplicativas e divulgação progressiva: aplicar a [política de ajuda contextual](docs/governance/ajuda-contextual-ux.md), justificando cada ajuda pela necessidade funcional e mantendo informações essenciais visíveis. Reutilizar Tooltip/HelpTip existentes quando adequados, sem kit pesado.
 - Validar ponteiro, teclado, foco, toque, contraste, temas, idiomas e consistência dos ícones em desktop/mobile; evidências com fixtures sintéticas. Regras válidas para todas as features presentes e futuras.
 
 ## Ciclo de vida dos PRs e limpeza de pendências
