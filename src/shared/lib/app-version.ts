@@ -1,7 +1,6 @@
-/** Injected by Vite `define` from package.json; see vite.config.ts. */
-declare const __APP_VERSION__: string;
-declare const __APP_CANDIDATE__: boolean;
+import { appIsCandidate, appVersion } from "virtual:app-version";
 
-export const APP_VERSION: string = __APP_VERSION__;
-/** True only when the build was explicitly flagged (VITE_RELEASE_CHANNEL=candidate). */
-export const APP_IS_CANDIDATE: boolean = __APP_CANDIDATE__;
+/** Versão efetiva de package.json via módulo virtual do Vite; ver scripts/dev/app-version-plugin.ts. */
+export const APP_VERSION: string = appVersion;
+/** True somente com VITE_RELEASE_CHANNEL=candidate (canal explícito). */
+export const APP_IS_CANDIDATE: boolean = appIsCandidate;

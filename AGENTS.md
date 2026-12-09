@@ -38,6 +38,10 @@
 - Histórico (superado pela regra vigente acima): Codex mantinha o checkout principal e usava worktrees isoladas. Sincronizar via fetch/prune e fast-forward antes de cada tarefa, antes do merge e depois de merges. Preservar alterações locais e worktrees ativas; sem reset destrutivo, force push ou limpeza de branches não integradas.
 - Aplicar aos novos arquivos imediatamente; reorganização física de código existente somente em PR separado, sem interromper entregas em andamento.
 
+## Ambiente dev e indicador de versão
+
+- A versão exibida segue o `package.json` efetivo via módulo virtual (HMR sem reinício ao editar ou trocar de branch); regra, limites e canal candidato em [docs/guides/dev-hmr.md](docs/guides/dev-hmr.md). Nunca testar nas portas 5173/4173 do proprietário nem copiar `.env*`.
+
 ## Política de testes eficientes
 
 - Reutilizar testes existentes; durante o desenvolvimento, testar pontualmente a alteração. Executar `pnpm run ci` completo uma única vez no HEAD final de cada PR, repetindo somente se falhar ou houver alteração posterior.
