@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { LocaleContext } from "../../../shared/i18n/locale-context";
 import { demoSnapshot } from "../../../shared/session/demo-snapshot";
 import { VisibleValues } from "../../../../tests/helpers/privacy";
+import { buildDashboard } from "../lib/dashboard-model";
 import { DashboardView } from "../DashboardView";
 
 const render = (locale: "pt-BR" | "en") =>
@@ -33,9 +34,10 @@ describe("DashboardView", () => {
   });
 
   it("seletor de mês traz só meses com registros", () => {
-    const select = html.match(/<select[^>]*>(?:(?!<\/select>).)*<\/select>/g)!;
-    const monthSelect = select.find((s) => s.includes("2026"))!;
-    expect(monthSelect.match(/<option/g)).toHaveLength(5);
+    expect(buildDashboard(demoSnapshot).months).toHaveLength(5);
+    // Select de mês fechado (componente compartilhado): mostra o mês padrão e é um combobox.
+    expect(html).toContain('role="combobox"');
+    expect(html).not.toContain("<select");
   });
 
   it("tabela mensal concilia com os cards do mês (último mês)", () => {

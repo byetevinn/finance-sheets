@@ -5,7 +5,7 @@ export interface SelectOption {
   label: string;
 }
 
-/** Above this many options the selector gains an inner search field. */
+/** From this many options the list gains an inner search field; shorter lists have none. */
 export const SEARCHABLE_FROM = 8;
 
 /** Local, accent- and case-insensitive narrowing; the empty query keeps every option. */
@@ -19,12 +19,26 @@ export function filterOptions(
     : [...options];
 }
 
-/** Keyboard step over `count` rows (wraps); unknown keys keep the index. */
+/** Keyboard step over `count` rows (wraps); unknown keys keep the (clamped) index. */
 export function moveActive(index: number, count: number, key: string): number {
   if (count === 0) return 0;
   if (key === "ArrowDown") return (index + 1) % count;
   if (key === "ArrowUp") return (index - 1 + count) % count;
   if (key === "Home") return 0;
   if (key === "End") return count - 1;
+  if (key === "PageDown") return Math.min(index + 8, count - 1);
+  if (key === "PageUp") return Math.max(index - 8, 0);
   return Math.min(index, count - 1);
+}
+
+/** Rows shown: the optional "all" row (only without a query) followed by the filtered options. */
+export function visibleRows(
+  options: readonly SelectOption[],
+  query: string,
+  allLabel?: string,
+): SelectOption[] {
+  const filtered = filterOptions(options, query);
+  return allLabel !== undefined && !query.trim()
+    ? [{ value: "", label: allLabel }, ...filtered]
+    : filtered;
 }

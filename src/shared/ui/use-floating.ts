@@ -26,6 +26,8 @@ export function computePlacement(
   /** Visible area in layout-viewport coordinates; `left/top` are the visual viewport offsets (pinch zoom/pan). */
   viewport: { width: number; height: number; left?: number; top?: number },
   preferredMaxWidth: number,
+  /** `center` (tooltips) or `start` (dropdowns: left edge aligned with the trigger). */
+  align: "center" | "start" = "center",
 ): Placement {
   const vLeft = viewport.left ?? 0;
   const vTop = viewport.top ?? 0;
@@ -34,9 +36,12 @@ export function computePlacement(
     Math.min(preferredMaxWidth, viewport.width - 2 * MARGIN),
   );
   const width = Math.min(size.width, maxWidth);
-  const center = (trigger.left + trigger.right) / 2;
+  const anchor =
+    align === "start"
+      ? trigger.left
+      : (trigger.left + trigger.right) / 2 - width / 2;
   const left = Math.min(
-    Math.max(center - width / 2, vLeft + MARGIN),
+    Math.max(anchor, vLeft + MARGIN),
     vLeft + viewport.width - MARGIN - width,
   );
   const below = vTop + viewport.height - trigger.bottom - GAP - MARGIN;
@@ -59,6 +64,7 @@ export function useFloating(
   preferredMaxWidth: number,
   /** Called when the trigger scrolls out of view, so the floating element is dismissed. */
   onOffscreen?: () => void,
+  align: "center" | "start" = "center",
 ): CSSProperties {
   const [placement, setPlacement] = useState<Placement | null>(null);
   const update = useCallback(() => {
@@ -92,8 +98,10 @@ export function useFloating(
       onOffscreen();
       return;
     }
-    setPlacement(computePlacement(rect, size, viewport, preferredMaxWidth));
-  }, [triggerRef, floatRef, preferredMaxWidth, onOffscreen]);
+    setPlacement(
+      computePlacement(rect, size, viewport, preferredMaxWidth, align),
+    );
+  }, [triggerRef, floatRef, preferredMaxWidth, onOffscreen, align]);
 
   useLayoutEffect(() => {
     if (!open) {
@@ -101,17 +109,22 @@ export function useFloating(
       return;
     }
     update();
+    // Scrolling INSIDE the floating element (a long option list) must not re-measure it: measuring
+    // lifts its height cap for a moment, which would reset the list scroll position.
+    const onScroll = (event: Event) => {
+      if (!floatRef.current?.contains(event.target as Node)) update();
+    };
     window.addEventListener("resize", update);
-    window.addEventListener("scroll", update, true);
+    window.addEventListener("scroll", onScroll, true);
     window.visualViewport?.addEventListener("resize", update);
     window.visualViewport?.addEventListener("scroll", update);
     return () => {
       window.removeEventListener("resize", update);
-      window.removeEventListener("scroll", update, true);
+      window.removeEventListener("scroll", onScroll, true);
       window.visualViewport?.removeEventListener("resize", update);
       window.visualViewport?.removeEventListener("scroll", update);
     };
-  }, [open, update]);
+  }, [open, update, floatRef]);
 
   return placement
     ? {
