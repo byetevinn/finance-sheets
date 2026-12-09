@@ -8,7 +8,11 @@ import {
   useSession,
   useSessionController,
 } from "../shared/session/session-context";
+import { AccountActions } from "../shared/session/AccountActions";
+import { AccountMenu } from "../shared/session/AccountMenu";
+import { SyncControl, SyncStatusText } from "../shared/session/SyncControl";
 import { usePreferences } from "./use-preferences";
+import { useSessionLifecycle } from "./use-session-lifecycle";
 
 /** Shell + routes. Router-agnostic so tests can mount it in a MemoryRouter. */
 export function AppLayout() {
@@ -17,6 +21,7 @@ export function AppLayout() {
   const { theme, setTheme, locale, setLocale } = usePreferences();
   const controller = useSessionController();
   const session = useSession();
+  useSessionLifecycle(controller);
   return (
     <LocaleContext.Provider value={locale}>
       <AppShell
@@ -28,6 +33,14 @@ export function AppLayout() {
         onLocaleChange={setLocale}
         onSignOut={
           session.phase === "idle" ? undefined : () => controller.signOut()
+        }
+        syncSlot={<SyncControl />}
+        accountSlot={<AccountMenu />}
+        moreSlot={
+          <>
+            <SyncStatusText className="px-3" />
+            <AccountActions />
+          </>
         }
       >
         <PwaStatus />

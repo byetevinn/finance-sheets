@@ -2,6 +2,27 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [Versionamento Semântico](https://semver.org/lang/pt-BR/). / Format based on Keep a Changelog and Semantic Versioning.
 
+## [2.1.0] — 2026-12-08
+
+Continuidade de sessão (#60). Aceite funcional do proprietário (6/6 verificações básicas de navegador) e aceite técnico; expiração longa, múltiplas abas, PWA e benchmark real não foram executados. Owner functional acceptance (6/6 basic browser checks); long expiry, multi-tab, PWA and benchmarks not run.
+
+### Política / Policy
+
+- Aceite técnico como padrão para entregas, sem homologação manual rotineira; não equivale a homologação real. / Technical acceptance is the default; it is not real homologation.
+
+### Adicionado / Added
+
+- **Conta lembrada neste dispositivo** (sem backend): preferência mínima, não credencial, com opt-out, esquecer e dica de e-mail opcional e não verificada; gravada só após autorização e leitura real da planilha. / Remembered account preference (no token, no data).
+- **Recuperação controlada ao recarregar:** uma tentativa `prompt: 'none'` e fallback imediato por gesto ("Continuar com Google", "Usar outra conta"); sem promessa de sessão silenciosa. / One controlled recovery attempt with immediate gesture fallback.
+- **Trocar conta, esquecer conta e sair** distintos; logout propaga para outras abas sem transmitir token ou dados; callbacks tardios descartados. / Switch, forget and sign out; cross-tab logout.
+- **Atualizar dados:** ação no cabeçalho, "Última atualização", atualização ao voltar ao foco após 5 min (sem polling), deduplicação e backoff; atualização atômica em memória. / Refresh action, last-updated indicator, focus refresh.
+- **Indicador de versão** (rodapé da sidebar; menu "Mais" no mobile), fonte única `package.json`. / Version indicator.
+
+### Limites / Limits
+
+- Identificação verificada da conta (`openid email`) é decisão pendente do proprietário; não implementada. / Verified account identity is pending an owner decision.
+- Comportamento real do Google (recuperação sem gesto, duração) depende de navegador/PWA e não foi medido além do checklist básico (`docs/quality/homologacao-v2-1-0.md`). / Real Google behaviour was not measured beyond the basic checklist.
+
 ## [2.0.2] — 2026-12-08
 
 Patch de manutenção da cópia de resumo de débitos (#120, relacionada a #95 e #116). Maintenance patch to the debt summary copy.

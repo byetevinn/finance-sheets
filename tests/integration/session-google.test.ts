@@ -11,6 +11,7 @@ type TokenConfig = {
   client_id: string;
   scope: string;
   callback: (r: {
+    scope?: string;
     access_token?: string;
     expires_in?: number;
     error?: string;
@@ -36,7 +37,12 @@ function installGoogleMocks() {
             tokenConfig = config;
             return {
               requestAccessToken: () =>
-                config.callback({ access_token: FAKE_TOKEN, expires_in: 3600 }),
+                config.callback({
+                  scope:
+                    "https://www.googleapis.com/auth/spreadsheets.readonly",
+                  access_token: FAKE_TOKEN,
+                  expires_in: 3600,
+                }),
             };
           },
           revoke: (token: string, done: () => void) => (
@@ -93,7 +99,7 @@ describe("sessão com adaptadores reais e Google simulado", () => {
     const c = controller();
     await c.connect();
     expect(tokenConfig?.scope).toBe(
-      "https://www.googleapis.com/auth/spreadsheets.readonly",
+      "https://www.googleapis.com/auth/spreadsheets.readonly openid https://www.googleapis.com/auth/userinfo.email",
     );
     expect(tokenConfig?.client_id).toBe("cliente-ficticio.apps.test");
     expect(c.getState().phase).toBe("ready");
@@ -131,7 +137,7 @@ describe("sessão com adaptadores reais e Google simulado", () => {
     expect(c2.getState()).toMatchObject({ phase: "error", snapshot: null });
   });
 
-  it("autorização negada pelo usuário termina em erro sem dados", async () => {
+  it("popup fechado pelo usuário volta ao login, sem erro e sem dados", async () => {
     const c = controller();
     vi.stubGlobal("window", {
       google: {
@@ -147,7 +153,11 @@ describe("sessão com adaptadores reais e Google simulado", () => {
       },
     });
     await c.connect();
-    expect(c.getState()).toMatchObject({ phase: "error", snapshot: null });
+    expect(c.getState()).toMatchObject({
+      phase: "signed-out",
+      snapshot: null,
+      error: null,
+    });
   });
 
   it("logout revoga o token e remove o snapshot; resposta lenta não reaparece", async () => {

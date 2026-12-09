@@ -16,6 +16,7 @@ export const CSP_DIRECTIVES: Record<string, string[]> = {
     "https://accounts.google.com/gsi/",
     "https://sheets.googleapis.com",
     "https://oauth2.googleapis.com",
+    "https://openidconnect.googleapis.com/v1/userinfo",
   ],
   "frame-src": ["https://accounts.google.com/gsi/"],
   "style-src": [
