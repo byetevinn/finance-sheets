@@ -2,6 +2,15 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [Versionamento Semântico](https://semver.org/lang/pt-BR/). / Format based on Keep a Changelog and Semantic Versioning.
 
+## [2.4.2] — 2026-12-09
+
+### Corrigido / Fixed
+
+- **Estabilidade de seletores e popovers (#155):** elimina o loop de atualização React #185 ao abrir o período da evolução mensal; callbacks estáveis por referência, posicionamento idempotente e remedição quando o conteúdo muda, com limpeza dos observadores. / Fixes the shared floating-control update loop and dynamic placement.
+- Regressões comportamentais em Chromium para período personalizado, busca, teclado e fechamento; exceções não tratadas reprovam as quatro jornadas críticas. / Browser regressions and uncaught-error checks in all four critical journeys.
+
+Aceite técnico com dados sintéticos; foco inicial preexistente de controles ocultos permanece fora deste patch. / Technical acceptance with synthetic data; existing initial-focus limitation remains out of scope.
+
 ## [2.4.1] — 2026-12-09
 
 ### Alterado / Changed

@@ -44,6 +44,7 @@
 - Aguardar a CI remota automática do PR; não disparar outra execução para o mesmo SHA. Sem watch/polling contínuo e sem servidores órfãos.
 - Não duplicar testes unitários em E2E. E2E apenas para jornadas críticas: Chromium, 1 worker, sem matriz, até 4 fluxos consolidados, sob demanda no aceite da entrega, não a cada commit/PR. Medir e registrar a duração.
 - Nunca remover testes válidos nem reduzir proteção para economizar tempo.
+- Controles interativos/popovers novos ou modificados exigem regressão comportamental real (abrir, interagir, fechar, sem crash/`pageerror`); SSR isolado não prova interação e a idempotência de atualizações é verificada na camada compartilhada. Detalhe único em `.agents/skills/testing/SKILL.md`.
 
 ## Interação, iconografia e ajuda contextual
 

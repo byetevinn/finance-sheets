@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computePlacement } from "../use-floating";
+import { computePlacement, samePlacement } from "../use-floating";
 
 const VP = { width: 320, height: 640 };
 const trig = (left: number, top: number, s = 44) => ({
@@ -117,5 +117,39 @@ describe("alinhamento de dropdown (#61)", () => {
       "start",
     );
     expect(p.top).toBeLessThan(560);
+  });
+});
+
+describe("samePlacement (#155: atualização idempotente)", () => {
+  const base = { left: 10, top: 20, maxWidth: 300, maxHeight: 400 };
+  it("mesma geometria (inclusive ruído sub-pixel) mantém o estado anterior", () => {
+    expect(samePlacement(base, { ...base })).toBe(true);
+    expect(samePlacement(base, { ...base, left: 10.2, top: 19.8 })).toBe(true);
+    expect(samePlacement(null, null)).toBe(true);
+  });
+  it("mudança legítima de posição ou limite não é descartada", () => {
+    expect(samePlacement(base, { ...base, left: 11 })).toBe(false);
+    expect(samePlacement(base, { ...base, top: 21 })).toBe(false);
+    expect(samePlacement(base, { ...base, maxWidth: 280 })).toBe(false);
+    expect(samePlacement(base, { ...base, maxHeight: 399 })).toBe(false);
+    expect(samePlacement(null, base)).toBe(false);
+    expect(samePlacement(base, null)).toBe(false);
+  });
+  it("recomputar com as mesmas entradas dá geometria equivalente", () => {
+    const a = computePlacement(
+      trig(100, 100),
+      { width: 200, height: 120 },
+      VP,
+      360,
+      "start",
+    );
+    const b = computePlacement(
+      trig(100, 100),
+      { width: 200, height: 120 },
+      VP,
+      360,
+      "start",
+    );
+    expect(samePlacement(a, b)).toBe(true);
   });
 });

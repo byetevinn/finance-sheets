@@ -1,6 +1,7 @@
 import {
   useCallback,
   useLayoutEffect,
+  useRef,
   useState,
   type CSSProperties,
   type RefObject,
@@ -53,9 +54,27 @@ export function computePlacement(
   return { left, top, maxWidth, maxHeight };
 }
 
+/** Same geometry (sub-pixel noise ignored): applying it again must not re-render. */
+export function samePlacement(a: Placement | null, b: Placement | null) {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  const eq = (x: number, y: number) => Math.abs(x - y) < 0.5;
+  return (
+    eq(a.left, b.left) &&
+    eq(a.top, b.top) &&
+    eq(a.maxWidth, b.maxWidth) &&
+    eq(a.maxHeight, b.maxHeight)
+  );
+}
+
 /**
  * Keeps a floating element visible: measured after render, repositioned on scroll (any ancestor),
  * resize and visual-viewport changes (zoom). Returns the style to apply; hidden until measured.
+ *
+ * Idempotent by design (#155): `onOffscreen` is read through a ref, so an inline/unstable callback
+ * never changes `update` or re-runs the layout effect, and an equivalent measurement keeps the
+ * previous placement object (no state change, no render). A legitimately different geometry,
+ * width cap or alignment still re-measures and re-renders.
  */
 export function useFloating(
   open: boolean,
@@ -67,6 +86,10 @@ export function useFloating(
   align: "center" | "start" = "center",
 ): CSSProperties {
   const [placement, setPlacement] = useState<Placement | null>(null);
+  const offscreenRef = useRef(onOffscreen);
+  useLayoutEffect(() => {
+    offscreenRef.current = onOffscreen;
+  });
   const update = useCallback(() => {
     const trigger = triggerRef.current;
     const floating = floatRef.current;
@@ -83,25 +106,32 @@ export function useFloating(
       maxHeight: floating.style.maxHeight,
       maxWidth: floating.style.maxWidth,
     };
+    const scrollTop = floating.scrollTop;
     floating.style.maxHeight = "none";
     floating.style.maxWidth = `${Math.min(preferredMaxWidth, viewport.width - 2 * MARGIN)}px`;
     const size = { width: floating.offsetWidth, height: floating.offsetHeight };
     floating.style.maxHeight = prev.maxHeight;
     floating.style.maxWidth = prev.maxWidth;
+    floating.scrollTop = scrollTop;
     const rect = trigger.getBoundingClientRect();
     const offscreen =
       rect.bottom <= viewport.top ||
       rect.top >= viewport.top + viewport.height ||
       rect.right <= viewport.left ||
       rect.left >= viewport.left + viewport.width;
-    if (offscreen && onOffscreen) {
-      onOffscreen();
+    if (offscreen && offscreenRef.current) {
+      offscreenRef.current();
       return;
     }
-    setPlacement(
-      computePlacement(rect, size, viewport, preferredMaxWidth, align),
+    const next = computePlacement(
+      rect,
+      size,
+      viewport,
+      preferredMaxWidth,
+      align,
     );
-  }, [triggerRef, floatRef, preferredMaxWidth, onOffscreen, align]);
+    setPlacement((prev) => (samePlacement(prev, next) ? prev : next));
+  }, [triggerRef, floatRef, preferredMaxWidth, align]);
 
   useLayoutEffect(() => {
     if (!open) {
@@ -114,11 +144,43 @@ export function useFloating(
     const onScroll = (event: Event) => {
       if (!floatRef.current?.contains(event.target as Node)) update();
     };
+    // Content/size changes while open (e.g. "custom" adds fields, a search shortens the list) re-measure
+    // too. Coalesced per frame; safe from loops because `update` only changes `style` (not observed by
+    // the MutationObserver), restores its transient styles synchronously, and an equivalent
+    // measurement keeps the previous placement (no state change, no render).
+    const floating = floatRef.current;
+    let frame = 0;
+    const schedule = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        update();
+      });
+    };
+    const resizeObs =
+      floating && typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(schedule)
+        : null;
+    const mutationObs =
+      floating && typeof MutationObserver !== "undefined"
+        ? new MutationObserver(schedule)
+        : null;
+    if (floating) {
+      resizeObs?.observe(floating);
+      mutationObs?.observe(floating, {
+        childList: true,
+        subtree: true,
+        characterData: true,
+      });
+    }
     window.addEventListener("resize", update);
     window.addEventListener("scroll", onScroll, true);
     window.visualViewport?.addEventListener("resize", update);
     window.visualViewport?.addEventListener("scroll", update);
     return () => {
+      cancelAnimationFrame(frame);
+      resizeObs?.disconnect();
+      mutationObs?.disconnect();
       window.removeEventListener("resize", update);
       window.removeEventListener("scroll", onScroll, true);
       window.visualViewport?.removeEventListener("resize", update);

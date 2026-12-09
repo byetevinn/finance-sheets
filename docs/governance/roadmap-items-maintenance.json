@@ -62,5 +62,21 @@
     "counted": false,
     "state": "CLOSED",
     "stateReason": "COMPLETED"
+  },
+  {
+    "number": 155,
+    "title": "Bug | Evitar crash por loop de atualização em seletores e popovers",
+    "type": "Bug",
+    "version": null,
+    "maintenance": "2.4.2",
+    "sp": null,
+    "priority": "high",
+    "domain": "frontend",
+    "parent": 103,
+    "blockedBy": [61, 62],
+    "status": "In review",
+    "counted": false,
+    "state": "OPEN",
+    "stateReason": null
   }
 ]
