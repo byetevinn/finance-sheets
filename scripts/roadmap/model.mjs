@@ -170,8 +170,11 @@ export function validate(plan, { snapshots = true } = {}) {
       const p = map.get(b);
       check(
         p?.counted &&
-          i.counted &&
-          versionMap.get(p.version) <= versionMap.get(i.version),
+          ((i.counted &&
+            versionMap.get(p.version) <= versionMap.get(i.version)) ||
+            (i.maintenance &&
+              p.version.localeCompare(i.maintenance, "en", { numeric: true }) <=
+                0)),
         "Dependência futura/inexistente #" + i.number,
       );
     }

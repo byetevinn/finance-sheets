@@ -5,6 +5,11 @@ import {
   monthOf,
   type DueKind,
 } from "../../../shared/lib/due-kind";
+import {
+  inCentsRange,
+  parseCents,
+  textMatches,
+} from "../../../shared/lists/list-model";
 import { sumKnown } from "../../../shared/lib/snapshot-view";
 import type {
   PayableView,
@@ -18,6 +23,12 @@ export interface PayableFilters {
   creditorId: string;
   bucket: PayableBucket | "";
   month: string;
+  query: string;
+  /** Advanced: created by an event/settlement or directly. */
+  origin: "" | "event" | "direct";
+  /** Advanced: balance range typed by the user; empty = no bound. */
+  min: string;
+  max: string;
 }
 
 export interface PayableRow {
@@ -35,7 +46,16 @@ export const NO_PAYABLE_FILTERS: PayableFilters = {
   creditorId: "",
   bucket: "",
   month: "",
+  query: "",
+  origin: "",
+  min: "",
+  max: "",
 };
+
+export const hasActivePayableFilters = (f: PayableFilters): boolean =>
+  (Object.keys(NO_PAYABLE_FILTERS) as (keyof PayableFilters)[]).some(
+    (k) => f[k] !== NO_PAYABLE_FILTERS[k],
+  );
 
 export function buildPayables(
   s: SnapshotView,
@@ -81,14 +101,22 @@ export function buildPayables(
   const months = [
     ...new Set(all.flatMap(monthsOf).filter((m): m is string => !!m)),
   ].sort();
+  const min = parseCents(f.min);
+  const max = parseCents(f.max);
   const rows = all.filter(
     (r) =>
       (!f.creditorId || r.payable.creditorId === f.creditorId) &&
       (!f.bucket || r.bucket === f.bucket) &&
-      (!f.month || monthsOf(r).includes(f.month)),
+      (!f.month || monthsOf(r).includes(f.month)) &&
+      (!f.origin ||
+        (f.origin === "event") ===
+          !!(r.payable.eventId || r.payable.settlementId)) &&
+      inCentsRange(r.payable.balanceCents, min, max) &&
+      textMatches(f.query, [r.payable.description, r.creditorName]),
   );
   return {
     rows,
+    allCount: all.length,
     months,
     totals: {
       balanceCents: sumKnown(rows.map((r) => r.payable.balanceCents)),

@@ -24,7 +24,7 @@ export async function assertSessionContinuity(page: Page): Promise<void> {
         `overflow at ${width}px (${theme})`,
       ).toBe(false);
       if (width < 768) {
-        await page.getByRole("button", { name: /^Conta/ }).click();
+        await page.getByRole("button", { name: /^Conta(?!s)/ }).click();
         await expect(
           page.getByRole("button", { name: "Sair e limpar dados" }),
         ).toBeVisible();
@@ -74,7 +74,9 @@ export async function assertSessionContinuity(page: Page): Promise<void> {
   // Switch account: explicit chooser, never reusing the old hint
   await page.getByRole("button", { name: "Conta", exact: true }).click();
   await page.getByRole("button", { name: "Configurações" }).click();
-  await expect(page.getByTestId("app-version")).toContainText(/Versão \d/);
+  await expect(
+    page.getByRole("region", { name: "Sobre" }).getByTestId("app-version"),
+  ).toContainText(/Versão \d/);
   await page.getByRole("button", { name: "Trocar conta" }).click();
   await page
     .getByRole("navigation")

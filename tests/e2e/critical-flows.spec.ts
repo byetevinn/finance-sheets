@@ -5,9 +5,12 @@ import {
   PERSON_SENTINEL_RE,
   SYNTHETIC_CLIENT_ID,
   SYNTHETIC_SPREADSHEET_ID,
-  canonicalSheetsResponse,
-  fakeGisScript,
 } from "./helpers/synthetic-sheets";
+import {
+  listCachedUrls,
+  seedLegacyNoAutoAccount,
+} from "./helpers/browser-state";
+import { routeSyntheticGoogle } from "./helpers/google-routes";
 import { inAccountMenu } from "./helpers/account-menu";
 import { assertSessionContinuity } from "./helpers/session-continuity";
 
@@ -111,11 +114,18 @@ test.describe("critical synthetic flows", () => {
       .getByRole("navigation")
       .getByRole("button", { name: "Recebíveis" })
       .click();
-    const person = page.getByRole("combobox", { name: /Pessoa/ }).first();
+    // Person filter lives in the toolbar "Filtros" panel (#90 refinement).
+    const filtersButton = page.getByRole("button", { name: /^Filtros/ });
+    const person = page
+      .getByRole("dialog", { name: /^Filtros/ })
+      .getByRole("combobox", { name: /Pessoa/ });
     // Long lists use the integrated searchable select: open it and pick the n-th option.
     const pick = async (index: number) => {
+      if (!(await person.isVisible())) await filtersButton.click();
       await person.click();
       await page.getByRole("option").nth(index).click();
+      // Close the panel so later dialog queries only see the copy dialog.
+      await page.keyboard.press("Escape");
     };
     // The filter state can reset once while the route finishes mounting: retry until it sticks.
     await expect(async () => {
@@ -141,7 +151,9 @@ test.describe("critical synthetic flows", () => {
     await page.keyboard.press("Escape");
     await expect(dialog).toHaveCount(0);
     await pick(2);
-    await expect(person).not.toContainText("Todas as pessoas");
+    await expect(
+      page.getByRole("list", { name: "Filtros ativos" }),
+    ).toContainText("Bruno");
     await page.getByRole("button", { name: "Copiar resumo" }).click();
     await dialog.getByText("Tudo em aberto", { exact: true }).click();
     await dialog.getByRole("button", { name: "Ver texto original" }).click();
@@ -238,43 +250,8 @@ test.describe("critical synthetic flows", () => {
   test("3. direct Google login with synthetic build config: no pre-click request, 403 denial, 200 canonical fixture, logout and relogin", async ({
     page,
   }) => {
-    const sheetsRequests: string[] = [];
-    await page.route(
-      "https://accounts.google.com/gsi/client",
-      async (route) => {
-        await route.fulfill({
-          status: 200,
-          contentType: "application/javascript",
-          body: fakeGisScript(),
-        });
-      },
-    );
-
-    let callCount = 0;
-    await page.route(
-      "https://openidconnect.googleapis.com/v1/userinfo",
-      async (route) => {
-        await route.fulfill({
-          json: {
-            sub: "synthetic-sub",
-            email: "fixture@example.com",
-            email_verified: true,
-          },
-        });
-      },
-    );
-    await page.route("https://sheets.googleapis.com/**", async (route) => {
-      sheetsRequests.push(route.request().url());
-      callCount++;
-      if (callCount === 1) {
-        await route.fulfill({ status: 403, body: "" });
-      } else {
-        await route.fulfill({
-          status: 200,
-          contentType: "application/json",
-          body: JSON.stringify(canonicalSheetsResponse(route.request().url())),
-        });
-      }
+    const sheetsRequests = await routeSyntheticGoogle(page, {
+      denyFirstSheetsCall: true,
     });
 
     await page.goto("/#/", { waitUntil: "networkidle" });
@@ -329,20 +306,7 @@ test.describe("critical synthetic flows", () => {
     await assertSessionContinuity(page);
 
     // Legacy block is migrated; a blocked popup offers an explicit retry without forgetting.
-    await page.evaluate(() => {
-      const key = "finance-sheets:account:v1";
-      localStorage.setItem(
-        key,
-        JSON.stringify({
-          v: 2,
-          kind: "remember",
-          sub: "synthetic-sub",
-          label: "f•••@example.com",
-          noAuto: true,
-        }),
-      );
-      location.hash = "#/";
-    });
+    await seedLegacyNoAutoAccount(page);
     await page.addInitScript(() => {
       (window as unknown as { __gisMode: string }).__gisMode = "blocked";
     });
@@ -366,35 +330,7 @@ test.describe("critical synthetic flows", () => {
     page,
     context,
   }) => {
-    await page.route(
-      "https://accounts.google.com/gsi/client",
-      async (route) => {
-        await route.fulfill({
-          status: 200,
-          contentType: "application/javascript",
-          body: fakeGisScript(),
-        });
-      },
-    );
-    await page.route(
-      "https://openidconnect.googleapis.com/v1/userinfo",
-      async (route) => {
-        await route.fulfill({
-          json: {
-            sub: "synthetic-sub",
-            email: "fixture@example.com",
-            email_verified: true,
-          },
-        });
-      },
-    );
-    await page.route("https://sheets.googleapis.com/**", async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify(canonicalSheetsResponse(route.request().url())),
-      });
-    });
+    await routeSyntheticGoogle(page);
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/#/", { waitUntil: "networkidle" });
@@ -408,16 +344,7 @@ test.describe("critical synthetic flows", () => {
     await page.getByRole("button", { name: "Entrar com Google" }).click();
     await expect(page.locator("main")).toContainText("R$ 75,00");
 
-    const cacheKeys = await page.evaluate(async () => {
-      const names = await caches.keys();
-      const urls: string[] = [];
-      for (const name of names) {
-        const cache = await caches.open(name);
-        const reqs = await cache.keys();
-        urls.push(...reqs.map((r) => r.url));
-      }
-      return urls;
-    });
+    const cacheKeys = await listCachedUrls(page);
     for (const url of cacheKeys) {
       expect(url).not.toMatch(/googleapis\.com|accounts\.google\.com/);
     }

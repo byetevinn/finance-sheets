@@ -4,6 +4,7 @@ export const SECTION_PATHS: Record<Section, string> = {
   dashboard: "/",
   receivables: "/receivables",
   payables: "/payables",
+  agenda: "/agenda",
   events: "/events",
   settings: "/settings",
   /** Reached from the account menu and Settings; it has no sidebar item. */

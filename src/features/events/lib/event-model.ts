@@ -66,6 +66,22 @@ export function eventsOf(s: SnapshotView): EventView[] {
   );
 }
 
+/** Events awaiting settlement, optionally only those where the person is owner or participant. */
+export function settlementEvents(
+  s: SnapshotView,
+  personId: string | null = null,
+): EventView[] {
+  return eventsOf(s).filter(
+    (e) =>
+      e.status === "awaiting-settlement" &&
+      (!personId ||
+        e.ownerId === personId ||
+        s.participants.some(
+          (p) => p.eventId === e.id && p.personId === personId,
+        )),
+  );
+}
+
 function expected(p: ParticipantView): number | null {
   const {
     advancedCents: a,

@@ -13,6 +13,7 @@ import { AppVersion } from "./AppVersion";
 import {
   Home,
   Plane,
+  CalendarDays,
   PanelLeftClose,
   PanelLeftOpen,
   ArrowDownLeft,
@@ -27,6 +28,7 @@ export type Section =
   | "dashboard"
   | "receivables"
   | "payables"
+  | "agenda"
   | "events"
   | "settings"
   | "shortcuts";
@@ -65,6 +67,7 @@ const NAV: {
     short: "nav.payablesShort",
     Icon: ArrowUpRight,
   },
+  { id: "agenda", key: "nav.agenda", Icon: CalendarDays },
   { id: "events", key: "nav.events", Icon: Plane },
 ];
 

@@ -1,3 +1,7 @@
+import { dashboardPtBr } from "./messages.dashboard.pt-br";
+import { listsPtBr } from "./messages.lists.pt-br";
+import { agendaPtBr } from "./messages.agenda.pt-br";
+import { chartPtBr } from "./messages.chart.pt-br";
 import { sessionPtBR } from "./messages.session.pt-br";
 import { copyPtBr } from "./messages.copy.pt-br";
 import { navPtBr } from "./messages.nav.pt-br";
@@ -256,5 +260,9 @@ export const ptBR = {
   ...copyPtBr,
   ...sessionPtBR,
   ...navPtBr,
+  ...agendaPtBr,
+  ...listsPtBr,
+  ...dashboardPtBr,
+  ...chartPtBr,
   ...shortcutsPtBr,
 } as const;

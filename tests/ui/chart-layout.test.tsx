@@ -4,8 +4,17 @@ import { MonthlyChart } from "../../src/features/dashboard/MonthlyChart";
 
 describe("layout do gráfico (regressão de overflow a 320px)", () => {
   it("o contêiner dimensiona-se por CSS, encolhe e recorta; o gráfico não entra no fluxo", () => {
-    const html = renderToString(<MonthlyChart rows={[]} />);
-    const root = /<div role="img"[^>]*class="([^"]*)"/.exec(html)?.[1] ?? "";
+    const html = renderToString(
+      <MonthlyChart
+        points={[]}
+        type="line"
+        series={["planned"]}
+        selectedMonth={null}
+        currentMonth="2026-12"
+        onSelectMonth={() => {}}
+      />,
+    );
+    const root = /<div role="group"[^>]*class="([^"]*)"/.exec(html)?.[1] ?? "";
     for (const cls of ["relative", "w-full", "min-w-0", "overflow-hidden"])
       expect(root.split(" ")).toContain(cls);
     expect(html).toContain('class="absolute inset-0"');

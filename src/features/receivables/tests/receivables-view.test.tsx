@@ -19,6 +19,10 @@ const wrap = (node: React.ReactNode, locale: "pt-BR" | "en" = "pt-BR") =>
 
 describe("ReceivablesView", () => {
   const html = wrap(<ReceivablesView snapshot={demoSnapshot} />);
+  // Detalhe sob demanda: aberto pela seleção da linha (aqui, pré-selecionado).
+  const opened = wrap(
+    <ReceivablesView snapshot={demoSnapshot} initialSelectedId="d3" />,
+  );
 
   it("mostra totais conciliados e cada dívida individual", () => {
     expect(html).toContain("R$ 4.100,00");
@@ -31,17 +35,27 @@ describe("ReceivablesView", () => {
   });
 
   it("informa o saldo do grupo como não somado", () => {
-    expect(html).toContain("Grupo fictício Ana");
-    expect(html).toContain("não somado");
+    // Saldo do grupo só no detalhe (não repetido por linha); aqui, sem repetição na lista.
+    expect(html).not.toContain("não somado");
+    for (const id of ["d1", "d2", "d3"]) {
+      const d = wrap(
+        <ReceivablesView snapshot={demoSnapshot} initialSelectedId={id} />,
+      );
+      if (d.includes("Grupo fictício Ana")) {
+        expect(d).toContain("não somado");
+        return;
+      }
+    }
+    throw new Error("nenhuma dívida do grupo encontrada");
   });
 
   it("distingue data confirmada, flexível e sem prazo, e mostra acordos e histórico", () => {
     expect(html).toContain("data confirmada");
-    expect(html).toContain("flexível, sem data fixa");
     expect(html).toContain("Data desconhecida");
-    expect(html).toContain("Acordos e renegociações");
-    expect(html).toContain("Renegociado");
-    expect(html).toContain("Histórico");
+    expect(opened).toContain("flexível, sem data fixa");
+    expect(opened).toContain("Acordos e renegociações");
+    expect(opened).toContain("Renegociado");
+    expect(opened).toContain("Histórico");
   });
 
   it("é somente leitura: sem formulários de edição", () => {
@@ -50,16 +64,23 @@ describe("ReceivablesView", () => {
   });
 
   it("renderiza em inglês", () => {
-    expect(wrap(<ReceivablesView snapshot={demoSnapshot} />, "en")).toContain(
-      "Agreements and renegotiations",
-    );
+    expect(
+      wrap(
+        <ReceivablesView snapshot={demoSnapshot} initialSelectedId="d3" />,
+        "en",
+      ),
+    ).toContain("Agreements and renegotiations");
   });
 });
 
 describe("PayablesView", () => {
   it("lista contas, pagamentos e prazo desconhecido", () => {
     const html = wrap(
-      <PayablesView snapshot={demoSnapshot} today="2026-12-07" />,
+      <PayablesView
+        snapshot={demoSnapshot}
+        today="2026-12-07"
+        initialSelectedId="a1"
+      />,
     );
     expect(html).toContain("Aluguel de equipamento fictício");
     expect(html).toContain("R$ 850,00");

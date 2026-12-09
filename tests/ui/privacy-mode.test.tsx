@@ -31,8 +31,11 @@ const hiddenHtml = (node: React.ReactNode, locale: "pt-BR" | "en" = "pt-BR") =>
 describe("modo de privacidade: telas financeiras", () => {
   const views = {
     dashboard: <DashboardView snapshot={demoSnapshot} today="2026-12" />,
-    recebíveis: <ReceivablesView snapshot={demoSnapshot} />,
-    "a pagar": <PayablesView snapshot={demoSnapshot} />,
+    // Detalhe aberto: o painel também precisa estar livre de montantes.
+    recebíveis: (
+      <ReceivablesView snapshot={demoSnapshot} initialSelectedId="d3" />
+    ),
+    "a pagar": <PayablesView snapshot={demoSnapshot} initialSelectedId="a1" />,
     eventos: <EventsView snapshot={demoSnapshot} />,
   };
 

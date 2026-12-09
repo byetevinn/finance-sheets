@@ -22,7 +22,13 @@ import {
 import { EventExpenses } from "./EventExpenses";
 import { EventParticipants } from "./EventParticipants";
 import { EventSettlements } from "./EventSettlements";
-import { buildEventDetail, eventsOf, type EventScope } from "./lib/event-model";
+import { CutBar } from "../../shared/lists/CutBar";
+import {
+  buildEventDetail,
+  eventsOf,
+  settlementEvents,
+  type EventScope,
+} from "./lib/event-model";
 
 const STATUS_KEYS = new Set<MessageKey>([
   "ev.status.planning",
@@ -37,14 +43,33 @@ const STATUS_KEYS = new Set<MessageKey>([
 export function EventsView({ snapshot }: { snapshot: SnapshotView }) {
   const t = useT();
   const locale = useLocale();
-  const events = eventsOf(snapshot);
+  const allEvents = eventsOf(snapshot);
   useClearSearchIntent("events");
+  // Dashboard drill-down: initial removable cut (settlements by status and person), never persisted.
+  const [cut, setCut] = useState<{ personId: string } | null>(() => {
+    const i = peekSearchIntent("events");
+    return i?.status === "awaiting-settlement"
+      ? { personId: i.personId ?? "" }
+      : null;
+  });
+  const events = cut
+    ? settlementEvents(snapshot, cut.personId || null)
+    : allEvents;
   const [chosen, setChosen] = useState<string>(
     () => peekSearchIntent("events")?.eventId ?? "",
   );
   const [scope, setScope] = useState<EventScope>("all");
   if (events.length === 0) {
-    return (
+    return cut ? (
+      <div className="grid gap-4">
+        <CutBar
+          chips={[t("cut.events")]}
+          count={`0 ${t("cut.count")}`}
+          onClear={() => setCut(null)}
+        />
+        <EmptyState title={t("cut.empty")} />
+      </div>
+    ) : (
       <EmptyState
         title={t("state.emptyTitle")}
         description={t("state.emptyBody")}
@@ -101,6 +126,20 @@ export function EventsView({ snapshot }: { snapshot: SnapshotView }) {
           </div>
         }
       />
+      {cut && (
+        <CutBar
+          chips={[
+            t("cut.events"),
+            ...(cut.personId
+              ? [
+                  `${t("cut.person")}: ${snapshot.people.find((p) => p.id === cut.personId)?.name ?? cut.personId}`,
+                ]
+              : []),
+          ]}
+          count={`${events.length} ${t("cut.count")}`}
+          onClear={() => setCut(null)}
+        />
+      )}
       {detail && (
         <>
           <div className="grid gap-1 text-sm">
