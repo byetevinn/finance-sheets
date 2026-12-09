@@ -14,6 +14,7 @@ import {
   formatMonthTitle,
   type SummaryFormat,
 } from "./debt-summary-format";
+import { SelectField } from "../../../shared/ui/SelectField";
 import { buildDebtSummary, summaryMonths } from "./debt-summary-model";
 import type { SummaryPeriod } from "./debt-summary-types";
 
@@ -153,20 +154,16 @@ export function CopySummaryContent({
         options={PERIODS.map((p) => ({ id: p.kind, label: t(p.key) }))}
       />
       {kind === "month" && (
-        <label className="grid gap-1 text-sm font-medium">
-          {t("copy.month")}
-          <select
-            value={month}
-            onChange={(e) => setMonth(e.target.value)}
-            className="fs-control px-2 text-sm"
-          >
-            {[...new Set([...months, month])].sort().map((m) => (
-              <option key={m} value={m}>
-                {formatMonthTitle(m, locale)}
-              </option>
-            ))}
-          </select>
-        </label>
+        <SelectField
+          label={t("copy.month")}
+          value={month}
+          onChange={setMonth}
+          className="w-full"
+          options={[...new Set([...months, month])].sort().map((m) => ({
+            value: m,
+            label: formatMonthTitle(m, locale),
+          }))}
+        />
       )}
       {kind !== "all" && (
         <label className={OPTION}>

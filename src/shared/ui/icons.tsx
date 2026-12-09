@@ -18,6 +18,8 @@ export {
   CircleAlert,
   CircleHelp,
   Check,
+  ChevronDown,
+  Search,
   Info,
   Inbox,
   Copy,
