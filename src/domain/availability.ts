@@ -5,7 +5,7 @@ export type SheetKey = Exclude<
   "diagnostics" | "availability"
 >;
 export type ModuleKey =
-  "dashboard" | "receivables" | "payables" | "events" | "copy";
+  "dashboard" | "receivables" | "payables" | "events" | "copy" | "agenda";
 export interface IntegrationDiagnostic {
   sheet: string;
   field: string | null;
@@ -52,6 +52,16 @@ export const moduleDependencies: Record<ModuleKey, readonly SheetKey[]> = {
     "expenses",
     "splits",
     "settlements",
+  ],
+  agenda: [
+    "people",
+    "debts",
+    "installments",
+    "receipts",
+    "payables",
+    "payments",
+    "events",
+    "participants",
   ],
   copy: [
     "people",
