@@ -77,12 +77,15 @@ test.describe("critical synthetic flows", () => {
     }).toPass();
     await page.getByRole("button", { name: "Copiar resumo" }).click();
     const dialog = page.getByRole("dialog");
+    // Default: fixed monthly shortcut, WhatsApp preview; switch to the original text to read it.
+    await expect(dialog.getByText("Pendências do mês").first()).toBeVisible();
+    await dialog.getByRole("button", { name: "Ver texto original" }).click();
     const preview = dialog.getByLabel("Prévia");
     await expect(preview).toHaveValue(
       /Total confirmado do período R\$\s500,00/,
     );
     expect(await preview.inputValue()).not.toContain("Total combinado");
-    await dialog.getByLabel("Todos em aberto").check();
+    await dialog.getByText("Tudo em aberto", { exact: true }).click();
     await expect(preview).toHaveValue(
       /Total em aberto \(todos os saldos\) R\$\s2\.200,00/,
     );
@@ -91,7 +94,8 @@ test.describe("critical synthetic flows", () => {
     await person.selectOption({ index: 2 });
     await expect(person).toHaveValue(/.+/);
     await page.getByRole("button", { name: "Copiar resumo" }).click();
-    await dialog.getByLabel("Todos em aberto").check();
+    await dialog.getByText("Tudo em aberto", { exact: true }).click();
+    await dialog.getByRole("button", { name: "Ver texto original" }).click();
     const other = await dialog.getByLabel("Prévia").inputValue();
     expect(other).toContain("Bruno Teste");
     expect(other).not.toContain("Ana Exemplo");
