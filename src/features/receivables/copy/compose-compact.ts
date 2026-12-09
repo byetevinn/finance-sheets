@@ -156,13 +156,15 @@ export function composeCompact(input: ComposeInput): string {
     const segments = runs(list).map((run) => {
       const a = run[0].item;
       const b = run.length > 1 ? run[run.length - 1].item : null;
-      const bits: string[] = [];
-      if (tagNature || run[0].nature !== "confirmed")
-        bits.push(t(TAG[run[0].nature]));
+      const rest: string[] = [];
       const inst = installmentText(a, b, plan);
-      if (inst) bits.push(inst);
+      if (inst) rest.push(inst);
       if (run.length > 1)
-        bits.push(`${money(a.amountCents)} ${t("copy.out.each")}`);
+        rest.push(`${money(a.amountCents)} ${t("copy.out.each")}`);
+      const tag =
+        tagNature || run[0].nature !== "confirmed" ? t(TAG[run[0].nature]) : "";
+      // "confirmado, parcela 4/8": the nature tag is its own comma-separated item.
+      const bits = [tag, rest.join(" ")].filter(Boolean);
       return { bits, run };
     });
     if (options.detail === "detailed") {
@@ -182,7 +184,7 @@ export function composeCompact(input: ComposeInput): string {
       details.push(`${list.length} ${t("copy.out.installments")}`);
     else
       for (const sg of segments)
-        if (sg.bits.length) details.push(sg.bits.join(" "));
+        if (sg.bits.length) details.push(sg.bits.join(", "));
     const due = options.showDue ? dueText(list.map((e) => e.item)) : "";
     if (due) details.push(due);
     if (options.showProgress) {
