@@ -64,6 +64,21 @@ describe("Google auth: dica, prompt e motivos de falha", () => {
     expect(m.cfgs[3]).not.toHaveProperty("login_hint");
   });
 
+  it("sanitiza erros arbitrários do Google sem perder o motivo", async () => {
+    const m = setup();
+    const auth = createGoogleAuth("cliente");
+    const pending = auth.authorize();
+    m.cfgs[0].callback({ error: "dado privado sintético" });
+    await expect(pending).rejects.toMatchObject({
+      message: "Authorization failed",
+      reason: "unknown",
+    });
+    expect(auth.getState()).toMatchObject({
+      error: "Authorization failed",
+      reason: "unknown",
+    });
+  });
+
   it.each([
     ["popup_failed_to_open", "popup-blocked", "signed-out"],
     ["popup_closed", "cancelled", "signed-out"],

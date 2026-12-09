@@ -62,7 +62,7 @@ describe("login com conta lembrada", () => {
   it("primeiro acesso: seletor padrão e lembrar desmarcado por padrão", () => {
     const html = loginHtml(false);
     expect(html).toContain("Entrar com Google");
-    expect(html).toContain("Lembrar esta conta neste dispositivo");
+    expect(html).toContain("Entrar automaticamente neste dispositivo");
     expect(html).not.toMatch(/type="checkbox"[^>]*checked/);
     expect(html).not.toContain("E-mail da conta Google (opcional)");
     expect(html).not.toContain("Usar outra conta");

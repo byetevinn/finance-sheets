@@ -87,7 +87,7 @@ export class Refresher {
           h.publish({
             ...h.state(),
             syncStatus: "error",
-            syncError: error instanceof Error ? error.message : "unknown",
+            syncError: "unknown",
           });
         },
       )

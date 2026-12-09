@@ -161,10 +161,7 @@ export function createGoogleAuth(clientId: string) {
               !response.expires_in ||
               response.expires_in <= 0
             ) {
-              fail(
-                response.error || "Invalid token response",
-                reasonFromResponse(response.error),
-              );
+              fail("Authorization failed", reasonFromResponse(response.error));
               return;
             }
             const granted = parseScopes(response.scope);
@@ -181,16 +178,13 @@ export function createGoogleAuth(clientId: string) {
             resolve();
           },
           error_callback(error) {
-            fail(
-              error.type || "Authorization failed",
-              reasonFromCallback(error.type),
-            );
+            fail("Authorization failed", reasonFromCallback(error.type));
           },
         });
         client.requestAccessToken();
       } catch (error) {
         fail(
-          error instanceof Error ? error.message : "Authorization failed",
+          "Authorization failed",
           error instanceof AuthorizationError ? error.reason : "unknown",
         );
       }

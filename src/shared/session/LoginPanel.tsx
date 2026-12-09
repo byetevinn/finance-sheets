@@ -16,7 +16,9 @@ export function LoginPanel({ signedOut = false }: { signedOut?: boolean }) {
   const session = useSession();
   const gis = useGoogleIdentity(true);
   const remembered = session.account !== null;
-  const [remember, setRemember] = useState(false);
+  const [remember, setRemember] = useState<boolean | undefined>();
+  const [switching, setSwitching] = useState(false);
+  const continuing = remembered && !switching;
   const failed = session.recovery === "failed";
   const body =
     session.notice === "identityRequired"
@@ -36,14 +38,14 @@ export function LoginPanel({ signedOut = false }: { signedOut?: boolean }) {
         </h2>
         <p className="mt-1 text-sm text-[var(--color-muted)]">{t(body)}</p>
       </div>
-      <RememberedAccount />
+      {!switching && <RememberedAccount />}
       <div className="grid w-full max-w-sm gap-3 text-left">
-        <label className="flex items-start gap-2 text-sm">
+        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 text-sm focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-indigo-600">
           <input
             type="checkbox"
-            checked={remember}
+            checked={remember ?? continuing}
             onChange={(e) => setRemember(e.target.checked)}
-            className="mt-1 size-4"
+            className="mt-1 size-4 cursor-pointer accent-indigo-600"
           />
           <span>
             <span className="font-semibold">{t("login.remember")}</span>
@@ -56,16 +58,23 @@ export function LoginPanel({ signedOut = false }: { signedOut?: boolean }) {
       <div className="flex flex-wrap justify-center gap-2">
         <Button
           disabled={gis.status !== "ready"}
-          onClick={() => void controller.connect({ remember })}
+          onClick={() =>
+            void (switching
+              ? controller.switchAccount(remember === true)
+              : controller.connect({ remember }))
+          }
         >
-          {t(remembered ? "login.continue" : "session.connect")}
+          {t(continuing ? "login.continue" : "session.connect")}
         </Button>
-        {remembered && (
+        {continuing && (
           <>
             <Button
               variant="secondary"
               disabled={gis.status !== "ready"}
-              onClick={() => void controller.switchAccount(remember)}
+              onClick={() => {
+                setRemember(undefined);
+                setSwitching(true);
+              }}
             >
               {t("login.otherAccount")}
             </Button>

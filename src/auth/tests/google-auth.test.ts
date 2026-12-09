@@ -83,7 +83,7 @@ describe("Google auth", () => {
     const auth = createGoogleAuth("client-example");
     const pending = auth.authorize();
     mock.fail("popup_closed");
-    await expect(pending).rejects.toThrow("popup_closed");
+    await expect(pending).rejects.toMatchObject({ reason: "cancelled" });
     const second = auth.authorize();
     auth.signOut();
     await expect(second).rejects.toThrow("cancelled");

@@ -90,7 +90,7 @@ export abstract class SessionConnect extends SessionBase {
       this.bench?.mark("identity");
       if (identity && identityConflict(saved, identity))
         return this.accountMismatch(options);
-      if (!identity && (saved?.sub || saved?.legacyHint)) {
+      if (saved && (!identity || (!saved.sub && !saved.legacyHint))) {
         // Cannot prove it is the remembered account: do not show data, ask for a gesture.
         this.dropAuth({ revoke: false });
         this.notice = "identityRequired";
@@ -150,7 +150,7 @@ export abstract class SessionConnect extends SessionBase {
     this.bench?.mark("ready");
     this.bench?.finish("ready");
     const next = preferenceAfterSuccess(options, this.pref, identity);
-    const warn = !identity && !options.recover && options.remember !== false;
+    const warn = !identity && !options.recover;
     if (warn) this.notice = "identityUnavailable";
     if (next !== "keep") this.setPref(next);
     if (next !== "keep" || warn) this.set(this.state);
@@ -184,7 +184,7 @@ export abstract class SessionConnect extends SessionBase {
     if (status && rememberOf(this.pref)) this.setPref(null);
     this.fail(
       status ? "forbidden" : "error",
-      error instanceof Error ? error.message : "unknown",
+      reasonOf(error) === "scope-denied" ? "scope not granted" : "unknown",
     );
     if (status) this.auth?.invalidate?.(status); // revoke the in-memory token too
   }

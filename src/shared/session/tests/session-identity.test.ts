@@ -58,6 +58,41 @@ describe("identidade da sessão", () => {
       }
     },
   );
+  it("bloqueia registro legado sem identificador mesmo com identidade recebida", async () => {
+    const r = rig(() => "ok", {
+      storage: storageWith({ v: 1, kind: "remember" }),
+    });
+    await r.c.connect();
+    expect(r.source.getSnapshot).not.toHaveBeenCalled();
+    expect(r.c.getState()).toMatchObject({
+      phase: "signed-out",
+      notice: "identityRequired",
+    });
+  });
+  it("preserva preferência no fallback e remove somente após opt-out explícito", async () => {
+    const r = rig(() => "ok", { storage: storageWith(VERIFIED) });
+    await r.c.connect();
+    expect(JSON.parse(r.storage.data.get(ACCOUNT_KEY)!)).toEqual(VERIFIED);
+    await r.c.connect({ remember: false });
+    expect(r.storage.data.size).toBe(0);
+  });
+  it("avisa sobre identidade indisponível mesmo sem opt-in", async () => {
+    const r = rig();
+    r.ident.value = null;
+    await r.c.connect({ remember: false });
+    expect(r.c.getState()).toMatchObject({
+      phase: "ready",
+      notice: "identityUnavailable",
+    });
+  });
+  it("sanitiza diagnóstico da leitura", async () => {
+    const r = rig();
+    r.source.getSnapshot.mockRejectedValueOnce(
+      new Error("valor privado sintético"),
+    );
+    await r.c.connect();
+    expect(r.c.getState()).toMatchObject({ phase: "error", error: "unknown" });
+  });
   it("troca explícita sem opt-in não lembra identidade", async () => {
     const r = rig(() => "ok", { storage: storageWith(VERIFIED) });
     await r.c.switchAccount(false);
