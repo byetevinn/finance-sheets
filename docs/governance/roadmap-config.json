@@ -31,7 +31,7 @@
       "version": "2.3.0",
       "objective": "Identidade visual e navegação",
       "milestone": 5,
-      "issues": [61, 88, 94, 64]
+      "issues": [61, 88, 94, 64, 128]
     },
     {
       "version": "2.4.0",
@@ -43,7 +43,7 @@
       "version": "2.5.0",
       "objective": "Expansão da experiência",
       "milestone": 7,
-      "issues": [91, 92, 93]
+      "issues": [91, 92, 93, 129]
     },
     {
       "version": "2.6.0",
@@ -88,6 +88,12 @@
       "scope": 191,
       "done": 61,
       "note": "Observação GitHub; aceite formal e escopo aprovado."
+    },
+    {
+      "date": "2026-12-08",
+      "scope": 199,
+      "done": 61,
+      "note": "Escopo UX aprovado: +8 SP; aceite permanece 61 SP."
     }
   ],
   "schemaVersion": "1.0.0",
@@ -103,6 +109,11 @@
       "date": "2026-12-08",
       "reason": "Escopo incremental aprovado: 31 entregas, inclui correção #87 e desdobramento #16 de 21 para 25 SP; histórico MVP preservado.",
       "delta": 137
+    },
+    {
+      "date": "2026-12-08",
+      "reason": "Decisões UX aprovadas: resumos inteligentes #128 e compartilhamento de histórico individual #129; preservado histórico anterior.",
+      "delta": 8
     }
   ],
   "maintenance": [

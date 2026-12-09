@@ -1,5 +1,9 @@
 # Homologação v2.1.0 (#60) — roteiro do proprietário
 
+## Registro de aceite (08/12/2026)
+
+O proprietário declarou ter homologado e que "está tudo funcionando" após o checklist básico de navegador, com os 6 itens marcados: interface de entrada automática, F5, reabertura, atualizar dados, navegação e sair. Isso é o aceite funcional integral da #60. **Não foram executados** e não são declarados: expiração longa do token (~1 h), múltiplas abas/contas com acesso negado, PWA instalado em Android/iOS, bloqueio de cookies de terceiros e medição `?bench=1`. Esses cenários seguem como risco conhecido; falhas serão tratadas por patches (política de aceite técnico em `AGENTS.md`). O roteiro abaixo permanece como referência opcional.
+
 Sessão contínua sem backend. **Aceite parcial informado pelo proprietário:** login Google real e recuperação automática por F5 com a opção de lembrar marcada. Os demais cenários permanecem pendentes; os testes automatizados usam mock explícito dos callbacks do GIS. Estes passos são feitos somente pelo proprietário, com a conta e a planilha dele, depois de uma publicação autorizada (ou em preview aprovado). Não envie e-mails, IDs, valores ou capturas com dados; relate apenas categorias e resultados.
 
 _Short English summary:_ owner-only script to measure real Google behaviour (reload recovery, PWA reopen, accounts, expiry, logout, refresh, version). Report results as categories, never data.

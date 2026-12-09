@@ -24,6 +24,13 @@
 - PR: objetivo, assignee, issues, alterações, checklist específico, validações, segurança, governança, evidências, limitações e rollback. Marcar apenas o que foi comprovado. Usar Closes #N só se todos os critérios estiverem satisfeitos, Refs #N para entregas parciais. Atualizar o checklist da issue e status após comprovação, manter pendências explícitas.
 - Evidências visuais somente com fixtures. Duplicação de produção ≤ 3% quando houver medição configurada; não declarar métrica não medida. Não manipular cobertura, testes ou métricas para passar CI.
 
+## Política de aceite técnico (vigente desde 08/12/2026)
+
+- Decisão permanente do proprietário: o aceite técnico é o padrão. Uma entrega pode ser integrada e publicada sem homologação manual rotineira quando os critérios verificáveis, a auditoria independente do diff, a CI local e os checks remotos do SHA efetivo, o E2E crítico sintético (sob demanda, conforme a política de testes) e a verificação do deploy comprovarem o aceite. O proprietário usa o aplicativo rotineiramente; falhas encontradas depois são corrigidas por patches, sem esconder bugs conhecidos.
+- Aceite técnico não é homologação real: nunca rotular um como o outro nem declarar testes reais (Google, planilha, PWA, expiração longa, múltiplas abas, benchmark) que não foram executados. Registrar data, critério, evidência e riscos conhecidos na issue, no PR e na documentação.
+- O proprietário só intervém em decisão material, evidência insuficiente, risco de perda de dados, privacidade ou permissões, mudança financeira não autorizada ou bloqueio real. Mudanças destrutivas, acesso a dados reais, ampliação OAuth/escrita e custos continuam exigindo aprovação explícita.
+- Done exige aceite integral (técnico ou do proprietário), CI, merge e evidência. A política não dispensa CI, segurança, privacidade nem reconciliação.
+
 ## Organização estrutural e sincronização
 
 - Seguir [organização do repositório e dos agentes](docs/architecture/organization.md): frontend feature-first, domínio domain-first, testes unitários próximos da feature/domínio e testes transversais isolados. Shared somente para reutilização efetiva. Não criar monorepo artificial no MVP.
@@ -35,7 +42,7 @@
 
 - Reutilizar testes existentes; durante o desenvolvimento, testar pontualmente a alteração. Executar `pnpm run ci` completo uma única vez no HEAD final de cada PR, repetindo somente se falhar ou houver alteração posterior.
 - Aguardar a CI remota automática do PR; não disparar outra execução para o mesmo SHA. Sem watch/polling contínuo e sem servidores órfãos.
-- Não duplicar testes unitários em E2E. E2E apenas para jornadas críticas: Chromium, 1 worker, sem matriz, até 4 fluxos consolidados, sob demanda na homologação, não a cada commit/PR. Medir e registrar a duração.
+- Não duplicar testes unitários em E2E. E2E apenas para jornadas críticas: Chromium, 1 worker, sem matriz, até 4 fluxos consolidados, sob demanda no aceite da entrega, não a cada commit/PR. Medir e registrar a duração.
 - Nunca remover testes válidos nem reduzir proteção para economizar tempo.
 
 ## Interação, iconografia e ajuda contextual
@@ -44,7 +51,7 @@
 - Usar uma biblioteca SVG única, Lucide React, com imports individuais, tamanhos e traços consistentes; ícones semânticos em navegação, ações, métricas, cards, eventos e categorias quando agregarem significado. Não usar emojis como substitutos de ícones de interface. Ícones decorativos aria-hidden; controles apenas com ícone têm nome acessível.
 - Seletor de idioma com bandeira SVG local do Brasil e texto PT-BR; inglês com bandeira SVG local dos EUA e texto EN (inglês americano). Identificação por texto, não apenas bandeira; sem CDN ou requisições externas para bandeiras.
 - Seletor de tema com SVG Sun, Moon e Monitor para claro, escuro e sistema, respectivamente, estado selecionado explícito, rótulos acessíveis e tooltip. Preservar preferência e contraste em ambos os temas.
-- Tooltips reutilizáveis, localizados em PT-BR/EN, para ações com ícone, métricas e conceitos não óbvios. Acionar por hover e foco, oferecer ajuda acessível por toque em mobile, fechar com Escape e ao sair; não ocultar informação essencial exclusivamente em tooltip. Evitar tooltip redundante em textos autoexplicativos. Não depender somente de title nativo.
+- Interfaces autoexplicativas e divulgação progressiva: aplicar a [política de ajuda contextual](docs/governance/ajuda-contextual-ux.md), justificando cada ajuda pela necessidade funcional e mantendo informações essenciais visíveis. Reutilizar Tooltip/HelpTip existentes quando adequados, sem kit pesado.
 - Validar ponteiro, teclado, foco, toque, contraste, temas, idiomas e consistência dos ícones em desktop/mobile; evidências com fixtures sintéticas. Regras válidas para todas as features presentes e futuras.
 
 ## Ciclo de vida dos PRs e limpeza de pendências
