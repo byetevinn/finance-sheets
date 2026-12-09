@@ -2,18 +2,15 @@ import { useEffect, useMemo, useState } from "react";
 import { usePrivacy } from "../../shared/privacy/privacy-context";
 import { useLocale, useT } from "../../shared/i18n/locale-context";
 import type { SnapshotView } from "../../shared/lib/snapshot-view";
+import { ListEmptyState } from "../../shared/lists/ListEmptyState";
+import { useCollapsedGroups } from "../../shared/lists/use-collapsed-groups";
 import { DetailPanel } from "../../shared/lists/DetailPanel";
 import {
   neutralizeSensitive,
   type Density,
 } from "../../shared/lists/list-model";
 import { ListToolbar, type Chip } from "../../shared/lists/ListToolbar";
-import { Button } from "../../shared/ui/Button";
-import { CurrencyText } from "../../shared/ui/CurrencyText";
-import { EmptyState } from "../../shared/ui/EmptyState";
 import { FilterSelect } from "../../shared/ui/FilterSelect";
-import { ArrowUpRight, CheckCircle } from "../../shared/ui/icons";
-import { MetricCard } from "../../shared/ui/MetricCard";
 import { SectionHeader } from "../../shared/ui/SectionHeader";
 import { SelectField } from "../../shared/ui/SelectField";
 import { useChangeAnimation } from "../../shared/ui/motion";
@@ -36,6 +33,7 @@ import {
   type PayableSort,
 } from "./lib/payables-organize";
 import { PayableDetails } from "./PayableDetails";
+import { PayableMetrics } from "./PayableMetrics";
 import { PayableRows } from "./PayableRows";
 
 const BUCKETS: {
@@ -90,13 +88,7 @@ export function PayablesView({
   }, [hidden]);
   const [groupBy, setGroupBy] = useState<PayableGroupBy>("");
   const [density, setDensity] = useState<Density>("compact");
-  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
-  const toggleGroup = (k: string) =>
-    setCollapsed((c) => {
-      const n = new Set(c);
-      if (!n.delete(k)) n.add(k);
-      return n;
-    });
+  const groups = useCollapsedGroups();
   const [selectedId, setSelectedId] = useState<string | null>(
     initialSelectedId,
   );
@@ -116,9 +108,6 @@ export function PayablesView({
   const set = (patch: Partial<PayableFilters>) =>
     setFilters((f) => ({ ...f, ...patch }));
   const clear = () => setFilters(NO_PAYABLE_FILTERS);
-  const money = (c: number | null) => (
-    <CurrencyText cents={c} locale={locale} />
-  );
   const creditors = snapshot.people.filter((p) =>
     snapshot.payables.some((x) => x.creditorId === p.id),
   );
@@ -233,25 +222,13 @@ export function PayablesView({
         }))}
         onGroupBy={(v) => {
           setGroupBy(v as PayableGroupBy);
-          setCollapsed(new Set());
+          groups.reset();
         }}
         density={density}
         onDensity={setDensity}
         onClear={clear}
       />
-      <div className="metric-grid">
-        <MetricCard
-          icon={ArrowUpRight}
-          tone="expense"
-          label={t("rec.balance")}
-          value={money(model.totals.balanceCents)}
-        />
-        <MetricCard
-          icon={CheckCircle}
-          label={t("pay.paid")}
-          value={money(model.totals.paidCents)}
-        />
-      </div>
+      <PayableMetrics totals={model.totals} />
       {filtered && (
         <p role="status" className="text-sm text-[var(--color-muted)]">
           {t("list.showing")} {rows.length} {t("list.of")} {model.allCount} ·{" "}
@@ -259,30 +236,10 @@ export function PayablesView({
         </p>
       )}
       {rows.length === 0 ? (
-        <EmptyState
-          title={t(
-            filtered
-              ? "filter.emptyFiltered"
-              : model.allCount === 0
-                ? "list.empty.none"
-                : "state.emptyTitle",
-          )}
-          description={
-            filtered
-              ? undefined
-              : t(
-                  model.allCount === 0
-                    ? "list.empty.noneBody"
-                    : "state.emptyBody",
-                )
-          }
-          action={
-            filtered ? (
-              <Button variant="secondary" onClick={clear}>
-                {t("filter.clear")}
-              </Button>
-            ) : undefined
-          }
+        <ListEmptyState
+          filtered={filtered}
+          allCount={model.allCount}
+          onClear={clear}
         />
       ) : (
         <div
@@ -307,8 +264,8 @@ export function PayablesView({
               density={density}
               selectedId={selectedId}
               onSelect={setSelectedId}
-              collapsed={collapsed}
-              onToggleGroup={toggleGroup}
+              collapsed={groups.collapsed}
+              onToggleGroup={groups.toggle}
             />
           </div>
           {selected && (

@@ -3,22 +3,14 @@ import { usePrivacy } from "../../shared/privacy/privacy-context";
 import { formatMonth } from "../dashboard/lib/month";
 import { useLocale, useT } from "../../shared/i18n/locale-context";
 import type { SnapshotView } from "../../shared/lib/snapshot-view";
+import { ListEmptyState } from "../../shared/lists/ListEmptyState";
+import { useCollapsedGroups } from "../../shared/lists/use-collapsed-groups";
 import { DetailPanel } from "../../shared/lists/DetailPanel";
 import {
   neutralizeSensitive,
   type Density,
 } from "../../shared/lists/list-model";
 import { ListToolbar, type Chip } from "../../shared/lists/ListToolbar";
-import { Button } from "../../shared/ui/Button";
-import { CurrencyText } from "../../shared/ui/CurrencyText";
-import { EmptyState } from "../../shared/ui/EmptyState";
-import {
-  AlertTriangle,
-  CalendarClock,
-  CircleHelp,
-  Wallet,
-} from "../../shared/ui/icons";
-import { MetricCard } from "../../shared/ui/MetricCard";
 import { SectionHeader } from "../../shared/ui/SectionHeader";
 import { useChangeAnimation } from "../../shared/ui/motion";
 import {
@@ -28,6 +20,7 @@ import {
 import { CopySummaryAction } from "./copy/CopySummaryDialog";
 import { DebtDetails } from "./DebtDetails";
 import { AdvancedFilters, BUCKETS, MainFilters } from "./ReceivableFilters";
+import { ReceivableMetrics } from "./ReceivableMetrics";
 import { ReceivableRows } from "./ReceivableRows";
 import {
   buildReceivables,
@@ -82,13 +75,7 @@ export function ReceivablesView({
   }, [hidden]);
   const [groupBy, setGroupBy] = useState<ReceivableGroupBy>("");
   const [density, setDensity] = useState<Density>("compact");
-  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
-  const toggleGroup = (k: string) =>
-    setCollapsed((c) => {
-      const n = new Set(c);
-      if (!n.delete(k)) n.add(k);
-      return n;
-    });
+  const groups = useCollapsedGroups();
   const [selectedId, setSelectedId] = useState<string | null>(
     initialSelectedId,
   );
@@ -142,9 +129,6 @@ export function ReceivablesView({
       onRemove: () => set({ origin: "" }),
     },
   ].filter((c): c is Chip => Boolean(c));
-  const money = (c: number | null) => (
-    <CurrencyText cents={c} locale={locale} />
-  );
   const allSettled =
     model.allCount > 0 &&
     !filtered &&
@@ -202,7 +186,7 @@ export function ReceivablesView({
         }))}
         onGroupBy={(v) => {
           setGroupBy(v as ReceivableGroupBy);
-          setCollapsed(new Set());
+          groups.reset();
         }}
         density={density}
         onDensity={setDensity}
@@ -219,30 +203,7 @@ export function ReceivablesView({
         </div>
       )}
 
-      <div className="metric-grid">
-        <MetricCard
-          icon={Wallet}
-          tone="income"
-          label={t("rec.balance")}
-          value={money(model.totals.balanceCents)}
-        />
-        <MetricCard
-          icon={AlertTriangle}
-          tone="expense"
-          label={t("dash.overdue")}
-          value={money(model.totals.overdueCents)}
-        />
-        <MetricCard
-          icon={CircleHelp}
-          label={t("dash.undated")}
-          value={money(model.totals.undatedCents)}
-        />
-        <MetricCard
-          icon={CalendarClock}
-          label={t("dash.scheduled")}
-          value={money(model.totals.scheduledCents)}
-        />
-      </div>
+      <ReceivableMetrics totals={model.totals} />
       {filtered && (
         <p role="status" className="text-sm text-[var(--color-muted)]">
           {t("list.showing")} {rows.length} {t("list.of")} {model.allCount} ·{" "}
@@ -251,30 +212,10 @@ export function ReceivablesView({
       )}
 
       {rows.length === 0 ? (
-        <EmptyState
-          title={t(
-            filtered
-              ? "filter.emptyFiltered"
-              : model.allCount === 0
-                ? "list.empty.none"
-                : "state.emptyTitle",
-          )}
-          description={
-            filtered
-              ? undefined
-              : t(
-                  model.allCount === 0
-                    ? "list.empty.noneBody"
-                    : "state.emptyBody",
-                )
-          }
-          action={
-            filtered ? (
-              <Button variant="secondary" onClick={clear}>
-                {t("filter.clear")}
-              </Button>
-            ) : undefined
-          }
+        <ListEmptyState
+          filtered={filtered}
+          allCount={model.allCount}
+          onClear={clear}
         />
       ) : (
         <div
@@ -301,8 +242,8 @@ export function ReceivablesView({
               selectedId={selectedId}
               onSelect={setSelectedId}
               stale={stale}
-              collapsed={collapsed}
-              onToggleGroup={toggleGroup}
+              collapsed={groups.collapsed}
+              onToggleGroup={groups.toggle}
             />
           </div>
           {selected && (
