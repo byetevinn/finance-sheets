@@ -1,4 +1,6 @@
 import { expect, type Page } from "@playwright/test";
+import { canonicalSheetsResponse } from "./synthetic-sheets";
+import { sheetSchemas } from "../../../src/data/sheets/schema";
 
 /**
  * #60 checks against the explicit GIS MOCK (see fakeGisScript): they prove this app's logic for
@@ -83,4 +85,24 @@ export async function assertSessionContinuity(page: Page): Promise<void> {
   ).toBeVisible();
   expect(await gisCalls()).toHaveLength(0);
   expect(await page.locator("main").innerText()).not.toContain("R$ 75,00");
+
+  await page.route("https://sheets.googleapis.com/**", async (route) => {
+    const payload = canonicalSheetsResponse(route.request().url());
+    if (payload.valueRanges) {
+      const index = sheetSchemas.findIndex((sheet) => sheet.key === "history");
+      payload.valueRanges[index].values[0][0] = "coluna ausente";
+    }
+    await route.fulfill({ json: payload });
+  });
+  await page.getByRole("button", { name: "Entrar com Google" }).click();
+  await expect(page.locator("main")).toContainText(
+    "Dados parcialmente indisponíveis",
+  );
+  await page.goto("/#/receivables");
+  await expect(page.locator("main")).toContainText("Módulo indisponível");
+  await expect(page.getByRole("button", { name: "Copiar resumo" })).toHaveCount(
+    0,
+  );
+  await page.goto("/#/payables");
+  await expect(page.locator("main")).not.toContainText("Módulo indisponível");
 }

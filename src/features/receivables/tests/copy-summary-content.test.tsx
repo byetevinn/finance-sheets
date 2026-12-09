@@ -3,7 +3,11 @@ import { describe, expect, it } from "vitest";
 import { LocaleContext } from "../../../shared/i18n/locale-context";
 import { Privacy } from "../../../../tests/helpers/privacy";
 import { CopySummaryContent } from "../copy/CopySummaryContent";
-import { CopySummaryAction, localToday } from "../copy/CopySummaryDialog";
+import {
+  CopyDialogBody,
+  CopySummaryAction,
+  localToday,
+} from "../copy/CopySummaryDialog";
 import { d, p, snap, TODAY } from "./debt-summary-fixture";
 
 const ok = snap(
@@ -180,5 +184,27 @@ describe("painel de cópia do resumo", () => {
 
   it("data local usa o calendário local", () => {
     expect(localToday(new Date(2026, 11, 8, 23, 59))).toBe("2026-12-08");
+  });
+
+  it("bloqueia a cópia quando a última atualização falhou (dados antigos)", () => {
+    const body = (stale: boolean, locale: "pt-BR" | "en") =>
+      renderToString(
+        <LocaleContext.Provider value={locale}>
+          <Privacy values={false} personal={false}>
+            <CopyDialogBody
+              snapshot={ok}
+              personId="pa"
+              today={TODAY}
+              stale={stale}
+            />
+          </Privacy>
+        </LocaleContext.Provider>,
+      );
+    const pt = body(true, "pt-BR");
+    expect(pt).toContain("podem estar desatualizados");
+    expect(pt).not.toContain("Parcela de equipamento");
+    expect(pt).not.toContain("Copiar");
+    expect(body(true, "en")).toContain("may be out of date");
+    expect(body(false, "pt-BR")).toContain("Parcela de equipamento");
   });
 });

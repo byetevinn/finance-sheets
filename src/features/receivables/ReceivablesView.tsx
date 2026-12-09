@@ -32,7 +32,13 @@ const BUCKETS: {
   { id: "paid", key: "status.paid" },
 ];
 
-export function ReceivablesView({ snapshot }: { snapshot: SnapshotView }) {
+export function ReceivablesView({
+  snapshot,
+  stale = false,
+}: {
+  snapshot: SnapshotView;
+  stale?: boolean;
+}) {
   const t = useT();
   const locale = useLocale();
   const [filters, setFilters] = useState<ReceivableFilters>(NO_FILTERS);
@@ -89,6 +95,7 @@ export function ReceivablesView({ snapshot }: { snapshot: SnapshotView }) {
             <CopySummaryAction
               snapshot={snapshot}
               personId={filters.personId}
+              stale={stale}
             />
           </div>
         )}

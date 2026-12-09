@@ -46,10 +46,24 @@ export function fakeGisScript(token = "synthetic-token", expiresIn = 3600) {
   `;
 }
 
-export function canonicalSheetsResponse() {
+export function canonicalSheetsResponse(url: string) {
   const sheets = template.sheets as Record<string, unknown[][]>;
+  const request = new URL(url);
+  if (!request.pathname.endsWith("/values:batchGet"))
+    return {
+      sheets: sheetSchemas.map((schema) => ({
+        properties: {
+          title: schema.name,
+          sheetType: "GRID",
+          gridProperties: { rowCount: 2000, columnCount: 32 },
+        },
+      })),
+    };
+  const ranges = request.searchParams.getAll("ranges");
   return {
-    valueRanges: sheetSchemas.map((schema) => ({
+    spreadsheetId: SYNTHETIC_SPREADSHEET_ID,
+    valueRanges: sheetSchemas.map((schema, index) => ({
+      range: ranges[index],
       values: sheets[schema.name] ?? [[...schema.headers]],
     })),
   };

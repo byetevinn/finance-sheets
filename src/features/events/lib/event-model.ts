@@ -1,3 +1,4 @@
+import { requireModule } from "../../../domain/availability";
 import {
   suggestSettlements,
   type SuggestedSettlement,
@@ -59,6 +60,7 @@ export interface EventDetail {
 const CLOSED = new Set(["settled", "cancelled"]);
 
 export function eventsOf(s: SnapshotView): EventView[] {
+  requireModule(s, "events");
   return [...s.events].sort((a, b) =>
     (b.startDate ?? "").localeCompare(a.startDate ?? ""),
   );
@@ -81,6 +83,7 @@ export function buildEventDetail(
   eventId: string,
   scope: EventScope = "all",
 ): EventDetail | null {
+  requireModule(s, "events");
   const event = s.events.find((e) => e.id === eventId);
   if (!event) return null;
   const names = new Map(s.people.map((p) => [p.id, p.name]));

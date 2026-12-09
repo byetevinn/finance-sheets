@@ -11,15 +11,39 @@ export function localToday(now: Date = new Date()): string {
   return `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`;
 }
 
+/** Stale data (failed refresh) never feeds a billing message. */
+export function CopyDialogBody({
+  snapshot,
+  personId,
+  today,
+  stale,
+}: {
+  snapshot: SnapshotView;
+  personId: string;
+  today: string;
+  stale: boolean;
+}) {
+  const t = useT();
+  return stale ? (
+    <p role="alert" className="m-0 text-sm text-[var(--color-warning)]">
+      {t("copy.stale")}
+    </p>
+  ) : (
+    <CopySummaryContent snapshot={snapshot} personId={personId} today={today} />
+  );
+}
+
 /** Action + modal. Uses a native <dialog>: focus trap, Escape and focus return come from the browser. */
 export function CopySummaryAction({
   snapshot,
   personId,
   today = localToday(),
+  stale = false,
 }: {
   snapshot: SnapshotView;
   personId: string;
   today?: string;
+  stale?: boolean;
 }) {
   const t = useT();
   const [open, setOpen] = useState(false);
@@ -58,10 +82,11 @@ export function CopySummaryAction({
                 <X size={18} aria-hidden="true" />
               </Button>
             </div>
-            <CopySummaryContent
+            <CopyDialogBody
               snapshot={snapshot}
               personId={personId}
               today={today}
+              stale={stale}
             />
           </div>
         )}

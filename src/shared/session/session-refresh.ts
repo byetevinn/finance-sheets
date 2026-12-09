@@ -69,6 +69,15 @@ export class Refresher {
       .then(
         (snapshot) => {
           if (stale()) return;
+          if (snapshot.availability?.unavailable.length && h.state().snapshot) {
+            this.backoffUntil = h.deps.now() + nextBackoff(++this.failures);
+            h.publish({
+              ...h.state(),
+              syncStatus: "error",
+              syncError: "unknown",
+            });
+            return;
+          }
           this.failures = 0;
           this.backoffUntil = 0;
           h.publish({

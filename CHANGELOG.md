@@ -2,6 +2,21 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [Versionamento Semântico](https://semver.org/lang/pt-BR/). / Format based on Keep a Changelog and Semantic Versioning.
 
+## [2.2.0] — 2026-12-08
+
+Estabilidade estrutural (#79, #80, #81). **Aceite técnico**, não homologação real: nenhum teste real com Google ou a planilha do proprietário foi executado. Technical acceptance, not real homologation.
+
+### Adicionado / Added
+
+- **Contrato de cabeçalhos e versão do esquema** (#79): colunas por nome, reordenadas, com aliases e colunas extras toleradas; versão desconhecida, cabeçalho obrigatório ausente ou duplicado bloqueiam a tabela com diagnóstico sanitizado. / Header contract and schema version.
+- **Leitura por dimensões reais e limites** (#81): sem o teto fixo de 1.500 linhas; limites de grade, células e bytes; releitura de metadados contra mudança durante a leitura. / Dimension-based reads with limits.
+- **Resiliência por módulo e diagnóstico** (#80): uma aba inválida bloqueia apenas os módulos dependentes (nunca totais parciais ou falso zero), com categorias de falha em Configurações. / Per-module resilience and sanitized diagnostics.
+- Em atualização com snapshot parcial, o snapshot anterior permanece somente em memória com aviso; a **cópia de resumo é bloqueada** enquanto a última atualização falhou. / Copy blocked while the last refresh failed.
+
+### Limites / Limits
+
+- A releitura de metadados não é transação contra edição simultânea; tabela auxiliar sem marcadores exclusivos é indistinguível do cabeçalho principal; diagnósticos especiais históricos/acertos são omitidos em falhas parciais. / Known limits; see `docs/data/`.
+
 ## [2.1.0] — 2026-12-08
 
 Continuidade de sessão (#60). Aceite funcional do proprietário (6/6 verificações básicas de navegador) e aceite técnico; expiração longa, múltiplas abas, PWA e benchmark real não foram executados. Owner functional acceptance (6/6 basic browser checks); long expiry, multi-tab, PWA and benchmarks not run.

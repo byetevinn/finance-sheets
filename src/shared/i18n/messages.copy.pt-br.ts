@@ -2,6 +2,8 @@
 export const copyPtBr = {
   "copy.action": "Copiar resumo",
   "copy.title": "Resumo de débitos",
+  "copy.stale":
+    "A última atualização falhou e estes saldos podem estar desatualizados. Atualize os dados antes de copiar um resumo para não cobrar um valor incorreto.",
   "copy.period": "Período",
   "copy.period.thisMonth": "Este mês",
   "copy.period.month": "Mês específico",

@@ -16,10 +16,10 @@ const roadmap = JSON.parse(
   ),
 ) as { versions: Array<{ version: string; issues: number[] }> };
 const candidateVersion = roadmap.versions.find((entry) =>
-  entry.issues.includes(60),
+  entry.issues.includes(79),
 )?.version;
 if (candidate && !candidateVersion)
-  throw new Error("Candidate version for issue 60 is missing");
+  throw new Error("Candidate version for issue 79 is missing");
 
 export default defineConfig({
   base: "./",

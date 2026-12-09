@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createGoogleSheetsDataSource } from "../google-sheets-data-source";
 import { sheetSchemas } from "../sheets/schema";
 import { cents, date, month } from "../sheets/convert";
+import { syntheticResponse } from "./mock-sheets";
 
 function setup() {
   const tables = sheetSchemas.map((schema) => ({
@@ -16,8 +17,10 @@ function setup() {
     table(key).values.push(values);
   }
   const fetchMock = vi.fn(
-    async () =>
-      new Response(JSON.stringify({ valueRanges: tables }), { status: 200 }),
+    async (url: string) =>
+      new Response(JSON.stringify(syntheticResponse(url, tables)), {
+        status: 200,
+      }),
   );
   vi.stubGlobal("fetch", fetchMock);
   const source = createGoogleSheetsDataSource({
@@ -54,7 +57,7 @@ describe("Google Sheets adapter", () => {
       referenceMonth: "2024-01",
       amountCents: 200,
     });
-    const [url, options] = m.fetchMock.mock.calls[0] as unknown as [
+    const [url, options] = m.fetchMock.mock.calls[1] as unknown as [
       string,
       RequestInit,
     ];
@@ -65,20 +68,32 @@ describe("Google Sheets adapter", () => {
       query
         .getAll("ranges")
         .find((range) => range.includes("Grupos de dívidas")),
-    ).toContain("A1:P1500");
+    ).toContain("A1:AF2000");
     expect(options.cache).toBe("no-store");
   });
   it("rejects incompatible headers, duplicates and missing references", async () => {
     let m = setup();
     m.table("people").values[0][0] = "wrong";
-    await expect(m.source.getSnapshot()).rejects.toThrow("Incompatible header");
+    expect((await m.source.getSnapshot()).availability?.unavailable).toContain(
+      "people",
+    );
     m = setup();
     m.row("people", { 0: "same" });
     m.row("people", { 0: "same" });
-    await expect(m.source.getSnapshot()).rejects.toThrow("Duplicate ID");
+    expect((await m.source.getSnapshot()).availability?.unavailable).toContain(
+      "people",
+    );
     m = setup();
     m.row("debts", { 0: "debt", 2: "absent" });
-    await expect(m.source.getSnapshot()).rejects.toThrow("Invalid reference");
+    expect(
+      (await m.source.getSnapshot()).availability?.diagnostics,
+    ).toContainEqual({
+      sheet: "Dívidas",
+      field: "personId",
+      category: "invalid_reference",
+      severity: "error",
+      action: "check_sheet",
+    });
   });
   it("validates scopes and calculated split totals", async () => {
     const m = setup();
@@ -86,8 +101,8 @@ describe("Google Sheets adapter", () => {
     m.row("events", { 0: "e", 11: "p" });
     m.row("expenses", { 0: "x", 1: "e", 5: "p", 9: 10 });
     m.row("splits", { 0: "s", 1: "x", 2: "p", 5: "e", 6: 9 });
-    await expect(m.source.getSnapshot()).rejects.toThrow(
-      "Split total mismatch",
+    expect((await m.source.getSnapshot()).availability?.unavailable).toEqual(
+      expect.arrayContaining(["splits", "expenses"]),
     );
   });
   it("validates cent precision and civil dates without timezone shifts", () => {
@@ -113,8 +128,10 @@ it("loads the 17-sheet synthetic template with grouped and event scenarios", asy
   vi.stubGlobal(
     "fetch",
     vi.fn(
-      async () =>
-        new Response(JSON.stringify({ valueRanges: ranges }), { status: 200 }),
+      async (url: string) =>
+        new Response(JSON.stringify(syntheticResponse(url, ranges)), {
+          status: 200,
+        }),
     ),
   );
   const source = createGoogleSheetsDataSource({
@@ -183,7 +200,5 @@ it("returns diagnostics without rejecting optional historical references", async
   const snapshot = await m.source.getSnapshot();
   expect(snapshot.debtGroups[0].activeAgreementId).toBe("ACD-1");
   expect(snapshot.history).toHaveLength(2);
-  expect(snapshot.diagnostics).toEqual([
-    { code: "history_reference_missing", recordId: "EVT-2" },
-  ]);
+  expect(snapshot.diagnostics).toEqual([{ code: "history_reference_missing" }]);
 });

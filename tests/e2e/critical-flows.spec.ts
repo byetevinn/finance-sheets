@@ -212,7 +212,6 @@ test.describe("critical synthetic flows", () => {
     );
 
     let callCount = 0;
-    const canonicalPayload = canonicalSheetsResponse();
     await page.route(
       "https://openidconnect.googleapis.com/v1/userinfo",
       async (route) => {
@@ -234,7 +233,7 @@ test.describe("critical synthetic flows", () => {
         await route.fulfill({
           status: 200,
           contentType: "application/json",
-          body: JSON.stringify(canonicalPayload),
+          body: JSON.stringify(canonicalSheetsResponse(route.request().url())),
         });
       }
     });
@@ -312,7 +311,6 @@ test.describe("critical synthetic flows", () => {
         });
       },
     );
-    const canonicalPayload = canonicalSheetsResponse();
     await page.route(
       "https://openidconnect.googleapis.com/v1/userinfo",
       async (route) => {
@@ -329,7 +327,7 @@ test.describe("critical synthetic flows", () => {
       await route.fulfill({
         status: 200,
         contentType: "application/json",
-        body: JSON.stringify(canonicalPayload),
+        body: JSON.stringify(canonicalSheetsResponse(route.request().url())),
       });
     });
 

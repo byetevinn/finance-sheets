@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import template from "../../src/data/fixtures/template-sintetico.json";
 import { sheetSchemas } from "../../src/data/sheets/schema";
+import { syntheticResponse } from "../../src/data/tests/mock-sheets";
 import { createSessionServices } from "../../src/app/session-services";
 import { buildDashboard } from "../../src/features/dashboard/lib/dashboard-model";
 import { SessionController } from "../../src/shared/session/session-controller";
@@ -61,9 +62,13 @@ function installGoogleMocks() {
         return new Response("denied", { status: sheetsStatus });
       const sheets = template.sheets as Record<string, unknown[][]>;
       return new Response(
-        JSON.stringify({
-          valueRanges: sheetSchemas.map((s) => ({ values: sheets[s.name] })),
-        }),
+        JSON.stringify(
+          syntheticResponse(
+            url,
+            sheetSchemas.map((s) => ({ values: sheets[s.name] })),
+            "planilha-ficticia",
+          ),
+        ),
       );
     },
   );
@@ -104,14 +109,89 @@ describe("sessão com adaptadores reais e Google simulado", () => {
     expect(tokenConfig?.client_id).toBe("cliente-ficticio.apps.test");
     expect(c.getState().phase).toBe("ready");
     expect(c.getState().snapshot?.debts.length).toBeGreaterThan(0);
-    expect(fetchCalls).toHaveLength(1);
-    expect(fetchCalls[0].url).toMatch(
+    expect(fetchCalls).toHaveLength(3);
+    expect(fetchCalls[1].url).toMatch(
       /^https:\/\/sheets\.googleapis\.com\/v4\/spreadsheets\/planilha-ficticia\/values:batchGet/,
     );
-    expect(fetchCalls[0].auth).toBe(`Bearer ${FAKE_TOKEN}`);
+    expect(
+      fetchCalls.every((call) => call.auth === `Bearer ${FAKE_TOKEN}`),
+    ).toBe(true);
     const dash = buildDashboard(c.getState().snapshot!);
     expect(dash.totals.receivableCents).not.toBeUndefined();
   });
+
+  it("atualiza atomicamente após leitura completa e conferência de metadados", async () => {
+    const c = controller();
+    await c.connect();
+    const previous = c.getState().snapshot;
+    expect(previous).not.toBeNull();
+    const originalFetch = globalThis.fetch;
+    let metadataCount = 0;
+    let release!: () => void;
+    let notify!: () => void;
+    const waiting = new Promise<void>((resolve) => {
+      notify = resolve;
+    });
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+      if (!url.includes("values:batchGet") && ++metadataCount === 2) {
+        notify();
+        await gate;
+      }
+      const result = await originalFetch(url, init);
+      if (!url.includes("values:batchGet")) return result;
+      const body = await result.json();
+      body.valueRanges[0].values[1][4] = "Descrição fictícia atualizada";
+      return new Response(JSON.stringify(body));
+    });
+    const pending = c.refresh("manual");
+    await waiting;
+    expect(c.getState().snapshot).toBe(previous);
+    release();
+    await pending;
+    expect(c.getState().snapshot).not.toBe(previous);
+    expect(c.getState().snapshot?.debts[0].description).toBe(
+      "Descrição fictícia atualizada",
+    );
+  });
+
+  it("mantém snapshot anterior e sinaliza desatualização após refresh parcial", async () => {
+    const c = controller();
+    await c.connect();
+    const previous = c.getState().snapshot;
+    const originalFetch = globalThis.fetch;
+    vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+      const result = await originalFetch(url, init);
+      if (!url.includes("values:batchGet")) return result;
+      const body = await result.json();
+      const historyIndex = sheetSchemas.findIndex(
+        (sheet) => sheet.key === "history",
+      );
+      body.valueRanges[historyIndex].values[0][0] = "coluna inválida";
+      return new Response(JSON.stringify(body));
+    });
+    await c.refresh("manual");
+    expect(c.getState().snapshot).toBe(previous);
+    expect(c.getState().syncStatus).toBe("error");
+    expect(c.getState().lastSyncedAt).not.toBeNull();
+  });
+
+  it.each([401, 403])(
+    "nega acesso %i durante refresh e remove o snapshot anterior",
+    async (status) => {
+      const c = controller();
+      await c.connect();
+      expect(c.getState().snapshot).not.toBeNull();
+      sheetsStatus = status;
+      await c.refresh("manual");
+      expect(c.getState()).toMatchObject({
+        phase: "forbidden",
+        snapshot: null,
+      });
+    },
+  );
 
   it("403 do Sheets limpa dados, revoga o token e mostra acesso negado", async () => {
     sheetsStatus = 403;

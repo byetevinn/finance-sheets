@@ -1,3 +1,4 @@
+import { requireModule } from "./availability";
 import type { FinancialSnapshot } from "./financial-snapshot";
 
 export interface MonthlyTotals {
@@ -17,6 +18,7 @@ function add(current: number | null, amount: number | null): number | null {
 
 /** Receipts without a date or linked due date remain outside monthly series. */
 export function monthlyTotals(snapshot: FinancialSnapshot): MonthlyTotals[] {
+  requireModule(snapshot, "dashboard");
   const months = new Map<string, Totals>();
   function get(month: string): Totals {
     let totals = months.get(month);

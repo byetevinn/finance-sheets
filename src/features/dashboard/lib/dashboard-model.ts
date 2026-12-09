@@ -1,3 +1,4 @@
+import { requireModule } from "../../../domain/availability";
 import { monthlyTotals } from "../../../domain/monthly";
 import { openTotals } from "../../../domain/selectors";
 import { sumKnown, type SnapshotView } from "../../../shared/lib/snapshot-view";
@@ -58,6 +59,7 @@ export function buildDashboard(
   s: SnapshotView,
   personId: string | null = null,
 ): DashboardModel {
+  requireModule(s, "dashboard");
   const f: SnapshotView = personId
     ? {
         ...s,

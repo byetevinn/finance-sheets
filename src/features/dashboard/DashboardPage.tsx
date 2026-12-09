@@ -14,7 +14,7 @@ function CommittedDashboard({ snapshot }: { snapshot: SnapshotView }) {
 
 export function DashboardPage() {
   return (
-    <SessionGate>
+    <SessionGate module="dashboard">
       {(snapshot) => <CommittedDashboard snapshot={snapshot} />}
     </SessionGate>
   );

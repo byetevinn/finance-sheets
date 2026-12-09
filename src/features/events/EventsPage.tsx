@@ -3,7 +3,7 @@ import { EventsView } from "./EventsView";
 
 export function EventsPage() {
   return (
-    <SessionGate>
+    <SessionGate module="events">
       {(snapshot) => <EventsView snapshot={snapshot} />}
     </SessionGate>
   );
