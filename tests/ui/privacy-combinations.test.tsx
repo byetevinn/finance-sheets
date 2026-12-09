@@ -6,6 +6,8 @@ import { anonymizeSnapshot } from "../../src/shared/privacy/anonymize-snapshot";
 import { demoSnapshot } from "../../src/shared/session/demo-snapshot";
 import { SessionProvider } from "../../src/shared/session/session-context";
 import { SessionController } from "../../src/shared/session/session-controller";
+import { LocaleContext } from "../../src/shared/i18n/locale-context";
+import { PrivacyRows } from "../../src/shared/ui/PrivacyRows";
 import { translate } from "../../src/shared/i18n/messages";
 import { Privacy } from "../helpers/privacy";
 
@@ -65,16 +67,26 @@ describe("quatro modos de privacidade nas rotas (demo sintética)", () => {
     },
   );
 
-  it("alternar um controle não muda a outra dimensão no header", () => {
-    const html = page("/", true, false);
-    expect(html).toContain("Mostrar valores. Valores ocultos");
-    expect(html).toContain("Ocultar identificação. Identificação visível");
-    expect(html).toContain("lucide-eye-off");
-    expect(html).toContain("lucide-user-round");
-    const other = page("/", false, true);
-    expect(other).toContain("Ocultar valores. Valores visíveis");
-    expect(other).toContain("Mostrar identificação. Identificação oculta");
-    expect(other).toContain("lucide-user-round-x");
+  it("as duas chaves do menu são independentes e sinalizam o atalho", () => {
+    const rows = (values: boolean, personal: boolean) =>
+      renderToString(
+        <Privacy values={values} personal={personal}>
+          <LocaleContext.Provider value="pt-BR">
+            <PrivacyRows />
+          </LocaleContext.Provider>
+        </Privacy>,
+      );
+    const a = rows(true, false);
+    expect(a).toContain("Mostrar valores");
+    expect(a).toContain("Valores ocultos no momento.");
+    expect(a).toContain("Ocultar identificação");
+    expect(a).toContain("Alt+Shift+V");
+    expect(a).toContain("Alt+Shift+P");
+    expect((a.match(/aria-checked="true"/g) ?? []).length).toBe(1);
+    const b = rows(false, true);
+    expect(b).toContain("Ocultar valores");
+    expect(b).toContain("Identificação oculta no momento.");
+    expect((b.match(/aria-checked="true"/g) ?? []).length).toBe(1);
   });
 
   it("pseudônimos são estáveis, coerentes entre pessoa/participante e sem IDs reais", () => {

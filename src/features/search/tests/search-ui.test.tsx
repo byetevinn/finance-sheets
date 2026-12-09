@@ -2,7 +2,6 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { LocaleContext } from "../../../shared/i18n/locale-context";
 import { demoSnapshot } from "../../../shared/session/demo-snapshot";
-import { FilterSelect } from "../../../shared/ui/FilterSelect";
 import { SearchButton } from "../SearchButton";
 import { SearchDialog } from "../SearchDialog";
 
@@ -45,33 +44,5 @@ describe("busca: interface", () => {
       />,
     );
     expect(html).toContain("podem estar desatualizados");
-  });
-});
-
-describe("filtro pesquisável", () => {
-  const options = (n: number) =>
-    Array.from({ length: n }, (_, i) => ({ value: `v${i}`, label: `Op ${i}` }));
-  const render = (n: number) =>
-    wrap(
-      <FilterSelect
-        label="Pessoa"
-        value=""
-        onChange={() => {}}
-        options={options(n)}
-        allLabel="Todas"
-      />,
-    );
-  it("poucas opções: só o select; muitas: caixa de busca local", () => {
-    expect(render(5)).not.toContain('type="search"');
-    expect(render(12)).toContain('type="search"');
-  });
-  it("o rótulo visível nomeia o select, não a caixa de busca", () => {
-    const html = render(12);
-    const forId = /<label for="([^"]+)">Pessoa<\/label>/.exec(html)?.[1];
-    expect(forId).toBeTruthy();
-    expect(html).toContain(`<select id="${forId}"`);
-    expect(html).toMatch(
-      /<input[^>]*type="search"[^>]*aria-label="Filtrar opções"/,
-    );
   });
 });

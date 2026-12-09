@@ -11,7 +11,16 @@ export interface MetricCardProps {
   hint?: string;
   icon?: ComponentType<IconProps>;
   tone?: "income" | "expense" | "warning" | "neutral";
+  /** Card emphasis; defaults from the tone (financial for amounts, attention for warnings). */
+  variant?: "primary" | "financial" | "attention" | "info" | "content";
 }
+
+const VARIANT_BY_TONE = {
+  income: "financial",
+  expense: "financial",
+  warning: "attention",
+  neutral: "content",
+} as const;
 
 /** Icon chip: semantic color on a soft tint (color is never the only signal: label stays visible). */
 const CHIP = {
@@ -28,13 +37,14 @@ export function MetricCard({
   hint,
   icon: Icon,
   tone = "neutral",
+  variant = VARIANT_BY_TONE[tone],
 }: MetricCardProps) {
   // The new value is exact at once; a brief fade marks a real change (never while values are hidden).
   const valueRef = useTextChangeAnimation<HTMLParagraphElement>(
     usePrivacy().hidden,
   );
   return (
-    <section className="fs-card min-w-0 p-4">
+    <section className={`fs-card fs-card--${variant} min-w-0 p-4`}>
       <h3 className="flex items-center gap-2 text-sm font-medium text-[var(--color-muted)]">
         {Icon && (
           <span

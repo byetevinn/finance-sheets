@@ -148,3 +148,35 @@ describe("identidade da sessão", () => {
     }
   });
 });
+
+describe("e-mail verificado em memória (#88)", () => {
+  it("expõe o e-mail completo só com a sessão pronta e o limpa ao sair, trocar conta e expirar", async () => {
+    const r = rig();
+    await r.c.connect({ remember: true });
+    expect(r.c.getState()).toMatchObject({
+      phase: "ready",
+      identityEmail: IDENT.email,
+    });
+    // O e-mail integral nunca é gravado: só o rótulo mascarado.
+    expect([...r.storage.data.values()].join("")).not.toContain(IDENT.email);
+    await r.c.signOut();
+    expect(r.c.getState().identityEmail).toBeNull();
+    await r.c.connect({ remember: false });
+    expect(r.c.getState().identityEmail).toBe(IDENT.email);
+    void r.c.switchAccount();
+    expect(r.c.getState()).toMatchObject({
+      snapshot: null,
+      identityEmail: null,
+    });
+  });
+  it("sem identidade verificada não há e-mail, e a divergência de conta não o expõe", async () => {
+    const none = rig();
+    none.ident.value = null;
+    await none.c.connect({ remember: true });
+    expect(none.c.getState().identityEmail).toBeNull();
+    const other = rig(() => "ok", { storage: storageWith(VERIFIED) });
+    other.ident.value = { ...IDENT, sub: "outro-sub" };
+    await other.c.connect({ remember: true });
+    expect(other.c.getState().identityEmail).toBeNull();
+  });
+});

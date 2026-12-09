@@ -9,11 +9,9 @@ import { parsePublicConfig } from "../../src/shared/session/public-config";
 import { SessionProvider } from "../../src/shared/session/session-context";
 import { SessionController } from "../../src/shared/session/session-controller";
 import { Privacy } from "../helpers/privacy";
+import { AccountIdentityLine } from "../../src/shared/session/AccountMenu";
 import { AccountActions } from "../../src/shared/session/AccountActions";
-import {
-  SyncControl,
-  SyncStatusText,
-} from "../../src/shared/session/SyncControl";
+import { SyncControl } from "../../src/shared/session/SyncControl";
 import { renderPage } from "../helpers/session-page";
 import { demoSnapshot } from "../../src/shared/session/demo-snapshot";
 
@@ -89,10 +87,11 @@ describe("login com conta lembrada", () => {
 describe("sessão pronta: atualizar, conta e versão", () => {
   it("mostra Atualizar, horário real, menu de conta e a versão compilada no rodapé da sidebar", async () => {
     const html = await renderPage(demoSnapshot, "/", true, false);
-    expect(html).toContain('aria-label="Atualizar dados"');
-    expect(html).toMatch(/Última atualização: \d{2}:\d{2}/);
-    expect(html).toContain('aria-label="Conta"');
-    expect(html.match(/data-testid="app-version"/g)).toHaveLength(1); // mobile só no menu Mais (fechado)
+    expect(html).toMatch(
+      /aria-label="Atualizar dados\. Última atualização: \d{2}:\d{2}"/,
+    );
+    expect(html).toMatch(/aria-label="Conta(\. Ocultação ativa)?"/);
+    expect(html.match(/data-testid="app-version"/g)).toHaveLength(1); // menu da conta fechado: só a sidebar
     expect(html).toMatch(/Versão \d+\.\d+\.\d+/);
   });
 
@@ -107,7 +106,6 @@ describe("sessão pronta: atualizar, conta e versão", () => {
         <LocaleContext.Provider value="en">
           <SessionProvider controller={c}>
             <SyncControl />
-            <SyncStatusText />
             <AccountActions />
           </SessionProvider>
         </LocaleContext.Provider>
@@ -116,8 +114,38 @@ describe("sessão pronta: atualizar, conta e versão", () => {
     expect(html).toContain("Switch account");
     expect(html).toContain("Forget account on this device");
     expect(html).toContain("Revokes the app&#x27;s authorization");
-    expect(html).toContain('aria-label="Refresh data"');
-    expect(html).toMatch(/Last updated: \d{2}:\d{2}/);
+    expect(html).toMatch(
+      /aria-label="Refresh data\. Last updated: \d{2}:\d{2}"/,
+    );
     expect(html).toContain("Remembered account: p•••@example.com");
+  });
+});
+
+describe("identidade verificada no menu da conta (#88)", () => {
+  const line = async (personalHidden: boolean, connect = true) => {
+    const c = new SessionController(services, {
+      status: "ok",
+      config: { clientId: CLIENT, spreadsheetId: SHEET },
+    });
+    if (connect) await c.connect({ remember: true });
+    return renderToString(
+      <Privacy values={false} personal={personalHidden}>
+        <SessionProvider controller={c}>
+          <AccountIdentityLine />
+        </SessionProvider>
+      </Privacy>,
+    );
+  };
+  it("mostra o e-mail completo da sessão verificada apenas com identificação visível", async () => {
+    const shown = await line(false);
+    expect(shown).toContain(HINT);
+    expect(shown).toContain("Conta verificada");
+    const hidden = await line(true);
+    expect(hidden).not.toContain(HINT);
+    expect(hidden).not.toContain("example.com");
+    expect(hidden).toContain("Identificação oculta");
+  });
+  it("fora da sessão não há identidade real", async () => {
+    expect(await line(false, false)).not.toContain("example.com");
   });
 });
