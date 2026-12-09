@@ -2,6 +2,15 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [Versionamento Semântico](https://semver.org/lang/pt-BR/). / Format based on Keep a Changelog and Semantic Versioning.
 
+## [2.4.3] — 2026-12-09
+
+### Corrigido / Fixed
+
+- **Competência de Pagamentos (#159):** aceita Competência da conta, preserva data real e mês de referência distintos e compartilha o vocabulário por entidade entre validadores integral e parcial. Valores desconhecidos continuam diagnosticados. / Entity-specific month-basis validation accepts the documented payment basis without changing financial calculations.
+- **Desenvolvimento (#157):** versão efetiva via HMR, canal candidato explícito e regra permanente de atualização automática. / Effective app version via HMR and explicit candidate channel.
+
+Aceite técnico sintético; não houve leitura da planilha real. / Synthetic technical acceptance; no access to the owner's spreadsheet.
+
 ## [2.4.2] — 2026-12-09
 
 ### Corrigido / Fixed
