@@ -208,5 +208,20 @@
     "counted": true,
     "state": "CLOSED",
     "stateReason": "COMPLETED"
+  },
+  {
+    "number": 149,
+    "title": "Pessoas | Resumo bilateral e saldo líquido compartilhável",
+    "type": "Feature",
+    "version": "2.5.0",
+    "sp": 3,
+    "priority": "medium",
+    "domain": "frontend",
+    "parent": 103,
+    "blockedBy": [92, 128],
+    "status": "Backlog",
+    "counted": true,
+    "state": "OPEN",
+    "stateReason": null
   }
 ]

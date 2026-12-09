@@ -43,7 +43,7 @@
       "version": "2.5.0",
       "objective": "Expansão da experiência",
       "milestone": 7,
-      "issues": [91, 92, 93, 129]
+      "issues": [91, 92, 93, 129, 149]
     },
     {
       "version": "2.6.0",
@@ -118,6 +118,12 @@
       "scope": 202,
       "done": 103,
       "note": "Observação GitHub; aceite formal e escopo aprovado."
+    },
+    {
+      "date": "2026-12-09",
+      "scope": 205,
+      "done": 103,
+      "note": "Escopo aprovado: resumo bilateral #149, +3 SP; aceite permanece 103 SP."
     }
   ],
   "schemaVersion": "1.0.0",
@@ -142,6 +148,11 @@
     {
       "date": "2026-12-09",
       "reason": "Central pesquisável de atalhos #139 aprovada pelo proprietário; +3 SP na v2.3.0; refinamentos #61/#88 sem reestimativa.",
+      "delta": 3
+    },
+    {
+      "date": "2026-12-09",
+      "reason": "Resumo bilateral #149 aprovado pelo proprietário; +3 SP na v2.5.0; acabamento v2.4.0 mantém 18 SP.",
       "delta": 3
     }
   ],

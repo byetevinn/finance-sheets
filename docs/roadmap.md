@@ -4,7 +4,7 @@ Gerado pela configuração versionada. [Governança](governance/roadmap-governan
 
 **v1.0.0 concluída em 08/12/2026:** 13/13 issues, 54/54 SP, [release MIT histórica](https://github.com/byetevinn/finance-sheets/releases/tag/v1.0.0).
 
-**Evolução:** 13/34 entregas, 49/148 SP. **Histórico total:** 103/202 SP (50,99%). Escopo e estimativas revisáveis; sem prazo artificial.
+**Evolução:** 13/35 entregas, 49/151 SP. **Histórico total:** 103/205 SP (50,24%). Escopo e estimativas revisáveis; sem prazo artificial.
 
 | Versão                                                             | Objetivo                            | Entregas | SP aceitos / total |
 | ------------------------------------------------------------------ | ----------------------------------- | -------: | -----------------: |
@@ -13,7 +13,7 @@ Gerado pela configuração versionada. [Governança](governance/roadmap-governan
 | [v2.2.0](https://github.com/byetevinn/finance-sheets/milestone/4)  | Estabilidade estrutural             |      3/3 |              13/13 |
 | [v2.3.0](https://github.com/byetevinn/finance-sheets/milestone/5)  | Identidade visual e navegação       |      6/6 |              24/24 |
 | [v2.4.0](https://github.com/byetevinn/finance-sheets/milestone/6)  | Experiência financeira principal    |      0/4 |               0/18 |
-| [v2.5.0](https://github.com/byetevinn/finance-sheets/milestone/7)  | Expansão da experiência             |      0/4 |               0/16 |
+| [v2.5.0](https://github.com/byetevinn/finance-sheets/milestone/7)  | Expansão da experiência             |      0/5 |               0/19 |
 | [v2.6.0](https://github.com/byetevinn/finance-sheets/milestone/8)  | Integrações e relatórios            |      0/4 |               0/20 |
 | [v3.0.0](https://github.com/byetevinn/finance-sheets/milestone/9)  | Edição financeira segura            |      0/3 |               0/15 |
 | [v3.1.0](https://github.com/byetevinn/finance-sheets/milestone/10) | Gestão financeira avançada          |      0/2 |               0/10 |
@@ -49,6 +49,7 @@ Gerado pela configuração versionada. [Governança](governance/roadmap-governan
 | [#128](https://github.com/byetevinn/finance-sheets/issues/128) | Recebíveis \| Resumos inteligentes e cópia rápida                       | v2.3.0 |   5 | high       | Done      | #61, #79, #80, #81, #95      |
 | [#129](https://github.com/byetevinn/finance-sheets/issues/129) | Pessoas \| Compartilhamento de histórico financeiro individual          | v2.5.0 |   3 | medium     | Backlog   | #128, #92                    |
 | [#139](https://github.com/byetevinn/finance-sheets/issues/139) | UX \| Central pesquisável de atalhos de teclado                         | v2.3.0 |   3 | high       | Done      | #61, #88, #94                |
+| [#149](https://github.com/byetevinn/finance-sheets/issues/149) | Pessoas \| Resumo bilateral e saldo líquido compartilhável              | v2.5.0 |   3 | medium     | Backlog   | #92, #128                    |
 | [#104](https://github.com/byetevinn/finance-sheets/issues/104) | Escrita \| Autorização por arquivo, validação, concorrência e auditoria | v3.0.0 |   5 | high       | Backlog   | #60, #79, #80, #81, #86      |
 | [#105](https://github.com/byetevinn/finance-sheets/issues/105) | Escrita \| Cadastro e edição de pessoas, dívidas e contas               | v3.0.0 |   5 | high       | Backlog   | #104, #90                    |
 | [#106](https://github.com/byetevinn/finance-sheets/issues/106) | Escrita \| Registro de recebimentos e pagamentos                        | v3.0.0 |   5 | high       | Backlog   | #104, #105                   |
@@ -76,7 +77,7 @@ Gerado pela configuração versionada. [Governança](governance/roadmap-governan
 
 ## Manutenção (fora do denominador)
 
-Correções sem peso e sem alteração do histórico, em patches próprios ou incorporadas à versão funcional (103/202 SP). A entrega original permanece registrada; o aceite funcional é registrado após homologação do proprietário.
+Correções sem peso e sem alteração do histórico, em patches próprios ou incorporadas à versão funcional (103/205 SP). A entrega original permanece registrada; o aceite funcional é registrado após homologação do proprietário.
 
 | Versão                                                                          | Issue                                                          | Entrega                                                                                                | Status    |
 | ------------------------------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | --------- |
