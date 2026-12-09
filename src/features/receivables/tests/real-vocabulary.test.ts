@@ -70,10 +70,14 @@ describe("#120: vocabulário real da planilha", () => {
       });
     const day = "2026-12-31";
     expect(bad(day, "Mínimo mensal flexível", "Exata").kind).toBe("unknown");
-    expect(bad(day, "Vencimento confirmado", "Somente mês").kind).toBe("unknown");
+    expect(bad(day, "Vencimento confirmado", "Somente mês").kind).toBe(
+      "unknown",
+    );
     expect(bad(day, "Previsão aproximada", "Exata").kind).toBe("unknown");
     expect(bad(day, "Previsão aproximada", null).kind).toBe("unknown");
-    expect(bad(day, "Vencimento confirmado", "Aproximada").kind).toBe("unknown");
+    expect(bad(day, "Vencimento confirmado", "Aproximada").kind).toBe(
+      "unknown",
+    );
     expect(bad(day, "Mínimo mensal flexível", null).kind).toBe("unknown");
     expect(bad(day, "flexible", "Somente mês").kind).toBe("unknown");
     expect(bad(null, "Mínimo mensal flexível", "Somente mês").kind).toBe(
