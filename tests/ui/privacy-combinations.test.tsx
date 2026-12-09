@@ -1,7 +1,7 @@
 import { renderToString } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
-import { AppLayout } from "../../src/app/app-layout";
+import { AppLayout } from "../../src/app/AppLayout";
 import { anonymizeSnapshot } from "../../src/shared/privacy/anonymize-snapshot";
 import { demoSnapshot } from "../../src/shared/session/demo-snapshot";
 import { SessionProvider } from "../../src/shared/session/session-context";

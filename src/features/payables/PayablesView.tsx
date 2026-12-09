@@ -18,7 +18,7 @@ import {
   peekSearchIntent,
   useClearSearchIntent,
 } from "../search/search-intent";
-import { formatMonth } from "../dashboard/lib/month";
+import { formatMonth } from "../../shared/lib/month";
 import {
   buildPayables,
   hasActivePayableFilters,

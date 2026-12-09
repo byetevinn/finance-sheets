@@ -29,7 +29,7 @@ import {
   saveChartType,
 } from "./lib/chart-preference";
 import type { MonthRow } from "./lib/dashboard-model";
-import { formatMonth } from "./lib/month";
+import { formatMonth } from "../../shared/lib/month";
 
 /**
  * Evolution chart + the table that carries the same values. Type is the only persisted choice

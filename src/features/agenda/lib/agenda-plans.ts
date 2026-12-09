@@ -2,7 +2,7 @@ import type {
   InstallmentView,
   SnapshotView,
 } from "../../../shared/lib/snapshot-view";
-import { planStateOf } from "../../receivables/copy/plan-state";
+import { planStateOf } from "../../../domain/plan-state";
 
 /**
  * Why an installment's amount cannot be proven as a normal, countable obligation. Same invariants as

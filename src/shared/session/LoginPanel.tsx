@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useGoogleIdentity } from "../../app/gis-loader";
+import { useGoogleIdentity } from "./gis-loader";
 import { useT } from "../i18n/locale-context";
 import { Button } from "../ui/Button";
 import { RememberedAccount } from "./RememberedAccount";

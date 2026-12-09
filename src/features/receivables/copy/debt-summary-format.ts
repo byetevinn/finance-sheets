@@ -1,7 +1,7 @@
 import type { Locale, MessageKey } from "../../../shared/i18n/messages";
 import { translate } from "../../../shared/i18n/messages";
 import { formatCents } from "../../../shared/ui/CurrencyText";
-import { formatMonth } from "../../dashboard/lib/month";
+import { formatMonth } from "../../../shared/lib/month";
 import { formatDate } from "../../../shared/lib/format-locale";
 import { monthOf } from "../../../shared/lib/due-kind";
 import type {

@@ -9,7 +9,7 @@ import {
 } from "../../shared/ui/icons";
 import { SelectField } from "../../shared/ui/SelectField";
 import { HelpTip } from "../../shared/ui/Tooltip";
-import { formatMonth } from "../dashboard/lib/month";
+import { formatMonth } from "../../shared/lib/month";
 import type {
   AgendaFilters,
   AgendaGroupBy,

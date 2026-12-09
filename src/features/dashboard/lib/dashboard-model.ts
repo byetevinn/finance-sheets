@@ -2,7 +2,7 @@ import { requireModule } from "../../../domain/availability";
 import { monthlyTotals } from "../../../domain/monthly";
 import { openTotals } from "../../../domain/selectors";
 import { sumKnown, type SnapshotView } from "../../../shared/lib/snapshot-view";
-import { monthOfDate } from "./month";
+import { monthOfDate } from "../../../shared/lib/month";
 
 /** Every money field is integer cents or null (unknown); unknown components make a total unknown. */
 export interface Totals {

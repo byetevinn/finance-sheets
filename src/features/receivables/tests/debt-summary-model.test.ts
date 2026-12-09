@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildDebtSummary, summaryMonths } from "../copy/debt-summary-model";
-import { planStateOf } from "../copy/plan-state";
+import { planStateOf } from "../../../domain/plan-state";
 import { d, p, snap, TODAY } from "./debt-summary-fixture";
 
 type Period = Parameters<typeof buildDebtSummary>[2];

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildDebtSummary } from "../copy/debt-summary-model";
 import { formatDebtSummary } from "../copy/debt-summary-format";
 import { classifyDue } from "../copy/due-classification";
-import { planStateOf } from "../copy/plan-state";
+import { planStateOf } from "../../../domain/plan-state";
 import { d, p, snap, TODAY } from "./debt-summary-fixture";
 
 /** Vocabulary observed in production (#120, categories only): the three real pairs. */

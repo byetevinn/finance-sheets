@@ -6,7 +6,7 @@ import { PayablesPage } from "../features/payables/PayablesPage";
 import { ReceivablesPage } from "../features/receivables/ReceivablesPage";
 import { ShortcutsPage } from "../features/shortcuts/ShortcutsPage";
 import { SettingsPage } from "../features/settings/SettingsPage";
-import { SECTION_PATHS } from "./sections";
+import { SECTION_PATHS } from "../shared/lib/sections";
 
 export function AppRoutes() {
   return (

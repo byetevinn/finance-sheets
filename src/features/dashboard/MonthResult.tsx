@@ -10,7 +10,7 @@ import {
 import { MetricCard } from "../../shared/ui/MetricCard";
 import { HelpTip } from "../../shared/ui/Tooltip";
 import type { MonthRow, Totals } from "./lib/dashboard-model";
-import { formatMonth } from "./lib/month";
+import { formatMonth } from "../../shared/lib/month";
 
 /** Period result (movements of the chosen month), kept apart from the current balances above. */
 export function MonthResult({

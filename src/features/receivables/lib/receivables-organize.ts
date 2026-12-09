@@ -4,7 +4,7 @@ import {
   groupRows,
   type RowGroup,
 } from "../../../shared/lists/list-model";
-import { planStateOf } from "../copy/plan-state";
+import { planStateOf } from "../../../domain/plan-state";
 import {
   debtBuckets,
   type DebtBucket,

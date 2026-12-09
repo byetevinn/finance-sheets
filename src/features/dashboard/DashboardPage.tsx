@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { SECTION_PATHS } from "../../app/sections";
+import { SECTION_PATHS } from "../../shared/lib/sections";
 import { setSearchIntent } from "../search/search-intent";
 import type { SearchTarget } from "../search/search-index";
 import type { SnapshotView } from "../../shared/lib/snapshot-view";

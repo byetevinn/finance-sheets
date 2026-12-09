@@ -15,7 +15,7 @@ import { UpcomingSection } from "./UpcomingSection";
 import { moduleAvailable } from "../../domain/availability";
 import { buildAttention, upcomingItems, upcomingWindow } from "./lib/attention";
 import { buildDashboard, defaultMonth } from "./lib/dashboard-model";
-import { formatMonth } from "./lib/month";
+import { formatMonth } from "../../shared/lib/month";
 
 export function DashboardView({
   snapshot,

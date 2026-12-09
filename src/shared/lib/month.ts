@@ -1,5 +1,5 @@
-import { formatMonthLong } from "../../../shared/lib/format-locale";
-import type { Iso, MonthKey } from "../../../shared/lib/snapshot-view";
+import { formatMonthLong } from "./format-locale";
+import type { Iso, MonthKey } from "./snapshot-view";
 
 export const monthOfDate = (date: Iso): MonthKey =>
   date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date.slice(0, 7) : null;

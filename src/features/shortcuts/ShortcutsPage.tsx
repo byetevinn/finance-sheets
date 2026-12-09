@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { SECTION_PATHS } from "../../app/sections";
+import { SECTION_PATHS } from "../../shared/lib/sections";
 import { useT } from "../../shared/i18n/locale-context";
 import type { MessageKey } from "../../shared/i18n/messages";
 import { normalizeText } from "../../shared/lib/normalize-text";

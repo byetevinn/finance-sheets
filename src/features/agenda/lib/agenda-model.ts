@@ -7,7 +7,7 @@ import {
 } from "../../../shared/lib/due-kind";
 import { sumKnown } from "../../../shared/lib/snapshot-view";
 import type { Iso, SnapshotView } from "../../../shared/lib/snapshot-view";
-import { planStateOf } from "../../receivables/copy/plan-state";
+import { planStateOf } from "../../../domain/plan-state";
 import { uncertainInstallments, type PlanUncertainty } from "./agenda-plans";
 
 export type AgendaKind =
