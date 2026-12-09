@@ -111,11 +111,18 @@ test.describe("critical synthetic flows", () => {
       .getByRole("navigation")
       .getByRole("button", { name: "Recebíveis" })
       .click();
-    const person = page.getByRole("combobox", { name: /Pessoa/ }).first();
+    // Person filter lives in the toolbar "Filtros" panel (#90 refinement).
+    const filtersButton = page.getByRole("button", { name: /^Filtros/ });
+    const person = page
+      .getByRole("dialog", { name: /^Filtros/ })
+      .getByRole("combobox", { name: /Pessoa/ });
     // Long lists use the integrated searchable select: open it and pick the n-th option.
     const pick = async (index: number) => {
+      if (!(await person.isVisible())) await filtersButton.click();
       await person.click();
       await page.getByRole("option").nth(index).click();
+      // Close the panel so later dialog queries only see the copy dialog.
+      await page.keyboard.press("Escape");
     };
     // The filter state can reset once while the route finishes mounting: retry until it sticks.
     await expect(async () => {
@@ -141,7 +148,9 @@ test.describe("critical synthetic flows", () => {
     await page.keyboard.press("Escape");
     await expect(dialog).toHaveCount(0);
     await pick(2);
-    await expect(person).not.toContainText("Todas as pessoas");
+    await expect(
+      page.getByRole("list", { name: "Filtros ativos" }),
+    ).toContainText("Bruno");
     await page.getByRole("button", { name: "Copiar resumo" }).click();
     await dialog.getByText("Tudo em aberto", { exact: true }).click();
     await dialog.getByRole("button", { name: "Ver texto original" }).click();
