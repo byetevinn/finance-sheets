@@ -65,4 +65,13 @@ describe("filtro pesquisável", () => {
     expect(render(5)).not.toContain('type="search"');
     expect(render(12)).toContain('type="search"');
   });
+  it("o rótulo visível nomeia o select, não a caixa de busca", () => {
+    const html = render(12);
+    const forId = /<label for="([^"]+)">Pessoa<\/label>/.exec(html)?.[1];
+    expect(forId).toBeTruthy();
+    expect(html).toContain(`<select id="${forId}"`);
+    expect(html).toMatch(
+      /<input[^>]*type="search"[^>]*aria-label="Filtrar opções"/,
+    );
+  });
 });

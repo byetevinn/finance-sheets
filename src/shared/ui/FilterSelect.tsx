@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useT } from "../i18n/locale-context";
 import { normalizeText } from "../lib/normalize-text";
 
@@ -21,6 +21,7 @@ export function FilterSelect({
   allLabel,
 }: FilterSelectProps) {
   const t = useT();
+  const id = useId();
   const [query, setQuery] = useState("");
   const searchable = options.length > SEARCHABLE_FROM;
   const needle = normalizeText(query.trim());
@@ -31,20 +32,21 @@ export function FilterSelect({
         )
       : options;
   return (
-    <label className="grid gap-1 text-sm font-medium text-[var(--color-muted)]">
-      {label}
+    <div className="grid gap-1 text-sm font-medium text-[var(--color-muted)]">
+      <label htmlFor={id}>{label}</label>
       {searchable && (
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          aria-label={`${label}: ${t("filter.search")}`}
+          aria-label={t("filter.search")}
           placeholder={t("filter.search")}
           autoComplete="off"
           className="fs-control px-2 text-sm font-normal"
         />
       )}
       <select
+        id={id}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className="fs-control px-2 text-sm font-normal"
@@ -61,6 +63,6 @@ export function FilterSelect({
           {t("filter.noOptions")}
         </span>
       )}
-    </label>
+    </div>
   );
 }
