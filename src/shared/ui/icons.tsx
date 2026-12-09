@@ -23,6 +23,7 @@ export {
   ChartArea,
   ChartColumn,
   ChartLine,
+  ListFilter,
   ChevronLeft,
   ChevronDown,
   ChevronRight,

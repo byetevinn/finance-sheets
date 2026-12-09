@@ -8,6 +8,7 @@ import {
 import { sumKnown } from "../../../shared/lib/snapshot-view";
 import type { Iso, SnapshotView } from "../../../shared/lib/snapshot-view";
 import { planStateOf } from "../../receivables/copy/plan-state";
+import { uncertainInstallments, type PlanUncertainty } from "./agenda-plans";
 
 export type AgendaKind =
   "receivable" | "receipt" | "payable" | "payment" | "event";
@@ -40,6 +41,8 @@ export interface AgendaItem {
   installmentNumber: number | null;
   expectedCents: number | null;
   receivedCents: number | null;
+  /** Plan-level doubt (F2): listed and flagged, never summed. */
+  uncertain: PlanUncertainty | null;
 }
 
 export interface AgendaTotals {
@@ -49,6 +52,8 @@ export interface AgendaTotals {
   /** Realized in the month. */
   receivedCents: number | null;
   paidCents: number | null;
+  /** Receivable rows left out of the totals because their plan cannot be proven (count, no amount). */
+  uncertainCount: number;
 }
 
 export interface Agenda {
@@ -81,6 +86,7 @@ export function buildAgenda(
   const names = new Map(s.people.map((p) => [p.id, p.name]));
   const nameOf = (id: string | null) => (id ? (names.get(id) ?? null) : null);
   const all: AgendaItem[] = [];
+  const doubtful = uncertainInstallments(s);
 
   for (const i of s.installments) {
     if (planStateOf(i) === "inactive") continue;
@@ -107,6 +113,7 @@ export function buildAgenda(
       installmentNumber: i.number,
       expectedCents: i.expectedCents,
       receivedCents: i.receivedCents,
+      uncertain: doubtful.get(i.id) ?? null,
     });
   }
   for (const p of s.payables) {
@@ -132,6 +139,7 @@ export function buildAgenda(
       installmentNumber: p.installmentNumber,
       expectedCents: p.originalCents,
       receivedCents: p.paidCents,
+      uncertain: null,
     });
   }
   for (const r of s.receipts) {
@@ -151,6 +159,7 @@ export function buildAgenda(
       installmentNumber: null,
       expectedCents: null,
       receivedCents: r.amountCents,
+      uncertain: null,
     });
   }
   for (const p of s.payments) {
@@ -170,6 +179,7 @@ export function buildAgenda(
       installmentNumber: null,
       expectedCents: null,
       receivedCents: p.amountCents,
+      uncertain: null,
     });
   }
   for (const e of s.events) {
@@ -194,6 +204,7 @@ export function buildAgenda(
       installmentNumber: null,
       expectedCents: null,
       receivedCents: null,
+      uncertain: null,
     });
   }
 
@@ -211,8 +222,9 @@ export function buildAgenda(
   const undated = visible.filter(
     (x) => !x.date && x.status === "undated" && !x.settled,
   );
+  const listed = [...items, ...undated];
   const unsettled = (k: AgendaKind) =>
-    [...items, ...undated].filter((x) => x.kind === k && !x.settled);
+    listed.filter((x) => x.kind === k && !x.settled && !x.uncertain);
   return {
     items,
     undated,
@@ -227,6 +239,7 @@ export function buildAgenda(
       paidCents: sumKnown(
         items.filter((x) => x.kind === "payment").map((x) => x.amountCents),
       ),
+      uncertainCount: listed.filter((x) => x.uncertain && !x.settled).length,
     },
   };
 }
@@ -279,4 +292,43 @@ export function calendarCells(month: string): (string | null)[] {
     cells.push(`${month}-${String(d).padStart(2, "0")}`);
   while (cells.length % 7) cells.push(null);
   return cells;
+}
+
+export interface DaySummary {
+  /** Open balances of provable obligations; receivable and payable are never mixed. */
+  receivable: { count: number; cents: number | null };
+  payable: { count: number; cents: number | null };
+  /** Receipts/payments with an effective date (realized movements). */
+  realized: number;
+  /** Obligations already settled (distinct from a dated receipt/payment). */
+  settled: number;
+  events: number;
+  /** Plan-level doubts: listed, never counted in amounts. */
+  uncertain: number;
+  /** Any confirmed-past unsettled obligation. */
+  overdue: boolean;
+  total: number;
+}
+
+export function summarizeDay(items: readonly AgendaItem[]): DaySummary {
+  const open = (k: AgendaKind) =>
+    items.filter((x) => x.kind === k && !x.settled && !x.uncertain);
+  const r = open("receivable");
+  const p = open("payable");
+  return {
+    receivable: {
+      count: r.length,
+      cents: sumKnown(r.map((x) => x.amountCents)),
+    },
+    payable: { count: p.length, cents: sumKnown(p.map((x) => x.amountCents)) },
+    realized: items.filter((x) => x.kind === "receipt" || x.kind === "payment")
+      .length,
+    settled: items.filter(
+      (x) => (x.kind === "receivable" || x.kind === "payable") && x.settled,
+    ).length,
+    events: items.filter((x) => x.kind === "event").length,
+    uncertain: items.filter((x) => x.uncertain && !x.settled).length,
+    overdue: items.some((x) => x.status === "overdue" && !x.settled),
+    total: items.length,
+  };
 }
