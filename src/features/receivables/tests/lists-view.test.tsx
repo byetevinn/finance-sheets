@@ -30,11 +30,9 @@ describe("listas compartilhadas (#90)", () => {
       const html = wrap(view);
       for (const txt of [
         "Buscar nesta lista",
-        "Ordenar por",
-        "Agrupar por",
-        "Compacta",
-        "Detalhada",
-        "Filtros avançados",
+        "Filtros",
+        "Visualização",
+        "Situação",
       ])
         expect(html).toContain(txt);
       expect(html).toContain('type="search"');
@@ -45,12 +43,7 @@ describe("listas compartilhadas (#90)", () => {
 
   it("EN", () => {
     const html = wrap(<ReceivablesView snapshot={demoSnapshot} />, "en");
-    for (const txt of [
-      "Search this list",
-      "Sort by",
-      "Compact",
-      "Advanced filters",
-    ])
+    for (const txt of ["Search this list", "Filters", "View"])
       expect(html).toContain(txt);
   });
 

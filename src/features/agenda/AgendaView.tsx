@@ -1,25 +1,18 @@
 import { useMemo, useState } from "react";
-import { useLocale, useT } from "../../shared/i18n/locale-context";
+import { useT } from "../../shared/i18n/locale-context";
 import type { SnapshotView } from "../../shared/lib/snapshot-view";
 import { Button } from "../../shared/ui/Button";
-import { CurrencyText } from "../../shared/ui/CurrencyText";
 import { EmptyState } from "../../shared/ui/EmptyState";
-import {
-  ArrowDownLeft,
-  ArrowUpRight,
-  CheckCircle,
-  ChevronLeft,
-  ChevronRight,
-} from "../../shared/ui/icons";
-import { MetricCard } from "../../shared/ui/MetricCard";
 import { SectionHeader } from "../../shared/ui/SectionHeader";
-import { SelectField } from "../../shared/ui/SelectField";
-import { HelpTip } from "../../shared/ui/Tooltip";
-import { useMediaQuery } from "../../shared/ui/use-media-query";
-import { formatMonth } from "../dashboard/lib/month";
+import { useElementWidth } from "../../shared/ui/use-element-width";
+import { localToday } from "../receivables/copy/CopySummaryDialog";
+import { AgendaBlocks } from "./AgendaBlocks";
 import { AgendaCalendar } from "./AgendaCalendar";
+import { AgendaDayPanel } from "./AgendaDayPanel";
+import { AgendaHeader, type AgendaViewMode } from "./AgendaHeader";
+import { AgendaLegend } from "./AgendaLegend";
 import { AgendaList } from "./AgendaList";
-import { AgendaRow } from "./AgendaRow";
+import { AgendaTotals } from "./AgendaTotals";
 import {
   NO_AGENDA_FILTERS,
   buildAgenda,
@@ -27,175 +20,82 @@ import {
   shiftMonth,
   type AgendaFilters,
   type AgendaGroupBy,
-  type AgendaType,
 } from "./lib/agenda-model";
 
-type View = "agenda" | "calendar";
-const btn =
-  "fs-control inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-md)] border px-3 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50";
+/** Content width (not viewport) where the calendar becomes the default and where it splits 70/30. */
+const CALENDAR_DEFAULT_PX = 720;
+const SPLIT_PX = 960;
 
 /**
- * Independent agenda module. Agenda (chronological) is the default on small screens; from 1024px the
- * calendar and the agenda sit side by side. Both render the same filtered `items` of the month.
+ * Independent agenda module. The default view follows the real content width (sidebar included):
+ * chronological list when narrow, calendar when wide; the user's explicit choice always wins. In wide
+ * content the calendar takes ~70% and the selected day ~30%; below that the day panel goes under it.
  */
 export function AgendaView({
   snapshot,
-  today = new Date().toISOString().slice(0, 10),
+  today = localToday(),
 }: {
   snapshot: SnapshotView;
   /** yyyy-mm-dd; injectable for tests. */
   today?: string;
 }) {
   const t = useT();
-  const locale = useLocale();
-  const wide = useMediaQuery("(min-width: 1024px)");
-  const [view, setView] = useState<View>("agenda");
+  const [rootRef, width] = useElementWidth<HTMLDivElement>();
+  const [chosen, setChosen] = useState<AgendaViewMode | null>(null);
+  const view: AgendaViewMode =
+    chosen ?? (width >= CALENDAR_DEFAULT_PX ? "calendar" : "list");
   const [month, setMonth] = useState(today.slice(0, 7));
   const [filters, setFilters] = useState<AgendaFilters>(NO_AGENDA_FILTERS);
   const [groupBy, setGroupBy] = useState<AgendaGroupBy>("date");
   const [day, setDay] = useState<string | null>(null);
+  const [focusDay, setFocusDay] = useState(today);
   const agenda = useMemo(
     () => buildAgenda(snapshot, month, today, filters),
     [snapshot, month, today, filters],
   );
-  const money = (c: number | null) => (
-    <CurrencyText cents={c} locale={locale} />
-  );
   const hasFilters = Boolean(filters.type || filters.personId);
   const selectedItems = day ? (itemsByDay(agenda.items).get(day) ?? []) : [];
+  const certain = agenda.items.filter((i) => !i.uncertain);
+  const uncertain = [...agenda.items, ...agenda.undated].filter(
+    (i) => i.uncertain,
+  );
+  const undatedCertain = agenda.undated.filter((i) => !i.uncertain);
+  const empty = agenda.items.length === 0 && agenda.undated.length === 0;
   const goto = (m: string) => {
     setMonth(m);
     setDay(null);
+    setFocusDay(m === today.slice(0, 7) ? today : `${m}-01`);
   };
-  const showCalendar = wide || view === "calendar";
-  const showAgenda = wide || view === "agenda";
-  const empty = agenda.items.length === 0 && agenda.undated.length === 0;
+  const onFocusDay = (d: string) => {
+    setFocusDay(d);
+    if (d.slice(0, 7) !== month) {
+      setMonth(d.slice(0, 7));
+      setDay(null);
+    }
+  };
+  const split = view === "calendar" && width >= SPLIT_PX;
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
+    <div ref={rootRef} className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5">
       <SectionHeader title={t("agenda.title")} />
-      <div className="flex flex-wrap items-end gap-3">
-        <SelectField
-          label={t("agenda.person")}
-          allLabel={t("dash.allPeople")}
-          value={filters.personId}
-          onChange={(personId) => setFilters((f) => ({ ...f, personId }))}
-          options={snapshot.people.map((p) => ({
-            value: p.id,
-            label: p.name ?? p.id,
-          }))}
-        />
-        <SelectField
-          label={t("agenda.type")}
-          allLabel={t("agenda.type.all")}
-          value={filters.type}
-          onChange={(type) =>
-            setFilters((f) => ({ ...f, type: type as AgendaType }))
-          }
-          options={(["receive", "pay", "event"] as const).map((v) => ({
-            value: v,
-            label: t(`agenda.type.${v}`),
-          }))}
-        />
-        <SelectField
-          label={t("agenda.groupBy")}
-          value={groupBy}
-          onChange={(v) => setGroupBy(v as AgendaGroupBy)}
-          options={(["date", "person", "status"] as const).map((v) => ({
-            value: v,
-            label: t(`agenda.group.${v}`),
-          }))}
-        />
-        {hasFilters && (
-          <Button variant="ghost" onClick={() => setFilters(NO_AGENDA_FILTERS)}>
-            {t("filter.clear")}
-          </Button>
-        )}
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          aria-label={t("agenda.prev")}
-          onClick={() => goto(shiftMonth(month, -1))}
-          className={`${btn} w-11 px-0`}
-        >
-          <ChevronLeft size={18} aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          aria-label={t("agenda.next")}
-          onClick={() => goto(shiftMonth(month, 1))}
-          className={`${btn} w-11 px-0`}
-        >
-          <ChevronRight size={18} aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          onClick={() => goto(today.slice(0, 7))}
-          className={btn}
-        >
-          {t("agenda.today")}
-        </button>
-        <h3 className="px-2 font-semibold" aria-live="polite">
-          {formatMonth(month, locale)}
-        </h3>
-        {!wide && (
-          <div
-            role="radiogroup"
-            aria-label={t("agenda.view")}
-            className="ml-auto flex gap-1"
-          >
-            {(["agenda", "calendar"] as const).map((v) => (
-              <button
-                key={v}
-                type="button"
-                role="radio"
-                aria-checked={view === v}
-                onClick={() => setView(v)}
-                className={`${btn} ${view === v ? "fs-selected" : ""}`}
-              >
-                {t(`agenda.view.${v}`)}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-
-      <section className="grid gap-3" aria-label={t("agenda.totalsHelpLabel")}>
-        <div className="flex items-center gap-2">
-          <h3 className="font-semibold">{t("agenda.totals")}</h3>
-          <HelpTip
-            label={t("agenda.totalsHelpLabel")}
-            text={t("agenda.totalsHelp")}
-          />
-        </div>
-        <div className="metric-grid">
-          <MetricCard
-            icon={ArrowDownLeft}
-            tone="income"
-            label={t("agenda.totals.receivable")}
-            value={money(agenda.totals.receivableCents)}
-          />
-          <MetricCard
-            icon={ArrowUpRight}
-            tone="expense"
-            label={t("agenda.totals.payable")}
-            value={money(agenda.totals.payableCents)}
-          />
-          <MetricCard
-            icon={CheckCircle}
-            label={t("agenda.totals.received")}
-            value={money(agenda.totals.receivedCents)}
-          />
-          <MetricCard
-            icon={CheckCircle}
-            label={t("agenda.totals.paid")}
-            value={money(agenda.totals.paidCents)}
-          />
-        </div>
-      </section>
-
+      <AgendaHeader
+        month={month}
+        onPrev={() => goto(shiftMonth(month, -1))}
+        onNext={() => goto(shiftMonth(month, 1))}
+        onToday={() => goto(today.slice(0, 7))}
+        view={view}
+        onView={setChosen}
+        filters={filters}
+        onFilters={setFilters}
+        groupBy={groupBy}
+        onGroupBy={setGroupBy}
+        people={snapshot.people}
+        showGroup={view === "list"}
+      />
+      {/* Narrow calendar: the grid is the protagonist, totals follow it. */}
+      {!(view === "calendar" && !split && !empty) && (
+        <AgendaTotals totals={agenda.totals} />
+      )}
       {empty ? (
         <EmptyState
           title={t(hasFilters ? "agenda.emptyFiltered" : "agenda.empty")}
@@ -210,65 +110,38 @@ export function AgendaView({
             ) : undefined
           }
         />
-      ) : (
-        <div
-          className={wide ? "grid grid-cols-2 items-start gap-6" : "grid gap-6"}
-        >
-          {showCalendar && (
-            <div className="grid gap-4">
+      ) : view === "calendar" ? (
+        <div className="grid min-w-0 gap-5">
+          <div
+            className={
+              split
+                ? "grid min-w-0 grid-cols-[minmax(0,7fr)_minmax(0,3fr)] items-start gap-5"
+                : "grid min-w-0 gap-5"
+            }
+          >
+            <div className="grid min-w-0 gap-3">
               <AgendaCalendar
                 month={month}
                 items={agenda.items}
                 today={today}
                 selected={day}
+                focusDay={focusDay}
+                onFocusDay={onFocusDay}
                 onSelect={setDay}
               />
-              <section
-                aria-label={t("agenda.dayDetails")}
-                className="grid gap-2"
-              >
-                {day ? (
-                  <ul className="grid gap-2">
-                    {selectedItems.map((i) => (
-                      <AgendaRow key={i.id} item={i} showDay={false} />
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="text-sm text-[var(--color-muted)]">
-                    {t("agenda.selectDay")}
-                  </p>
-                )}
-              </section>
+              <AgendaLegend />
             </div>
+            <AgendaDayPanel day={day} items={selectedItems} />
+          </div>
+          {!split && <AgendaTotals totals={agenda.totals} />}
+          <AgendaBlocks undated={undatedCertain} uncertain={uncertain} />
+        </div>
+      ) : (
+        <div className="grid min-w-0 gap-6">
+          {certain.length > 0 && (
+            <AgendaList items={certain} groupBy={groupBy} />
           )}
-          {showAgenda && (
-            <div className="grid gap-6">
-              {agenda.items.length > 0 && (
-                <AgendaList items={agenda.items} groupBy={groupBy} />
-              )}
-              {agenda.undated.length > 0 && (
-                <section
-                  aria-labelledby="agenda-undated"
-                  className="grid gap-2"
-                >
-                  <h4
-                    id="agenda-undated"
-                    className="text-sm font-semibold text-[var(--color-muted)]"
-                  >
-                    {t("agenda.undated")}
-                  </h4>
-                  <p className="text-xs text-[var(--color-muted)]">
-                    {t("agenda.undatedNote")}
-                  </p>
-                  <ul className="grid gap-2">
-                    {agenda.undated.map((i) => (
-                      <AgendaRow key={i.id} item={i} showDay={false} />
-                    ))}
-                  </ul>
-                </section>
-              )}
-            </div>
-          )}
+          <AgendaBlocks undated={undatedCertain} uncertain={uncertain} />
         </div>
       )}
     </div>

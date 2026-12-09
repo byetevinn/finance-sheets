@@ -35,8 +35,18 @@ describe("ReceivablesView", () => {
   });
 
   it("informa o saldo do grupo como não somado", () => {
-    expect(html).toContain("Grupo fictício Ana");
-    expect(html).toContain("não somado");
+    // Saldo do grupo só no detalhe (não repetido por linha); aqui, sem repetição na lista.
+    expect(html).not.toContain("não somado");
+    for (const id of ["d1", "d2", "d3"]) {
+      const d = wrap(
+        <ReceivablesView snapshot={demoSnapshot} initialSelectedId={id} />,
+      );
+      if (d.includes("Grupo fictício Ana")) {
+        expect(d).toContain("não somado");
+        return;
+      }
+    }
+    throw new Error("nenhuma dívida do grupo encontrada");
   });
 
   it("distingue data confirmada, flexível e sem prazo, e mostra acordos e histórico", () => {

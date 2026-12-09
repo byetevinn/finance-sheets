@@ -14,6 +14,9 @@ import {
   DEFAULT_SERIES,
   canGoNext,
   canGoPrev,
+  customWindow,
+  hasAnyData,
+  shiftWindow,
   endForMonth,
   toPoints,
   toggleSeries,
@@ -56,7 +59,21 @@ export function EvolutionSection({
   const [range, setRange] = useState<RangeKey>(DEFAULT_RANGE);
   const [end, setEnd] = useState<number | null>(null);
   const points = useMemo(() => toPoints(months), [months]);
-  const win = windowOf(points, range, end);
+  const [custom, setCustom] = useState<{ from: string; to: string } | null>(
+    null,
+  );
+  const win =
+    range === "custom"
+      ? customWindow(points, custom?.from ?? null, custom?.to ?? null)
+      : windowOf(points, range, end);
+  const monthOptions = points.map((p) => ({
+    value: p.month,
+    label: formatMonth(p.month, locale),
+  }));
+  const applyInterval = (from: string, to: string) =>
+    setCustom({ from, to: to < from ? from : to });
+  const moveTo = (w: { start: number; end: number }) =>
+    setCustom({ from: points[w.start].month, to: points[w.end].month });
   const first = win.slice[0]?.month;
   const last = win.slice[win.slice.length - 1]?.month;
   const money = (cents: number | null) => (
@@ -68,7 +85,10 @@ export function EvolutionSection({
   const windowLabel = first
     ? `${short(first)} ${year(first)} – ${short(last)} ${year(last)}`
     : "—";
-  const step = (delta: number) => setEnd(Math.max(0, win.end + delta));
+  const step = (delta: number) =>
+    range === "custom"
+      ? moveTo(shiftWindow(win, delta, points.length))
+      : setEnd(Math.max(0, win.end + delta));
 
   return (
     <section aria-labelledby="dash-chart" className="grid gap-3">
@@ -95,16 +115,47 @@ export function EvolutionSection({
             onToggleSeries={(k) => setSeries((s) => toggleSeries(s, k))}
             range={range}
             onRange={(r) => {
+              if (r === "custom" && !custom && win.slice.length > 0)
+                setCustom({
+                  from: win.slice[0].month,
+                  to: win.slice[win.slice.length - 1].month,
+                });
+              // Leaving custom keeps the current window end so the preset is predictable.
+              if (r !== "custom") setEnd(r === "all" ? null : win.end);
               setRange(r);
-              setEnd(r === "all" ? null : win.end);
             }}
             canPrev={range !== "all" && canGoPrev(win)}
             canNext={range !== "all" && canGoNext(win, points.length)}
             onPrev={() => step(-1)}
             onNext={() => step(1)}
-            onToday={() => setEnd(endForMonth(points, today))}
+            onToday={() => {
+              if (range === "custom") {
+                const i = endForMonth(points, today);
+                const to = i === null ? points.length - 1 : i;
+                moveTo(
+                  shiftWindow(
+                    { start: to - (win.end - win.start), end: to },
+                    0,
+                    points.length,
+                  ),
+                );
+              } else setEnd(endForMonth(points, today));
+            }}
             windowLabel={windowLabel}
+            monthOptions={monthOptions}
+            from={win.slice[0]?.month ?? ""}
+            to={win.slice[win.slice.length - 1]?.month ?? ""}
+            onFrom={(m) => applyInterval(m, custom?.to ?? m)}
+            onTo={(m) => applyInterval(custom?.from ?? m, m)}
           />
+          {!hasAnyData(win.slice) && (
+            <p
+              role="status"
+              className="rounded-lg border border-dashed border-[var(--color-border)] p-3 text-sm text-[var(--color-muted)]"
+            >
+              {t("chart.emptyRange")}
+            </p>
+          )}
           <MonthlyChart
             points={win.slice}
             type={type}

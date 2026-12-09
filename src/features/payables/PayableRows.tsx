@@ -3,7 +3,7 @@ import type { MessageKey } from "../../shared/i18n/messages";
 import { sumKnown } from "../../shared/lib/snapshot-view";
 import { GroupHeader } from "../../shared/lists/GroupHeader";
 import type { Density } from "../../shared/lists/list-model";
-import { ListRow } from "../../shared/lists/ListRow";
+import { ListRow, RowList } from "../../shared/lists/ListRow";
 import { CurrencyText } from "../../shared/ui/CurrencyText";
 import { DueInfo } from "../../shared/ui/DueInfo";
 import { StatusBadge } from "../../shared/ui/StatusBadge";
@@ -29,12 +29,16 @@ export function PayableRows({
   density,
   selectedId,
   onSelect,
+  collapsed,
+  onToggleGroup,
 }: {
   rows: PayableRow[];
   groupBy: PayableGroupBy;
   density: Density;
   selectedId: string | null;
   onSelect: (id: string) => void;
+  collapsed: ReadonlySet<string>;
+  onToggleGroup: (key: string) => void;
 }) {
   const t = useT();
   const locale = useLocale();
@@ -63,44 +67,50 @@ export function PayableRows({
               balance={money(
                 sumKnown(g.rows.map((r) => r.payable.balanceCents)),
               )}
+              collapsed={collapsed.has(g.key)}
+              onToggle={() => onToggleGroup(g.key)}
             />
           )}
-          <ul className="m-0 grid list-none gap-2 p-0">
-            {g.rows.map((r) => (
-              <ListRow
-                key={r.payable.id}
-                title={r.payable.description ?? "—"}
-                subtitle={r.creditorName ?? t("list.noPerson")}
-                badges={
-                  <StatusBadge
-                    status={BADGE[r.bucket]}
-                    label={t(BUCKET_KEY[r.bucket])}
-                  />
-                }
-                amount={money(r.payable.balanceCents)}
-                density={density}
-                selected={selectedId === r.payable.id}
-                onSelect={() => onSelect(r.payable.id)}
-                extra={
-                  <>
+          {!(groupBy && collapsed.has(g.key)) && (
+            <RowList density={density}>
+              {g.rows.map((r) => (
+                <ListRow
+                  key={r.payable.id}
+                  title={r.payable.description ?? "—"}
+                  subtitle={r.creditorName ?? t("list.noPerson")}
+                  badges={
+                    <StatusBadge
+                      status={BADGE[r.bucket]}
+                      label={t(BUCKET_KEY[r.bucket])}
+                    />
+                  }
+                  due={
                     <DueInfo
                       date={r.payable.dueDate}
                       kind={r.kind}
                       late={r.bucket === "late"}
                     />
-                    {r.payable.installmentNumber !== null && (
+                  }
+                  amount={money(r.payable.balanceCents)}
+                  density={density}
+                  selected={selectedId === r.payable.id}
+                  onSelect={() => onSelect(r.payable.id)}
+                  extra={
+                    <>
+                      {r.payable.installmentNumber !== null && (
+                        <span className="text-[var(--color-muted)]">
+                          {t("rec.installments")} #{r.payable.installmentNumber}
+                        </span>
+                      )}
                       <span className="text-[var(--color-muted)]">
-                        {t("rec.installments")} #{r.payable.installmentNumber}
+                        {t("pay.paid")}: {money(r.payable.paidCents)}
                       </span>
-                    )}
-                    <span className="text-[var(--color-muted)]">
-                      {t("pay.paid")}: {money(r.payable.paidCents)}
-                    </span>
-                  </>
-                }
-              />
-            ))}
-          </ul>
+                    </>
+                  }
+                />
+              ))}
+            </RowList>
+          )}
         </section>
       ))}
     </div>

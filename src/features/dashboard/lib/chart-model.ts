@@ -47,8 +47,8 @@ export const DEFAULT_SERIES: readonly SeriesKey[] = [
   "open",
 ];
 
-export type RangeKey = "3" | "6" | "12" | "all";
-export const RANGES: readonly RangeKey[] = ["3", "6", "12", "all"];
+export type RangeKey = "3" | "6" | "12" | "all" | "custom";
+export const RANGES: readonly RangeKey[] = ["3", "6", "12", "all", "custom"];
 export const DEFAULT_RANGE: RangeKey = "12";
 
 export interface ChartPoint {
@@ -102,7 +102,9 @@ export function toggleSeries(
 }
 
 export const sizeOf = (range: RangeKey, total: number): number =>
-  range === "all" ? total : Math.min(Number(range), total);
+  range === "all" || range === "custom"
+    ? total
+    : Math.min(Number(range), total);
 
 /** `end` = index (inclusive) of the last month shown; null = latest month. Always clamped. */
 export function windowOf(
@@ -131,3 +133,50 @@ export function endForMonth(
 export const canGoPrev = (w: { start: number }) => w.start > 0;
 export const canGoNext = (w: { end: number }, total: number) =>
   w.end < total - 1;
+
+export interface MonthWindow {
+  slice: ChartPoint[];
+  start: number;
+  end: number;
+}
+
+/**
+ * Free monthly interval [from, to] over the existing monthly axis. Unknown/out-of-axis bounds are
+ * clamped to the axis, and the interval is always valid (start <= end). Monthly granularity only.
+ */
+export function customWindow(
+  points: readonly ChartPoint[],
+  from: string | null,
+  to: string | null,
+): MonthWindow {
+  const total = points.length;
+  if (total === 0) return { slice: [], start: 0, end: -1 };
+  const at = (m: string | null, fallback: number) => {
+    if (!m) return fallback;
+    if (m <= points[0].month) return 0;
+    if (m >= points[total - 1].month) return total - 1;
+    const i = points.findIndex((p) => p.month === m);
+    return i < 0 ? fallback : i;
+  };
+  const start = at(from, 0);
+  const end = Math.max(start, at(to, total - 1));
+  return { slice: points.slice(start, end + 1), start, end };
+}
+
+/** Moves a window by whole months keeping its length, never past the axis limits. */
+export function shiftWindow(
+  w: { start: number; end: number },
+  delta: number,
+  total: number,
+): { start: number; end: number } {
+  const len = w.end - w.start;
+  const start = Math.min(
+    Math.max(0, w.start + delta),
+    Math.max(0, total - 1 - len),
+  );
+  return { start, end: start + len };
+}
+
+/** True when the window has at least one month with records (an interval of pure gaps is "empty"). */
+export const hasAnyData = (slice: readonly ChartPoint[]): boolean =>
+  slice.some((p) => p.hasData);

@@ -13,6 +13,12 @@ export const chartPtBr = {
   "chart.range.6": "6 meses",
   "chart.range.12": "12 meses",
   "chart.range.all": "Tudo",
+  "chart.range.custom": "Personalizado",
+  "chart.from": "De (mês)",
+  "chart.to": "Até (mês)",
+  "chart.emptyRange":
+    "Nenhum registro no intervalo selecionado. Ajuste os meses ou volte a um período pronto.",
+  "chart.customHint": "O intervalo é mensal; o fim nunca antecede o início.",
   "chart.prev": "Período anterior",
   "chart.next": "Próximo período",
   "chart.today": "Hoje",

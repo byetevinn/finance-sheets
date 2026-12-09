@@ -1,9 +1,10 @@
 import { useMemo, useState } from "react";
+import { usePrivacy } from "../../shared/privacy/privacy-context";
 import { useLocale, useT } from "../../shared/i18n/locale-context";
 import type { SnapshotView } from "../../shared/lib/snapshot-view";
 import { DetailPanel } from "../../shared/lists/DetailPanel";
 import type { Density } from "../../shared/lists/list-model";
-import { ListToolbar } from "../../shared/lists/ListToolbar";
+import { ListToolbar, type Chip } from "../../shared/lists/ListToolbar";
 import { Button } from "../../shared/ui/Button";
 import { CurrencyText } from "../../shared/ui/CurrencyText";
 import { EmptyState } from "../../shared/ui/EmptyState";
@@ -72,7 +73,15 @@ export function PayablesView({
   });
   const [sort, setSort] = useState<PayableSort>("due");
   const [groupBy, setGroupBy] = useState<PayableGroupBy>("");
-  const [density, setDensity] = useState<Density>("detailed");
+  const [density, setDensity] = useState<Density>("compact");
+  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
+  const toggleGroup = (k: string) =>
+    setCollapsed((c) => {
+      const n = new Set(c);
+      if (!n.delete(k)) n.add(k);
+      return n;
+    });
+  const { hidden } = usePrivacy();
   const [selectedId, setSelectedId] = useState<string | null>(
     initialSelectedId,
   );
@@ -98,6 +107,24 @@ export function PayablesView({
   const creditors = snapshot.people.filter((p) =>
     snapshot.payables.some((x) => x.creditorId === p.id),
   );
+  const creditorName = creditors.find((p) => p.id === filters.creditorId);
+  const chips = [
+    filters.creditorId && {
+      key: "creditor",
+      label: creditorName?.name ?? filters.creditorId,
+      onRemove: () => set({ creditorId: "" }),
+    },
+    filters.month && {
+      key: "month",
+      label: formatMonth(filters.month, locale),
+      onRemove: () => set({ month: "" }),
+    },
+    filters.origin && {
+      key: "origin",
+      label: t(`list.origin.${filters.origin}`),
+      onRemove: () => set({ origin: "" }),
+    },
+  ].filter((c): c is Chip => Boolean(c));
   const allSettled =
     model.allCount > 0 && !filtered && rows.every((r) => r.bucket === "paid");
 
@@ -108,6 +135,11 @@ export function PayablesView({
         query={filters.query}
         onQuery={(query) => set({ query })}
         placeholder={t("list.searchPlaceholderPay")}
+        status={{
+          value: filters.bucket,
+          options: BUCKETS.map((b) => ({ value: b.id, label: t(b.key) })),
+          onChange: (v) => set({ bucket: v as PayableBucket | "" }),
+        }}
         filters={
           <>
             <FilterSelect
@@ -121,13 +153,6 @@ export function PayablesView({
               }))}
             />
             <FilterSelect
-              label={t("filter.status")}
-              allLabel={t("filter.all")}
-              value={filters.bucket}
-              onChange={(v) => set({ bucket: v as PayableBucket | "" })}
-              options={BUCKETS.map((b) => ({ value: b.id, label: t(b.key) }))}
-            />
-            <FilterSelect
               label={t("dash.month")}
               allLabel={t("filter.allMonths")}
               value={filters.month}
@@ -137,10 +162,6 @@ export function PayablesView({
                 label: formatMonth(m, locale),
               }))}
             />
-          </>
-        }
-        advanced={
-          <>
             <SelectField
               label={t("list.origin")}
               allLabel={t("filter.all")}
@@ -151,39 +172,50 @@ export function PayablesView({
                 { value: "direct", label: t("list.origin.direct") },
               ]}
             />
-            {(["min", "max"] as const).map((k) => (
-              <label
-                key={k}
-                className="grid w-full gap-1 text-sm font-medium text-[var(--color-muted)] sm:w-40"
-              >
-                {t(`list.${k}`)}
-                <input
-                  inputMode="decimal"
-                  value={filters[k]}
-                  placeholder={t("list.valueHint")}
-                  onChange={(e) => set({ [k]: e.target.value })}
-                  className={field}
-                />
-              </label>
-            ))}
+            {!hidden &&
+              (["min", "max"] as const).map((k) => (
+                <label
+                  key={k}
+                  className="grid w-full gap-1 text-sm font-medium text-[var(--color-muted)]"
+                >
+                  {t(`list.${k}`)}
+                  <input
+                    inputMode="decimal"
+                    value={filters[k]}
+                    placeholder={t("list.valueHint")}
+                    onChange={(e) => set({ [k]: e.target.value })}
+                    className={field}
+                  />
+                </label>
+              ))}
           </>
         }
-        advancedActive={Boolean(filters.origin || filters.min || filters.max)}
+        filtersCount={
+          [
+            filters.creditorId,
+            filters.month,
+            filters.origin,
+            !hidden && filters.min,
+            !hidden && filters.max,
+          ].filter(Boolean).length
+        }
+        chips={chips}
         sort={sort}
-        sortOptions={PAYABLE_SORTS.map((s) => ({
-          value: s,
-          label: t(`list.sort.${s}`),
-        }))}
+        sortOptions={PAYABLE_SORTS.filter(
+          (x) => !(hidden && x === "balance"),
+        ).map((x) => ({ value: x, label: t(`list.sort.${x}`) }))}
         onSort={(v) => setSort(v as PayableSort)}
         groupBy={groupBy}
         groupOptions={(["creditor", "status", "origin"] as const).map((g) => ({
           value: g,
           label: t(`list.group.${g}`),
         }))}
-        onGroupBy={(v) => setGroupBy(v as PayableGroupBy)}
+        onGroupBy={(v) => {
+          setGroupBy(v as PayableGroupBy);
+          setCollapsed(new Set());
+        }}
         density={density}
         onDensity={setDensity}
-        hasFilters={filtered}
         onClear={clear}
       />
       <div className="metric-grid">
@@ -254,6 +286,8 @@ export function PayablesView({
               density={density}
               selectedId={selectedId}
               onSelect={setSelectedId}
+              collapsed={collapsed}
+              onToggleGroup={toggleGroup}
             />
           </div>
           {selected && (

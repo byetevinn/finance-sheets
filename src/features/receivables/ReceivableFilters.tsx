@@ -44,13 +44,6 @@ export function MainFilters({
         }))}
       />
       <FilterSelect
-        label={t("filter.status")}
-        allLabel={t("filter.all")}
-        value={filters.bucket}
-        onChange={(v) => set({ bucket: v as DebtBucket | "" })}
-        options={BUCKETS.map((b) => ({ value: b.id, label: t(b.key) }))}
-      />
-      <FilterSelect
         label={t("dash.month")}
         allLabel={t("filter.allMonths")}
         value={filters.month}
@@ -71,7 +64,9 @@ export function AdvancedFilters({
   filters,
   categories,
   set,
+  showAmounts = true,
 }: {
+  showAmounts?: boolean;
   filters: ReceivableFilters;
   categories: string[];
   set: Patch;
@@ -108,21 +103,22 @@ export function AdvancedFilters({
           { value: "direct", label: t("list.origin.direct") },
         ]}
       />
-      {(["min", "max"] as const).map((k) => (
-        <label
-          key={k}
-          className="grid w-full gap-1 text-sm font-medium text-[var(--color-muted)] sm:w-40"
-        >
-          {t(`list.${k}`)}
-          <input
-            inputMode="decimal"
-            value={filters[k]}
-            placeholder={t("list.valueHint")}
-            onChange={(e) => set({ [k]: e.target.value })}
-            className={field}
-          />
-        </label>
-      ))}
+      {showAmounts &&
+        (["min", "max"] as const).map((k) => (
+          <label
+            key={k}
+            className="grid w-full gap-1 text-sm font-medium text-[var(--color-muted)] sm:w-40"
+          >
+            {t(`list.${k}`)}
+            <input
+              inputMode="decimal"
+              value={filters[k]}
+              placeholder={t("list.valueHint")}
+              onChange={(e) => set({ [k]: e.target.value })}
+              className={field}
+            />
+          </label>
+        ))}
     </>
   );
 }
