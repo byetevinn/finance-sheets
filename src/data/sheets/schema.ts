@@ -1,4 +1,4 @@
-import { schemasA } from "./schema-a";
-import { schemasB } from "./schema-b";
+import { entityContracts } from "./contract";
 
-export const sheetSchemas = [...schemasA, ...schemasB] as const;
+/** Visão de leitura do contrato (nome, chave, última coluna e cabeçalhos canônicos). */
+export const sheetSchemas = entityContracts;

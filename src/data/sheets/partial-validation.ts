@@ -1,46 +1,16 @@
 import type { FinancialSnapshot } from "../../domain/financial-snapshot";
 import type { SheetKey } from "../../domain/availability";
+import { referenceLinks } from "./contract";
 import {
-  isMonthBasisValid,
-  settlementKinds,
-  settlementStatuses,
-} from "./vocabulary";
+  agreementObligationTarget,
+  isVocabularyValueValid,
+  participantBalanceMismatch,
+  splitTotalMismatch,
+  vocabularyFields,
+} from "./contract-rules";
 
 type Entry = { id: string };
 type Reporter = (key: SheetKey, field: string, category: string) => void;
-type Link = { from: SheetKey; field: string; to: SheetKey; required?: boolean };
-const links: Link[] = [
-  { from: "debts", field: "personId", to: "people", required: true },
-  { from: "debts", field: "groupId", to: "debtGroups" },
-  { from: "debts", field: "eventSettlementId", to: "settlements" },
-  { from: "debtGroups", field: "personId", to: "people", required: true },
-  { from: "debtGroups", field: "activeAgreementId", to: "agreements" },
-  { from: "installments", field: "debtId", to: "debts", required: true },
-  { from: "installments", field: "personId", to: "people", required: true },
-  { from: "installments", field: "agreementId", to: "agreements" },
-  { from: "receipts", field: "debtId", to: "debts", required: true },
-  { from: "receipts", field: "installmentId", to: "installments" },
-  { from: "receipts", field: "personId", to: "people", required: true },
-  { from: "payables", field: "creditorId", to: "people", required: true },
-  { from: "payables", field: "eventId", to: "events" },
-  { from: "payables", field: "settlementId", to: "settlements" },
-  { from: "payments", field: "payableId", to: "payables", required: true },
-  { from: "payments", field: "personId", to: "people", required: true },
-  { from: "payments", field: "settlementId", to: "settlements" },
-  { from: "events", field: "ownerId", to: "people", required: true },
-  { from: "participants", field: "eventId", to: "events", required: true },
-  { from: "participants", field: "personId", to: "people", required: true },
-  { from: "expenses", field: "eventId", to: "events", required: true },
-  { from: "expenses", field: "payerId", to: "people", required: true },
-  { from: "expenses", field: "reversalId", to: "expenses" },
-  { from: "splits", field: "eventId", to: "events", required: true },
-  { from: "splits", field: "expenseId", to: "expenses", required: true },
-  { from: "splits", field: "personId", to: "people", required: true },
-  { from: "settlements", field: "eventId", to: "events", required: true },
-  { from: "settlements", field: "debtorId", to: "people", required: true },
-  { from: "settlements", field: "creditorId", to: "people", required: true },
-  { from: "settlements", field: "parentId", to: "settlements" },
-];
 
 export function validatePartialSnapshot(
   s: FinancialSnapshot,
@@ -75,80 +45,52 @@ export function validatePartialSnapshot(
       if (blocked(from)) break;
     }
   };
+  const vocabulary = (entities: readonly SheetKey[]) => {
+    for (const { entity, spec } of vocabularyFields) {
+      const key = entity as SheetKey;
+      if (!entities.includes(key) || blocked(key)) continue;
+      const values = s[key] as unknown as Record<string, unknown>[];
+      if (
+        values.some(
+          (item) => !isVocabularyValueValid(spec, item[spec.property]),
+        )
+      )
+        fail(key, spec.property, "invalid_value");
+    }
+  };
   // Iterate to propagate a failed destination through references actually present in source rows.
   let previous = -1;
   while (previous !== unavailable.length) {
     previous = unavailable.length;
-    for (const link of links) {
+    for (const link of referenceLinks) {
       check(
         link.from,
         link.field,
         link.to,
-        entries(link.from).map(
-          (x) => (x as unknown as Record<string, unknown>)[link.field],
-        ),
+        link.raw
+          ? (rows[link.from] ?? [])
+              .filter((row) => row[0])
+              .map((row) => row[link.column])
+          : entries(link.from).map(
+              (x) => (x as unknown as Record<string, unknown>)[link.field],
+            ),
         link.required,
       );
     }
     for (const item of s.agreements) {
       if (blocked("agreements")) break;
-      if (item.scope !== "Dívida" && item.scope !== "Grupo")
-        fail("agreements", "scope", "invalid_value");
+      const target = agreementObligationTarget(item.scope);
+      if (!target) fail("agreements", "scope", "invalid_value");
       else
-        check(
-          "agreements",
-          "obligationId",
-          item.scope === "Dívida" ? "debts" : "debtGroups",
-          [item.obligationId],
-          true,
-        );
+        check("agreements", "obligationId", target, [item.obligationId], true);
     }
-    for (const [key, column] of [
-      ["installments", 16],
-      ["receipts", 9],
-    ] as const) {
-      check(
-        key,
-        "groupId",
-        "debtGroups",
-        (rows[key] ?? []).filter((row) => row[0]).map((row) => row[column]),
-      );
-    }
-    for (const key of ["receipts", "payments"] as const) {
-      if (
-        !blocked(key) &&
-        s[key].some((item) => !isMonthBasisValid(key, item.monthBasis))
-      )
-        fail(key, "monthBasis", "invalid_value");
-    }
+    // Mantém a ordem de diagnósticos: vocabulários de mês, saldo de participantes, acertos.
+    vocabulary(["receipts", "payments"]);
     if (!blocked("participants"))
-      for (const p of s.participants) {
-        const values = [
-          p.advancedCents,
-          p.shareCents,
-          p.transferredCents,
-          p.receivedCents,
-          p.balanceCents,
-        ];
-        if (values.every((v) => v !== null)) {
-          const [a, b, c, d, e] = values as number[];
-          if (a - b + c - d !== e)
-            fail("participants", "balanceCents", "balance_mismatch");
-        }
-      }
-    if (!blocked("settlements"))
-      for (const item of s.settlements) {
-        if (
-          item.kind &&
-          !(settlementKinds as readonly string[]).includes(item.kind)
-        )
-          fail("settlements", "kind", "invalid_value");
-        if (
-          item.status &&
-          !(settlementStatuses as readonly string[]).includes(item.status)
-        )
-          fail("settlements", "status", "invalid_value");
-      }
+      for (const p of s.participants)
+        if (participantBalanceMismatch(p))
+          fail("participants", "balanceCents", "balance_mismatch");
+    vocabulary(["settlements"]);
     if (!blocked("receipts") && !blocked("installments"))
       for (const item of s.receipts) {
         const installment = s.installments.find(
@@ -168,19 +110,9 @@ export function validatePartialSnapshot(
           const shares = s.splits.filter(
             (split) => split.expenseId === expense.id,
           );
-          if (
-            shares.length &&
-            expense.amountCents !== null &&
-            shares.every((split) => split.shareCents !== null)
-          ) {
-            const total = shares.reduce(
-              (sum, split) => sum + (split.shareCents ?? 0),
-              0,
-            );
-            if (!Number.isSafeInteger(total) || total !== expense.amountCents) {
-              fail("splits", "shareCents", "total_mismatch");
-              fail("expenses", "amountCents", "total_mismatch");
-            }
+          if (splitTotalMismatch(expense, shares)) {
+            fail("splits", "shareCents", "total_mismatch");
+            fail("expenses", "amountCents", "total_mismatch");
           }
         }
     }

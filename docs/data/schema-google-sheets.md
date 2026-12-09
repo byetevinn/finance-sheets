@@ -404,3 +404,14 @@ Os trechos anteriores sobre o limite de 1.500 linhas e o bloqueio de todo o snap
 ## Vocabulários enumerados por entidade (#159)
 
 Fonte única tipada: `src/data/sheets/vocabulary.ts` (base do mês por entidade, tipo e estado de acerto), reutilizada pela validação integral (`validation.ts`) e parcial (`partial-validation.ts`). Regra de prevenção: nunca aplicar uma lista de uma entidade a outra nem duplicar literais nos validadores; toda nova enumeração entra em `vocabulary.ts` com teste sintético nos dois caminhos (`src/data/tests/month-basis-vocabulary.test.ts`) e valor desconhecido continua bloqueando somente a entidade e as dependências pertinentes. Auditoria de 09/12/2026: escopo de acordo (Dívida/Grupo), tipo (Definido/Transferência) e estado (Ativo/Cancelado) de acertos conferem com este contrato; sem outras divergências comprovadas.
+
+## Contrato tipado por entidade (#161)
+
+Fonte única, em `src/data/sheets/`: `contract-receivables.ts` e `contract-events.ts` declaram, para cada uma das 14 abas operacionais, nome, chave, última coluna, cabeçalhos canônicos e os campos (`property`, coluna, tipo `text|number|cents|date|timestamp|month|raw`, `optional`, `aliases`, `ref`, `vocabulary`). `contract.ts` agrega as entidades (`entityContracts`, `contractFor`) e deriva `referenceLinks`; `contract-types.ts` define os tipos e auxiliares; `contract-rules.ts` reúne as regras puras compartilhadas.
+
+- Consumidores: `header-contract.ts` (resolução, obrigatoriedade e aliases), `mapping.ts` (conversores por tipo), `validation.ts` (integral, lança) e `partial-validation.ts` (parcial, reporta por aba). `schema.ts` expõe a visão de leitura (`sheetSchemas`). Nenhuma lista de colunas, opcionalidade, alias, referência ou vocabulário é repetida fora do contrato.
+- Campos `raw` são exigidos no cabeçalho mas não copiados ao registro (ex.: `ID despesa compartilhada`, colunas de versão/saldo do Histórico, `ID grupo` de Parcelas e Recebimentos, cujas referências são validadas nas linhas brutas).
+- Aliases comprovados: somente `Recebimentos.installmentId` aceita `ID parcela`. Vocabulários continuam distintos por entidade (`vocabulary.ts`, #159).
+- Mudança de paridade: a validação integral (caminho da fixture) passou a verificar também `Grupos de dívidas.activeAgreementId`, já verificado no caminho parcial.
+- Pronto para reutilização por laboratório (#162), testes de contrato (#164) e futura escrita (#104, ainda não autorizada): importar `entityContracts`/`contractFor`; não há escrita no MVP.
+- Testes: `contract-characterization.test.ts` (golden do comportamento anterior, gerado com `GEN_CONTRACT_GOLDEN=1` e revisão explícita) e `contract-parity.test.ts` (estrutura, oráculo independente de referências, paridade integral/parcial e entradas ambíguas). Dados exclusivamente sintéticos.
