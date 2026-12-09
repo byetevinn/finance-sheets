@@ -133,3 +133,28 @@ describe("variantes de card e foco integrado (#61)", () => {
     expect(css).toMatch(/input:focus-visible[\s\S]*outline-offset: -2px/);
   });
 });
+
+describe("contraste dos estados de select e switch (#61)", () => {
+  it("opção selecionada, hover e trilho do switch legíveis nos dois temas", () => {
+    for (const name of [":root", ".dark"] as const) {
+      const t = theme(name);
+      expect(
+        ratio(t["color-primary"], t["color-primary-soft"]),
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(t["color-fg"], t["color-surface-2"])).toBeGreaterThanOrEqual(
+        7,
+      );
+      // trilho desligado (muted) contra a superfície: componente de UI >= 3:1
+      expect(
+        ratio(t["color-muted"], t["color-surface"]),
+      ).toBeGreaterThanOrEqual(3);
+      // polegar (surface) sobre trilho ligado (primary) e desligado (muted)
+      expect(
+        ratio(t["color-surface"], t["color-primary"]),
+      ).toBeGreaterThanOrEqual(3);
+      expect(
+        ratio(t["color-surface"], t["color-muted"]),
+      ).toBeGreaterThanOrEqual(3);
+    }
+  });
+});

@@ -19,7 +19,5 @@ export const navEn = {
   "nav.collapse": "Collapse menu",
   "nav.expand": "Expand menu",
   "filter.clear": "Clear filters",
-  "filter.search": "Filter options",
-  "filter.noOptions": "No options found.",
   "filter.emptyFiltered": "No items match these filters.",
 } as const;

@@ -1,6 +1,7 @@
 import { useT } from "../../../shared/i18n/locale-context";
 import type { MessageKey } from "../../../shared/i18n/messages";
 import { Button } from "../../../shared/ui/Button";
+import { SelectField } from "../../../shared/ui/SelectField";
 import { Choice, Toggle } from "./CopyChoice";
 import {
   type CopyDetail,
@@ -32,20 +33,16 @@ export function MonthSelect({
 }) {
   const t = useT();
   return (
-    <label className="grid gap-1 text-sm font-medium text-[var(--color-muted)]">
-      {t("copy.month")}
-      <select
-        value={month}
-        onChange={(e) => onChange(e.target.value)}
-        className="fs-control px-2 text-sm font-normal"
-      >
-        {[...new Set([...months, month])].sort().map((m) => (
-          <option key={m} value={m}>
-            {formatMonthTitle(m, locale)}
-          </option>
-        ))}
-      </select>
-    </label>
+    <SelectField
+      label={t("copy.month")}
+      value={month}
+      onChange={onChange}
+      className="w-full"
+      options={[...new Set([...months, month])].sort().map((m) => ({
+        value: m,
+        label: formatMonthTitle(m, locale),
+      }))}
+    />
   );
 }
 

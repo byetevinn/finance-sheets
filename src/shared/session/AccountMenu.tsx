@@ -3,7 +3,6 @@ import { useT } from "../i18n/locale-context";
 import type { Locale } from "../i18n/messages";
 import { usePersonalPrivacy, usePrivacy } from "../privacy/privacy-context";
 import { LocaleControl, ThemeControl, type Theme } from "../ui/HeaderControls";
-import { AppVersion } from "../ui/AppVersion";
 import { PrivacyRows } from "../ui/PrivacyRows";
 import { Tooltip } from "../ui/Tooltip";
 import { EyeOff, Settings, UserRound } from "../ui/icons";
@@ -77,7 +76,8 @@ export function AccountMenu(p: AccountMenuProps) {
   const label = hiding
     ? `${t("account.menu")}. ${t("account.privacyActive")}`
     : t("account.menu");
-  const heading = "m-0 px-3 text-xs font-semibold text-[var(--color-muted)]";
+  const heading =
+    "m-0 px-3 text-xs font-semibold uppercase tracking-wide text-[var(--color-muted)]";
   return (
     <div ref={root} className="relative">
       <Tooltip text={label}>
@@ -110,40 +110,50 @@ export function AccountMenu(p: AccountMenuProps) {
           className="absolute right-0 top-full z-30 mt-2 grid max-h-[calc(100dvh-5rem)] w-80 max-w-[calc(100vw-1rem)] gap-3 overflow-y-auto rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-3 shadow-[var(--shadow-pop)]"
         >
           <AccountIdentityLine />
-          <PrivacyRows />
-          <div className="grid gap-2">
-            <p className={heading}>{t("account.preferences")}</p>
-            <div className="flex flex-wrap gap-2 px-1">
+          <section aria-labelledby={`${id}-privacy`} className="grid gap-1">
+            <h3 id={`${id}-privacy`} className={heading}>
+              {t("account.privacy")}
+            </h3>
+            <PrivacyRows />
+          </section>
+          <section className="grid gap-2">
+            <h3 className={heading}>{t("account.appearance")}</h3>
+            <div className="px-3">
               <ThemeControl
                 theme={p.theme}
                 onThemeChange={p.onThemeChange}
                 locale={p.locale}
               />
+            </div>
+            <h3 className={heading}>{t("account.language")}</h3>
+            <div className="px-3">
               <LocaleControl
                 locale={p.locale}
                 onLocaleChange={p.onLocaleChange}
               />
             </div>
-          </div>
-          <button
-            type="button"
-            aria-current={p.settingsActive ? "page" : undefined}
-            onClick={() => {
-              setOpen(false);
-              p.onOpenSettings();
-            }}
-            className={`flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm font-semibold ${p.settingsActive ? "fs-selected" : "fs-hover"}`}
-          >
-            <Settings size={20} aria-hidden="true" />
-            {t("account.settings")}
-          </button>
-          {(s.phase !== "idle" || s.account) && s.mode !== "demo" && (
-            <AccountActions
-              withIdentity={false}
-              onDone={() => setOpen(false)}
-            />
-          )}
-          <AppVersion className="px-3" />
+          </section>
+          <section className="grid gap-1">
+            <button
+              type="button"
+              aria-current={p.settingsActive ? "page" : undefined}
+              onClick={() => {
+                setOpen(false);
+                p.onOpenSettings();
+              }}
+              className={`flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm font-semibold ${p.settingsActive ? "fs-selected" : "fs-hover"}`}
+            >
+              <Settings size={20} aria-hidden="true" />
+              {t("account.settings")}
+            </button>
+            {s.phase !== "idle" && (
+              <AccountActions
+                withIdentity={false}
+                actions={["signOut"]}
+                onDone={() => setOpen(false)}
+              />
+            )}
+          </section>
         </div>
       )}
     </div>
