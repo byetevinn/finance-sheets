@@ -13,7 +13,7 @@ import { generateLab } from "../lab/lab-seeds";
 import { buildSyntheticStructure } from "../lab/lab-synthetic-structure";
 
 const ID = "SYNTHETIC-sandbox-0001";
-const SECRET = "SEGREDO-PRIVADO-123";
+const PRIVATE_MARK = "SEGREDO-PRIVADO-123";
 const config: LabConfig = {
   LAB_TARGET: "sandbox",
   LAB_SPREADSHEET_ID: ID,
@@ -65,7 +65,7 @@ describe("F9 — falhas tipadas e sanitizadas em todas as fases", () => {
   it("falha de leitura ANTES de escrever não é parcial e não vaza a mensagem", async () => {
     const real = box();
     const writer = wrap(real, async () => {
-      throw new Error(`falha com ${SECRET}`);
+      throw new Error(`falha com ${PRIVATE_MARK}`);
     });
     const failure = await fails(writer);
     expect(failure).toBeInstanceOf(ResetFailure);
@@ -78,7 +78,7 @@ describe("F9 — falhas tipadas e sanitizadas em todas as fases", () => {
       detail: ["read_failed"],
     });
     expect(real.calls).toEqual([]);
-    expect(leak(failure)).not.toContain(SECRET);
+    expect(leak(failure)).not.toContain(PRIVATE_MARK);
   });
   it("falha de análise (estrutura malformada) no preflight não escreve nada", async () => {
     const real = box();
@@ -113,7 +113,7 @@ describe("F9 — falhas tipadas e sanitizadas em todas as fases", () => {
     const real = box();
     const steps = plan();
     const writer = wrap(real, async (call) => {
-      if (call === 2) throw new Error(`falha com ${SECRET}`);
+      if (call === 2) throw new Error(`falha com ${PRIVATE_MARK}`);
       return real.readStructure();
     });
     const failure = await fails(writer, steps);
@@ -127,7 +127,7 @@ describe("F9 — falhas tipadas e sanitizadas em todas as fases", () => {
       detail: ["verify_failed"],
     });
     expect(real.calls).toHaveLength(steps.length);
-    expect(leak(failure)).not.toContain(SECRET);
+    expect(leak(failure)).not.toContain(PRIVATE_MARK);
   });
   it("falha de análise/comparação pós-escrita também é não confirmada, sem sucesso declarado", async () => {
     const real = box();
@@ -142,13 +142,16 @@ describe("F9 — falhas tipadas e sanitizadas em todas as fases", () => {
     const real = box();
     const writer = wrap(real, async (call) => {
       if (call === 2)
-        throw Object.assign(new Error(SECRET), { code: "quota_exceeded" });
+        throw Object.assign(new Error(PRIVATE_MARK), {
+          code: "quota_exceeded",
+        });
       return real.readStructure();
     });
     const failure = await fails(writer);
     expect(failure.detail).toEqual(["quota_exceeded"]);
     const odd = wrap(real, async (call) => {
-      if (call === 2) throw Object.assign(new Error("x"), { code: SECRET });
+      if (call === 2)
+        throw Object.assign(new Error("x"), { code: PRIVATE_MARK });
       return real.readStructure();
     });
     expect((await fails(odd)).detail).toEqual(["verify_failed"]);
@@ -177,7 +180,7 @@ describe("F9 — falhas tipadas e sanitizadas em todas as fases", () => {
     const real = box();
     const first = await grant();
     const flaky = wrap(real, async (call) => {
-      if (call === 2) throw new Error(SECRET);
+      if (call === 2) throw new Error(PRIVATE_MARK);
       return real.readStructure();
     });
     const failure = (await executeReset(first, flaky).catch(
