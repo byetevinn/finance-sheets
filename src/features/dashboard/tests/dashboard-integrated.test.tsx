@@ -53,7 +53,7 @@ describe("dashboard integrado", () => {
       "Eventos provisórios",
     ])
       expect(html).toContain(txt);
-    expect(html).toContain("<details");
+    expect(html).toContain('aria-label="Exibição"'); // gráfico/tabela: modos do mesmo card
     expect(html).toContain(
       'aria-label="Como este valor é calculado"'.slice(0, 0) +
         "Como este valor é calculado",
