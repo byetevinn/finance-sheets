@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { matches } from "../shortcuts/registry";
 import { useT } from "../i18n/locale-context";
 import { Check, ChevronDown, Search } from "./icons";
 import {
@@ -98,21 +99,18 @@ export function Select({
   }, [open]);
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Escape") {
+    if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return;
+    if (matches("list.close", e)) {
       e.preventDefault();
       e.stopPropagation();
       close(true);
-    } else if (
-      ["ArrowDown", "ArrowUp", "Home", "End", "PageDown", "PageUp"].includes(
-        e.key,
-      )
-    ) {
+    } else if (matches("list.move", e)) {
       e.preventDefault();
       setActive(moveActive(current, rows.length, e.key));
-    } else if (e.key === "Enter") {
+    } else if (matches("list.choose", e)) {
       e.preventDefault();
       choose(rows[current]);
-    } else if (e.key === "Tab") close(false);
+    } else if (matches("list.leave", e)) close(false);
   };
   const listId = `${uid}-list`;
   const activeId = rows[current] ? `${uid}-${current}` : undefined;
@@ -129,7 +127,7 @@ export function Select({
         disabled={disabled}
         onClick={() => (open ? close(false) : openList())}
         onKeyDown={(e) => {
-          if ((e.key === "ArrowDown" || e.key === "ArrowUp") && !open) {
+          if (matches("list.open", e) && !open) {
             e.preventDefault();
             openList();
           }

@@ -4,8 +4,11 @@ import { SearchButton } from "../features/search/SearchButton";
 import { SearchDialog } from "../features/search/SearchDialog";
 import { setSearchIntent } from "../features/search/search-intent";
 import type { SearchEntry } from "../features/search/search-index";
-import { useSearchShortcut } from "../features/search/use-search-shortcut";
 import { useProjectedSnapshot } from "../shared/session/use-projected-snapshot";
+import {
+  usePersonalPrivacy,
+  usePrivacy,
+} from "../shared/privacy/privacy-context";
 import { LocaleContext } from "../shared/i18n/locale-context";
 import { AppShell } from "../shared/ui/AppShell";
 import { PwaStatus } from "./pwa/PwaStatus";
@@ -17,7 +20,7 @@ import {
 } from "../shared/session/session-context";
 import { AccountMenu } from "../shared/session/AccountMenu";
 import { SyncControl } from "../shared/session/SyncControl";
-import { usePrivacyShortcuts } from "../shared/privacy/use-privacy-shortcuts";
+import { useGlobalShortcuts } from "../shared/shortcuts/use-global-shortcuts";
 import { usePreferences } from "./use-preferences";
 import { useSessionLifecycle } from "./use-session-lifecycle";
 
@@ -39,8 +42,14 @@ export function AppLayout() {
     if (!canSearch) setSearchOpen(false);
   }, [canSearch]);
   const openSearch = useCallback(() => setSearchOpen(true), []);
-  useSearchShortcut(canSearch, openSearch);
-  usePrivacyShortcuts();
+  const values = usePrivacy();
+  const personal = usePersonalPrivacy();
+  // One dispatcher for every global shortcut of the registry; search only exists with data.
+  useGlobalShortcuts({
+    "search.open": canSearch ? openSearch : undefined,
+    "privacy.values": values.toggle,
+    "privacy.personal": personal.toggle,
+  });
   const selectResult = (entry: SearchEntry) => {
     setSearchIntent(entry.target);
     setSearchOpen(false);
@@ -67,6 +76,9 @@ export function AppLayout() {
             onLocaleChange={setLocale}
             settingsActive={sectionFromPath(pathname) === "settings"}
             onOpenSettings={() => navigate(SECTION_PATHS.settings)}
+            onOpenShortcuts={() =>
+              navigate(SECTION_PATHS.shortcuts, { state: { from: pathname } })
+            }
           />
         }
       >

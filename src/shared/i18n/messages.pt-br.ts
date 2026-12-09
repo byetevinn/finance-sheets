@@ -1,6 +1,7 @@
 import { sessionPtBR } from "./messages.session.pt-br";
 import { copyPtBr } from "./messages.copy.pt-br";
 import { navPtBr } from "./messages.nav.pt-br";
+import { shortcutsPtBr } from "./messages.shortcuts.pt-br";
 export const ptBR = {
   appName: "Finance Sheets",
   "nav.receivablesShort": "Receber",
@@ -255,4 +256,5 @@ export const ptBR = {
   ...copyPtBr,
   ...sessionPtBR,
   ...navPtBr,
+  ...shortcutsPtBr,
 } as const;

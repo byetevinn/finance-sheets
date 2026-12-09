@@ -24,7 +24,12 @@ import { translate, type Locale, type MessageKey } from "../i18n/messages";
 
 /** `settings` has no navigation item: it is reached from the account menu. */
 export type Section =
-  "dashboard" | "receivables" | "payables" | "events" | "settings";
+  | "dashboard"
+  | "receivables"
+  | "payables"
+  | "events"
+  | "settings"
+  | "shortcuts";
 export type { Theme };
 
 export interface AppShellProps {

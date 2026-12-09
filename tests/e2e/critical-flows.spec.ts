@@ -49,6 +49,19 @@ test.describe("critical synthetic flows", () => {
     // Settings has no navigation item: it opens from the account menu.
     await (await inAccountMenu(page))("Configurações").click();
     await expect(page).toHaveURL(/#\/settings$/);
+    await page.getByRole("button", { name: "Atalhos de teclado" }).click();
+    await expect(page).toHaveURL(/#\/shortcuts$/);
+    const shortcutSearch = page.getByRole("searchbox", {
+      name: "Buscar atalhos",
+    });
+    await shortcutSearch.fill("⌘K");
+    await expect(page.getByText("Abrir busca global")).toBeVisible();
+    await shortcutSearch.fill("não existe");
+    await expect(
+      page.getByText("Nenhum atalho encontrado para esta busca."),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Voltar" }).click();
+    await expect(page).toHaveURL(/#\/settings$/);
     await page
       .getByRole("navigation")
       .getByRole("button", { name: "Início" })

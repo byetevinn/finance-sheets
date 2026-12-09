@@ -1,6 +1,7 @@
 import { sessionEn } from "./messages.session.en";
 import { copyEn } from "./messages.copy.en";
 import { navEn } from "./messages.nav.en";
+import { shortcutsEn } from "./messages.shortcuts.en";
 import type { MessageKey } from "./messages";
 
 export const en: Record<MessageKey, string> = {
@@ -258,4 +259,5 @@ export const en: Record<MessageKey, string> = {
   ...copyEn,
   ...sessionEn,
   ...navEn,
+  ...shortcutsEn,
 };

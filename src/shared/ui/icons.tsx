@@ -9,7 +9,9 @@ export type IconProps = LucideProps;
 
 export {
   ArrowDownLeft,
+  ArrowLeft,
   ArrowLeftRight,
+  Keyboard,
   ArrowUpRight,
   Bus,
   CalendarClock,

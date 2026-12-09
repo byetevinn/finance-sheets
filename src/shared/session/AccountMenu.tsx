@@ -1,11 +1,12 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { matches } from "../shortcuts/registry";
 import { useT } from "../i18n/locale-context";
 import type { Locale } from "../i18n/messages";
 import { usePersonalPrivacy, usePrivacy } from "../privacy/privacy-context";
 import { LocaleControl, ThemeControl, type Theme } from "../ui/HeaderControls";
 import { PrivacyRows } from "../ui/PrivacyRows";
 import { Tooltip } from "../ui/Tooltip";
-import { EyeOff, Settings, UserRound } from "../ui/icons";
+import { EyeOff, Keyboard, Settings, UserRound } from "../ui/icons";
 import { AccountActions } from "./AccountActions";
 import { RememberedAccount } from "./RememberedAccount";
 import { useSession } from "./session-context";
@@ -17,6 +18,7 @@ export interface AccountMenuProps {
   onLocaleChange: (locale: Locale) => void;
   settingsActive: boolean;
   onOpenSettings: () => void;
+  onOpenShortcuts: () => void;
 }
 
 /**
@@ -59,7 +61,8 @@ export function AccountMenu(p: AccountMenuProps) {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
+      if (e.isComposing || e.keyCode === 229 || !matches("menu.close", e))
+        return;
       setOpen(false);
       trigger.current?.focus();
     };
@@ -145,6 +148,17 @@ export function AccountMenu(p: AccountMenuProps) {
             >
               <Settings size={20} aria-hidden="true" />
               {t("account.settings")}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                p.onOpenShortcuts();
+              }}
+              className="fs-hover flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm font-semibold"
+            >
+              <Keyboard size={20} aria-hidden="true" />
+              {t("shortcuts.menu")}
             </button>
             {s.phase !== "idle" && (
               <AccountActions

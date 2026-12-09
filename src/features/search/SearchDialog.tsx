@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { matches } from "../../shared/shortcuts/registry";
 import { useT } from "../../shared/i18n/locale-context";
 import type { MessageKey } from "../../shared/i18n/messages";
 import type { SnapshotView } from "../../shared/lib/snapshot-view";
@@ -85,19 +86,28 @@ export function SearchDialog({
   }, []);
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Escape") {
+    if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return;
+    if (matches("search.close", e)) {
       e.preventDefault();
       onClose();
-    } else if (e.key === "ArrowDown" && results.length) {
+    } else if (
+      e.key === "ArrowDown" &&
+      matches("search.move", e) &&
+      results.length
+    ) {
       e.preventDefault();
       setActive((current + 1) % results.length);
-    } else if (e.key === "ArrowUp" && results.length) {
+    } else if (
+      e.key === "ArrowUp" &&
+      matches("search.move", e) &&
+      results.length
+    ) {
       e.preventDefault();
       setActive((current - 1 + results.length) % results.length);
-    } else if (e.key === "Enter" && results[current]) {
+    } else if (matches("search.choose", e) && results[current]) {
       e.preventDefault();
       onSelect(results[current]);
-    } else if (e.key === "Tab") {
+    } else if (matches("search.focus", e)) {
       // Exactly two focusable controls: swap between them to keep focus inside the modal.
       const next =
         document.activeElement === input.current

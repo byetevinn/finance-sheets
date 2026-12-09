@@ -7,12 +7,17 @@ import {
 import { AccountActions } from "../../shared/session/AccountActions";
 import { LoginPanel } from "../../shared/session/LoginPanel";
 import { AppVersion } from "../../shared/ui/AppVersion";
+import { useNavigate } from "react-router-dom";
+import { SECTION_PATHS } from "../../app/sections";
+import { Button } from "../../shared/ui/Button";
+import { Keyboard } from "../../shared/ui/icons";
 import { SectionHeader } from "../../shared/ui/SectionHeader";
 import { InstallGuide } from "./InstallGuide";
 import { ManualConfig } from "./ManualConfig";
 
 export function SettingsPage() {
   const t = useT();
+  const navigate = useNavigate();
   const controller = useSessionController();
   const session = useSession();
   const signedIn = ["authorizing", "loading", "ready"].includes(session.phase);
@@ -56,6 +61,27 @@ export function SettingsPage() {
         </>
       )}
       <IntegrationDiagnostics availability={session.snapshot?.availability} />
+      <section aria-labelledby="shortcuts-title" className="grid gap-2">
+        <h3 id="shortcuts-title" className="font-semibold">
+          {t("shortcuts.title")}
+        </h3>
+        <p className="m-0 text-sm text-[var(--color-muted)]">
+          {t("shortcuts.settingsHelp")}
+        </p>
+        <div>
+          <Button
+            variant="secondary"
+            onClick={() =>
+              navigate(SECTION_PATHS.shortcuts, {
+                state: { from: SECTION_PATHS.settings },
+              })
+            }
+          >
+            <Keyboard size={18} aria-hidden="true" />
+            {t("shortcuts.menu")}
+          </Button>
+        </div>
+      </section>
       <InstallGuide />
       <section aria-labelledby="about-title" className="grid gap-1">
         <h3 id="about-title" className="font-semibold">

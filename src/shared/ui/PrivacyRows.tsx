@@ -1,6 +1,6 @@
 import { useT } from "../i18n/locale-context";
 import { usePersonalPrivacy, usePrivacy } from "../privacy/privacy-context";
-import { PRIVACY_SHORTCUTS } from "../privacy/use-privacy-shortcuts";
+import { ariaKeyShortcuts } from "../shortcuts/registry";
 import { Eye, UserRound } from "./icons";
 import { Switch } from "./Switch";
 
@@ -20,14 +20,14 @@ export function PrivacyRows() {
         onChange={values.toggle}
         label={t("privacy.hide")}
         icon={<Eye size={18} aria-hidden="true" />}
-        shortcut={PRIVACY_SHORTCUTS.values}
+        shortcut={ariaKeyShortcuts("privacy.values")}
       />
       <Switch
         checked={personal.hidden}
         onChange={personal.toggle}
         label={t("personal.hide")}
         icon={<UserRound size={18} aria-hidden="true" />}
-        shortcut={PRIVACY_SHORTCUTS.personal}
+        shortcut={ariaKeyShortcuts("privacy.personal")}
       />
     </div>
   );
