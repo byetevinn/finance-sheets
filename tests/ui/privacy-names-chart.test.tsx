@@ -84,8 +84,8 @@ describe("nomes com indicação monetária (valores ocultos)", () => {
 
   it("valores visíveis: nomes originais intactos (sem regressão)", async () => {
     const events = await renderPage(snapshot, "/events", false, false);
-    expect(events).toContain(N.eventPt);
-    expect(events).toContain(N.eventEn);
+    // Select fechado mostra só o evento selecionado; os demais ficam na lista (testada no E2E).
+    expect(events.includes(N.eventPt) || events.includes(N.eventEn)).toBe(true);
   });
 
   it("identificação oculta continua pseudonimizando todos os nomes", async () => {

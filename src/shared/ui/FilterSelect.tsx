@@ -1,33 +1,8 @@
-export interface FilterSelectProps {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  options: { value: string; label: string }[];
-  allLabel: string;
-}
+import { SelectField, type SelectFieldProps } from "./SelectField";
 
-export function FilterSelect({
-  label,
-  value,
-  onChange,
-  options,
-  allLabel,
-}: FilterSelectProps) {
-  return (
-    <label className="grid gap-1 text-sm font-medium text-[var(--color-muted)]">
-      {label}
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="fs-control px-2 text-sm font-normal"
-      >
-        <option value="">{allLabel}</option>
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
+export type FilterSelectProps = SelectFieldProps & { allLabel: string };
+
+/** List filter: the shared select with a leading "all" row. */
+export function FilterSelect(props: FilterSelectProps) {
+  return <SelectField {...props} />;
 }
