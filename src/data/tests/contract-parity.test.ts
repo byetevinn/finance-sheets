@@ -1,11 +1,9 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import type { FinancialSnapshot } from "../../domain/financial-snapshot";
 import { assembleSnapshot } from "../sheets/assemble-snapshot";
 import { entityContracts, referenceLinks } from "../sheets/contract";
-import { mapRow } from "../sheets/mapping";
+import { snapshotFromTables } from "../fixture-data-source";
 import { sheetSchemas } from "../sheets/schema";
-import { validateRawGroups, validateSnapshot } from "../sheets/validation";
 import { monthBasisVocabulary } from "../sheets/vocabulary";
 
 type Tables = Record<string, unknown[][]>;
@@ -33,15 +31,6 @@ function row(tables: Tables, key: string): unknown[] {
   }
   return table[1];
 }
-function snapshotOf(tables: Tables): FinancialSnapshot {
-  const out: Record<string, unknown> = {};
-  for (const s of sheetSchemas)
-    out[s.key] = tables[s.name]
-      .slice(1)
-      .filter((r) => r[0])
-      .map((r) => mapRow(s.key, r));
-  return out as unknown as FinancialSnapshot;
-}
 function partial(tables: Tables) {
   return assembleSnapshot(
     sheetSchemas.map((s) => ({
@@ -56,13 +45,9 @@ function partial(tables: Tables) {
 function verdict(mutate: (tables: Tables) => void) {
   const tables = fixture();
   mutate(tables);
-  const rows: Record<string, unknown[][]> = {};
-  for (const s of sheetSchemas) rows[s.key] = tables[s.name].slice(1);
   let full = false;
   try {
-    const snapshot = snapshotOf(tables);
-    validateSnapshot(snapshot);
-    validateRawGroups(rows, snapshot);
+    snapshotFromTables(tables); // ponto de entrada real da fixture
   } catch {
     full = true;
   }
@@ -247,6 +232,30 @@ describe("paridade entre validação integral e parcial", () => {
     });
     expect(result.full).toBe(true);
     expect(result.categories).toContain("relationship_mismatch");
+  });
+});
+
+describe("regressão F1: fixture e produção compartilham a leitura", () => {
+  it("rejeita grupo inexistente em coluna reordenada nos dois pontos de entrada", () => {
+    const tables = fixture();
+    const table = tables["Recebimentos"];
+    table.forEach((r, i) => r.unshift(i === 0 ? "Coluna extra" : "x"));
+    const index = table[0].indexOf("ID grupo (auto)");
+    table[1][index] = "ZZZ-inexistente";
+    expect(() => snapshotFromTables(tables)).toThrow(
+      "Invalid reference: receipts group",
+    );
+    const result = partial(tables);
+    expect(result.availability?.unavailable).toContain("receipts");
+    expect(result.availability?.diagnostics[0].category).toBe(
+      "invalid_reference",
+    );
+  });
+  it("mantém a política: fixture lança, produção isola somente a aba", () => {
+    const tables = fixture();
+    tables["Pessoas"][1][0] = tables["Pessoas"][2][0];
+    expect(() => snapshotFromTables(tables)).toThrow("duplicate_id");
+    expect(partial(tables).availability?.unavailable).toContain("people");
   });
 });
 
