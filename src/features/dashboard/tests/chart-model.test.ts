@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  customWindow,
+  hasAnyData,
+  shiftWindow,
   canGoNext,
   canGoPrev,
   endForMonth,
@@ -126,5 +129,60 @@ describe("modelo do gráfico", () => {
     expect(loadChartType(broken)).toBe("line");
     expect(() => saveChartType(broken, "bar")).not.toThrow();
     expect(loadChartType(null)).toBe("line");
+  });
+
+  describe("intervalo personalizado mensal (F3)", () => {
+    const pts = toPoints([
+      row("2025-11", 1),
+      row("2026-02", 2),
+      row("2026-03", null),
+    ]);
+    // eixo contínuo: 2025-11 … 2026-03 (5 meses, 2 lacunas)
+
+    it("limites válidos, início <= fim e mudança de ano", () => {
+      const w = customWindow(pts, "2025-12", "2026-02");
+      expect(w.slice.map((p) => p.month)).toEqual([
+        "2025-12",
+        "2026-01",
+        "2026-02",
+      ]);
+      const inverted = customWindow(pts, "2026-03", "2025-11");
+      expect(inverted.slice).toHaveLength(1); // fim nunca antes do início
+      expect(inverted.slice[0].month).toBe("2026-03");
+    });
+
+    it("limites fora do eixo são ajustados; sem limites = eixo todo; sem pontos = vazio", () => {
+      expect(customWindow(pts, "2000-01", "2100-01").slice).toHaveLength(5);
+      expect(customWindow(pts, null, null).slice).toHaveLength(5);
+      expect(customWindow([], "2026-01", "2026-02").slice).toEqual([]);
+    });
+
+    it("intervalo só de lacunas é vazio; ausência ≠ nulo ≠ zero", () => {
+      const gap = customWindow(pts, "2025-12", "2026-01");
+      expect(hasAnyData(gap.slice)).toBe(false);
+      expect(gap.slice.every((p) => p.planned === null && !p.hasData)).toBe(
+        true,
+      );
+      const nul = customWindow(pts, "2026-03", "2026-03");
+      expect(hasAnyData(nul.slice)).toBe(true); // mês com registro e valor desconhecido
+      expect(nul.slice[0].planned).toBeNull();
+      const zeroPts = toPoints([row("2026-01", 0)]);
+      expect(customWindow(zeroPts, null, null).slice[0].planned).toBe(0);
+    });
+
+    it("deslocar mantém o tamanho e respeita os limites do eixo", () => {
+      expect(shiftWindow({ start: 1, end: 2 }, 1, 5)).toEqual({
+        start: 2,
+        end: 3,
+      });
+      expect(shiftWindow({ start: 3, end: 4 }, 5, 5)).toEqual({
+        start: 3,
+        end: 4,
+      });
+      expect(shiftWindow({ start: 1, end: 2 }, -9, 5)).toEqual({
+        start: 0,
+        end: 1,
+      });
+    });
   });
 });

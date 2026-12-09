@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import { useT } from "../../shared/i18n/locale-context";
+import { SelectField } from "../../shared/ui/SelectField";
 import type { MessageKey } from "../../shared/i18n/messages";
 import {
   Check,
@@ -48,6 +49,12 @@ export interface ChartControlsProps {
   onToday: () => void;
   /** Localized description of the period shown, e.g. "jan. 2026 – dez. 2026". */
   windowLabel: string;
+  /** Monthly axis options for the custom interval. */
+  monthOptions: { value: string; label: string }[];
+  from: string;
+  to: string;
+  onFrom: (m: string) => void;
+  onTo: (m: string) => void;
 }
 
 /** Type, series, period and navigation. Every state is exposed as text/aria, never by color alone. */
@@ -98,6 +105,27 @@ export function ChartControls(p: ChartControlsProps) {
           ))}
         </div>
       </div>
+      {p.range === "custom" && (
+        <div className="flex flex-wrap items-end gap-3">
+          <SelectField
+            label={t("chart.from")}
+            value={p.from}
+            onChange={p.onFrom}
+            options={p.monthOptions}
+            className="w-full sm:w-44"
+          />
+          <SelectField
+            label={t("chart.to")}
+            value={p.to}
+            onChange={p.onTo}
+            options={p.monthOptions.filter((o) => o.value >= p.from)}
+            className="w-full sm:w-44"
+          />
+          <p className="text-xs text-[var(--color-muted)]">
+            {t("chart.customHint")}
+          </p>
+        </div>
+      )}
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"

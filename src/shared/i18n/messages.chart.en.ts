@@ -13,6 +13,13 @@ export const chartEn = {
   "chart.range.6": "6 months",
   "chart.range.12": "12 months",
   "chart.range.all": "All",
+  "chart.range.custom": "Custom",
+  "chart.from": "From (month)",
+  "chart.to": "To (month)",
+  "chart.emptyRange":
+    "No records in the selected interval. Adjust the months or go back to a preset period.",
+  "chart.customHint":
+    "The interval is monthly; the end never precedes the start.",
   "chart.prev": "Previous period",
   "chart.next": "Next period",
   "chart.today": "Today",
