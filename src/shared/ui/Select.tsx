@@ -43,19 +43,18 @@ export function Select({
   const panel = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLUListElement>(null);
+  const pointer = useRef({ x: -1, y: -1 });
   const searchable = options.length > SEARCHABLE_FROM;
   const rows = visibleRows(options, searchable ? query : "", allLabel);
   const selectedIndex = rows.findIndex((r) => r.value === value);
   const current = Math.min(active, Math.max(0, rows.length - 1));
   const selected = options.find((o) => o.value === value);
-  const floating = useFloating(
-    open,
-    trigger,
-    panel,
-    352,
-    () => close(false),
-    "start",
-  );
+  // Stable identity: useFloating re-measures (and re-renders) whenever its dismiss callback changes.
+  const dismiss = useCallback(() => {
+    setOpen(false);
+    setQuery("");
+  }, []);
+  const floating = useFloating(open, trigger, panel, 352, dismiss, "start");
 
   function close(restoreFocus: boolean) {
     setOpen(false);
@@ -203,7 +202,13 @@ export function Select({
                 role="option"
                 aria-selected={r.value === value}
                 data-active={i === current}
-                onPointerMove={() => i !== current && setActive(i)}
+                onPointerMove={(e) => {
+                  const moved =
+                    e.clientX !== pointer.current.x ||
+                    e.clientY !== pointer.current.y;
+                  pointer.current = { x: e.clientX, y: e.clientY };
+                  if (moved && i !== current) setActive(i);
+                }}
                 onClick={() => choose(r)}
                 className="fs-option flex min-h-11 items-center gap-2 px-3 text-sm"
               >
