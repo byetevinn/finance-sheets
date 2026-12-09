@@ -67,7 +67,6 @@ export function preferenceAfterSuccess(
         kind: "remember",
         sub: identity.sub,
         label: maskEmail(identity.email),
-        ...(saved?.noAuto ? { noAuto: true as const } : {}),
       }
     : null;
   if (o.recover) return saved && verified && !saved.sub ? verified : "keep"; // upgrade a migrated hint

@@ -4,6 +4,10 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 
 ## [Não lançado / Unreleased] — v2.3.0 (em desenvolvimento)
 
+### Corrigido / Fixed
+
+- **Recuperação de sessão (#140):** remove o bloqueio legado de tentativas automáticas, distingue falha de abertura do pop-up e oferece nova tentativa explícita com orientação por origem. A validação real em Chrome Android/PWA pelo proprietário continua pendente; o navegador pode exigir interação. / Legacy recovery blocking is migrated; popup failures get origin-specific guidance and an explicit retry. Real Android/PWA validation is pending.
+
 ### Adicionado / Added
 
 - **Fundação visual Slate/Indigo** (#61, parcial: base compartilhada): camadas de superfície, bordas sutis, sombras discretas, hover escuro sem branco, estados pointer/foco/hover/active/selected/disabled com check, `MetricCard` com ícone semântico e valor dominante, estados vazio/erro com ícone, `HelpPopover` (Escape com retorno de foco, clique fora, um aberto por vez) e testes de contraste dos tokens. Sem alteração de cálculo, schema ou OAuth. / Shared visual foundation; see `docs/guides/design-system.md`.

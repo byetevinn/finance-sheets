@@ -76,12 +76,13 @@ Gerado pela configuração versionada. [Governança](governance/roadmap-governan
 
 ## Manutenção (fora do denominador)
 
-Patches de correção sem peso e sem alteração do histórico (79/202 SP). A entrega original permanece registrada; o aceite funcional é registrado após homologação do proprietário.
+Correções sem peso e sem alteração do histórico, em patches próprios ou incorporadas à versão funcional (79/202 SP). A entrega original permanece registrada; o aceite funcional é registrado após homologação do proprietário.
 
-| Versão                                                             | Issue                                                          | Entrega                                                                                                | Status |
-| ------------------------------------------------------------------ | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------ |
-| [v2.0.1](https://github.com/byetevinn/finance-sheets/milestone/13) | [#116](https://github.com/byetevinn/finance-sheets/issues/116) | Recebíveis \| Corrigir semântica, estado indeterminado e conciliação da cópia de resumo (patch v2.0.1) | Done   |
-| [v2.0.2](https://github.com/byetevinn/finance-sheets/milestone/14) | [#120](https://github.com/byetevinn/finance-sheets/issues/120) | Recebíveis \| Compatibilizar datas e previsões com o vocabulário da planilha (patch v2.0.2)            | Done   |
+| Versão                                                                          | Issue                                                          | Entrega                                                                                                | Status  |
+| ------------------------------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------- |
+| [v2.0.1](https://github.com/byetevinn/finance-sheets/milestone/13)              | [#116](https://github.com/byetevinn/finance-sheets/issues/116) | Recebíveis \| Corrigir semântica, estado indeterminado e conciliação da cópia de resumo (patch v2.0.1) | Done    |
+| [v2.0.2](https://github.com/byetevinn/finance-sheets/milestone/14)              | [#120](https://github.com/byetevinn/finance-sheets/issues/120) | Recebíveis \| Compatibilizar datas e previsões com o vocabulário da planilha (patch v2.0.2)            | Done    |
+| [v2.3.0](https://github.com/byetevinn/finance-sheets/milestone/5) (incorporada) | [#140](https://github.com/byetevinn/finance-sheets/issues/140) | Auth/PWA \| Recuperação automática de sessão e orientação de pop-ups                                   | Backlog |
 
 ## Indicadores
 

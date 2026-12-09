@@ -107,6 +107,7 @@ describe("recuperação controlada ao reabrir", () => {
       expect(r.c.getState()).toMatchObject({
         phase: "signed-out",
         recovery: "failed",
+        notice: null,
         snapshot: null,
       });
       expect(r.auths).toHaveLength(1);
@@ -114,22 +115,49 @@ describe("recuperação controlada ao reabrir", () => {
     },
   );
 
-  it("popup bloqueado: marca noAuto e não tenta de novo no próximo carregamento", async () => {
-    const storage = withPref(REMEMBERED);
+  it("popup bloqueado: migra noAuto, orienta e permite nova tentativa", async () => {
+    const storage = withPref({ ...REMEMBERED, noAuto: true });
     const r = rig(() => "popup-blocked", { storage });
     r.c.bootstrap();
     await flush();
-    expect(r.c.getState().recovery).toBe("failed");
-    expect(saved(storage)).toEqual({ ...REMEMBERED, noAuto: true });
+    expect(r.c.getState()).toMatchObject({
+      recovery: "failed",
+      notice: "popupBlocked",
+    });
+    expect(saved(storage)).toEqual(REMEMBERED);
     const again = rig(() => "ok", { storage });
     again.c.bootstrap();
     await flush();
-    expect(again.auths).toHaveLength(0);
-    expect(again.c.getState().phase).toBe("idle");
-    // o clique do usuário continua funcionando e mantém a marca
-    await again.c.connect({ remember: true });
-    expect(again.c.getState().phase).toBe("ready");
-    expect(saved(storage)).toEqual({ ...REMEMBERED, noAuto: true });
+    expect(again.auths).toHaveLength(1);
+    expect(again.c.getState()).toMatchObject({ phase: "ready", notice: null });
+    expect(saved(storage)).toEqual(REMEMBERED);
+  });
+
+  it("popup bloqueado também é identificado na tentativa por gesto", async () => {
+    const r = rig(() => "popup-blocked", { storage: withPref(REMEMBERED) });
+    await r.c.connect();
+    expect(r.c.getState()).toMatchObject({
+      phase: "signed-out",
+      notice: "popupBlocked",
+    });
+    expect(saved(r.storage)).toEqual(REMEMBERED);
+  });
+
+  it("nova tentativa explícita mantém conta e não inicia autorizações concorrentes", async () => {
+    let blocked = true;
+    const r = rig(() => (blocked ? "popup-blocked" : "ok"), {
+      storage: withPref(REMEMBERED),
+    });
+    r.c.bootstrap();
+    await flush();
+    blocked = false;
+    await Promise.all([
+      r.c.connect({ recover: true }),
+      r.c.connect({ recover: true }),
+    ]);
+    expect(r.auths).toHaveLength(2);
+    expect(r.c.getState()).toMatchObject({ phase: "ready", notice: null });
+    expect(saved(r.storage)).toEqual(REMEMBERED);
   });
 
   it("recuperação com 403 limpa dados e esquece a conta rejeitada", async () => {

@@ -16,6 +16,9 @@ export const sessionPtBR = {
   "login.remembered": "Conta lembrada",
   "login.rememberedHidden": "Há uma conta lembrada neste dispositivo.",
   "login.recovering": "Retomando a sessão com o Google…",
+  "login.retryRecovery": "Tentar recuperação novamente",
+  "login.popupHelp":
+    "O navegador informou que não conseguiu abrir o pop-up. Permita pop-ups para a origem deste site; no Chrome Android, use ‘Sempre mostrar’ se disponível. A permissão pode abranger todo o domínio:",
   "login.recoveryFailed":
     "Não foi possível retomar automaticamente. Continue com o Google para autorizar de novo.",
   "login.expired":

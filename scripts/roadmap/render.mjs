@@ -105,7 +105,7 @@ export function markdown(plan) {
       "",
       "## Manutenção (fora do denominador)",
       "",
-      "Patches de correção sem peso e sem alteração do histórico (" +
+      "Correções sem peso e sem alteração do histórico, em patches próprios ou incorporadas à versão funcional (" +
         t.done +
         "/" +
         t.scope +
@@ -122,7 +122,9 @@ export function markdown(plan) {
             v.version +
             "](https://github.com/byetevinn/finance-sheets/milestone/" +
             v.milestone +
-            ") | " +
+            ")" +
+            (v.incorporated ? " (incorporada)" : "") +
+            " | " +
             issueLink(i) +
             " | " +
             escape(i.title) +

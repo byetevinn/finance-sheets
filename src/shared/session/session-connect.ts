@@ -52,10 +52,12 @@ export abstract class SessionConnect extends SessionBase {
 
   protected canRecover(): boolean {
     const saved = rememberOf(this.pref);
-    return !!this.services && this.isConfigured && !!saved && !saved.noAuto;
+    return !!this.services && this.isConfigured && !!saved;
   }
 
   async connect(options: ConnectOptions = {}): Promise<void> {
+    if (this.state.phase === "authorizing" || this.state.phase === "loading")
+      return;
     if (!this.services || !this.isConfigured || !this.config)
       return this.fail("error", "config");
     this.cancelWork();

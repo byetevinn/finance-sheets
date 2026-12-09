@@ -91,5 +91,10 @@ export interface SessionState {
   /** Full e-mail of the VERIFIED identity of the live session: memory only, never stored or logged. */
   identityEmail: string | null;
   /** Non-blocking explanation shown with the sign-in panel or the data. */
-  notice: "identityUnavailable" | "identityRequired" | "accountMismatch" | null;
+  notice:
+    | "identityUnavailable"
+    | "identityRequired"
+    | "accountMismatch"
+    | "popupBlocked"
+    | null;
 }

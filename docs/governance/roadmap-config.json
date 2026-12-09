@@ -151,6 +151,13 @@
       "objective": "Compatibilização de datas e previsões da cópia de resumo com o vocabulário real da planilha (patch de manutenção de #95/#116)",
       "milestone": 14,
       "issues": [120]
+    },
+    {
+      "version": "2.3.0",
+      "objective": "Recuperação de sessão e orientação de pop-ups (#140), incorporada à versão funcional",
+      "milestone": 5,
+      "incorporated": true,
+      "issues": [140]
     }
   ]
 }

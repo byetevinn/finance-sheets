@@ -16,6 +16,9 @@ export const sessionEn = {
   "login.remembered": "Remembered account",
   "login.rememberedHidden": "An account is remembered on this device.",
   "login.recovering": "Resuming your session with Google…",
+  "login.retryRecovery": "Retry session recovery",
+  "login.popupHelp":
+    "The browser reported it could not open the pop-up. Allow pop-ups for this site’s origin; in Chrome on Android, use ‘Always show’ if available. This permission can cover the whole domain:",
   "login.recoveryFailed":
     "Automatic resume was not possible. Continue with Google to authorize again.",
   "login.expired":

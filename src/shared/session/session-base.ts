@@ -32,6 +32,12 @@ export abstract class SessionBase {
     protected readonly bench: SessionBench | null = null,
   ) {
     this.pref = accounts.read();
+    if (this.pref?.kind === "remember" && this.pref.noAuto) {
+      const migrated = { ...this.pref };
+      delete migrated.noAuto;
+      this.pref = migrated;
+      accounts.write(migrated);
+    }
     this.state = this.build({
       phase: "idle",
       mode: null,
@@ -81,12 +87,10 @@ export abstract class SessionBase {
     this.verifiedEmail = null;
   }
 
-  protected recoveryFailed(stopTrying: boolean): void {
+  protected recoveryFailed(popupBlocked: boolean): void {
     this.recovery = "failed";
     this.bench?.finish("fallback");
-    const saved = rememberOf(this.pref);
-    // The browser blocks gestureless popups: do not poke it again on every reload.
-    if (stopTrying && saved) this.setPref({ ...saved, noAuto: true });
+    if (popupBlocked) this.notice = "popupBlocked";
     this.set({
       phase: "signed-out",
       mode: "private",

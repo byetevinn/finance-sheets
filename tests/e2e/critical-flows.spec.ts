@@ -327,6 +327,39 @@ test.describe("critical synthetic flows", () => {
     await expect(page.locator("main")).toContainText("R$ 75,00");
 
     await assertSessionContinuity(page);
+
+    // Legacy block is migrated; a blocked popup offers an explicit retry without forgetting.
+    await page.evaluate(() => {
+      const key = "finance-sheets:account:v1";
+      localStorage.setItem(
+        key,
+        JSON.stringify({
+          v: 2,
+          kind: "remember",
+          sub: "synthetic-sub",
+          label: "f•••@example.com",
+          noAuto: true,
+        }),
+      );
+      location.hash = "#/";
+    });
+    await page.addInitScript(() => {
+      (window as unknown as { __gisMode: string }).__gisMode = "blocked";
+    });
+    await page.reload();
+    await expect(page.getByText(/não conseguiu abrir o pop-up/)).toBeVisible();
+    const migrated = await page.evaluate(() =>
+      localStorage.getItem("finance-sheets:account:v1"),
+    );
+    expect(JSON.parse(migrated ?? "null").noAuto).toBeUndefined();
+    await page.evaluate(() => {
+      (window as unknown as { __gisMode: string }).__gisMode = "grant";
+    });
+    await page
+      .getByRole("button", { name: "Tentar recuperação novamente" })
+      .click();
+    await expect(page.locator("main")).toContainText("R$ 75,00");
+    await expect(page.getByText(/não conseguiu abrir o pop-up/)).toHaveCount(0);
   });
 
   test("4. mobile viewport touch/keyboard, active SW offline reload of shell without private data or cached Google APIs", async ({

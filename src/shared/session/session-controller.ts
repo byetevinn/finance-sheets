@@ -136,6 +136,7 @@ export class SessionController extends SessionConnect {
     const { status, reason } = auth.getState();
     if (status === "expired" || status === "signed-out") {
       this.cancelWork();
+      if (reason === "popup-blocked") this.notice = "popupBlocked";
       this.set({
         phase: "signed-out",
         mode: "private",
