@@ -147,7 +147,14 @@ export function generateLab(
 ): LabCase {
   const seed = options.seed ?? 1;
   const volume = options.volume ?? 2000;
-  if (scenario === "volume" && (volume < 1 || volume + 1 > READ_LIMITS.rows))
+  if (!Number.isSafeInteger(seed) || seed < 0 || seed > 0xffffffff)
+    throw new Error("invalid_seed");
+  // Cada dívida pode gerar até três recebimentos, além do cabeçalho.
+  if (
+    !Number.isSafeInteger(volume) ||
+    volume < 1 ||
+    volume > Math.floor((READ_LIMITS.rows - 1) / 3)
+  )
     throw new Error("volume_exceeds_read_limits");
   const model: LabModel =
     scenario === "empty"
@@ -161,11 +168,24 @@ export function generateLab(
         }
       : buildModel(scenario, seed, volume);
   normalizeGroup(model);
+  const tables = render(model);
+  let cells = 0;
+  for (const rows of Object.values(tables)) {
+    const columns = Math.max(0, ...rows.map((row) => row.length));
+    if (rows.length > READ_LIMITS.rows || columns > READ_LIMITS.columns)
+      throw new Error("volume_exceeds_read_limits");
+    cells += rows.length * columns;
+  }
+  if (
+    cells > READ_LIMITS.cells ||
+    new TextEncoder().encode(JSON.stringify(tables)).length > READ_LIMITS.bytes
+  )
+    throw new Error("volume_exceeds_read_limits");
   return {
     scenario,
     seed,
     model,
-    tables: render(model),
+    tables,
     oracle: oracleOf(model),
   };
 }

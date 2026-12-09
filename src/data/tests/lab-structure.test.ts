@@ -103,6 +103,15 @@ describe("manifesto estrutural do laboratório (#162)", () => {
     );
   });
   it("não trata aspecto não capturado como equivalente", () => {
+    expect(compareStructure(manifest, manifest).notVerified).toEqual(
+      expect.arrayContaining([
+        "*:formulas",
+        "*:validations",
+        "*:formats",
+        "*:ranges",
+        "*:auxiliaryAreas",
+      ]),
+    );
     const observed = clone(manifest);
     edit(observed, "Grupos de dívidas", (s) => (s.formulas = null));
     edit(observed, "Acordos", (s) => (s.headers = null));
@@ -178,7 +187,7 @@ describe("alvo do laboratório e reset (#162)", () => {
     });
     expect(plan.some((s) => s.sheet === "Dashboard")).toBe(false);
   });
-  it("executa somente em sandbox autorizada, via writer injetado", async () => {
+  it("recusa qualquer reset antes de chamar o writer enquanto o preflight não existe", async () => {
     const calls: string[] = [];
     const writer: SheetWriter = {
       clear: async (range) => void calls.push(`clear ${range}`),
@@ -187,18 +196,20 @@ describe("alvo do laboratório e reset (#162)", () => {
     const plan = buildResetPlan();
     await expect(
       executeResetPlan(plan, resolveLabTarget(), writer),
-    ).rejects.toThrow("reset_requires_sandbox");
+    ).rejects.toThrow("reset_preflight_unavailable");
     const locked = resolveLabTarget({
       LAB_TARGET: "sandbox",
       LAB_SPREADSHEET_ID: id,
       LAB_SANDBOX_CONFIRM: `sandbox:${id}`,
     });
     await expect(executeResetPlan(plan, locked, writer)).rejects.toThrow(
-      "write_not_authorized",
+      "reset_preflight_unavailable",
     );
     expect(calls).toEqual([]);
     const open = { ...locked, canWrite: true };
-    expect(await executeResetPlan(plan, open, writer)).toBe(28);
-    expect(calls).toHaveLength(28);
+    await expect(executeResetPlan(plan, open, writer)).rejects.toThrow(
+      "reset_preflight_unavailable",
+    );
+    expect(calls).toEqual([]);
   });
 });

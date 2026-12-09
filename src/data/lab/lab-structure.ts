@@ -136,6 +136,13 @@ export function compareStructure(
 ): DriftReport {
   const drifts: Drift[] = [];
   const notVerified: string[] = [];
+  notVerified.push(
+    "*:formulas",
+    "*:validations",
+    "*:formats",
+    "*:ranges",
+    "*:auxiliaryAreas",
+  );
   const add = (item: Drift) => drifts.push(item);
   if (expected.locale !== actual.locale)
     add({
@@ -162,6 +169,12 @@ export function compareStructure(
       });
       continue;
     }
+    if (!want.headers || !have.headers)
+      notVerified.push(`${want.name}:headers`);
+    if (!want.formulas || !have.formulas)
+      notVerified.push(`${want.name}:formulas`);
+    if (!want.validations || !have.validations)
+      notVerified.push(`${want.name}:validations`);
     if (want.headers) {
       if (!have.headers) notVerified.push(`${want.name}:headers`);
       else

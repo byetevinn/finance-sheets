@@ -72,7 +72,7 @@ export type SheetWriter = {
 
 const quote = (sheet: string) => `'${sheet.replaceAll("'", "''")}'`;
 
-/** Plano determinístico e idempotente: limpa dados (linha 2+) e regrava cabeçalhos; opcionalmente semeia. */
+/** Plano histórico inseguro; não pode ser executado enquanto o preflight estiver indisponível. */
 export function buildResetPlan(
   manifest: StructureManifest = buildStructureManifest(),
   seed: Record<string, unknown[][]> = {},
@@ -104,17 +104,15 @@ export function buildResetPlan(
   return steps;
 }
 
-/** Executa o plano somente em sandbox com escrita autorizada; o writer é injetado (nunca Google aqui). */
+/** Bloqueia a execução enquanto o manifesto e a autorização não são verificáveis. */
 export async function executeResetPlan(
-  steps: readonly ResetStep[],
-  target: LabTarget,
-  writer: SheetWriter,
+  _steps: readonly ResetStep[],
+  _target: LabTarget,
+  _writer: SheetWriter,
 ): Promise<number> {
-  if (target.kind !== "sandbox")
-    throw new LabTargetError("reset_requires_sandbox");
-  if (!target.canWrite) throw new LabTargetError("write_not_authorized");
-  for (const step of steps)
-    if (step.action === "clear") await writer.clear(step.range);
-    else await writer.write(step.range, step.values);
-  return steps.length;
+  void _steps;
+  void _target;
+  void _writer;
+  // O manifesto parcial e o writer sem identidade não permitem preflight seguro.
+  throw new LabTargetError("reset_preflight_unavailable");
 }

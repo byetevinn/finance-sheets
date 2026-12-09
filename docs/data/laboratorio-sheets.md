@@ -7,10 +7,10 @@ Somente estrutura sanitizada e dados fictícios. Nenhuma planilha real, credenci
 | Alvo      | Quando                                       | Escrita                               |
 | --------- | -------------------------------------------- | ------------------------------------- |
 | `mock`    | padrão; tabelas geradas localmente           | nunca                                 |
-| `sandbox` | `LAB_TARGET=sandbox` + destino confirmado    | só com `LAB_WRITE_AUTH=write:<id>`    |
+| `sandbox` | `LAB_TARGET=sandbox` + destino confirmado    | reset bloqueado; preflight pendente   |
 | produção  | **recusada sempre** (`production_forbidden`) | nunca; agentes não acessam a produção |
 
-`resolveLabTarget` exige `LAB_SPREADSHEET_ID` e `LAB_SANDBOX_CONFIRM=sandbox:<id>` para sandbox, recusa IDs de `LAB_FORBIDDEN_IDS` e exibe sempre o rótulo do alvo. A confirmação de escrita é vinculada ao mesmo ID.
+`resolveLabTarget` exige `LAB_SPREADSHEET_ID` e `LAB_SANDBOX_CONFIRM=sandbox:<id>` para sandbox, recusa IDs de `LAB_FORBIDDEN_IDS` e exibe sempre o rótulo do alvo. As strings de configuração não constituem autorização suficiente para escrita.
 
 ## Estrutura e drift (#162)
 
@@ -18,7 +18,7 @@ Somente estrutura sanitizada e dados fictícios. Nenhuma planilha real, credenci
 
 Cobertura atual, declarada em `coverage`: cabeçalhos completos; **fórmulas parciais** (só `Grupos de dívidas!N`, a única comprovada no esquema); **validações parciais** (vocabulários #159); **formatos não fornecidos**. Fórmulas, validações e formatos faltantes devem ser fornecidos sanitizados pelo orquestrador/proprietário; não são inferidos.
 
-`buildResetPlan()` gera o plano determinístico (limpar `A2:<fim>` e regravar cabeçalhos das 14 abas, mais semente opcional); `executeResetPlan(plano, alvo, writer)` só roda em sandbox com escrita autorizada, com writer injetado (nesta entrega não há writer Google).
+`buildResetPlan()` ainda produz um plano inseguro que inclui campos automáticos; não deve ser utilizado para escrita. `executeResetPlan` recusa todas as chamadas antes de acessar o writer, até existir manifesto completo, plano seguro e preflight com identidade e autorização verificáveis.
 
 **Evolução:** alterar o contrato → atualizar manifesto/docs/testes no mesmo PR; exportar a estrutura sanitizada da sandbox e comparar com `compareStructure` sob demanda.
 
@@ -32,4 +32,4 @@ Cobertura atual, declarada em `coverage`: cabeçalhos completos; **fórmulas par
 
 ## Bloqueio externo (N2)
 
-Criação/reset/recálculo e leitura pela API real exigem sandbox Google sintética com destino e autorização de escrita específicos, **ainda não fornecidos**. Sem eles não há evidência de recálculo de fórmulas reais nem de equivalência com a planilha; o aceite dessas partes permanece pendente. Procedimento quando liberado: criar a sandbox a partir do template sintético, `LAB_*` conforme acima, executar o plano de reset com um writer Sheets autorizado, semear um cenário, ler via `readSheetValues` e comparar com o oráculo e o manifesto.
+Criação/reset/recálculo e leitura pela API real exigem sandbox Google sintética com destino e autorização de escrita específicos, **ainda não fornecidos**. O mecanismo seguro de reset e o procedimento executável também estão pendentes. Sem eles não há evidência de recálculo de fórmulas reais nem de equivalência com a planilha; o aceite dessas partes permanece pendente.

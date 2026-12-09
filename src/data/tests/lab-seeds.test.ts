@@ -112,6 +112,18 @@ describe("gerador determinístico do laboratório (#163)", () => {
     expect(model.events.some((e) => e.participantIds.length >= 6)).toBe(true);
   });
   it("volume respeita os limites de leitura (#81) e é recusado acima deles", () => {
+    for (const seed of [1, 2, 42]) {
+      const { tables } = generateLab("volume", { seed, volume: 3333 });
+      expect(
+        Object.values(tables).every((rows) => rows.length <= READ_LIMITS.rows),
+      ).toBe(true);
+    }
+    for (const volume of [0, 3334, 1.5, NaN, Infinity])
+      expect(() => generateLab("volume", { volume })).toThrow(
+        "volume_exceeds_read_limits",
+      );
+    for (const seed of [-1, 1.5, NaN, Infinity, 0x100000000])
+      expect(() => generateLab("basic", { seed })).toThrow("invalid_seed");
     const { tables } = generateLab("volume", { volume: 3000 });
     expect(tables["Dívidas"]).toHaveLength(3001);
     expect(tables["Dívidas"].length).toBeLessThanOrEqual(READ_LIMITS.rows);
