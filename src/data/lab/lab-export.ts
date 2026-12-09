@@ -1,6 +1,11 @@
 import { READ_LIMITS } from "../sheets/read-sheet-values";
 import { sheetSchemas } from "../sheets/schema";
-import { isAutoHeader, type StructureManifest } from "./lab-manifest";
+import {
+  columnLetter,
+  inputRuns,
+  isAutoHeader,
+  type StructureManifest,
+} from "./lab-manifest";
 
 /**
  * Pontes de arquivo para o procedimento N2 (#162/#163), sem rede e sem credenciais:
@@ -8,28 +13,42 @@ import { isAutoHeader, type StructureManifest } from "./lab-manifest";
  * sintética; (2) converte a resposta salva de `values.batchGet` (UNFORMATTED_VALUE) nas tabelas
  * que o adaptador lê, para conciliar Google × app × oráculo.
  */
-export function inputTsv(
+export type InputBlock = {
+  sheet: string;
+  /** Célula inicial da colagem (ex.: `A2`); cada bloco é um trecho CONTÍGUO de colunas de entrada. */
+  paste: string;
+  headers: string[];
+  tsv: string;
+};
+/**
+ * Um bloco por trecho contíguo de colunas de entrada de cada aba. Colunas automáticas separam os
+ * blocos e nunca são destino de colagem (colar sobre elas destruiria as fórmulas).
+ */
+export function inputBlocks(
   structure: StructureManifest,
   tables: Record<string, unknown[][]>,
-): Record<string, string> {
-  const out: Record<string, string> = {};
+): InputBlock[] {
+  const blocks: InputBlock[] = [];
   for (const sheet of structure.sheets.filter(
     (s) => s.operational && s.headers,
   )) {
     const headers = sheet.headers!;
-    const cols = headers
-      .map((h, i) => i)
-      .filter((i) => !isAutoHeader(headers[i]));
-    out[sheet.name] = (tables[sheet.name] ?? [])
-      .slice(1)
-      .map((row) =>
-        cols
-          .map((c) => String(row[c] ?? "").replace(/[\t\r\n]/g, " "))
-          .join("\t"),
-      )
-      .join("\n");
+    for (const [from, to] of inputRuns(headers))
+      blocks.push({
+        sheet: sheet.name,
+        paste: `${columnLetter(from)}2`,
+        headers: headers.slice(from, to + 1),
+        tsv: (tables[sheet.name] ?? [])
+          .slice(1)
+          .map((row) =>
+            Array.from({ length: to - from + 1 }, (_, i) =>
+              String(row[from + i] ?? "").replace(/[\t\r\n]/g, " "),
+            ).join("\t"),
+          )
+          .join("\n"),
+      });
   }
-  return out;
+  return blocks;
 }
 /** Colunas de entrada de cada aba, em ordem, para o operador conferir o destino da colagem. */
 export function inputColumnsOf(

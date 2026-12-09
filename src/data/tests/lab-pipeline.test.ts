@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   ExportError,
   inputColumnsOf,
-  inputTsv,
+  inputBlocks,
   tablesFromBatchGet,
 } from "../lab/lab-export";
 import { runLocalLab } from "../lab/lab-pipeline";
@@ -37,14 +37,23 @@ describe("laboratório de ponta a ponta local (#162/#163/#164)", () => {
 describe("pontes do procedimento N2 (arquivos, sem rede)", () => {
   const structure = buildSyntheticStructure();
   const lab = generateLab("complete", { seed: 1 });
-  it("exporta só colunas de entrada em TSV; automáticas ficam de fora", () => {
-    const tsv = inputTsv(structure, lab.tables);
-    const columns = inputColumnsOf(structure);
-    expect(Object.keys(tsv)).toHaveLength(14);
-    expect(columns["Dívidas"]).not.toContain("Saldo aberto (auto)");
-    const first = tsv["Dívidas"].split("\n")[0].split("\t");
-    expect(first).toHaveLength(columns["Dívidas"].length);
-    expect(first[0]).toBe("DIV-001");
+  it("exporta blocos contíguos só de colunas de entrada, com a célula de colagem", () => {
+    const blocks = inputBlocks(structure, lab.tables);
+    const debts = blocks.filter((b) => b.sheet === "Dívidas");
+    expect(debts.map((b) => b.paste)).toEqual(["A2", "E2", "Q2"]);
+    expect(
+      blocks.flatMap((b) => b.headers).some((h) => /\(auto\)/i.test(h)),
+    ).toBe(false);
+    expect(debts[0].headers).toEqual([
+      "ID dívida",
+      "ID despesa compartilhada",
+      "ID pessoa",
+    ]);
+    expect(debts[0].tsv.split("\n")[0].split("\t")[0]).toBe("DIV-001");
+    expect(new Set(blocks.map((b) => b.sheet)).size).toBe(14);
+    expect(inputColumnsOf(structure)["Dívidas"]).not.toContain(
+      "Saldo aberto (auto)",
+    );
   });
   const batch = (tables: Record<string, unknown[][]>) => ({
     valueRanges: Object.entries(tables).map(([name, values]) => ({

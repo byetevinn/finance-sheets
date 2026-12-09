@@ -92,26 +92,30 @@ export async function main(argv) {
     }
     if (command === "export-input") {
       const { generateLab } = await load("lab-seeds");
-      const { inputTsv, inputColumnsOf } = await load("lab-export");
+      const { inputBlocks, inputColumnsOf } = await load("lab-export");
       const { buildSyntheticStructure } = await load("lab-synthetic-structure");
       const dir = safePath(args.out);
       mkdirSync(dir, { recursive: true });
       const structure = buildSyntheticStructure();
-      const tsv = inputTsv(
+      const blocks = inputBlocks(
         structure,
         generateLab(options.scenario, options).tables,
       );
-      for (const [name, text] of Object.entries(tsv))
-        writeFileSync(
-          join(dir, `${name.replace(/[^\p{L}\p{N}]+/gu, "-")}.tsv`),
-          text + "\n",
-        );
+      const index = blocks.map((b, i) => {
+        const file = `${String(i + 1).padStart(2, "0")}-${b.sheet.replace(/[^\p{L}\p{N}]+/gu, "-")}-${b.paste}.tsv`;
+        writeFileSync(join(dir, file), b.tsv + "\n");
+        return { file, sheet: b.sheet, paste: b.paste, columns: b.headers };
+      });
+      writeFileSync(
+        join(dir, "indice.json"),
+        JSON.stringify(index, null, 2) + "\n",
+      );
       writeFileSync(
         join(dir, "colunas-de-entrada.json"),
         JSON.stringify(inputColumnsOf(structure), null, 2) + "\n",
       );
       console.log(
-        `${Object.keys(tsv).length} abas exportadas em ${dir} (só colunas de entrada; automáticas não são colunas de destino)`,
+        `${index.length} blocos em ${dir}: cole cada .tsv na célula indicada em indice.json (só colunas de entrada; nunca nas automáticas)`,
       );
       return 0;
     }
