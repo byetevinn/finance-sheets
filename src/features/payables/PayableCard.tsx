@@ -14,7 +14,7 @@ export function PayableCard({ row }: { row: PayableRow }) {
   );
   const p = row.payable;
   return (
-    <details className="fs-card p-4">
+    <details className="fs-card fs-card--interactive p-4">
       <summary className="flex flex-wrap items-center justify-between gap-3">
         <span className="grid gap-1">
           <span className="font-semibold">{p.description}</span>

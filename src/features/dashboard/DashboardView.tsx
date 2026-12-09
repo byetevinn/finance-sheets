@@ -117,6 +117,7 @@ export function DashboardView({
             value={money(totals.payableCents)}
           />
           <MetricCard
+            variant="primary"
             icon={Wallet}
             label={t("dash.net")}
             value={money(totals.netCents)}
@@ -125,6 +126,7 @@ export function DashboardView({
         <div className="metric-grid">
           <MetricCard
             tone="expense"
+            variant="attention"
             icon={AlertTriangle}
             label={t("dash.overdue")}
             value={money(totals.overdueCents)}
