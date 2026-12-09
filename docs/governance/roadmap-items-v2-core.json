@@ -54,10 +54,10 @@
     "domain": "security",
     "parent": 103,
     "blockedBy": [],
-    "status": "In progress",
+    "status": "Done",
     "counted": true,
-    "state": "OPEN",
-    "stateReason": null
+    "state": "CLOSED",
+    "stateReason": "COMPLETED"
   },
   {
     "number": 79,
