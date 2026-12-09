@@ -1,3 +1,4 @@
+import { requireModule } from "../../../domain/availability";
 import {
   dueKind,
   isLate,
@@ -41,6 +42,7 @@ export function buildPayables(
   today: string,
   f: PayableFilters = NO_PAYABLE_FILTERS,
 ) {
+  requireModule(s, "payables");
   const names = new Map(s.people.map((p) => [p.id, p.name]));
   const all: PayableRow[] = s.payables.map((payable) => {
     const kind = dueKind(payable.dueDate, payable.datePrecision);

@@ -1,5 +1,7 @@
 # Esquema de referência do Google Sheets
 
+> **Integração candidata v2.2.0:** as descrições históricas abaixo sobre limite de 1.500 linhas, falha global por tabela e integração futura descrevem as branches anteriores. Na candidata, aplicam-se `limites-leitura.md` e `../quality/homologacao-v2-2-0.md`: leitura dimensionada, falha local com bloqueio dos módulos dependentes e retenção sinalizada do snapshot anterior em refresh parcial. Versão desconhecida e falhas globais continuam bloqueando a leitura.
+
 Contrato estrutural verificado pelo orquestrador diretamente nos cabeçalhos da planilha de referência em 07/12/2026. Apenas metadados e nomes genéricos de colunas; nenhum dado financeiro, identificador de arquivo, credencial, nome pessoal ou linha de produção. O adaptador não precisa nem está autorizado a acessar a planilha real durante o desenvolvimento.
 
 ## Organização

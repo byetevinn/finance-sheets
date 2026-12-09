@@ -1,5 +1,7 @@
 # Limites de leitura / Read limits
 
+> **Integração candidata v2.2.0:** as descrições históricas abaixo sobre limite de 1.500 linhas, falha global por tabela e integração futura descrevem as branches anteriores. Na candidata, aplicam-se `limites-leitura.md` e `../quality/homologacao-v2-2-0.md`: leitura dimensionada, falha local com bloqueio dos módulos dependentes e retenção sinalizada do snapshot anterior em refresh parcial. Versão desconhecida e falhas globais continuam bloqueando a leitura.
+
 ## Português
 
 Esta política substitui o limite anterior de 1.500 linhas descrito no histórico do schema quando a #81 estiver integrada.

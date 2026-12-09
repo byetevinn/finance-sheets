@@ -1,3 +1,5 @@
+import { moduleAvailable, type ModuleKey } from "../../domain/availability";
+import { IntegrationDiagnostics } from "../ui/IntegrationDiagnostics";
 import { useMemo, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useLocale, useT } from "../i18n/locale-context";
@@ -22,7 +24,9 @@ import { useSession, useSessionController } from "./session-context";
 /** Private views render only from a ready snapshot; every other phase fails closed. */
 export function SessionGate({
   children,
+  module,
 }: {
+  module: ModuleKey;
   children: (snapshot: SnapshotView) => ReactNode;
 }) {
   const t = useT();
@@ -57,7 +61,14 @@ export function SessionGate({
           )}
           <SessionNotice />
           <SyncNotice />
-          {view ? children(view) : null}
+          {view && !moduleAvailable(view, module) ? (
+            <IntegrationDiagnostics availability={view.availability} blocked />
+          ) : view ? (
+            <>
+              <IntegrationDiagnostics availability={view.availability} />
+              {children(view)}
+            </>
+          ) : null}
         </>
       );
     case "authorizing":

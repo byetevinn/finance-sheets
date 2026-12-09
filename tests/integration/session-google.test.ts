@@ -157,6 +157,27 @@ describe("sessão com adaptadores reais e Google simulado", () => {
     );
   });
 
+  it("mantém snapshot anterior e sinaliza desatualização após refresh parcial", async () => {
+    const c = controller();
+    await c.connect();
+    const previous = c.getState().snapshot;
+    const originalFetch = globalThis.fetch;
+    vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+      const result = await originalFetch(url, init);
+      if (!url.includes("values:batchGet")) return result;
+      const body = await result.json();
+      const historyIndex = sheetSchemas.findIndex(
+        (sheet) => sheet.key === "history",
+      );
+      body.valueRanges[historyIndex].values[0][0] = "coluna inválida";
+      return new Response(JSON.stringify(body));
+    });
+    await c.refresh("manual");
+    expect(c.getState().snapshot).toBe(previous);
+    expect(c.getState().syncStatus).toBe("error");
+    expect(c.getState().lastSyncedAt).not.toBeNull();
+  });
+
   it.each([401, 403])(
     "nega acesso %i durante refresh e remove o snapshot anterior",
     async (status) => {

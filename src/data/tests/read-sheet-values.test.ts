@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { READ_LIMITS, readSheetValues } from "../sheets/read-sheet-values";
 import { sheetSchemas } from "../sheets/schema";
+import { moduleAvailable } from "../../domain/availability";
 import { createGoogleSheetsDataSource } from "../google-sheets-data-source";
 import { syntheticResponse } from "./mock-sheets";
 
@@ -117,7 +118,7 @@ describe("bounded Sheets transport", () => {
       true,
     );
   });
-  it("never publishes a snapshot when one allocated grid exceeds a limit", async () => {
+  it("marks an oversized grid unavailable and blocks dependent totals", async () => {
     const fixture = tables();
     vi.stubGlobal(
       "fetch",
@@ -129,9 +130,16 @@ describe("bounded Sheets transport", () => {
         return response(data);
       }),
     );
-    await expect(
-      createGoogleSheetsDataSource(options).getSnapshot(),
-    ).rejects.toThrow("grid_limit_exceeded");
+    const snapshot = await createGoogleSheetsDataSource(options).getSnapshot();
+    expect(snapshot.availability?.diagnostics).toContainEqual({
+      sheet: "Dívidas",
+      field: null,
+      category: "grid_limit_exceeded",
+      severity: "error",
+      action: "check_sheet",
+    });
+    expect(moduleAvailable(snapshot, "dashboard")).toBe(false);
+    expect(moduleAvailable(snapshot, "receivables")).toBe(false);
   });
   it("rejects total allocated cells and makes no values request", async () => {
     const fixture = tables();
