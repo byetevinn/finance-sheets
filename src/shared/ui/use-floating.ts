@@ -1,6 +1,7 @@
 import {
   useCallback,
   useLayoutEffect,
+  useRef,
   useState,
   type CSSProperties,
   type RefObject,
@@ -53,9 +54,27 @@ export function computePlacement(
   return { left, top, maxWidth, maxHeight };
 }
 
+/** Same geometry (sub-pixel noise ignored): applying it again must not re-render. */
+export function samePlacement(a: Placement | null, b: Placement | null) {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  const eq = (x: number, y: number) => Math.abs(x - y) < 0.5;
+  return (
+    eq(a.left, b.left) &&
+    eq(a.top, b.top) &&
+    eq(a.maxWidth, b.maxWidth) &&
+    eq(a.maxHeight, b.maxHeight)
+  );
+}
+
 /**
  * Keeps a floating element visible: measured after render, repositioned on scroll (any ancestor),
  * resize and visual-viewport changes (zoom). Returns the style to apply; hidden until measured.
+ *
+ * Idempotent by design (#155): `onOffscreen` is read through a ref, so an inline/unstable callback
+ * never changes `update` or re-runs the layout effect, and an equivalent measurement keeps the
+ * previous placement object (no state change, no render). A legitimately different geometry,
+ * width cap or alignment still re-measures and re-renders.
  */
 export function useFloating(
   open: boolean,
@@ -67,6 +86,10 @@ export function useFloating(
   align: "center" | "start" = "center",
 ): CSSProperties {
   const [placement, setPlacement] = useState<Placement | null>(null);
+  const offscreenRef = useRef(onOffscreen);
+  useLayoutEffect(() => {
+    offscreenRef.current = onOffscreen;
+  });
   const update = useCallback(() => {
     const trigger = triggerRef.current;
     const floating = floatRef.current;
@@ -94,14 +117,19 @@ export function useFloating(
       rect.top >= viewport.top + viewport.height ||
       rect.right <= viewport.left ||
       rect.left >= viewport.left + viewport.width;
-    if (offscreen && onOffscreen) {
-      onOffscreen();
+    if (offscreen && offscreenRef.current) {
+      offscreenRef.current();
       return;
     }
-    setPlacement(
-      computePlacement(rect, size, viewport, preferredMaxWidth, align),
+    const next = computePlacement(
+      rect,
+      size,
+      viewport,
+      preferredMaxWidth,
+      align,
     );
-  }, [triggerRef, floatRef, preferredMaxWidth, onOffscreen, align]);
+    setPlacement((prev) => (samePlacement(prev, next) ? prev : next));
+  }, [triggerRef, floatRef, preferredMaxWidth, align]);
 
   useLayoutEffect(() => {
     if (!open) {
