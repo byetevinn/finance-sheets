@@ -163,5 +163,35 @@
     "counted": true,
     "state": "OPEN",
     "stateReason": null
+  },
+  {
+    "number": 128,
+    "title": "Recebíveis | Resumos inteligentes e cópia rápida",
+    "type": "Feature",
+    "version": "2.3.0",
+    "sp": 5,
+    "priority": "high",
+    "domain": "frontend",
+    "parent": 103,
+    "blockedBy": [61, 79, 80, 81, 95],
+    "status": "Backlog",
+    "counted": true,
+    "state": "OPEN",
+    "stateReason": null
+  },
+  {
+    "number": 129,
+    "title": "Pessoas | Compartilhamento de histórico financeiro individual",
+    "type": "Feature",
+    "version": "2.5.0",
+    "sp": 3,
+    "priority": "medium",
+    "domain": "frontend",
+    "parent": 103,
+    "blockedBy": [128, 92],
+    "status": "Backlog",
+    "counted": true,
+    "state": "OPEN",
+    "stateReason": null
   }
 ]

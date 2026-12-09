@@ -4,7 +4,7 @@ Referência metodológica: repositório `byetevinn/byetevinn` (Engineering Analy
 
 ## Escopo, peso e estado
 
-- 13 entregas / 54 SP aceitas no MVP; 31 entregas / 137 SP adicionais aprovadas para planejamento. #16 desdobrada em #104–#108 (25 SP, substituindo estimativa de 21). #103, #16, #77 e as sete ideias ficam fora do denominador. Não contar encerramentos Not planned/Duplicate como progresso.
+- 13 entregas / 54 SP aceitas no MVP; 33 entregas / 145 SP adicionais aprovadas para planejamento. #16 desdobrada em #104–#108 (25 SP, substituindo estimativa de 21). #103, #16, #77 e as sete ideias ficam fora do denominador. Não contar encerramentos Not planned/Duplicate como progresso.
 - Escala Fibonacci 1/2/3/5/8/13; peso relativo, nunca horas/tokens. Mudança aprovada de escopo deve registrar motivo, data e delta na configuração. Reestimar antes da implementação se necessário.
 - Milestones v2.0.0 a v3.3.0; 5–20 SP por lançamento. Sem prazos artificiais. Tipo nativo Task/Feature/Bug, assignee byetevinn, prioridade e domínio, SP, status e relações. Categorias planned, idea e maintenance não substituem status.
 - Backlog → Todo → In progress → In review → Done; Done somente após aceite, merge e evidências. Not planned/Duplicate com justificativa; manter histórico. Gate de aceite em Relationships: sub_issues e dependencies/blocked_by. Permitir trabalho paralelo independente com fixtures; label needs:maintainer para decisão externa, com ação e motivo. Sem label blocked para dependência.
