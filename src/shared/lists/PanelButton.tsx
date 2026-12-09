@@ -60,6 +60,12 @@ export function PanelButton({
     };
     const pointer = (e: PointerEvent) => {
       const target = e.target as Node;
+      // Select popups are portaled out of the panel: picking an option is not an outside click.
+      if (
+        target instanceof Element &&
+        target.closest('[role="listbox"], [role="option"]')
+      )
+        return;
       if (
         wide &&
         !panel.current?.contains(target) &&
