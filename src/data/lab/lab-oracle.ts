@@ -1,4 +1,4 @@
-import { equalSplit, type LabModel } from "./lab-model";
+import type { LabModel } from "./lab-model";
 
 /** Oráculo independente (#163): totais esperados em centavos calculados só do modelo-fonte. */
 export type LabOracle = {
@@ -43,12 +43,14 @@ export function oracleOf(model: LabModel): LabOracle {
     );
     const balanceByPerson: Record<string, number> = { ...shareByPerson };
     for (const expense of event.expenses) {
-      equalSplit(expense.cents, event.participantIds).forEach(
-        (share, index) => {
-          shareByPerson[event.participantIds[index]] += share;
-          balanceByPerson[event.participantIds[index]] -= share;
-        },
-      );
+      event.participantIds.forEach((_, index) => {
+        const count = event.participantIds.length;
+        const share =
+          Math.floor(expense.cents / count) +
+          (index < expense.cents % count ? 1 : 0);
+        shareByPerson[event.participantIds[index]] += share;
+        balanceByPerson[event.participantIds[index]] -= share;
+      });
       balanceByPerson[expense.payerId] += expense.cents;
     }
     events[event.id] = {

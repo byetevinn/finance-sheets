@@ -9,7 +9,6 @@ import {
   type LabModel,
   type LabTables,
 } from "./lab-model";
-import { oracleOf } from "./lab-oracle";
 
 /** Renderiza o modelo-fonte nas tabelas canônicas das 14 abas (colunas automáticas já coerentes). */
 export function render(model: LabModel): LabTables {
@@ -134,27 +133,29 @@ export function render(model: LabModel): LabTables {
       }),
     ),
   );
-  const oracle = oracleOf(model);
   put(
     "participants",
     model.events.flatMap((e) =>
-      e.participantIds.map((id) =>
-        buildRow("participants", {
+      e.participantIds.map((id, index) => {
+        const advanced = e.expenses
+          .filter((x) => x.payerId === id)
+          .reduce((s, x) => s + x.cents, 0);
+        const share = e.expenses.reduce(
+          (s, x) => s + equalSplit(x.cents, e.participantIds)[index],
+          0,
+        );
+        return buildRow("participants", {
           id: `${e.id}-${id}`,
           eventId: e.id,
           personId: id,
           weight: 1,
-          advancedCents: reais(
-            e.expenses
-              .filter((x) => x.payerId === id)
-              .reduce((s, x) => s + x.cents, 0),
-          ),
-          shareCents: reais(oracle.events[e.id].shareByPerson[id]),
+          advancedCents: reais(advanced),
+          shareCents: reais(share),
           transferredCents: 0,
           receivedCents: 0,
-          balanceCents: reais(oracle.events[e.id].balanceByPerson[id]),
-        }),
-      ),
+          balanceCents: reais(advanced - share),
+        });
+      }),
     ),
   );
   put(
@@ -197,6 +198,13 @@ export function render(model: LabModel): LabTables {
     ),
   );
   if (model.group) {
+    const grouped = model.debts.filter(
+      (debt) => debt.groupId === model.group!.id,
+    );
+    const original = grouped.reduce((sum, debt) => sum + debt.originalCents, 0);
+    const received = grouped
+      .flatMap((debt) => debt.receipts)
+      .reduce((sum, receipt) => sum + receipt.cents, 0);
     put("debtGroups", [
       buildRow("debtGroups", {
         id: model.group.id,
@@ -204,12 +212,12 @@ export function render(model: LabModel): LabTables {
         name: "Grupo fictício",
         kind: "Negociação",
         activeAgreementId: model.group.agreementId,
-        originalCents: 0,
-        receivedCents: 0,
-        balanceCents: 0,
+        originalCents: reais(original),
+        receivedCents: reais(received),
+        balanceCents: reais(original - received),
         overdueCents: 0,
         undatedCents: 0,
-        scheduledCents: 0,
+        scheduledCents: reais(original - received),
       }),
     ]);
     put("agreements", [

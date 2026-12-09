@@ -27,6 +27,13 @@ const sum = (values: (number | null)[]) =>
   values.reduce<number>((s, v) => s + (v ?? 0), 0);
 
 describe("gerador determinístico do laboratório (#163)", () => {
+  it("materializa os totais do grupo da seed auditada", () => {
+    const snap = assemble(generateLab("complete", { seed: 1 }).tables);
+    expect(snap.debtGroups[0]).toMatchObject({
+      originalCents: 578106,
+      balanceCents: 379959,
+    });
+  });
   it("mesmo cenário e seed geram as mesmas tabelas; seeds diferentes divergem", () => {
     for (const scenario of scenarios.filter((s) => s !== "empty"))
       expect(generateLab(scenario, { seed: 7, volume: 120 }).tables).toEqual(
