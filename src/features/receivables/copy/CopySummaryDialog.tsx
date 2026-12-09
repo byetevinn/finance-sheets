@@ -17,11 +17,13 @@ export function CopyDialogBody({
   personId,
   today,
   stale,
+  onClose,
 }: {
   snapshot: SnapshotView;
   personId: string;
   today: string;
   stale: boolean;
+  onClose?: () => void;
 }) {
   const t = useT();
   return stale ? (
@@ -29,7 +31,12 @@ export function CopyDialogBody({
       {t("copy.stale")}
     </p>
   ) : (
-    <CopySummaryContent snapshot={snapshot} personId={personId} today={today} />
+    <CopySummaryContent
+      snapshot={snapshot}
+      personId={personId}
+      today={today}
+      onClose={onClose}
+    />
   );
 }
 
@@ -87,6 +94,7 @@ export function CopySummaryAction({
               personId={personId}
               today={today}
               stale={stale}
+              onClose={() => setOpen(false)}
             />
           </div>
         )}
