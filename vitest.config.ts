@@ -5,7 +5,12 @@ export default mergeConfig(
   viteConfig,
   defineConfig({
     test: {
-      exclude: [...configDefaults.exclude, "tests/e2e/**"],
+      // scripts/checks/tests usa node:test (executado por `pnpm check:structure`).
+      exclude: [
+        ...configDefaults.exclude,
+        "tests/e2e/**",
+        "scripts/checks/tests/**",
+      ],
     },
   }),
 );
