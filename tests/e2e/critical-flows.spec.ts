@@ -8,6 +8,7 @@ import {
   canonicalSheetsResponse,
   fakeGisScript,
 } from "./helpers/synthetic-sheets";
+import { inAccountMenu } from "./helpers/account-menu";
 import { assertSessionContinuity } from "./helpers/session-continuity";
 
 test.describe("critical synthetic flows", () => {
@@ -37,7 +38,6 @@ test.describe("critical synthetic flows", () => {
       ["Recebíveis", "#/receivables"],
       ["A pagar", "#/payables"],
       ["Eventos", "#/events"],
-      ["Configurações", "#/settings"],
       ["Início", "#/"],
     ] as const) {
       await page
@@ -46,19 +46,27 @@ test.describe("critical synthetic flows", () => {
         .click();
       await expect(page).toHaveURL(new RegExp(`${hash}$`));
     }
+    // Settings has no navigation item: it opens from the account menu.
+    await (await inAccountMenu(page))("Configurações").click();
+    await expect(page).toHaveURL(/#\/settings$/);
+    await page
+      .getByRole("navigation")
+      .getByRole("button", { name: "Início" })
+      .click();
 
     await page.reload();
     await expect(
       page.getByRole("button", { name: "Ver demonstração" }),
     ).toBeVisible();
 
-    await page.getByRole("button", { name: "EN", exact: true }).click();
+    const menu = await inAccountMenu(page);
+    await menu("EN").click();
     await expect(page.getByRole("button", { name: "View demo" })).toBeVisible();
-    await page.getByRole("button", { name: "PT-BR", exact: true }).click();
+    await menu("PT-BR").click();
 
-    await page.getByRole("button", { name: /Escuro/ }).click();
+    await menu(/Escuro/).click();
     await expect(page.locator("html")).toHaveClass(/dark/);
-    await page.getByRole("button", { name: /Claro/ }).click();
+    await menu(/Claro/).click();
     await expect(page.locator("html")).not.toHaveClass(/dark/);
 
     // Debt summary copy (#95/#116): strict default, person switch, no data from the previous person.
@@ -67,10 +75,15 @@ test.describe("critical synthetic flows", () => {
       .getByRole("navigation")
       .getByRole("button", { name: "Recebíveis" })
       .click();
-    const person = page.getByLabel(/Pessoa/).first();
+    const person = page.getByRole("combobox", { name: /Pessoa/ }).first();
+    // Long lists use the integrated searchable select: open it and pick the n-th option.
+    const pick = async (index: number) => {
+      await person.click();
+      await page.getByRole("option").nth(index).click();
+    };
     // The filter state can reset once while the route finishes mounting: retry until it sticks.
     await expect(async () => {
-      await person.selectOption({ index: 1 });
+      await pick(1);
       await expect(
         page.getByRole("button", { name: "Copiar resumo" }),
       ).toBeVisible({ timeout: 500 });
@@ -91,8 +104,8 @@ test.describe("critical synthetic flows", () => {
     );
     await page.keyboard.press("Escape");
     await expect(dialog).toHaveCount(0);
-    await person.selectOption({ index: 2 });
-    await expect(person).toHaveValue(/.+/);
+    await pick(2);
+    await expect(person).not.toContainText("Todas as pessoas");
     await page.getByRole("button", { name: "Copiar resumo" }).click();
     await dialog.getByText("Tudo em aberto", { exact: true }).click();
     await dialog.getByRole("button", { name: "Ver texto original" }).click();
@@ -114,10 +127,7 @@ test.describe("critical synthetic flows", () => {
     await expect(page.locator("main")).toContainText(AMOUNT_RE);
 
     // Mode 2: hide values, keep personal identification
-    await page
-      .getByRole("button", { name: /Ocultar valores/ })
-      .filter({ visible: true })
-      .click();
+    await (await inAccountMenu(page))(/Ocultar valores/, "switch").click();
     for (const hash of ["/#/", "/#/receivables", "/#/payables", "/#/events"]) {
       await page.goto(hash);
       expect(await page.locator("main").innerText()).not.toMatch(AMOUNT_RE);
@@ -129,14 +139,10 @@ test.describe("critical synthetic flows", () => {
     ).toBeVisible();
 
     // Mode 3: show values, hide personal details (pseudonyms/descriptions hidden)
-    await page
-      .getByRole("button", { name: /Mostrar valores/ })
-      .filter({ visible: true })
-      .click();
-    await page
-      .getByRole("button", { name: /Ocultar identificação/i })
-      .filter({ visible: true })
-      .click();
+    await (await inAccountMenu(page))(/Mostrar valores/, "switch").click();
+    await (
+      await inAccountMenu(page)
+    )(/Ocultar identificação/i, "switch").click();
     for (const hash of ["/#/", "/#/receivables", "/#/payables", "/#/events"]) {
       await page.goto(hash);
       const html = await page.locator("main").innerHTML();
@@ -148,10 +154,7 @@ test.describe("critical synthetic flows", () => {
     await expect(page.locator("main")).toContainText(AMOUNT_RE);
 
     // Mode 4: hide both values and personal details
-    await page
-      .getByRole("button", { name: /Ocultar valores/ })
-      .filter({ visible: true })
-      .click();
+    await (await inAccountMenu(page))(/Ocultar valores/, "switch").click();
     const hiddenAllHtml = await page.locator("main").innerHTML();
     expect(hiddenAllHtml).not.toMatch(AMOUNT_RE);
     expect(hiddenAllHtml).not.toMatch(PERSON_SENTINEL_RE);
@@ -188,14 +191,10 @@ test.describe("critical synthetic flows", () => {
     await secondTab.close();
 
     // Reveal both back
-    await page
-      .getByRole("button", { name: /Mostrar valores/ })
-      .filter({ visible: true })
-      .click();
-    await page
-      .getByRole("button", { name: /Mostrar identificação/i })
-      .filter({ visible: true })
-      .click();
+    await (await inAccountMenu(page))(/Mostrar valores/, "switch").click();
+    await (
+      await inAccountMenu(page)
+    )(/Mostrar identificação/i, "switch").click();
     await expect(page.locator("main")).toContainText(AMOUNT_RE);
     await expect(page.locator("main")).toContainText(PERSON_SENTINEL_RE);
   });
@@ -256,10 +255,7 @@ test.describe("critical synthetic flows", () => {
     expect(sheetsRequests[0]).toContain(SYNTHETIC_SPREADSHEET_ID);
 
     // Second login from Settings succeeds with non-empty canonical fixture (Dívida fictícia R$ 75,00)
-    await page
-      .getByRole("navigation")
-      .getByRole("button", { name: "Configurações" })
-      .click();
+    await (await inAccountMenu(page))("Configurações").click();
     await page.getByRole("button", { name: "Entrar com Google" }).click();
     await page
       .getByRole("navigation")
@@ -268,11 +264,7 @@ test.describe("critical synthetic flows", () => {
     await expect(page.locator("main")).toContainText("R$ 75,00");
 
     // Sign out clears data and token; relogin works without reconfiguring
-    await page
-      .getByRole("navigation")
-      .getByRole("button", { name: "Configurações" })
-      .click();
-    await page.getByRole("button", { name: "Sair e limpar dados" }).click();
+    await (await inAccountMenu(page))("Sair e limpar dados").click();
     await expect(
       page.getByRole("button", { name: "Entrar com Google" }),
     ).toBeVisible();
@@ -381,12 +373,12 @@ test.describe("critical synthetic flows", () => {
     // Check mobile layout without horizontal overflow across 390px and 320px, bottom nav + Mais menu, month selector, and dark theme
     await expect(page.getByRole("navigation")).toBeVisible();
     await expect(page.getByRole("combobox", { name: /Mês/ })).toBeVisible();
-    await page.getByRole("button", { name: "Mais" }).click();
+    const mobileMenu = await inAccountMenu(page);
     await expect(
       page.getByTestId("app-version").filter({ visible: true }),
     ).toContainText(/Versão \d/);
-    await expect(page.getByRole("button", { name: /Escuro/ })).toBeVisible();
-    await page.getByRole("button", { name: /Escuro/ }).click();
+    await expect(mobileMenu(/Escuro/)).toBeVisible();
+    await mobileMenu(/Escuro/).click();
     await expect(page.locator("html")).toHaveClass(/dark/);
     await page.keyboard.press("Escape");
 

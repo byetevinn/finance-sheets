@@ -24,7 +24,7 @@ export async function assertSessionContinuity(page: Page): Promise<void> {
         `overflow at ${width}px (${theme})`,
       ).toBe(false);
       if (width < 768) {
-        await page.getByRole("button", { name: "Mais" }).click();
+        await page.getByRole("button", { name: /^Conta/ }).click();
         await expect(
           page.getByTestId("app-version").filter({ visible: true }),
         ).toContainText(/Versão \d/);
@@ -55,7 +55,11 @@ export async function assertSessionContinuity(page: Page): Promise<void> {
     );
   const beforeRefresh = (await gisCalls()).length;
   await page.getByRole("button", { name: "Atualizar dados" }).click();
-  await expect(page.getByText(/Última atualização: \d{2}:\d{2}/)).toBeVisible();
+  await expect(
+    page.getByRole("button", {
+      name: /Atualizar dados\. Última atualização: \d{2}:\d{2}/,
+    }),
+  ).toBeVisible();
   expect((await gisCalls()).length).toBe(beforeRefresh); // refresh never re-authorizes
 
   // F5 with a remembered account: one controlled attempt (prompt none), no click needed
