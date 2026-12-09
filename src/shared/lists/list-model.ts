@@ -82,3 +82,19 @@ export function groupRows<R>(
   }
   return [...map.values()];
 }
+
+/**
+ * With values hidden, the monetary range and the balance sort are neutral (no hidden-value-derived
+ * result, chip or count). Pure, so it also guards the state that was typed before hiding.
+ */
+export function neutralizeSensitive<
+  F extends { min: string; max: string },
+  S extends string,
+>(filters: F, sort: S, hidden: boolean, fallback: S): { filters: F; sort: S } {
+  if (!hidden) return { filters, sort };
+  return {
+    filters:
+      filters.min || filters.max ? { ...filters, min: "", max: "" } : filters,
+    sort: sort === "balance" ? fallback : sort,
+  };
+}

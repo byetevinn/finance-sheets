@@ -59,4 +59,5 @@ export const listsEn = {
   "list.openDetail": "Open details",
   "list.min.chip": "Minimum balance",
   "list.max.chip": "Maximum balance",
+  "rec.technical": "Versions, agreements and history",
 } as const;
