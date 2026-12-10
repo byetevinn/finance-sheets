@@ -28,6 +28,19 @@ export type ObservedGrid = {
   /** Células presentes com conteúdo observado, chave `linha:coluna` (base 0). */
   cells: Map<string, Raw>;
   blocks: Block[];
+  /** Algum bloco só foi coberto por declaração do operador (sem rowMetadata/columnMetadata). */
+  declared: boolean;
+};
+/**
+ * Cobertura DECLARADA pelo operador, para respostas sem `rowMetadata`/`columnMetadata` (ex.: um
+ * conector que devolve só `rowData/startRow/startColumn`). Nada é inventado: o bloco precisa
+ * começar explicitamente em (0,0) e trazer UMA entrada de `rowData` por linha da grade
+ * (`trailingEmptyRows` declara que as linhas finais ausentes estão vazias). Qualquer outro formato
+ * (amostra, deslocado, truncado, com metadados inconsistentes) continua desconhecido.
+ */
+export type CoverageDeclaration = {
+  wholeSheet: boolean;
+  trailingEmptyRows: boolean;
 };
 
 const index = (value: unknown, fallback = 0): number =>
@@ -53,11 +66,16 @@ export function newGrid(rows: unknown, columns: unknown): ObservedGrid {
     columns: columns as number,
     cells: new Map(),
     blocks: [],
+    declared: false,
   };
 }
 
 /** Acrescenta os blocos `data` de uma resposta; conflito entre observações é erro. */
-export function addBlocks(grid: ObservedGrid, data: unknown): void {
+export function addBlocks(
+  grid: ObservedGrid,
+  data: unknown,
+  declaration?: CoverageDeclaration,
+): void {
   for (const entry of arr(data)) {
     const block = rec(entry);
     const r0 = index(block.startRow);
@@ -79,6 +97,20 @@ export function addBlocks(grid: ObservedGrid, data: unknown): void {
         rows: rowMeta.length,
         cols: colMeta.length,
       });
+    else if (
+      declaration?.wholeSheet &&
+      rowMeta.length === 0 &&
+      colMeta.length === 0 &&
+      block.startRow === 0 &&
+      block.startColumn === 0 &&
+      rowData.length > 0 &&
+      (rowData.length === grid.rows ||
+        (declaration.trailingEmptyRows && rowData.length < grid.rows)) &&
+      rowData.every((row) => arr(rec(row).values).length <= grid.columns)
+    ) {
+      grid.blocks.push({ r0: 0, c0: 0, rows: grid.rows, cols: grid.columns });
+      grid.declared = true;
+    }
     rowData.forEach((row, i) => {
       arr(rec(row).values).forEach((cell, j) => {
         const value = rec(cell);

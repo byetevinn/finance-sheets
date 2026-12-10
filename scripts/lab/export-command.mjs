@@ -74,6 +74,7 @@ export async function exportCommand({
       evidence: "mock",
       structureDigest: null,
       baselineDigest: null,
+      coverage: null,
       label: null,
     };
   } else {
@@ -86,6 +87,7 @@ export async function exportCommand({
       structureDigest: await exporter.structureDigest(pair.observed),
       baselineDigest: await exporter.structureDigest(pair.baseline),
       label: pair.confirmedLabel,
+      coverage: exporter.coverageOf(pair.observed),
     };
   }
   const { index, files } = await exporter.buildExport(blocks, {

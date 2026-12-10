@@ -18,7 +18,7 @@ const USAGE = `Uso: node scripts/lab/cli.mjs <comando> [opções]
   export-input --out DIR --mock [--scenario S] [--seed N] [--volume N]   TSV do MOCK local (estrutura sintética; NÃO autoriza colagem real)
   verify-input --dir DIR --observed NOVA.json --expected BASELINE.json --confirm-sandbox ROTULO   revalida a saída contra uma captura nova antes da carga
   capture-request                                              requisições spreadsheets.get (uma por aba, grade inteira) para a captura N2
-  capture    RAW.json [RAW2.json ...] --label L [--out FILE]   sanitiza respostas salvas de spreadsheets.get (combina abas/blocos; resumo do que ficou desconhecido em stderr)
+  capture    RAW.json [RAW2.json ...] --label L [--out FILE] [--declare-whole-sheet [--declare-trailing-empty-rows]]   sanitiza respostas salvas de spreadsheets.get (combina abas/blocos; resumo do que ficou desconhecido em stderr)
   compare    OBSERVED.json [--expected EXPECTED.json]          drift estrutural (padrão: estrutura sintética local)
   reconcile  EXPORT.json [--scenario S] [--seed N] [--volume N] concilia valores salvos de values.batchGet com o oráculo
 Cenários: empty, basic, complete, limits, volume. Saídas: 0 ok; 1 divergência; 2 não verificado/inválido.`;
@@ -34,7 +34,13 @@ const VALUE_FLAGS = new Set([
   "confirm-sandbox",
   "dir",
 ]);
-const BOOLEAN_FLAGS = new Set(["json", "help", "mock"]);
+const BOOLEAN_FLAGS = new Set([
+  "json",
+  "help",
+  "mock",
+  "declare-whole-sheet",
+  "declare-trailing-empty-rows",
+]);
 const SCENARIO = ["scenario", "seed", "volume"];
 // Parâmetro não usado pelo comando é erro (nunca ignorado em silêncio): ex.: --expected em export-input
 // sem --observed, ou --out em reconcile. `positional` = nº de arquivos posicionais.
@@ -57,7 +63,15 @@ const ALLOWED = {
     positional: [0, 0],
   },
   "capture-request": { flags: [], positional: [0, 0] },
-  capture: { flags: ["label", "out"], positional: [1, Infinity] },
+  capture: {
+    flags: [
+      "label",
+      "out",
+      "declare-whole-sheet",
+      "declare-trailing-empty-rows",
+    ],
+    positional: [1, Infinity],
+  },
   compare: { flags: ["expected"], positional: [1, 1] },
   reconcile: { flags: SCENARIO, positional: [1, 1] },
 };
@@ -181,7 +195,20 @@ export async function main(argv) {
       const { captureFromSheetsApi, describeCapture } =
         await load("lab-capture-api");
       const { serializeStructure } = await load("lab-capture");
-      const manifest = captureFromSheetsApi(rest.map(readJson), args.label);
+      // Cobertura declarada: só para respostas sem rowMetadata/columnMetadata (ver docs); sem a flag
+      // nada é presumido. As linhas finais vazias só valem com a 1ª declaração.
+      if (args["declare-trailing-empty-rows"] && !args["declare-whole-sheet"])
+        throw new Error("declaration_requires_whole_sheet");
+      const manifest = captureFromSheetsApi(
+        rest.map(readJson),
+        args.label,
+        args["declare-whole-sheet"]
+          ? {
+              wholeSheet: true,
+              trailingEmptyRows: !!args["declare-trailing-empty-rows"],
+            }
+          : undefined,
+      );
       // Resumo para o operador: o que foi comprovado e o que permanece desconhecido.
       for (const line of describeCapture(manifest)) console.error(line);
       const text = serializeStructure(manifest);

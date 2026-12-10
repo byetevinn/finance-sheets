@@ -10,6 +10,7 @@ import {
   covers,
   newGrid,
   rec,
+  type CoverageDeclaration,
   type ObservedGrid,
   type Raw,
 } from "./lab-capture-grid";
@@ -111,8 +112,11 @@ function scanRules(grid: ObservedGrid): Rules {
   const validations = new Map<number, Row[]>();
   const formats = new Map<number, Row[]>();
   let unsupported = false;
-  const push = (map: Map<number, Row[]>, c: number, row: Row) =>
-    map.set(c, [...(map.get(c) ?? []), row]);
+  const push = (map: Map<number, Row[]>, c: number, row: Row) => {
+    const list = map.get(c);
+    if (list) list.push(row);
+    else map.set(c, [row]);
+  };
   for (const [key, cell] of grid.cells) {
     const [r, c] = key.split(":").map(Number);
     if (r === 0) continue;
@@ -198,6 +202,7 @@ function auxiliaryOf(headers: string[], width: number): AuxiliaryArea[] {
 export function captureFromSheetsApi(
   input: unknown,
   label: string,
+  declaration?: CoverageDeclaration,
 ): StructureManifest {
   const payloads = Array.isArray(input) ? input : [input];
   const grids = new Map<string, ObservedGrid>();
@@ -230,7 +235,7 @@ export function captureFromSheetsApi(
         grid.columns !== size.columnCount
       )
         bad("conflicting_grid");
-      addBlocks(grid, sheet.data);
+      addBlocks(grid, sheet.data, declaration);
     }
   }
   const sheets = [...grids].map(([title, grid]) => {
@@ -251,7 +256,13 @@ export function captureFromSheetsApi(
   });
   return parseStructureCapture({
     version: 2,
-    provenance: { kind: "capture", label },
+    provenance: {
+      kind: "capture",
+      label,
+      ...([...grids.values()].some((g) => g.declared)
+        ? { coverage: "declared" }
+        : {}),
+    },
     locale: env.locale,
     timeZone: env.timeZone,
     sheets,
@@ -260,7 +271,10 @@ export function captureFromSheetsApi(
 
 /** Linhas legíveis do que a captura comprovou e do que ficou desconhecido (por aba e aspecto). */
 export function describeCapture(manifest: StructureManifest): string[] {
-  return manifest.sheets.map((sheet) => {
+  const declared =
+    manifest.provenance.kind === "capture" &&
+    manifest.provenance.coverage === "declared";
+  const lines = manifest.sheets.map((sheet) => {
     const unknown = (
       ["headers", "formulas", "validations", "formats", "auxiliary"] as const
     ).filter(
@@ -275,4 +289,10 @@ export function describeCapture(manifest: StructureManifest): string[] {
       ? `${sheet.name}: PARCIAL — desconhecido: ${unknown.join(", ")} (grade não comprovada por inteiro)`
       : `${sheet.name}: completa (${sheet.formulas?.length ?? 0} fórmulas, ${sheet.validations?.length ?? 0} validações, ${sheet.formats?.length ?? 0} formatos)`;
   });
+  return declared
+    ? [
+        "ATENÇÃO: cobertura da grade DECLARADA pelo operador (resposta sem rowMetadata/columnMetadata); não comprovada pela API.",
+        ...lines,
+      ]
+    : lines;
 }

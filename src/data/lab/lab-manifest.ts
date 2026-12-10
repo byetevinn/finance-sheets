@@ -63,7 +63,13 @@ export type SheetStructure = {
   auxiliary: readonly AuxiliaryArea[] | null;
 };
 export type Provenance =
-  { kind: "documented" } | { kind: "capture"; label: string };
+  | { kind: "documented" }
+  | {
+      kind: "capture";
+      label: string;
+      /** `declared`: grade declarada completa pelo operador (sem metadados de linha/coluna). */
+      coverage?: "declared";
+    };
 export type StructureManifest = {
   version: 2;
   provenance: Provenance;

@@ -46,12 +46,21 @@ export function compareRules<T extends Rule>(
     if (result === "unknown") ctx.unknown(sheet, aspect);
     else if (!result) add("rule_changed", a.column);
   };
-  const columns = [
-    ...new Set([...want.map((r) => r.column), ...have.map((r) => r.column)]),
-  ];
-  for (const column of columns) {
-    const w = want.filter((r) => r.column === column);
-    const h = have.filter((r) => r.column === column);
+  // Agrupa uma vez (fórmulas por linha geram milhares de regras): O(n), sem filtros por coluna.
+  const group = (rules: readonly T[]) => {
+    const map = new Map<string, T[]>();
+    for (const r of rules) {
+      const list = map.get(r.column);
+      if (list) list.push(r);
+      else map.set(r.column, [r]);
+    }
+    return map;
+  };
+  const wanted = group(want);
+  const seen = group(have);
+  for (const column of new Set([...wanted.keys(), ...seen.keys()])) {
+    const w = wanted.get(column) ?? [];
+    const h = seen.get(column) ?? [];
     if (!h.length) w.forEach(() => add("rule_missing", column));
     else if (!w.length) h.forEach(() => add("rule_extra", column));
     else if (w.length === 1 && h.length === 1) {
@@ -66,16 +75,20 @@ export function compareRules<T extends Rule>(
         });
     } else if ([...w, ...h].some((r) => !r.range)) ctx.unknown(sheet, "ranges");
     else {
-      const matched = new Set<T>();
-      for (const rule of w) {
-        const pair = h.find((r) => r.range === rule.range && !matched.has(r));
-        if (!pair) add("rule_missing", column);
-        else {
-          matched.add(pair);
-          check(rule, pair);
-        }
+      // Pareamento por intervalo exato em O(n): cada regra observada serve a um único par.
+      const free = new Map<string, T[]>();
+      for (const r of h) {
+        const list = free.get(r.range!);
+        if (list) list.push(r);
+        else free.set(r.range!, [r]);
       }
-      h.filter((r) => !matched.has(r)).forEach(() => add("rule_extra", column));
+      for (const rule of w) {
+        const pair = free.get(rule.range!)?.shift();
+        if (!pair) add("rule_missing", column);
+        else check(rule, pair);
+      }
+      for (const rest of free.values())
+        rest.forEach(() => add("rule_extra", column));
     }
   }
 }

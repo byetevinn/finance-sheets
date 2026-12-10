@@ -23,10 +23,16 @@ export class CaptureError extends Error {
 export const CAPTURE_LIMITS = {
   sheets: 64,
   columns: 256,
-  rules: 256,
+  /**
+   * Regras por aspecto e aba. Fórmulas por linha (uma regra `n:n` por linha) exigem espaço para a
+   * grade inteira (≤ 10.000 linhas × colunas); o teto é explícito (#81), nunca truncamento silencioso.
+   */
+  rules: 65536,
+  /** Regras somadas de todas as abas e aspectos. */
+  totalRules: 262144,
   list: 500,
   text: 2000,
-  bytes: 1024 * 1024,
+  bytes: 32 * 1024 * 1024,
 } as const;
 
 // Referências que não devem ir para Git: URLs, planilhas externas, e-mails, IDs/tokens longos.
@@ -226,14 +232,30 @@ export function parseStructureCapture(input: unknown): StructureManifest {
   );
   if (root.version !== 2) bad("version");
   const provenance = obj(root.provenance, "provenance");
-  only(provenance, ["kind", "label"], "provenance");
+  only(provenance, ["kind", "label", "coverage"], "provenance");
   if (provenance.kind !== "capture") bad("not_a_capture");
   const label = text(provenance.label, "label", 64);
+  // `declared`: cobertura da grade declarada pelo operador (resposta sem rowMetadata/columnMetadata).
+  if (provenance.coverage !== undefined && provenance.coverage !== "declared")
+    bad("coverage");
   if (!/^[a-z0-9._:-]{1,64}$/.test(label)) bad("label");
   const sheets = list(root.sheets, "sheets", CAPTURE_LIMITS.sheets, parseSheet);
+  const total = sheets.reduce(
+    (n, s) =>
+      n +
+      (s.formulas?.length ?? 0) +
+      (s.validations?.length ?? 0) +
+      (s.formats?.length ?? 0),
+    0,
+  );
+  if (total > CAPTURE_LIMITS.totalRules) bad("rules_exceed_limit");
   return {
     version: 2,
-    provenance: { kind: "capture", label },
+    provenance: {
+      kind: "capture",
+      label,
+      ...(provenance.coverage === "declared" ? { coverage: "declared" } : {}),
+    },
     locale: nullableText(root.locale, "locale"),
     timeZone: nullableText(root.timeZone, "timeZone"),
     sheets,

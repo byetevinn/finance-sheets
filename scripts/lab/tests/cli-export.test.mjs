@@ -155,4 +155,60 @@ describe("CLI export-input / verify-input (#162/F10): fluxo efetivo", () => {
       JSON.parse(readFileSync(join(mock, "indice.json"), "utf8")).evidence,
     ).toBe("mock");
   });
+  it("capture: cobertura declarada exige a flag, fica registrada e é anunciada; a 2ª declaração sozinha é recusada", async () => {
+    const raw = join(dir, "raw-bare.json");
+    writeFileSync(
+      raw,
+      JSON.stringify({
+        properties: { locale: "pt_BR", timeZone: "America/Sao_Paulo" },
+        sheets: [
+          {
+            properties: {
+              title: "Pessoas",
+              sheetType: "GRID",
+              gridProperties: { rowCount: 50, columnCount: 10 },
+            },
+            data: [
+              {
+                startRow: 0,
+                startColumn: 0,
+                rowData: [
+                  {
+                    values: [
+                      { userEnteredValue: { stringValue: "ID pessoa" } },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      }),
+    );
+    const plain = join(dir, "c-plain.json");
+    const declared = join(dir, "c-declared.json");
+    const [a, b, c] = await Promise.all([
+      run("capture", raw, "--label", "x-1", "--out", plain),
+      run(
+        "capture",
+        raw,
+        "--label",
+        "x-1",
+        "--out",
+        declared,
+        "--declare-whole-sheet",
+        "--declare-trailing-empty-rows",
+      ),
+      run("capture", raw, "--label", "x-1", "--declare-trailing-empty-rows"),
+    ]);
+    expect([a.status, b.status, c.status]).toEqual([0, 0, 2]);
+    expect(
+      JSON.parse(readFileSync(plain, "utf8")).provenance.coverage,
+    ).toBeUndefined();
+    expect(JSON.parse(readFileSync(declared, "utf8")).provenance.coverage).toBe(
+      "declared",
+    );
+    expect(b.stderr).toContain("DECLARADA");
+    expect(a.stderr).not.toContain("DECLARADA");
+  });
 });

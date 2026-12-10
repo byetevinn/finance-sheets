@@ -174,6 +174,7 @@ describe("exportação de carga com captura observada (#162/F10)", () => {
       structureDigest: await structureDigest(data.observed),
       baselineDigest: await structureDigest(data.baseline),
       label: "sandbox-ficticia-2",
+      coverage: "metadata",
     });
     const again = input(capture("sandbox-ficticia-2"));
     expect(await verifyExport(index, files, again)).toBeNull();

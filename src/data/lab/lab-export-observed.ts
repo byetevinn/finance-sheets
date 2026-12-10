@@ -3,7 +3,7 @@ import { digestOf } from "./lab-authorization";
 import { ExportError, inputBlocks, type InputBlock } from "./lab-export";
 import {
   buildStructureManifest,
-  coverageOf,
+  coverageOf as manifestCoverage,
   isCompleteCoverage,
   LAB_LOCALE,
   LAB_TIME_ZONE,
@@ -20,6 +20,10 @@ import { SYNTHETIC_LABEL } from "./lab-synthetic-structure";
  * auxiliares) e é validada contra o contrato antes de gerar qualquer byte. A estrutura sintética
  * nunca autoriza colagem real: esta rota existe apenas para capturas (`provenance.kind=capture`).
  */
+export const coverageOf = (m: StructureManifest): "metadata" | "declared" =>
+  m.provenance.kind === "capture" && m.provenance.coverage === "declared"
+    ? "declared"
+    : "metadata";
 const fail = (code: string): never => {
   throw new ExportError(code);
 };
@@ -48,7 +52,8 @@ function validateCapture(
     manifest.provenance.label === SYNTHETIC_LABEL
   )
     fail(`${who}_synthetic`);
-  if (!isCompleteCoverage(coverageOf(manifest))) fail(`${who}_incomplete`);
+  if (!isCompleteCoverage(manifestCoverage(manifest)))
+    fail(`${who}_incomplete`);
   if (manifest.locale !== LAB_LOCALE || manifest.timeZone !== LAB_TIME_ZONE)
     fail(`${who}_environment`);
   const contract = buildStructureManifest();
@@ -102,6 +107,8 @@ export type ExportIndex = {
   structureDigest: string | null;
   baselineDigest: string | null;
   label: string | null;
+  /** `declared` = cobertura da grade declarada pelo operador (sem metadados da API). */
+  coverage: "metadata" | "declared" | null;
   blocks: {
     file: string;
     sheet: string;
@@ -148,6 +155,7 @@ export async function verifyExport(
 ): Promise<string | null> {
   const blocks = sandboxInputBlocks(fresh);
   if (index.evidence !== "sandbox-n2") return "not_sandbox_export";
+  if (coverageOf(fresh.observed) !== index.coverage) return "coverage_changed";
   if ((await structureDigest(fresh.observed)) !== index.structureDigest)
     return "structure_changed";
   if ((await structureDigest(fresh.baseline)) !== index.baselineDigest)

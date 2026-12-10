@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  CAPTURE_LIMITS,
   CaptureError,
   parseStructureCapture,
   parseStructureCaptureText,
@@ -149,7 +150,9 @@ describe("importação de captura sanitizada (#162/F6)", () => {
   it("rejeita JSON inválido e arquivo grande demais", () => {
     expect(code(() => parseStructureCaptureText("{"))).toBe("invalid_json");
     expect(
-      code(() => parseStructureCaptureText(" ".repeat(1024 * 1024 + 1))),
+      code(() =>
+        parseStructureCaptureText(" ".repeat(CAPTURE_LIMITS.bytes + 1)),
+      ),
     ).toBe("too_large");
   });
   it("desconhecido continua desconhecido: null não vira vazio", () => {

@@ -3,6 +3,7 @@ import {
   columnIndex,
   columnLetter,
   isAutoHeader,
+  type FormulaSpec,
   type SheetStructure,
   type StructureManifest,
 } from "./lab-manifest";
@@ -112,14 +113,30 @@ export function buildRestorePlan(
   const unrestorable: string[] = [];
   for (const want of operational(expected)) {
     const have = observed.sheets.find((s) => s.name === want.name);
+    // Contagem e 1ª ocorrência por coluna, uma vez por aba (fórmulas por linha: milhares de regras).
+    const index = (rules: readonly FormulaSpec[] | null | undefined) => {
+      const map = new Map<string, { first: FormulaSpec; count: number }>();
+      for (const f of rules ?? []) {
+        const entry = map.get(f.column);
+        if (entry) entry.count++;
+        else map.set(f.column, { first: f, count: 1 });
+      }
+      return map;
+    };
+    const wanted = index(want.formulas);
+    const seen = index(have?.formulas);
+    // Regra idêntica (coluna, intervalo e texto) já presente: fórmulas por linha casam uma a uma.
+    const exact = new Set(
+      (have?.formulas ?? []).map((f) => `${f.column}|${f.range}|${f.formula}`),
+    );
     for (const rule of want.formulas ?? []) {
-      const found = have?.formulas?.find((f) => f.column === rule.column);
+      if (exact.has(`${rule.column}|${rule.range}|${rule.formula}`)) continue;
+      const found = seen.get(rule.column)?.first;
       if (found && found.formula === rule.formula) continue;
       const rows = /^(\d+):(\d+)$/.exec(rule.range ?? "");
       const ambiguous =
-        want.formulas!.filter((f) => f.column === rule.column).length > 1 ||
-        (have?.formulas ?? []).filter((f) => f.column === rule.column).length >
-          1 ||
+        wanted.get(rule.column)!.count > 1 ||
+        (seen.get(rule.column)?.count ?? 0) > 1 ||
         !isAutoHeader(want.headers![columnIndex(rule.column)] ?? "");
       // Só fórmulas ancoradas em uma célula (ex.: ARRAYFORMULA, intervalo `2:2`): fórmulas por linha
       // exigiriam traduzir referências relativas, o que seria inferir estrutura.
