@@ -42,10 +42,10 @@
     "domain": "security",
     "parent": 103,
     "blockedBy": [],
-    "status": "In review",
+    "status": "Done",
     "counted": false,
-    "state": "OPEN",
-    "stateReason": null
+    "state": "CLOSED",
+    "stateReason": "COMPLETED"
   },
   {
     "number": 150,

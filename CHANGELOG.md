@@ -2,6 +2,17 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [Versionamento Semântico](https://semver.org/lang/pt-BR/). / Format based on Keep a Changelog and Semantic Versioning.
 
+## [2.5.0] — 2026-12-10
+
+### Adicionado / Added
+
+- **Contrato unificado e laboratório Sheets sintético (#161–#164, 16 SP):** contrato único e normalização segura de dados; sandbox estrutural com captura, comparação e reset seguro das colunas de entrada; gerador determinístico de cenários com oráculo independente em centavos e conciliação (`pnpm lab`); testes de contrato e paridade. Exportação de carga sintética validada contra as regras observadas da planilha. / Unified data contract and safe normalization; synthetic Sheets lab with structural capture/compare, safe input reset, deterministic scenario generator with independent cent-exact oracle and reconciliation, contract and parity tests; load export preflighted against observed sheet validation rules.
+
+### Validação e limites / Validation and limits
+
+- Aceite técnico N2 em planilha fictícia (cenário complete, seed 1; 721/721 entradas, zero erros de célula, conciliação sem discrepâncias) e N1 visual com fixtures. Não é homologação real: sem dados reais, sem nova sessão OAuth no navegador, sem alteração de OAuth/escrita; app somente leitura. / Technical N2 acceptance on a fictitious spreadsheet and fixture-based N1; not real homologation; read-only app, no OAuth or write changes.
+- Publicação autorizada pelo proprietário em 10/12/2026. / Publication authorized by the owner on 2026-12-10.
+
 ## [2.4.3] — 2026-12-09
 
 ### Corrigido / Fixed

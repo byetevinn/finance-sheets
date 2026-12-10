@@ -4,8 +4,8 @@ import type {
   SheetKey,
 } from "../../domain/availability";
 import { sheetSchemas } from "./schema";
-import { projectRow, resolveHeaders, SchemaError } from "./header-contract";
-import { mapRow } from "./mapping";
+import { SchemaError } from "./header-contract";
+import { readTable } from "./read-table";
 import { validatePartialSnapshot } from "./partial-validation";
 import { diagnoseSpecialReferences } from "./special-validation";
 
@@ -58,35 +58,7 @@ export function assembleSnapshot(
       continue;
     }
     try {
-      if (!Array.isArray(input.rows[0]))
-        throw new SchemaError({
-          sheet: schema.name,
-          field: null,
-          category: "missing_header",
-        });
-      const resolved = resolveHeaders(schema, input.rows[0]);
-      const records: unknown[] = [];
-      const canonicalRows: unknown[][] = [];
-      const ids = new Set<string>();
-      for (const inputRow of input.rows.slice(1)) {
-        if (!Array.isArray(inputRow)) throw new Error("invalid_row");
-        const row = projectRow(resolved, inputRow);
-        canonicalRows.push(row);
-        if (row[0] === "" || row[0] == null) continue;
-        if (
-          row.some(
-            (value) =>
-              typeof value === "string" &&
-              /^#(REF!|DIV\/0!|VALUE!|N\/A|NAME\?|NUM!|ERROR!)/.test(value),
-          )
-        )
-          throw new Error("formula_error");
-        const record = mapRow(schema.key, row);
-        if (typeof record.id !== "string") throw new Error("invalid_row");
-        if (ids.has(record.id)) throw new Error("duplicate_id");
-        ids.add(record.id);
-        records.push(record);
-      }
+      const { records, canonicalRows } = readTable(schema, input.rows);
       result[schema.key] = records;
       rawRows[schema.key] = canonicalRows;
     } catch (error) {

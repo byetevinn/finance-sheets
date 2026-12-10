@@ -23,3 +23,6 @@ export function isMonthBasisValid(
     (monthBasisVocabulary[entity] as readonly string[]).includes(basis)
   );
 }
+
+/** Escopo do acordo: define se `obligationId` aponta para dívida ou grupo (Acordos N). */
+export const agreementScopes = ["Dívida", "Grupo"] as const;
