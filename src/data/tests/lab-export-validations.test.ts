@@ -106,10 +106,10 @@ describe("preflight das validações observadas × entradas fictícias (F13)", (
       ).toBeNull();
   });
   it("valor fora da lista estrita bloqueia, com local sanitizado e sem o valor", () => {
-    const error = run({ Rateios: [list("D", ["Valor fixo"])] });
+    const error = run({ Rateios: [list("D", ["Peso"])] });
     expect(error?.code).toBe("input_validation_violation");
     expect(error?.detail).toMatch(/^Rateios!D \(\d+ células, 1ª linha 2\)$/);
-    expect(error?.detail).not.toContain("Peso");
+    expect(error?.detail).not.toContain("Valor fixo");
   });
   it("referência inexistente em ONE_OF_RANGE bloqueia", () => {
     const error = run({ Rateios: [range("C", "=Pessoas!$A$2:$A$3")] });
@@ -133,12 +133,39 @@ describe("preflight das validações observadas × entradas fictícias (F13)", (
 });
 
 describe("pré-requisitos das fórmulas de conciliação (F13)", () => {
-  it("rateio igual segue a regra acumulada de Rateios!G (ROUND do ponto médio para longe do zero)", () => {
-    expect(allocate(100, 3)).toEqual([33, 34, 33]);
-    expect(allocate(-100, 3)).toEqual([-33, -34, -33]);
-    expect(allocate(1, 2)).toEqual([1, 0]);
-    expect(allocate(-1, 2)).toEqual([-1, 0]);
-    expect(allocate(10_000, 4)).toEqual([2500, 2500, 2500, 2500]);
+  it("allocate preserva a alocação original explícita (resto aos primeiros)", () => {
+    expect(allocate(10_001, 4)).toEqual([2501, 2500, 2500, 2500]);
+    expect(allocate(-10_001, 4)).toEqual([-2501, -2500, -2500, -2500]);
+    expect(allocate(100, 3)).toEqual([34, 33, 33]);
+  });
+  it("a projeção de Rateios reproduz as partes explícitas pela fórmula de Rateios!G", () => {
+    // Emulação de Rateios!G em centavos inteiros (ROUND half away from zero).
+    const round = (num: number, den: number) => Math.floor(num / den + 0.5);
+    for (const seed of [1, 2, 3, 42]) {
+      const { tables, model } = generateLab("complete", { seed });
+      const rows = tables["Rateios"].slice(1);
+      for (const x of model.events.flatMap((e) => e.expenses)) {
+        const mine = rows.filter((r) => r[1] === x.id);
+        const explicit = x.shares;
+        expect(new Set(mine.map((r) => r[3])).size).toBe(1);
+        const sign = x.cents < 0 ? -1 : 1;
+        let got: number[];
+        if (mine[0][3] === "Valor fixo")
+          got = mine.map((r) => sign * Math.round(Number(r[4]) * 100));
+        else {
+          const w = mine.map((r) => Number(r[4]));
+          const peso = w.reduce((a, b) => a + b, 0);
+          let cum = 0;
+          got = w.map((v) => {
+            const prev = round(Math.abs(x.cents) * cum, peso);
+            cum += v;
+            return sign * (round(Math.abs(x.cents) * cum, peso) - prev);
+          });
+        }
+        expect(got).toEqual(explicit);
+        expect(mine.every((r) => Number(r[4]) > 0)).toBe(true);
+      }
+    }
   });
   it("estorno guarda o valor original positivo (Despesas!J aplica o sinal) e o modelo exige isso", () => {
     const expenses = generateLab("complete", { seed: 1 }).model.events.flatMap(
