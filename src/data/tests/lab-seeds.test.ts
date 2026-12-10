@@ -76,7 +76,7 @@ describe("gerador determinístico do laboratório (#163)", () => {
     const snap = assemble(tables);
     const has = <T>(rows: T[], test: (row: T) => boolean) => rows.some(test);
     expect(
-      has(snap.installments, (i) => i.planState === "Substituído") &&
+      has(snap.installments, (i) => i.planState === "Substituída") &&
         has(snap.installments, (i) => i.version === 2),
     ).toBe(true);
     expect(has(snap.installments, (i) => i.dueDate === null)).toBe(true);

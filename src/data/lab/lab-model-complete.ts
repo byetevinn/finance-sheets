@@ -130,7 +130,8 @@ export function complete(rand: Rand): LabModel {
       expense("DES-001-3", e, 0, -Math.floor(base.cents / 3), {
         kind: "Estorno",
         reversesId: base.id,
-        originalAmount: -Math.floor(base.cents / 3) / 100,
+        // Despesas!J aplica o sinal do estorno: o valor original é a magnitude positiva.
+        originalAmount: Math.floor(base.cents / 3) / 100,
       }),
     ];
   });

@@ -86,6 +86,13 @@ export function validateModel(model: LabModel): void {
         fail("fx_not_exact");
       if ((expense.kind === "Estorno") !== expense.cents < 0)
         fail("reversal_sign");
+      // Despesas!J = ±ROUND(H·I): no estorno H é a magnitude positiva e a planilha aplica o sinal.
+      if (
+        expense.kind === "Estorno" &&
+        (expense.originalAmount <= 0 ||
+          Math.abs(converted + expense.cents) > 1e-6)
+      )
+        fail("reversal_amount");
     }
   }
   for (const event of model.events)

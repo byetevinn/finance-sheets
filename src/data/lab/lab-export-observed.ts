@@ -1,6 +1,7 @@
 import { compareStructure } from "./lab-compare";
 import { digestOf } from "./lab-authorization";
 import { ExportError, inputBlocks, type InputBlock } from "./lab-export";
+import { assertInputsSatisfyValidations } from "./lab-export-validations";
 import {
   buildStructureManifest,
   coverageOf as manifestCoverage,
@@ -95,6 +96,12 @@ export function sandboxInputBlocks(input: SandboxExportInput): InputBlock[] {
   if (!drift.independent) fail("baseline_not_independent");
   if (drift.drifts.some((d) => d.severity === "error")) fail("baseline_drift");
   if (drift.notVerified.some((n) => n.operational)) fail("not_verified");
+  // Preflight: as entradas fictícias precisam respeitar as validações estritas observadas.
+  assertInputsSatisfyValidations(
+    buildStructureManifest().sheets,
+    observed.sheets,
+    tables,
+  );
   return blocks;
 }
 

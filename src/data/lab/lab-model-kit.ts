@@ -19,15 +19,19 @@ export function mulberry32(seed: number): () => number {
   };
 }
 
-/** Divide `cents` entre `n` partes inteiras que somam exatamente o total (resto aos primeiros). */
+/**
+ * Divide `cents` entre `n` partes iguais que somam exatamente o total, pela regra OBSERVADA na
+ * fórmula `Rateios!G` (peso igual): parte i = ROUND(total·i/n) − ROUND(total·(i−1)/n), com
+ * arredondamento do ponto médio para longe do zero (como o ROUND do Google). Em aritmética
+ * inteira; o resto cai onde o arredondamento acumulado o põe, igual ao da planilha.
+ */
 export function allocate(cents: number, n: number): number[] {
   const sign = cents < 0 ? -1 : 1;
   const abs = Math.abs(cents);
-  const base = Math.floor(abs / n);
-  const rest = abs - base * n;
+  const cumulative = (i: number) => Math.floor((2 * abs * i + n) / (2 * n));
   return Array.from(
     { length: n },
-    (_, i) => sign * (base + (i < rest ? 1 : 0)),
+    (_, i) => sign * (cumulative(i + 1) - cumulative(i)) + 0,
   );
 }
 

@@ -94,7 +94,11 @@ export function inputColumnsOf(
 }
 
 export class ExportError extends Error {
-  constructor(public readonly code: string) {
+  constructor(
+    public readonly code: string,
+    /** Local técnico sanitizado (aba/coluna/contagem); nunca valores de células. */
+    public readonly detail?: string,
+  ) {
     super(`Invalid values export: ${code}`);
     this.name = "ExportError";
   }

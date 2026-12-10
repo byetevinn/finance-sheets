@@ -280,7 +280,9 @@ if (
   main(process.argv.slice(2)).then(
     (code) => process.exit(code),
     (error) => {
-      console.error(`Erro: ${error.code ?? error.message}`);
+      console.error(
+        `Erro: ${error.code ?? error.message}${error.detail ? ` [${error.detail}]` : ""}`,
+      );
       process.exit(2);
     },
   );

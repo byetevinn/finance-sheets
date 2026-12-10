@@ -36,7 +36,7 @@ export function renderEvents(model: LabModel, put: Put): void {
       buildRow("events", {
         id: e.id,
         name: "Evento fictício",
-        status: "Aberto",
+        status: "Em andamento",
         ownerId: e.ownerId,
         totalCents: reais(sum(e.expenses.map((x) => x.cents))),
         ownerBalanceCents: reais(
@@ -97,7 +97,7 @@ export function renderEvents(model: LabModel, put: Put): void {
             id: `RAT-${x.id}-${i + 1}`,
             expenseId: x.id,
             personId: e.participantIds[i],
-            mode: "Igual",
+            mode: "Peso",
             weightOrValue: 1,
             eventId: e.id,
             shareCents: reais(share),
