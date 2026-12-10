@@ -42,6 +42,14 @@ export function validateModel(model: LabModel): void {
       unique(item.id);
       installments.add(item.id);
       [item.expectedCents, item.historicalCents].forEach(integer);
+      // Parcelas!S: plano não ativo retém MIN(previsto, recebido); evita duplicar a previsão renegociada.
+      if (!item.active) {
+        const got = debt.receipts
+          .filter((r) => r.installmentId === item.id)
+          .reduce((sum, r) => sum + r.cents, 0);
+        if (item.historicalCents !== Math.min(item.expectedCents, got))
+          fail("historical_replaced");
+      }
     }
     for (const receipt of debt.receipts) {
       unique(receipt.id);

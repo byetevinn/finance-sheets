@@ -7,6 +7,20 @@ const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
 
 /** Eventos, participantes, despesas, rateios e acertos (colunas automáticas simuladas). */
 export function renderEvents(model: LabModel, put: Put): void {
+  // Acertos!J (pai) = transferências filhas ativas + pagamentos das contas vinculadas (F), cada
+  // movimentação distinta exatamente uma vez; cancelados e a filha (J = 0) não contam de novo.
+  const linkedPayments = (settlementId: string) =>
+    sum(
+      model.payables
+        .filter((p) => p.settlementId === settlementId)
+        .flatMap((p) => p.payments.map((x) => x.cents)),
+    );
+  const childTransfers = (settlementId: string) =>
+    sum(
+      model.settlements
+        .filter((c) => c.parentId === settlementId && c.status === "Ativo")
+        .map((c) => c.cents),
+    );
   const transferred = (
     eventId: string,
     person: string,
@@ -16,12 +30,11 @@ export function renderEvents(model: LabModel, put: Put): void {
       model.settlements
         .filter(
           (s) =>
-            s.eventId === eventId &&
-            s.kind === "Transferência" &&
-            s.status === "Ativo" &&
-            s[side] === person,
+            s.eventId === eventId && s.status === "Ativo" && s[side] === person,
         )
-        .map((s) => s.cents),
+        .map((s) =>
+          s.kind === "Transferência" ? s.cents : linkedPayments(s.id),
+        ),
     );
   const balance = (
     e: LabModel["events"][number],
@@ -122,11 +135,7 @@ export function renderEvents(model: LabModel, put: Put): void {
   put(
     "settlements",
     model.settlements.map((s) => {
-      const paid = sum(
-        model.settlements
-          .filter((c) => c.parentId === s.id && c.status === "Ativo")
-          .map((c) => c.cents),
-      );
+      const paid = childTransfers(s.id) + linkedPayments(s.id);
       const defined = s.kind === "Definido";
       return buildRow("settlements", {
         id: s.id,

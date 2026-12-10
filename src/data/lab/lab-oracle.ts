@@ -142,6 +142,12 @@ export function oracleOf(model: LabModel): LabOracle {
             : "Sem referência";
   }
   const unknown = model.debts.some((d) => d.balanceUnknown);
+  const linkedPaid = (settlementId: string) =>
+    total(
+      model.payables
+        .filter((p) => p.settlementId === settlementId)
+        .flatMap((p) => p.payments.map((x) => x.cents)),
+    );
   const events: LabOracle["events"] = {};
   for (const e of model.events) {
     const shareByPerson: Record<string, number> = {};
@@ -151,12 +157,15 @@ export function oracleOf(model: LabModel): LabOracle {
       const advanced = total(
         e.expenses.filter((x) => x.payerId === id).map((x) => x.cents),
       );
-      const active = model.settlements.filter(
-        (s) =>
-          s.eventId === e.id &&
-          s.kind === "Transferência" &&
-          s.status === "Ativo",
-      );
+      // Movimentações distintas do acerto ativo: transferências ativas (valor do próprio registro)
+      // e pagamentos das contas vinculadas ao acerto definido ativo, cada uma uma única vez.
+      const active = model.settlements
+        .filter((s) => s.eventId === e.id && s.status === "Ativo")
+        .map((s) => ({
+          debtorId: s.debtorId,
+          creditorId: s.creditorId,
+          cents: s.kind === "Transferência" ? s.cents : linkedPaid(s.id),
+        }));
       shareByPerson[id] = share;
       balanceByPerson[id] =
         advanced -
@@ -172,11 +181,12 @@ export function oracleOf(model: LabModel): LabOracle {
   }
   const settlements: LabOracle["settlements"] = {};
   for (const s of model.settlements.filter((x) => x.kind === "Definido")) {
-    const done = total(
-      model.settlements
-        .filter((c) => c.parentId === s.id && c.status === "Ativo")
-        .map((c) => c.cents),
-    );
+    const done =
+      total(
+        model.settlements
+          .filter((c) => c.parentId === s.id && c.status === "Ativo")
+          .map((c) => c.cents),
+      ) + linkedPaid(s.id);
     settlements[s.id] = { paidCents: done, balanceCents: s.cents - done };
   }
   return {

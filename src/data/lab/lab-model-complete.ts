@@ -33,6 +33,11 @@ export function complete(rand: Rand): LabModel {
   d3.adjustmentCents = rand.int(1000, 9000);
   const received3 = d3.receipts[0].cents;
   d3.installments[0].active = false;
+  // Plano substituído retém na previsão histórica só o menor entre previsto e recebido (Parcelas!S).
+  d3.installments[0].historicalCents = Math.min(
+    d3.installments[0].expectedCents,
+    received3,
+  );
   const remaining = d3.originalCents + d3.adjustmentCents - received3;
   d3.installments.push({
     id: "PAR-003-2",
