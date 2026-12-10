@@ -142,12 +142,29 @@ export function oracleOf(model: LabModel): LabOracle {
             : "Sem referência";
   }
   const unknown = model.debts.some((d) => d.balanceUnknown);
-  const linkedPaid = (settlementId: string) =>
-    total(
+  // Movimento de cada acerto (Acertos!J): só registros ativos; Definido = pagamentos das contas
+  // vinculadas + transferências filhas ativas; Transferência avulsa (sem pai) = o próprio valor;
+  // filha = 0 (conta só através do pai Definido ativo); cancelados = 0.
+  const movedBy = (s: LabModel["settlements"][number]): number => {
+    if (s.status !== "Ativo") return 0;
+    if (s.kind === "Transferência") return s.parentId === null ? s.cents : 0;
+    const payments = total(
       model.payables
-        .filter((p) => p.settlementId === settlementId)
+        .filter((p) => p.settlementId === s.id)
         .flatMap((p) => p.payments.map((x) => x.cents)),
     );
+    const children = total(
+      model.settlements
+        .filter(
+          (c) =>
+            c.parentId === s.id &&
+            c.kind === "Transferência" &&
+            c.status === "Ativo",
+        )
+        .map((c) => c.cents),
+    );
+    return payments + children;
+  };
   const events: LabOracle["events"] = {};
   for (const e of model.events) {
     const shareByPerson: Record<string, number> = {};
@@ -157,14 +174,12 @@ export function oracleOf(model: LabModel): LabOracle {
       const advanced = total(
         e.expenses.filter((x) => x.payerId === id).map((x) => x.cents),
       );
-      // Movimentações distintas do acerto ativo: transferências ativas (valor do próprio registro)
-      // e pagamentos das contas vinculadas ao acerto definido ativo, cada uma uma única vez.
       const active = model.settlements
-        .filter((s) => s.eventId === e.id && s.status === "Ativo")
+        .filter((s) => s.eventId === e.id)
         .map((s) => ({
           debtorId: s.debtorId,
           creditorId: s.creditorId,
-          cents: s.kind === "Transferência" ? s.cents : linkedPaid(s.id),
+          cents: movedBy(s),
         }));
       shareByPerson[id] = share;
       balanceByPerson[id] =
@@ -181,13 +196,11 @@ export function oracleOf(model: LabModel): LabOracle {
   }
   const settlements: LabOracle["settlements"] = {};
   for (const s of model.settlements.filter((x) => x.kind === "Definido")) {
-    const done =
-      total(
-        model.settlements
-          .filter((c) => c.parentId === s.id && c.status === "Ativo")
-          .map((c) => c.cents),
-      ) + linkedPaid(s.id);
-    settlements[s.id] = { paidCents: done, balanceCents: s.cents - done };
+    const done = movedBy(s);
+    settlements[s.id] = {
+      paidCents: done,
+      balanceCents: s.status === "Ativo" ? Math.max(0, s.cents - done) : 0,
+    };
   }
   return {
     open: {
