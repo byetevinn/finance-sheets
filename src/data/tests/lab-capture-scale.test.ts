@@ -9,39 +9,14 @@ import {
 } from "../lab/lab-capture";
 import { compareStructure } from "../lab/lab-compare";
 import {
-  autoColumns,
   type FormulaSpec,
   type SheetStructure,
   type StructureManifest,
 } from "../lab/lab-manifest";
 import { buildRestorePlan } from "../lab/lab-reset-plan";
-import { buildSyntheticStructure } from "../lab/lab-synthetic-structure";
-import { responses } from "./lab-capture-responses";
+import { responses, scaled } from "./lab-capture-responses";
 
-/** Escala real observada: grade 1500 linhas, 17 abas, fórmula por linha em TODAS as colunas automáticas. */
-const ROWS = 1500;
 type Raw = ReturnType<typeof responses>[number];
-function scaled(rows = ROWS): StructureManifest {
-  const text = JSON.stringify(buildSyntheticStructure())
-    .replaceAll('"2:5000"', `"2:${rows}"`)
-    .replaceAll('"rows":5000', `"rows":${rows}`);
-  const base = JSON.parse(text) as StructureManifest;
-  return {
-    ...base,
-    sheets: base.sheets.map((sheet): SheetStructure => {
-      if (!sheet.headers) return sheet;
-      const perRow: FormulaSpec[] = autoColumns(sheet.headers).flatMap(
-        (column) =>
-          Array.from({ length: rows - 1 }, (_, i) => ({
-            column,
-            formula: `=SINTETICO(${sheet.name}!${column}${i + 2})`,
-            range: `${i + 2}:${i + 2}`,
-          })),
-      );
-      return { ...sheet, formulas: perRow };
-    }),
-  };
-}
 const expected = scaled();
 const formulaCount = (m: StructureManifest) =>
   m.sheets.reduce((n, s) => n + (s.formulas?.length ?? 0), 0);

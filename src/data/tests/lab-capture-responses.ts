@@ -1,4 +1,11 @@
-import { columnIndex, type StructureManifest } from "../lab/lab-manifest";
+import {
+  autoColumns,
+  columnIndex,
+  type FormulaSpec,
+  type SheetStructure,
+  type StructureManifest,
+} from "../lab/lab-manifest";
+import { buildSyntheticStructure } from "../lab/lab-synthetic-structure";
 
 /**
  * Converte a estrutura sintética numa resposta `spreadsheets.get` por aba (como o Google a
@@ -88,4 +95,28 @@ export function shrink(full: StructureManifest): StructureManifest {
     .replaceAll('"2:5000"', '"2:300"')
     .replaceAll('"rows":5000', '"rows":300');
   return JSON.parse(text) as StructureManifest;
+}
+
+/** Escala real observada: grade 1500 linhas, 17 abas, fórmula por linha em TODAS as colunas automáticas. */
+export const ROWS = 1500;
+export function scaled(rows = ROWS): StructureManifest {
+  const text = JSON.stringify(buildSyntheticStructure())
+    .replaceAll('"2:5000"', `"2:${rows}"`)
+    .replaceAll('"rows":5000', `"rows":${rows}`);
+  const base = JSON.parse(text) as StructureManifest;
+  return {
+    ...base,
+    sheets: base.sheets.map((sheet): SheetStructure => {
+      if (!sheet.headers) return sheet;
+      const perRow: FormulaSpec[] = autoColumns(sheet.headers).flatMap(
+        (column) =>
+          Array.from({ length: rows - 1 }, (_, i) => ({
+            column,
+            formula: `=SINTETICO(${sheet.name}!${column}${i + 2})`,
+            range: `${i + 2}:${i + 2}`,
+          })),
+      );
+      return { ...sheet, formulas: perRow };
+    }),
+  };
 }

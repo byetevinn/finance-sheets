@@ -103,7 +103,8 @@ export function addBlocks(
       colMeta.length === 0 &&
       block.startRow === 0 &&
       block.startColumn === 0 &&
-      rowData.length > 0 &&
+      (rowData.length > 0 ||
+        (declaration.trailingEmptyRows && "startRow" in block)) &&
       (rowData.length === grid.rows ||
         (declaration.trailingEmptyRows && rowData.length < grid.rows)) &&
       rowData.every((row) => arr(rec(row).values).length <= grid.columns)

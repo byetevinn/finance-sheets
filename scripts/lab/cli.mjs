@@ -18,7 +18,7 @@ const USAGE = `Uso: node scripts/lab/cli.mjs <comando> [opções]
   export-input --out DIR --mock [--scenario S] [--seed N] [--volume N]   TSV do MOCK local (estrutura sintética; NÃO autoriza colagem real)
   verify-input --dir DIR --observed NOVA.json --expected BASELINE.json --confirm-sandbox ROTULO   revalida a saída contra uma captura nova antes da carga
   capture-request                                              requisições spreadsheets.get (uma por aba, grade inteira) para a captura N2
-  capture    RAW.json [RAW2.json ...] --label L [--out FILE] [--declare-whole-sheet [--declare-trailing-empty-rows]]   sanitiza respostas salvas de spreadsheets.get (combina abas/blocos; resumo do que ficou desconhecido em stderr)
+  capture    RAW.json|ENVELOPE.json [...] --label L [--out FILE] [--declare-whole-sheet [--declare-trailing-empty-rows]]   sanitiza respostas salvas de spreadsheets.get (combina abas/blocos; resumo do que ficou desconhecido em stderr)
   compare    OBSERVED.json [--expected EXPECTED.json]          drift estrutural (padrão: estrutura sintética local)
   reconcile  EXPORT.json [--scenario S] [--seed N] [--volume N] concilia valores salvos de values.batchGet com o oráculo
 Cenários: empty, basic, complete, limits, volume. Saídas: 0 ok; 1 divergência; 2 não verificado/inválido.`;
@@ -199,8 +199,12 @@ export async function main(argv) {
       // nada é presumido. As linhas finais vazias só valem com a 1ª declaração.
       if (args["declare-trailing-empty-rows"] && !args["declare-whole-sheet"])
         throw new Error("declaration_requires_whole_sheet");
+      const { normalizeCaptureInputs } = await load("lab-capture-connector");
       const manifest = captureFromSheetsApi(
-        rest.map(readJson),
+        normalizeCaptureInputs(
+          rest.map(readJson),
+          !!args["declare-whole-sheet"],
+        ),
         args.label,
         args["declare-whole-sheet"]
           ? {

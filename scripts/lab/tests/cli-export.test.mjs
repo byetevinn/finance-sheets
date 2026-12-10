@@ -12,6 +12,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { captureFromSheetsApi } from "../../../src/data/lab/lab-capture-api.ts";
+import { CAPTURE_FIELDS } from "../../../src/data/lab/lab-capture-api.ts";
 import { serializeStructure } from "../../../src/data/lab/lab-capture.ts";
 import { buildSyntheticStructure } from "../../../src/data/lab/lab-synthetic-structure.ts";
 import {
@@ -210,5 +211,43 @@ describe("CLI export-input / verify-input (#162/F10): fluxo efetivo", () => {
     );
     expect(b.stderr).toContain("DECLARADA");
     expect(a.stderr).not.toContain("DECLARADA");
+  });
+  it("capture: envelope do conector (sem offsets) exige a declaração e registra cobertura declarada; aba vazia só com as duas", async () => {
+    const file = join(dir, "envelope.json");
+    writeFileSync(
+      file,
+      JSON.stringify({
+        envelope: "connector-v1",
+        sheet: "Dashboard",
+        range: "A1:C3",
+        fields: CAPTURE_FIELDS,
+        grid: { rows: 3, columns: 3 },
+        locale: "pt_BR",
+        timeZone: "America/Sao_Paulo",
+        data: [{}],
+      }),
+    );
+    const out = join(dir, "env-capture.json");
+    const [none, whole, both] = await Promise.all([
+      run("capture", file, "--label", "x-1"),
+      run("capture", file, "--label", "x-1", "--declare-whole-sheet"),
+      run(
+        "capture",
+        file,
+        "--label",
+        "x-1",
+        "--out",
+        out,
+        "--declare-whole-sheet",
+        "--declare-trailing-empty-rows",
+      ),
+    ]);
+    expect(none.status).toBe(2);
+    expect(none.stderr).toContain("declaration_required");
+    expect(whole.stderr).toContain("PARCIAL");
+    expect(both.status).toBe(0);
+    const sheet = JSON.parse(readFileSync(out, "utf8"));
+    expect(sheet.provenance.coverage).toBe("declared");
+    expect(sheet.sheets[0].formulas).toEqual([]);
   });
 });
