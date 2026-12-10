@@ -9,10 +9,10 @@
     "domain": "data",
     "parent": 103,
     "blockedBy": [79, 80, 81],
-    "status": "In review",
+    "status": "Done",
     "counted": true,
-    "state": "OPEN",
-    "stateReason": null
+    "state": "CLOSED",
+    "stateReason": "COMPLETED"
   },
   {
     "number": 162,
@@ -24,10 +24,10 @@
     "domain": "quality",
     "parent": 103,
     "blockedBy": [79, 81, 161],
-    "status": "In progress",
+    "status": "Done",
     "counted": true,
-    "state": "OPEN",
-    "stateReason": null
+    "state": "CLOSED",
+    "stateReason": "COMPLETED"
   },
   {
     "number": 163,
@@ -39,10 +39,10 @@
     "domain": "quality",
     "parent": 103,
     "blockedBy": [162],
-    "status": "In review",
+    "status": "Done",
     "counted": true,
-    "state": "OPEN",
-    "stateReason": null
+    "state": "CLOSED",
+    "stateReason": "COMPLETED"
   },
   {
     "number": 164,
@@ -54,10 +54,10 @@
     "domain": "quality",
     "parent": 103,
     "blockedBy": [161],
-    "status": "In review",
+    "status": "Done",
     "counted": true,
-    "state": "OPEN",
-    "stateReason": null
+    "state": "CLOSED",
+    "stateReason": "COMPLETED"
   },
   {
     "number": 165,
