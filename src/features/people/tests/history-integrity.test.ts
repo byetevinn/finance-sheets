@@ -162,3 +162,81 @@ describe("F05: IDs iguais em tabelas distintas", () => {
     ]);
   });
 });
+
+describe("F05: acordos e registros de grupo por data efetiva", () => {
+  const withEvents = () => {
+    const s = shareSnapshot();
+    s.debtGroups = [
+      {
+        id: "g1",
+        personId: "pa",
+        name: "Grupo Ana",
+        kind: "Acordo",
+        balanceCents: 0,
+        originalCents: 0,
+        receivedCents: 0,
+        overdueCents: 0,
+        undatedCents: 0,
+        scheduledCents: 0,
+      },
+    ];
+    s.agreements = [
+      {
+        id: "ag-g",
+        obligationId: "g1",
+        version: 1,
+        modality: "Parcelado",
+        status: "ativo",
+        startDate: "2026-03-10",
+        datePrecision: "exact",
+        monthlyMinimumCents: null,
+        installmentCount: 3,
+        agreedDay: null,
+        notes: null,
+        endDate: null,
+        scope: "Grupo",
+      },
+    ];
+    s.history = [
+      {
+        id: "h-g",
+        groupId: "g1",
+        recordedAt: null,
+        effectiveDate: null,
+        debtId: null,
+        kind: "Nota",
+        before: null,
+        after: null,
+        relatedId: null,
+        notes: null,
+      },
+    ];
+    return s;
+  };
+
+  it("período sem movimento ainda lista o acordo do grupo, uma vez, sem valores", () => {
+    const h = buildHistoryCopy(
+      withEvents(),
+      "pa",
+      { kind: "range", from: "2026-03", to: "2026-03" },
+      TODAY,
+    );
+    expect(h.events.map((e) => e.key)).toEqual(["a:ag-g"]);
+    expect(h.events[0].scope).toBe("group");
+    expect(h.movements).toHaveLength(0);
+    expect(h.copyable).toBe(true);
+    expect(h.undatedOutside).toBe(1); // registro sem data nunca é posicionado
+  });
+
+  it("recorte sem o evento o omite; todo o histórico traz os dois", () => {
+    const s = withEvents();
+    const out = buildHistoryCopy(
+      s,
+      "pa",
+      { kind: "range", from: "2026-04", to: "2026-04" },
+      TODAY,
+    );
+    expect(out.events).toHaveLength(0);
+    expect(buildHistoryCopy(s, "pa", all, TODAY).events).toHaveLength(2);
+  });
+});

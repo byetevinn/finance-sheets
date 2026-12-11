@@ -71,26 +71,35 @@ export function composeHistory(
       const head = `${bullet} ${name(o.description)} (${t(o.direction === "received" ? "pcopy.h.dirReceived" : "pcopy.h.dirPaid")}): ${parts.join(" · ")}`;
       if (detail !== "complete") return head;
       const extra = [
-        ...o.agreements.map(
-          (a) =>
-            `  ${bullet} ${t("pcopy.h.agreement")}${a.version !== null ? ` ${t("pcopy.h.version")} ${a.version}` : ""}${a.modality ? ` (${clean(a.modality)})` : ""}${a.startDate ? `, ${t("pcopy.h.since")} ${formatNumericDate(a.startDate, locale)}` : ""}${a.installmentCount !== null ? `, ${a.installmentCount} ${t("copy.out.installments")}` : ""}${a.status ? ` — ${clean(a.status)}` : ""}`,
-        ),
         o.plan
           ? `  ${bullet} ${t("pcopy.h.plan")}: ${o.plan.paid}/${o.plan.total} ${t("copy.out.paidInst")}${o.plan.partial > 0 ? `, ${o.plan.partial} ${t("copy.out.partialInst")}` : ""}`
           : null,
         o.supersededVersions > 0
           ? `  ${bullet} ${t("pcopy.h.superseded")}: ${o.supersededVersions}`
           : null,
-        ...o.records.map(
-          (r) =>
-            `  ${bullet} ${t("pcopy.h.record")}: ${clean(r.kind ?? "—")}${r.date ? `, ${formatNumericDate(r.date, locale)}` : ""}`,
-        ),
       ].filter((x): x is string => x !== null);
       return [head, ...extra].join("\n");
     });
     if (lines.length)
       blocks.push([bold(t("pcopy.h.obligations")), ...lines].join("\n"));
     blocks.push(t("pcopy.h.balanceNote"));
+    if (detail === "complete" && h.events.length)
+      blocks.push(
+        [
+          bold(t("pcopy.h.events")),
+          ...h.events.map((e) => {
+            const date = e.date
+              ? `${formatNumericDate(e.date, locale)} — `
+              : `${t("pcopy.h.noDate")} — `;
+            const who = `${name(e.title)}${e.scope === "group" ? ` (${t("pcopy.h.group")})` : ""}`;
+            const what =
+              e.kind === "agreement"
+                ? `${t("pcopy.h.agreement")}${e.version !== null ? ` ${t("pcopy.h.version")} ${e.version}` : ""}${e.modality ? ` (${clean(e.modality)})` : ""}${e.date ? `, ${t("pcopy.h.since")} ${formatNumericDate(e.date, locale)}` : ""}${e.installmentCount !== null ? `, ${e.installmentCount} ${t("copy.out.installments")}` : ""}${e.status ? ` — ${clean(e.status)}` : ""}`
+                : `${t("pcopy.h.record")}: ${clean(e.recordKind ?? "—")}`;
+            return `${bullet} ${e.kind === "agreement" ? "" : date}${what} — ${who}`;
+          }),
+        ].join("\n"),
+      );
     if (h.movements.length)
       blocks.push(
         [

@@ -57,6 +57,25 @@ export interface HistoryObligation {
   records: { id: string; date: Iso; kind: string | null }[];
 }
 
+/**
+ * Agreement or history record of the person's own obligations or groups, placed by its effective
+ * date only (never by competence, never inferred). Listed once by record ID; carries no amount,
+ * so it can never be added to a total.
+ */
+export interface HistoryEvent {
+  key: string;
+  kind: "agreement" | "record";
+  date: Iso;
+  /** Obligation description, group name, or null. */
+  title: string | null;
+  scope: "obligation" | "group";
+  version: number | null;
+  modality: string | null;
+  status: string | null;
+  installmentCount: number | null;
+  recordKind: string | null;
+}
+
 export type HistoryWarning = "side" | "unknown" | "divergent" | "records";
 
 export interface HistoryCopy {
@@ -66,7 +85,9 @@ export interface HistoryCopy {
   obligations: HistoryObligation[];
   /** In the period (all of them for the whole history), oldest first. */
   movements: HistoryMovement[];
-  /** Movements with neither a date nor a competence: counted, never placed in a range. */
+  /** Agreements/records in the period by effective date (all of them for the whole history). */
+  events: HistoryEvent[];
+  /** Movements and events with no usable date: counted, never placed in a range. */
   undatedOutside: number;
   /** Sum of the period movements per direction; null while anything is unproven. */
   receivedCents: number | null;
@@ -145,6 +166,15 @@ export function buildHistoryCopy(
   if (indicatorCoverage(s, "history") !== "available") warnings.add("records");
   const obligations: HistoryObligation[] = [];
   const all: HistoryMovement[] = [];
+  const facts = new Map<string, HistoryEvent>();
+  const blankEvent = {
+    scope: "obligation" as const,
+    version: null,
+    modality: null,
+    status: null,
+    installmentCount: null,
+    recordKind: null,
+  };
   const inRange = (m: string | null) =>
     period.kind === "all" || (m !== null && m >= period.from && m <= period.to);
 
@@ -182,6 +212,27 @@ export function buildHistoryCopy(
         warnings.add("divergent");
       if (d.balanceCents === null || d.receivedCents === null)
         warnings.add("unknown");
+      for (const a of r.agreements)
+        facts.set(`a:${a.id}`, {
+          ...blankEvent,
+          key: `a:${a.id}`,
+          kind: "agreement",
+          date: a.startDate,
+          title: d.description,
+          version: a.version,
+          modality: a.modality,
+          status: a.status,
+          installmentCount: a.installmentCount,
+        });
+      for (const h of r.history)
+        facts.set(`h:${h.id}`, {
+          ...blankEvent,
+          key: `h:${h.id}`,
+          kind: "record",
+          date: h.effectiveDate,
+          title: d.description,
+          recordKind: h.kind,
+        });
       const plans = new Set(
         r.installments
           .filter((i) => planStateOf(i) === "inactive")
@@ -259,6 +310,43 @@ export function buildHistoryCopy(
       });
     }
 
+  if (recOk) {
+    const groups = new Map(
+      s.debtGroups.filter((g) => g.personId === personId).map((g) => [g.id, g]),
+    );
+    for (const a of s.agreements)
+      if (a.scope === "Grupo" && a.obligationId && groups.has(a.obligationId))
+        facts.set(`a:${a.id}`, {
+          ...blankEvent,
+          key: `a:${a.id}`,
+          kind: "agreement",
+          date: a.startDate,
+          title: groups.get(a.obligationId)?.name ?? null,
+          scope: "group",
+          version: a.version,
+          modality: a.modality,
+          status: a.status,
+          installmentCount: a.installmentCount,
+        });
+    for (const h of s.history)
+      if (h.groupId && groups.has(h.groupId))
+        facts.set(`h:${h.id}`, {
+          ...blankEvent,
+          key: `h:${h.id}`,
+          kind: "record",
+          date: h.effectiveDate,
+          title: groups.get(h.groupId)?.name ?? null,
+          scope: "group",
+          recordKind: h.kind,
+        });
+  }
+  const events = [...facts.values()]
+    .filter((e) => period.kind === "all" || inRange(monthOf(e.date)))
+    .sort(
+      (a, b) =>
+        (a.date ?? "9999").localeCompare(b.date ?? "9999") ||
+        a.key.localeCompare(b.key),
+    );
   const movements = all
     .filter((m) => inRange(place(m.date, m.referenceMonth).month))
     .sort(
@@ -291,12 +379,18 @@ export function buildHistoryCopy(
     period,
     obligations: listed,
     movements,
+    events,
     undatedOutside:
-      period.kind === "all" ? 0 : all.filter((m) => m.basis === "none").length,
+      period.kind === "all"
+        ? 0
+        : all.filter((m) => m.basis === "none").length +
+          [...facts.values()].filter((e) => !monthOf(e.date)).length,
     receivedCents: blocked ? null : total("received"),
     paidCents: blocked ? null : total("paid"),
     settledCount: listed.filter((o) => o.settled).length,
     warnings: [...warnings],
-    copyable: !blocked && (listed.length > 0 || movements.length > 0),
+    copyable:
+      !blocked &&
+      (listed.length > 0 || movements.length > 0 || events.length > 0),
   };
 }

@@ -57,6 +57,8 @@ export const pcopyEn = {
   "pcopy.h.mPaid": "paid",
   "pcopy.h.competence": "competence",
   "pcopy.h.noDate": "no date",
+  "pcopy.h.events": "Agreements and records",
+  "pcopy.h.group": "group",
   "pcopy.h.agreement": "Agreement",
   "pcopy.h.version": "version",
   "pcopy.h.since": "since",

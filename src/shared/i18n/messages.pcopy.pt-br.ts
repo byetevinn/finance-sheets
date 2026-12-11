@@ -57,6 +57,8 @@ export const pcopyPtBr = {
   "pcopy.h.mPaid": "pago",
   "pcopy.h.competence": "competência",
   "pcopy.h.noDate": "sem data",
+  "pcopy.h.events": "Acordos e registros",
+  "pcopy.h.group": "grupo",
   "pcopy.h.agreement": "Acordo",
   "pcopy.h.version": "versão",
   "pcopy.h.since": "desde",
