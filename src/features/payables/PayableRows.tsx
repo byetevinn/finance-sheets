@@ -22,7 +22,7 @@ const BADGE = {
   undated: "undated",
   open: "pending",
   paid: "paid",
-  unknown: "undated",
+  unknown: "unknown",
 } as const;
 
 export function PayableRows({

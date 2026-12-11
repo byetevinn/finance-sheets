@@ -20,7 +20,7 @@ import { uncertainInstallments, type PlanUncertainty } from "./agenda-plans";
 export type AgendaKind =
   "receivable" | "receipt" | "payable" | "payment" | "event";
 export type AgendaStatus =
-  "paid" | "pending" | "overdue" | "undated" | "provisional";
+  "paid" | "pending" | "overdue" | "undated" | "provisional" | "unknown";
 /** Type filter: receipts follow receivables, payments follow payables. */
 export type AgendaType = "" | "receive" | "pay" | "event";
 export type AgendaGroupBy = "date" | "person" | "status";
@@ -103,7 +103,10 @@ export function buildAgenda(
     if (planStateOf(i) === "inactive") continue;
     const kind = dueKind(i.dueDate, i.datePrecision);
     const debt = s.debts.find((d) => d.id === i.debtId);
-    const settled = i.balanceCents === 0;
+    const doubt = doubtful.get(i.id) ?? null;
+    // Incerteza de cobertura: o estado financeiro é indeterminado (data e natureza seguem provadas).
+    const indeterminate = doubt === "coverage";
+    const settled = !indeterminate && i.balanceCents === 0;
     all.push({
       id: `i:${i.id}`,
       kind: "receivable",
@@ -113,23 +116,27 @@ export function buildAgenda(
       personName: nameOf(i.personId),
       title: debt?.description ?? null,
       amountCents: settled ? i.expectedCents : i.balanceCents,
-      status: settled
-        ? "paid"
-        : !i.dueDate
-          ? "undated"
-          : isLate(kind, i.dueDate, today)
-            ? "overdue"
-            : "pending",
+      status: indeterminate
+        ? "unknown"
+        : settled
+          ? "paid"
+          : !i.dueDate
+            ? "undated"
+            : isLate(kind, i.dueDate, today)
+              ? "overdue"
+              : "pending",
       settled,
       installmentNumber: i.number,
       expectedCents: i.expectedCents,
       receivedCents: i.receivedCents,
-      uncertain: doubtful.get(i.id) ?? null,
+      uncertain: doubt,
     });
   }
   for (const p of s.payables) {
     const kind = dueKind(p.dueDate, p.datePrecision);
-    const settled = p.balanceCents !== null && p.balanceCents <= 0;
+    const indeterminate = isUncertain(s, "payables", p.id);
+    const settled =
+      !indeterminate && p.balanceCents !== null && p.balanceCents <= 0;
     all.push({
       id: `a:${p.id}`,
       kind: "payable",
@@ -139,18 +146,20 @@ export function buildAgenda(
       personName: nameOf(p.creditorId),
       title: p.description,
       amountCents: settled ? p.originalCents : p.balanceCents,
-      status: settled
-        ? "paid"
-        : !p.dueDate
-          ? "undated"
-          : isLate(kind, p.dueDate, today)
-            ? "overdue"
-            : "pending",
+      status: indeterminate
+        ? "unknown"
+        : settled
+          ? "paid"
+          : !p.dueDate
+            ? "undated"
+            : isLate(kind, p.dueDate, today)
+              ? "overdue"
+              : "pending",
       settled,
       installmentNumber: p.installmentNumber,
       expectedCents: p.originalCents,
       receivedCents: p.paidCents,
-      uncertain: isUncertain(s, "payables", p.id) ? "coverage" : null,
+      uncertain: indeterminate ? "coverage" : null,
     });
   }
   for (const r of s.receipts) {
@@ -231,7 +240,10 @@ export function buildAgenda(
         (a.date ?? "").localeCompare(b.date ?? "") || a.id.localeCompare(b.id),
     );
   const undated = visible.filter(
-    (x) => !x.date && x.status === "undated" && !x.settled,
+    (x) =>
+      !x.date &&
+      (x.status === "undated" || x.status === "unknown") &&
+      !x.settled,
   );
   const listed = [...items, ...undated];
   const unsettled = (k: AgendaKind) =>
