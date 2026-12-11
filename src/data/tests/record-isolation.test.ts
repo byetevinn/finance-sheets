@@ -151,6 +151,18 @@ describe("isolamento por registro, campo e indicador (#165)", () => {
     expect(affectedSheets(s.availability)).toEqual(["debts"]);
   });
 
+  it("ID repetido entre linha válida e linha inválida: nenhuma vence", () => {
+    const tables = minimal(300);
+    tables["Dívidas"][3][0] = "DIV-1"; // DIV-3 vira DIV-1 (original 300 válido)
+    tables["Dívidas"][1][7] = "texto"; // a primeira DIV-1 fica inválida
+    const s = assemble(tables);
+    expect(s.debts.some((d) => d.id === "DIV-1")).toBe(false);
+    expect(s.debts.map((d) => d.id)).toEqual(["DIV-2"]);
+    expect(
+      s.availability!.diagnostics.some((d) => d.category === "duplicate_id"),
+    ).toBe(true);
+  });
+
   it("erro de fórmula em campo financeiro exclui o registro; em campo descritivo só o isola", () => {
     const financial = minimal(300);
     financial["Dívidas"][1][10] = "#REF!";

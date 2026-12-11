@@ -2,6 +2,19 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [Versionamento Semântico](https://semver.org/lang/pt-BR/). / Format based on Keep a Changelog and Semantic Versioning.
 
+## [2.6.0] — candidata, aguardando auditoria e autorização / candidate, pending audit and authorization
+
+### Adicionado / Added
+
+- **Isolamento granular e resiliência visual (#165, 5 SP):** defeitos em registro, campo, fórmula, ID duplicado ou vínculo isolam só o que é afetado; abas ficam "incompletas" e agregados dependentes ficam desconhecidos (nunca zero nem soma parcial); IDs duplicados excluem todas as ocorrências; diagnósticos com linha/coluna físicas comprovadas; cópia bloqueada com cobertura parcial; Error Boundaries por área. / Granular isolation by record, field, formula, duplicate ID and relationship; incomplete sheets make dependent aggregates unknown; physical row/column locations; unsafe copy blocked; per-area Error Boundaries.
+- **Recuperação granular e consistência das atualizações (#167, 3 SP):** leitura parcial coerente substitui a anterior com sinalização; regressão de aba é rejeitada mantendo o último snapshot inteiro desatualizado e o diagnóstico sanitizado da tentativa separado; horário integral não renova em leitura parcial; autorização revalidada ao resolver. / Coherent partial reads replace the previous one with flags; sheet regressions are rejected keeping the last whole snapshot stale, with a separate sanitized diagnostic.
+- **Central de diagnóstico e saúde (#166, 3 SP):** em Configurações (sem item na navegação), com saúde geral, atualidade, áreas, problemas com localização A1, impacto e ação, e aviso contextual com link; somente leitura. / Health center in Settings with overall health, freshness, areas and located problems; read-only.
+
+### Validação e limites / Validation and limits
+
+- Aceite técnico sintético (fixtures e laboratório N0/N1; E2E Chromium sintético). Não é homologação real: sem dados reais, sem Google real, sem alteração de OAuth/escrita. Versão candidata: não publicada. / Synthetic technical acceptance only; not real homologation; candidate, not published.
+- Limites: valores de registros válidos vêm da planilha (não recalculados); o mapa de fontes de indicadores é conservador (`docs/data/resiliencia-modulos.md`); Error Boundary em DOM real verificado por injeção no navegador, sem dados reais.
+
 ## [2.5.0] — 2026-12-10
 
 ### Adicionado / Added

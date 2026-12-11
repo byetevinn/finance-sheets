@@ -170,6 +170,18 @@ export function readTable(
     } else firstById.set(record.id, entry);
     entries.push(entry);
   });
+  // Um ID também usado por linha excluída por defeito é ambíguo: nenhuma ocorrência vence.
+  for (const entry of entries)
+    if (!entry.dead && excludedIds.has(entry.record.id as string)) {
+      entry.dead = true;
+      issues.push({
+        row: entry.rowNo,
+        column: physical(byColumn.get(0)),
+        field: "id",
+        category: "duplicate_id",
+        scope: "record",
+      });
+    }
   const live = entries.filter((entry) => !entry.dead);
   issues.sort((a, b) => (a.row ?? 0) - (b.row ?? 0));
   return {

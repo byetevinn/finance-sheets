@@ -108,17 +108,6 @@ export function indicatorsKnown(
   return indicatorCoverage(snapshot, ...keys) === "available";
 }
 
-/** Valor só sai quando todas as fontes estão íntegras; caso contrário permanece desconhecido. */
-export function knownTotal<T>(
-  snapshot: FinancialSnapshot,
-  keys: SheetKey | readonly SheetKey[],
-  value: T,
-): T | null {
-  return indicatorsKnown(snapshot, ...([] as SheetKey[]).concat(keys))
-    ? value
-    : null;
-}
-
 // Dependencies include displayed inputs and source tables of calculated balances.
 export const moduleDependencies: Record<ModuleKey, readonly SheetKey[]> = {
   dashboard: [
