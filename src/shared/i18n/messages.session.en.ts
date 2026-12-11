@@ -57,6 +57,8 @@ export const sessionEn = {
     "Could not refresh. The data shown is from the last successful update:",
   "sync.offline":
     "You are offline. The data shown may be outdated; last update:",
+  "sync.rejected":
+    "The latest refresh had read failures and was discarded. The data shown comes from the last valid refresh and may be out of date.",
   "sync.retry": "Try again",
   "version.label": "Version",
   "version.candidate": "candidate",

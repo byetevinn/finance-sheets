@@ -62,7 +62,14 @@ export function SyncNotice() {
       className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-[var(--color-warning)] bg-[var(--tint-warning)] p-3 text-sm text-[var(--color-warning)]"
     >
       <span>
-        {t(s.syncError === "offline" ? "sync.offline" : "sync.failed")} {when}
+        {t(
+          s.syncError === "offline"
+            ? "sync.offline"
+            : s.syncError === "rejected"
+              ? "sync.rejected"
+              : "sync.failed",
+        )}{" "}
+        {when}
       </span>
       <button
         type="button"

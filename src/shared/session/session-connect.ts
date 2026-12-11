@@ -1,3 +1,4 @@
+import { acceptedSync } from "./sync-attempt";
 import { forbiddenStatus } from "./forbidden";
 import type {
   AccountIdentity,
@@ -131,7 +132,7 @@ export abstract class SessionConnect extends SessionBase {
       mode: "private",
       snapshot,
       error: null,
-      lastSyncedAt: this.deps.now(),
+      ...acceptedSync(snapshot, this.deps.now(), null),
     });
   }
 

@@ -51,6 +51,7 @@ export class SessionController extends SessionConnect {
       source: (auth) => this.sourceFor(auth),
       publish: (next) => this.set(next),
       failFrom: (error) => this.failFrom(error),
+      authLapsed: () => this.onAuthChange(),
       deps: this.deps,
     });
     this.accounts.subscribe((record) => this.onRemote(record));
