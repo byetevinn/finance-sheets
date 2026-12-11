@@ -67,6 +67,15 @@ export interface EventDetail {
   balanceSumCents: number | null;
   /** Participantes/despesas/rateios incompletos: somas, conciliação e sugestões ficam indisponíveis. */
   partial: boolean;
+  /** Registered participants of the event (whole event, whatever the Todos/Meus cut). */
+  participantTotal: number;
+  /** Participants sheet complete: the count is the event's total, not just the valid rows. */
+  participantsProven: boolean;
+  /** Settlements sheet complete: the formalized count is the event's total. */
+  settlementsProven: boolean;
+  /** Suggestions computed from proven balances (a closed event has none, and that is known). */
+  suggestionsKnown: boolean;
+  scope: EventScope;
   /** True only when every balance is known and they sum to exactly zero. */
   reconciles: boolean;
   /** Provisional (domain rule): computed from remaining balances, never persisted or treated as a debt. */
@@ -245,6 +254,11 @@ export function buildEventDetail(
     ownerShareCents:
       allParticipants.find((p) => owner !== null && p.personId === owner)
         ?.shareCents ?? null,
+    participantTotal: allParticipants.length,
+    participantsProven: !s.availability?.incomplete?.includes("participants"),
+    settlementsProven: !s.availability?.incomplete?.includes("settlements"),
+    suggestionsKnown: !open || (complete && indicatorsKnown(s, "settlements")),
+    scope,
     complete,
     balanceSumCents,
     partial: moduleCoverage(s, "events") !== "available",

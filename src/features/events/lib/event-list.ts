@@ -25,6 +25,8 @@ export const NO_START = "none";
 export interface EventListRow {
   event: EventView;
   participantCount: number;
+  /** Participants sheet complete: false makes the count a valid-rows lower bound, not a total. */
+  participantsProven: boolean;
   /** Sum of the registered expenses; null while any amount or the source is unknown. */
   costCents: number | null;
   /** The event's own registered total differs from the sum of its expenses: shown, never fixed. */
@@ -43,6 +45,22 @@ export interface EventList {
 
 const distinct = (xs: (string | null)[]) =>
   [...new Set(xs.filter((x): x is string => !!x))].sort();
+
+/** Longest span expanded month by month; beyond it only the proven ends are offered. */
+const MAX_SPAN_MONTHS = 36;
+
+/** yyyy-mm months from `from` to `to`, inclusive; just the two ends when the span is huge. */
+export function monthSpan(from: string, to: string): string[] {
+  const [fy, fm] = from.split("-").map(Number);
+  const [ty, tm] = to.split("-").map(Number);
+  const count = (ty - fy) * 12 + (tm - fm) + 1;
+  if (!(count >= 1)) return [from];
+  if (count > MAX_SPAN_MONTHS) return [from, to];
+  return Array.from({ length: count }, (_, i) => {
+    const idx = fy * 12 + (fm - 1) + i;
+    return `${Math.floor(idx / 12)}-${String((idx % 12) + 1).padStart(2, "0")}`;
+  });
+}
 
 /** An event overlaps `month` by its dates; a missing end counts as the start only. */
 function overlaps(e: EventView, month: string): boolean {
@@ -85,6 +103,8 @@ export function buildEventList(
         event,
         participantCount: s.participants.filter((p) => p.eventId === event.id)
           .length,
+        participantsProven:
+          !s.availability?.incomplete?.includes("participants"),
         costCents,
         costDiverges:
           costCents !== null &&
@@ -96,9 +116,9 @@ export function buildEventList(
   for (const e of base) {
     const from = monthOf(e.startDate);
     if (from) {
-      months.add(from);
       const to = monthOf(e.endDate);
-      if (to && to >= from) months.add(to);
+      for (const m of monthSpan(from, to && to >= from ? to : from))
+        months.add(m);
     }
   }
   return {

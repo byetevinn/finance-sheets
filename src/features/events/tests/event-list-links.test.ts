@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 import { debt, payable } from "../../../shared/session/demo-builders";
 import { demoSnapshot } from "../../../shared/session/demo-snapshot";
 import type { SnapshotView } from "../../../shared/lib/snapshot-view";
-import { buildEventList, NO_EVENT_FILTERS, NO_START } from "../lib/event-list";
+import {
+  buildEventList,
+  monthSpan,
+  NO_EVENT_FILTERS,
+  NO_START,
+} from "../lib/event-list";
 import { originEventId, settlementLink } from "../lib/event-links";
 import { buildEventDetail } from "../lib/event-model";
 import {
@@ -201,5 +206,90 @@ describe("vínculos evento ↔ obrigação por ID canônico", () => {
       events: s.events.filter((e) => e.id !== "ev1"),
     };
     expect(originEventId(gone, { payableId: "py-ev" })).toBeNull();
+  });
+});
+
+describe("F07: meses intermediários do filtro", () => {
+  it("expande o intervalo comprovado, com virada de ano e sem expansão descontrolada", () => {
+    expect(monthSpan("2026-01", "2026-04")).toEqual([
+      "2026-01",
+      "2026-02",
+      "2026-03",
+      "2026-04",
+    ]);
+    expect(monthSpan("2026-11", "2027-02")).toEqual([
+      "2026-11",
+      "2026-12",
+      "2027-01",
+      "2027-02",
+    ]);
+    expect(monthSpan("2026-05", "2026-05")).toEqual(["2026-05"]);
+    expect(monthSpan("2000-01", "2040-01")).toEqual(["2000-01", "2040-01"]);
+  });
+});
+
+describe("F07/F08: opções de mês e contagens qualificadas", () => {
+  const withEvent = () => {
+    const s = structuredClone(demoSnapshot) as SnapshotView;
+    s.events = [
+      {
+        ...s.events[0],
+        id: "ev-x",
+        startDate: "2026-01-01",
+        endDate: "2026-04-01",
+      },
+    ];
+    return s;
+  };
+
+  it("evento de janeiro a abril oferece fevereiro e março, e o filtro os encontra", () => {
+    const s = withEvent();
+    const list = buildEventList(s, NO_EVENT_FILTERS);
+    expect(list.months).toEqual(["2026-01", "2026-02", "2026-03", "2026-04"]);
+    expect(
+      buildEventList(s, { ...NO_EVENT_FILTERS, period: "2026-02" }).rows,
+    ).toHaveLength(1);
+  });
+
+  it("participantes incompletos: contagem válida não é total comprovado", () => {
+    const s = structuredClone(demoSnapshot) as SnapshotView;
+    const id = s.events[0].id;
+    const total = s.participants.filter((p) => p.eventId === id).length;
+    const healthy = buildEventList(s, NO_EVENT_FILTERS).rows[0];
+    expect(healthy.participantsProven).toBe(true);
+    const drop = s.participants.find((p) => p.eventId === id)!;
+    const part: SnapshotView = {
+      ...s,
+      participants: s.participants.filter((p) => p !== drop),
+      availability: {
+        unavailable: [],
+        incomplete: ["participants"],
+        diagnostics: [],
+      },
+    };
+    const row = buildEventList(part, NO_EVENT_FILTERS).rows.find(
+      (r) => r.event.id === id,
+    )!;
+    expect(row.participantCount).toBe(total - 1);
+    expect(row.participantsProven).toBe(false);
+    const d = buildEventDetail(part, id)!;
+    expect(d.participantsProven).toBe(false);
+    expect(d.costCents).toBeNull();
+  });
+
+  it("acertos incompletos não afirmam zero; Todos/Meus carimba o recorte", () => {
+    const s = structuredClone(demoSnapshot) as SnapshotView;
+    const id = s.events[0].id;
+    const inc: SnapshotView = {
+      ...s,
+      availability: {
+        unavailable: [],
+        incomplete: ["settlements"],
+        diagnostics: [],
+      },
+    };
+    expect(buildEventDetail(inc, id)!.settlementsProven).toBe(false);
+    expect(buildEventDetail(s, id, "mine")!.scope).toBe("mine");
+    expect(buildEventDetail(s, id)!.participantTotal).toBeGreaterThan(0);
   });
 });

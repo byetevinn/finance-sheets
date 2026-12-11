@@ -122,7 +122,13 @@ export function EventList({
           className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 xl:grid-cols-3"
         >
           {list.rows.map(
-            ({ event, participantCount, costCents, costDiverges }) => (
+            ({
+              event,
+              participantCount,
+              participantsProven,
+              costCents,
+              costDiverges,
+            }) => (
               <li key={event.id} className="min-w-0">
                 <button
                   type="button"
@@ -155,7 +161,9 @@ export function EventList({
                   <span className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
                     <span className="inline-flex items-center gap-1 text-[var(--color-muted)]">
                       <Users size={14} aria-hidden="true" />
-                      {participantCount} {t("evx.participantsCount")}
+                      {participantsProven
+                        ? `${participantCount} ${t("evx.participantsCount")}`
+                        : `${participantCount} ${t("evx.participantsCount")} · ${t("evx.countPartial")}`}
                     </span>
                     <span>
                       <span className="text-[var(--color-muted)]">

@@ -26,6 +26,8 @@ export const eventsPtBr = {
     "Minha parte vem da tabela de participantes; custo e saldo seguem a regra do evento.",
   "evx.scopeNow.all": "Mostrando todos os participantes e acertos.",
   "evx.scopeNow.mine": "Mostrando apenas o que envolve você (responsável).",
+  "evx.countPartial": "parcial: só registros válidos",
+  "evx.scopeMineShort": "meus",
   "evx.partial":
     "Dados do evento parcialmente validados: totais, proporções e sugestões ficam indeterminados (—).",
   "evx.costDiverges":

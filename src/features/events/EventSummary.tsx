@@ -57,7 +57,8 @@ export function EventSummary({ detail }: { detail: EventDetail }) {
         <MetricCard
           icon={Users}
           label={t("ev.participants")}
-          value={detail.participants.length}
+          value={detail.participantTotal}
+          hint={detail.participantsProven ? undefined : t("evx.countPartial")}
         />
       </div>
       {cost !== null &&
@@ -106,10 +107,15 @@ export function EventSummary({ detail }: { detail: EventDetail }) {
         <p className="m-0 flex flex-wrap items-center gap-2">
           <strong>{detail.formalized.length}</strong>{" "}
           {t("evx.settlementsRegistered")}
+          {detail.scope === "mine" && ` (${t("evx.scopeMineShort")})`}
+          {!detail.settlementsProven && ` · ${t("evx.countPartial")}`}
         </p>
         <p className="m-0 flex flex-wrap items-center gap-2">
-          <strong>{detail.suggestions.length}</strong>{" "}
+          <strong>
+            {detail.suggestionsKnown ? detail.suggestions.length : "—"}
+          </strong>{" "}
           {t("evx.settlementsSuggested")}
+          {detail.scope === "mine" && ` (${t("evx.scopeMineShort")})`}
           <StatusBadge status="provisional" label={t("status.provisional")} />
         </p>
       </section>

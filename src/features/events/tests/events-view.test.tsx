@@ -107,4 +107,25 @@ describe("Resumo, participantes, despesas e acertos (seções)", () => {
       "Suggested settlements",
     );
   });
+
+  it("participante perdido: lista e resumo qualificam a contagem parcial, sem custo nem sugestões", () => {
+    const part = {
+      ...demoSnapshot,
+      participants: demoSnapshot.participants.filter(
+        (p, i) => !(p.eventId === "ev1" && i === 0),
+      ),
+      availability: {
+        unavailable: [],
+        incomplete: ["participants" as const],
+        diagnostics: [],
+      },
+    };
+    const list = render(<EventsView snapshot={part} initialEventId={null} />);
+    expect(list).toContain("11 participantes · parcial");
+    expect(list).not.toContain("12 participantes");
+    const sum = render(
+      <EventSummary detail={buildEventDetail(part, "ev1")!} />,
+    );
+    expect(sum).toContain("parcial: só registros válidos");
+  });
 });

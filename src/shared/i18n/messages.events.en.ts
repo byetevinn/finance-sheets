@@ -26,6 +26,8 @@ export const eventsEn = {
     "My share comes from the participants table; cost and balance follow the event rule.",
   "evx.scopeNow.all": "Showing all participants and settlements.",
   "evx.scopeNow.mine": "Showing only what involves you (owner).",
+  "evx.countPartial": "partial: valid records only",
+  "evx.scopeMineShort": "mine",
   "evx.partial":
     "Event data partially validated: totals, proportions and suggestions stay undetermined (—).",
   "evx.costDiverges":
