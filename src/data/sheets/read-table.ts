@@ -1,23 +1,52 @@
 import type { SheetSchema } from "./header-contract";
 import { projectRow, resolveHeaders, SchemaError } from "./header-contract";
+import { contractFor, type FieldSpec } from "./contract";
+import { isDescriptive } from "./descriptive-fields";
 import { mapRow } from "./mapping";
+
+export type ReadIssue = {
+  /** Linha física 1-based (cabeçalho = 1); `null` quando não comprovável. */
+  row: number | null;
+  /** Coluna física 1-based após resolução de cabeçalhos; `null` quando não comprovável. */
+  column: number | null;
+  field: string | null;
+  category: "formula_error" | "invalid_row" | "duplicate_id";
+  /** `field`: só o campo descritivo foi isolado; `record`: o registro foi excluído. */
+  scope: "record" | "field";
+};
 
 export type TableRead = {
   records: Record<string, string | number | null>[];
   /** Linhas projetadas no layout canônico (inclui campos `raw`), para validações brutas. */
   canonicalRows: unknown[][];
+  /** Alinhados a `records`: linha canônica e linha física (1-based). */
+  recordRows: unknown[][];
+  rowNumbers: number[];
+  /** Campo (inclusive `raw`) → coluna física 1-based. */
+  columns: Record<string, number>;
+  /** Somente no modo de isolamento (`strict: false`). */
+  issues: ReadIssue[];
+  /** IDs conhecidos excluídos (nunca expostos) e exclusões de identidade ilegível. */
+  excludedIds: Set<string>;
+  unknownExcluded: number;
 };
 
+const FORMULA_ERROR = /^#(REF!|DIV\/0!|VALUE!|N\/A|NAME\?|NUM!|ERROR!)/;
+
 /**
- * Pipeline único de leitura de uma aba (#161/F1): resolução de cabeçalhos, projeção canônica,
- * erro de fórmula, mapeamento e unicidade de ID. Usado pelo caminho de produção (que isola a
- * aba em caso de erro) e pela fixture (que falha por inteiro). Lança `SchemaError` ou
- * `Error("formula_error" | "duplicate_id" | "invalid_row")`.
+ * Pipeline único de leitura de uma aba (#161/F1, #165): resolução de cabeçalhos, projeção
+ * canônica, erro de fórmula, mapeamento e unicidade de ID. Com `strict` (padrão, fixture) lança
+ * `SchemaError` ou `Error("formula_error" | "duplicate_id" | "invalid_row")` na primeira falha.
+ * Com `strict: false` (produção) isola: campo descritivo inválido vira desconhecido; qualquer
+ * outro defeito exclui apenas o registro (IDs duplicados excluem todas as ocorrências, sem
+ * escolher vencedor) e é localizado em `issues`. Falhas de cabeçalho continuam lançando.
  */
 export function readTable(
   schema: SheetSchema,
   rows: readonly unknown[],
+  options: { strict?: boolean } = {},
 ): TableRead {
+  const strict = options.strict !== false;
   if (!Array.isArray(rows[0]))
     throw new SchemaError({
       sheet: schema.name,
@@ -25,27 +54,132 @@ export function readTable(
       category: "missing_header",
     });
   const resolved = resolveHeaders(schema, rows[0]);
-  const records: TableRead["records"] = [];
+  const fields = contractFor(schema.key).fields;
+  const byColumn = new Map<number, FieldSpec>(fields.map((f) => [f.column, f]));
+  const columns: Record<string, number> = {};
+  for (const spec of fields) {
+    const index = resolved.indexes[spec.column];
+    if (index != null) columns[spec.property] = index + 1;
+  }
+  const physical = (spec: FieldSpec | undefined) =>
+    spec ? (columns[spec.property] ?? null) : null;
+  const issues: ReadIssue[] = [];
+  const excludedIds = new Set<string>();
+  let unknownExcluded = 0;
+  type Entry = {
+    record: TableRead["records"][number];
+    row: unknown[];
+    rowNo: number;
+    dead: boolean;
+  };
+  const entries: Entry[] = [];
   const canonicalRows: unknown[][] = [];
-  const ids = new Set<string>();
-  for (const inputRow of rows.slice(1)) {
-    if (!Array.isArray(inputRow)) throw new Error("invalid_row");
+  const firstById = new Map<string, Entry>();
+  const reported = new Set<Entry>();
+  const exclude = (id: unknown) => {
+    if (typeof id === "string" && id && !FORMULA_ERROR.test(id))
+      excludedIds.add(id);
+    else unknownExcluded++;
+  };
+
+  rows.slice(1).forEach((inputRow, offset) => {
+    const rowNo = offset + 2;
+    if (!Array.isArray(inputRow)) {
+      if (strict) throw new Error("invalid_row");
+      issues.push({
+        row: rowNo,
+        column: null,
+        field: null,
+        category: "invalid_row",
+        scope: "record",
+      });
+      unknownExcluded++;
+      return;
+    }
     const row = projectRow(resolved, inputRow);
     canonicalRows.push(row);
-    if (row[0] === "" || row[0] == null) continue;
-    if (
-      row.some(
-        (value) =>
-          typeof value === "string" &&
-          /^#(REF!|DIV\/0!|VALUE!|N\/A|NAME\?|NUM!|ERROR!)/.test(value),
-      )
-    )
-      throw new Error("formula_error");
-    const record = mapRow(schema.key, row);
+    if (row[0] === "" || row[0] == null) return;
+    let fatal = false;
+    row.forEach((value, column) => {
+      if (typeof value !== "string" || !FORMULA_ERROR.test(value)) return;
+      if (strict) throw new Error("formula_error");
+      const spec = byColumn.get(column);
+      const descriptive =
+        !!spec && column !== 0 && isDescriptive(schema.key, spec);
+      issues.push({
+        row: rowNo,
+        column: physical(spec),
+        field: spec?.property ?? null,
+        category: "formula_error",
+        scope: descriptive ? "field" : "record",
+      });
+      if (descriptive) row[column] = undefined;
+      else fatal = true;
+    });
+    if (fatal) return exclude(row[0]);
+    let record: TableRead["records"][number];
+    try {
+      record = mapRow(
+        schema.key,
+        row,
+        strict
+          ? undefined
+          : (spec) => {
+              const descriptive = isDescriptive(schema.key, spec);
+              issues.push({
+                row: rowNo,
+                column: physical(spec),
+                field: spec.property,
+                category: "invalid_row",
+                scope: descriptive ? "field" : "record",
+              });
+              if (!descriptive) fatal = true;
+              return null;
+            },
+      );
+    } catch (error) {
+      if (strict) throw error;
+      issues.push({
+        row: rowNo,
+        column: physical(byColumn.get(0)),
+        field: "id",
+        category: "invalid_row",
+        scope: "record",
+      });
+      return exclude(row[0]);
+    }
+    if (fatal) return exclude(record.id);
     if (typeof record.id !== "string") throw new Error("invalid_row");
-    if (ids.has(record.id)) throw new Error("duplicate_id");
-    ids.add(record.id);
-    records.push(record);
-  }
-  return { records, canonicalRows };
+    const entry: Entry = { record, row, rowNo, dead: false };
+    const first = firstById.get(record.id);
+    if (first) {
+      if (strict) throw new Error("duplicate_id");
+      for (const item of [first, entry]) {
+        item.dead = true;
+        if (reported.has(item)) continue;
+        reported.add(item);
+        issues.push({
+          row: item.rowNo,
+          column: physical(byColumn.get(0)),
+          field: "id",
+          category: "duplicate_id",
+          scope: "record",
+        });
+      }
+      excludedIds.add(record.id);
+    } else firstById.set(record.id, entry);
+    entries.push(entry);
+  });
+  const live = entries.filter((entry) => !entry.dead);
+  issues.sort((a, b) => (a.row ?? 0) - (b.row ?? 0));
+  return {
+    records: live.map((entry) => entry.record),
+    canonicalRows,
+    recordRows: live.map((entry) => entry.row),
+    rowNumbers: live.map((entry) => entry.rowNo),
+    columns,
+    issues,
+    excludedIds,
+    unknownExcluded,
+  };
 }

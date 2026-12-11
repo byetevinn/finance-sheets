@@ -1,4 +1,9 @@
-import { requireModule } from "../../../domain/availability";
+import {
+  indicatorsKnown,
+  moduleCoverage,
+  requireModule,
+  type SheetKey,
+} from "../../../domain/availability";
 import {
   dueKind,
   isLate,
@@ -61,6 +66,8 @@ export interface Agenda {
   items: AgendaItem[];
   /** Obligations without a date; independent of the month. */
   undated: AgendaItem[];
+  /** Cobertura incompleta: itens validados apenas; totais desconhecidos. */
+  partial: boolean;
   totals: AgendaTotals;
 }
 
@@ -225,18 +232,28 @@ export function buildAgenda(
   const listed = [...items, ...undated];
   const unsettled = (k: AgendaKind) =>
     listed.filter((x) => x.kind === k && !x.settled && !x.uncertain);
+  // Fonte incompleta: totais ficam desconhecidos; a lista traz só registros validados.
+  const known = (keys: SheetKey[], values: (number | null)[]) =>
+    indicatorsKnown(s, ...keys) ? sumKnown(values) : null;
   return {
     items,
     undated,
+    partial: moduleCoverage(s, "agenda") !== "available",
     totals: {
-      receivableCents: sumKnown(
+      receivableCents: known(
+        ["installments"],
         unsettled("receivable").map((x) => x.amountCents),
       ),
-      payableCents: sumKnown(unsettled("payable").map((x) => x.amountCents)),
-      receivedCents: sumKnown(
+      payableCents: known(
+        ["payables"],
+        unsettled("payable").map((x) => x.amountCents),
+      ),
+      receivedCents: known(
+        ["receipts", "installments"],
         items.filter((x) => x.kind === "receipt").map((x) => x.amountCents),
       ),
-      paidCents: sumKnown(
+      paidCents: known(
+        ["payments"],
         items.filter((x) => x.kind === "payment").map((x) => x.amountCents),
       ),
       uncertainCount: listed.filter((x) => x.uncertain && !x.settled).length,

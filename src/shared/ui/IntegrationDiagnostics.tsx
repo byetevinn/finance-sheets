@@ -1,7 +1,11 @@
-import type { SnapshotAvailability } from "../../domain/availability";
+import type {
+  IntegrationDiagnostic,
+  SnapshotAvailability,
+} from "../../domain/availability";
 import { useLocale } from "../i18n/locale-context";
+import { locationRef } from "../lib/diagnostic-format";
 
-const categories: Record<string, [string, string]> = {
+export const categories: Record<string, [string, string]> = {
   missing_or_duplicate_sheet: [
     "aba ausente ou duplicada",
     "missing or duplicate sheet",
@@ -33,6 +37,28 @@ const categories: Record<string, [string, string]> = {
   invalid_value: ["campo inválido", "invalid field"],
 };
 
+/** Categoria sanitizada (allowlist); códigos desconhecidos viram texto genérico, nunca o valor bruto. */
+export function categoryLabel(category: string, pt: boolean): string {
+  return (
+    categories[category]?.[pt ? 0 : 1] ??
+    (pt ? "estrutura ou dados inválidos" : "invalid structure or data")
+  );
+}
+
+/** Texto curto de uma ocorrência: contagem e referências A1 comprovadas (nunca valores). */
+export function diagnosticSummary(d: IntegrationDiagnostic, pt: boolean) {
+  const refs = (d.locations ?? [])
+    .map(locationRef)
+    .filter((ref): ref is string => !!ref);
+  const total = d.count ?? 0;
+  return [
+    total > 1 ? `${total} ${pt ? "ocorrências" : "occurrences"}` : null,
+    refs.length ? refs.join(", ") + (total > refs.length ? "…" : "") : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
 export function IntegrationDiagnostics({
   availability,
   blocked = false,
@@ -63,16 +89,24 @@ export function IntegrationDiagnostics({
           : "Check the structure and references of the listed sheets, then refresh the data."}
       </p>
       <ul>
-        {availability.diagnostics.map((d, index) => (
-          <li key={`${d.sheet}-${index}`}>
-            {d.sheet}
-            {d.field ? ` · ${d.field}` : ""} — {pt ? "erro" : "error"}:{" "}
-            {categories[d.category]?.[pt ? 0 : 1] ??
-              (pt
-                ? "estrutura ou dados inválidos"
-                : "invalid structure or data")}
-          </li>
-        ))}
+        {availability.diagnostics.map((d, index) => {
+          const where = diagnosticSummary(d, pt);
+          return (
+            <li key={`${d.sheet}-${index}`}>
+              {d.sheet}
+              {d.field ? ` · ${d.field}` : ""} —{" "}
+              {d.severity === "warning"
+                ? pt
+                  ? "aviso"
+                  : "warning"
+                : pt
+                  ? "erro"
+                  : "error"}
+              : {categoryLabel(d.category, pt)}
+              {where ? ` (${where})` : ""}
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

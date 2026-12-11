@@ -1,4 +1,8 @@
-import { requireModule } from "../../../domain/availability";
+import {
+  indicatorsKnown,
+  moduleCoverage,
+  requireModule,
+} from "../../../domain/availability";
 import { monthOf } from "../../../shared/lib/due-kind";
 import {
   inCentsRange,
@@ -57,6 +61,8 @@ export interface ReceivablesModel {
     scheduledCents: number | null;
   };
   months: string[];
+  /** Cobertura incompleta: a lista traz só registros validados e os totais ficam desconhecidos. */
+  partial: boolean;
   /** Obligations before any filter (to tell "nothing registered" from "filter without results"). */
   allCount: number;
   categories: string[];
@@ -141,6 +147,8 @@ export function buildReceivables(
     ...new Set(all.flatMap(monthsOf).filter((m): m is string => !!m)),
   ].sort();
 
+  const known = (values: (number | null)[]) =>
+    indicatorsKnown(s, "debts") ? sumKnown(values) : null;
   const min = parseCents(f.min);
   const max = parseCents(f.max);
   const rows = all.filter(
@@ -168,11 +176,12 @@ export function buildReceivables(
     allCount: all.length,
     categories,
     months,
+    partial: moduleCoverage(s, "receivables") !== "available",
     totals: {
-      balanceCents: sumKnown(rows.map((r) => r.debt.balanceCents)),
-      overdueCents: sumKnown(rows.map((r) => r.debt.overdueCents)),
-      undatedCents: sumKnown(rows.map((r) => r.debt.undatedCents)),
-      scheduledCents: sumKnown(rows.map((r) => r.debt.scheduledCents)),
+      balanceCents: known(rows.map((r) => r.debt.balanceCents)),
+      overdueCents: known(rows.map((r) => r.debt.overdueCents)),
+      undatedCents: known(rows.map((r) => r.debt.undatedCents)),
+      scheduledCents: known(rows.map((r) => r.debt.scheduledCents)),
     },
   };
 }

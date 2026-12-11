@@ -58,7 +58,14 @@ describe("modelo real de eventos × oráculo do laboratório (#163/#164)", () =>
     const bad = structuredClone(tables);
     const headers = bad["Participantes"][0] as string[];
     bad["Participantes"][1][headers.indexOf("Saldo líquido (auto)")] = 123.45;
-    // A validação integral recusa a aba; o app isola o módulo em vez de exibir saldo falso.
-    expect(assemble(bad).availability?.unavailable).toContain("participants");
+    // A validação integral recusa a aba; a produção isola só o participante e deixa os
+    // agregados de evento desconhecidos em vez de exibir saldo, conciliação ou sugestão falsos.
+    const snapshot = assemble(bad);
+    expect(snapshot.availability?.incomplete).toContain("participants");
+    expect(snapshot.availability?.unavailable).toEqual([]);
+    const detail = buildEventDetail(snapshot, snapshot.events[0].id)!;
+    expect(detail.partial).toBe(true);
+    expect(detail.balanceSumCents).toBeNull();
+    expect(detail.suggestions).toEqual([]);
   });
 });

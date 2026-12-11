@@ -16,6 +16,7 @@ import { assembleSnapshot } from "../sheets/assemble-snapshot";
 import { READ_LIMITS } from "../sheets/read-sheet-values";
 import { sheetSchemas } from "../sheets/schema";
 import { buildSyntheticStructure } from "../lab/lab-synthetic-structure";
+import { affectedSheets } from "../../domain/availability";
 
 export function assemble(tables: LabCase["tables"]) {
   return assembleSnapshot(
@@ -62,9 +63,10 @@ describe("gerador determinístico do laboratório (#163)", () => {
       for (const seed of [1, 5, 42]) {
         const { tables } = generateLab(scenario, { seed, volume: 150 });
         const real = assemble(tables);
-        expect(real.availability?.unavailable, `${scenario}/${seed}`).toEqual(
-          [],
-        );
+        expect(
+          affectedSheets(real.availability),
+          `${scenario}/${seed}`,
+        ).toEqual([]);
         expect(real.diagnostics, `${scenario}/${seed}`).toEqual([]);
         expect(JSON.parse(JSON.stringify(snapshotFromTables(tables)))).toEqual(
           JSON.parse(JSON.stringify({ ...real, availability: undefined })),
@@ -315,14 +317,14 @@ describe("cenário inconsistente: erros intencionais isolados (#163)", () => {
     it(`${fault.id} isola ${fault.entity} com ${fault.category}`, () => {
       const { tables } = generateInconsistent(fault.id);
       const snap = assemble(tables);
-      expect(snap.availability?.unavailable).toContain(fault.entity);
+      expect(affectedSheets(snap.availability)).toContain(fault.entity);
       expect(snap.availability?.diagnostics.map((d) => d.category)).toContain(
         fault.category,
       );
       // Pessoas é a raiz das referências: sua falha bloqueia dependentes (propagação esperada).
       if (fault.entity !== "people") {
-        expect(snap.availability?.unavailable).not.toContain("people");
-        expect(snap.availability?.unavailable).not.toContain("payables");
+        expect(affectedSheets(snap.availability)).not.toContain("people");
+        expect(affectedSheets(snap.availability)).not.toContain("payables");
       }
       expect(JSON.stringify(snap.availability)).not.toMatch(
         /INEXISTENTE|01\/02|10\.005|#REF/,

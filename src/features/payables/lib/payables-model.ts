@@ -1,4 +1,8 @@
-import { requireModule } from "../../../domain/availability";
+import {
+  indicatorsKnown,
+  moduleCoverage,
+  requireModule,
+} from "../../../domain/availability";
 import {
   dueKind,
   isLate,
@@ -114,13 +118,16 @@ export function buildPayables(
       inCentsRange(r.payable.balanceCents, min, max) &&
       textMatches(f.query, [r.payable.description, r.creditorName]),
   );
+  const known = (values: (number | null)[]) =>
+    indicatorsKnown(s, "payables") ? sumKnown(values) : null;
   return {
     rows,
     allCount: all.length,
     months,
+    partial: moduleCoverage(s, "payables") !== "available",
     totals: {
-      balanceCents: sumKnown(rows.map((r) => r.payable.balanceCents)),
-      paidCents: sumKnown(rows.map((r) => r.payable.paidCents)),
+      balanceCents: known(rows.map((r) => r.payable.balanceCents)),
+      paidCents: known(rows.map((r) => r.payable.paidCents)),
     },
   };
 }

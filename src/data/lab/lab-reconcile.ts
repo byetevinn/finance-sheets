@@ -48,10 +48,12 @@ export function reconcile(
       );
   };
   const unavailable = snapshot.availability?.unavailable ?? [];
+  const incomplete = snapshot.availability?.incomplete ?? [];
   if (unavailable.length) found.push(`unavailable:${unavailable.join(",")}`);
+  if (incomplete.length) found.push(`incomplete:${incomplete.join(",")}`);
   for (const d of snapshot.diagnostics ?? [])
     found.push(`diagnostic:${d.code}`);
-  if (unavailable.length) return found;
+  if (unavailable.length || incomplete.length) return found;
 
   const open = openTotals(snapshot);
   check("open", open, oracle.open);

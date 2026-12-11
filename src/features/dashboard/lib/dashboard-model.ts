@@ -1,4 +1,8 @@
-import { requireModule } from "../../../domain/availability";
+import {
+  indicatorCoverage,
+  indicatorsKnown,
+  requireModule,
+} from "../../../domain/availability";
 import { monthlyTotals } from "../../../domain/monthly";
 import { openTotals } from "../../../domain/selectors";
 import { sumKnown, type SnapshotView } from "../../../shared/lib/snapshot-view";
@@ -48,6 +52,8 @@ export interface DashboardModel {
   months: MonthRow[];
   people: PersonRow[];
   provisional: Provisional;
+  /** Alguma fonte incompleta: valores dependentes ficam desconhecidos, nunca zero nem soma parcial. */
+  partial: boolean;
 }
 
 /**
@@ -71,6 +77,14 @@ export function buildDashboard(
       }
     : s;
 
+  const ok = (...keys: Parameters<typeof indicatorsKnown>[1][]) =>
+    indicatorsKnown(s, ...keys);
+  const sum = (
+    keys: Parameters<typeof indicatorsKnown>[1][],
+    v: (number | null)[],
+  ) => (ok(...keys) ? sumKnown(v) : null);
+  const zero = (...keys: Parameters<typeof indicatorsKnown>[1][]) =>
+    ok(...keys) ? 0 : null;
   const open = openTotals(f);
   const dueOf = new Map(f.installments.map((i) => [i.id, i.dueDate]));
 
@@ -80,9 +94,9 @@ export function buildDashboard(
       month: m.month,
       plannedCents: m.forecastCents,
       receivedCents: m.receivedCents,
-      receivedByInstallmentCents: 0,
+      receivedByInstallmentCents: zero("receipts", "installments"),
       openCents: m.openCents,
-      paidOutCents: 0,
+      paidOutCents: zero("payments"),
     });
   }
   const row = (month: string): MonthRow => {
@@ -90,11 +104,11 @@ export function buildDashboard(
     if (!r) {
       r = {
         month,
-        plannedCents: 0,
-        receivedCents: 0,
-        receivedByInstallmentCents: 0,
-        openCents: 0,
-        paidOutCents: 0,
+        plannedCents: zero("installments"),
+        receivedCents: zero("receipts", "installments"),
+        receivedByInstallmentCents: zero("receipts", "installments"),
+        openCents: zero("installments"),
+        paidOutCents: zero("payments"),
       };
       rows.set(month, r);
     }
@@ -117,7 +131,10 @@ export function buildDashboard(
     ]);
   }
   for (const [month, amounts] of viaInstallment) {
-    row(month).receivedByInstallmentCents = sumKnown(amounts);
+    row(month).receivedByInstallmentCents = sum(
+      ["receipts", "installments"],
+      amounts,
+    );
   }
 
   const paid = new Map<string, (number | null)[]>();
@@ -126,7 +143,7 @@ export function buildDashboard(
     if (month) paid.set(month, [...(paid.get(month) ?? []), p.amountCents]);
   }
   for (const [month, amounts] of paid)
-    row(month).paidOutCents = sumKnown(amounts);
+    row(month).paidOutCents = sum(["payments"], amounts);
 
   const people = s.people
     .map<PersonRow>((p) => {
@@ -134,11 +151,24 @@ export function buildDashboard(
       return {
         personId: p.id,
         name: p.name,
-        receivableCents: sumKnown(mine.map((d) => d.balanceCents)),
-        overdueCents: sumKnown(mine.map((d) => d.overdueCents)),
-        undatedCents: sumKnown(mine.map((d) => d.undatedCents)),
-        scheduledCents: sumKnown(mine.map((d) => d.scheduledCents)),
-        payableCents: sumKnown(
+        receivableCents: sum(
+          ["debts"],
+          mine.map((d) => d.balanceCents),
+        ),
+        overdueCents: sum(
+          ["debts"],
+          mine.map((d) => d.overdueCents),
+        ),
+        undatedCents: sum(
+          ["debts"],
+          mine.map((d) => d.undatedCents),
+        ),
+        scheduledCents: sum(
+          ["debts"],
+          mine.map((d) => d.scheduledCents),
+        ),
+        payableCents: sum(
+          ["payables"],
           f.payables
             .filter((x) => x.creditorId === p.id)
             .map((x) => x.balanceCents),
@@ -157,23 +187,50 @@ export function buildDashboard(
       receivableCents: open.receivableCents,
       payableCents: open.payableCents,
       netCents: open.netCents,
-      overdueCents: sumKnown(f.debts.map((d) => d.overdueCents)),
-      undatedCents: sumKnown(f.debts.map((d) => d.undatedCents)),
-      scheduledCents: sumKnown(f.debts.map((d) => d.scheduledCents)),
-      lifetimeReceivedCents: sumKnown(f.receipts.map((r) => r.amountCents)),
-      unreferencedReceivedCents: sumKnown(unreferenced),
+      overdueCents: sum(
+        ["debts"],
+        f.debts.map((d) => d.overdueCents),
+      ),
+      undatedCents: sum(
+        ["debts"],
+        f.debts.map((d) => d.undatedCents),
+      ),
+      scheduledCents: sum(
+        ["debts"],
+        f.debts.map((d) => d.scheduledCents),
+      ),
+      lifetimeReceivedCents: sum(
+        ["receipts"],
+        f.receipts.map((r) => r.amountCents),
+      ),
+      unreferencedReceivedCents: sum(
+        ["receipts", "installments"],
+        unreferenced,
+      ),
     },
     months: [...rows.values()].sort((a, b) => a.month.localeCompare(b.month)),
     people,
     provisional: {
-      receivableCents: sumKnown(
+      receivableCents: sum(
+        ["events"],
         activeEvents.map((e) => e.provisionalReceivableCents),
       ),
-      payableCents: sumKnown(
+      payableCents: sum(
+        ["events"],
         activeEvents.map((e) => e.provisionalPayableCents),
       ),
       eventCount: activeEvents.length,
     },
+    partial:
+      indicatorCoverage(
+        s,
+        "debts",
+        "receipts",
+        "installments",
+        "payables",
+        "payments",
+        "events",
+      ) !== "available",
   };
 }
 

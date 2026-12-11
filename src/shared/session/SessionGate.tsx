@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { useT } from "../i18n/locale-context";
 import type { SnapshotView } from "../lib/snapshot-view";
 import { Button } from "../ui/Button";
+import { ErrorBoundary } from "../ui/ErrorBoundary";
 import { EmptyState } from "../ui/EmptyState";
 import { ErrorState } from "../ui/ErrorState";
 import { LoadingState } from "../ui/LoadingState";
@@ -46,7 +47,7 @@ export function SessionGate({
           ) : view ? (
             <>
               <IntegrationDiagnostics availability={view.availability} />
-              {children(view)}
+              <ErrorBoundary resetKey={view}>{children(view)}</ErrorBoundary>
             </>
           ) : null}
         </>

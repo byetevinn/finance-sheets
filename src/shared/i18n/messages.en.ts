@@ -4,6 +4,7 @@ import { agendaEn } from "./messages.agenda.en";
 import { chartEn } from "./messages.chart.en";
 import { sessionEn } from "./messages.session.en";
 import { copyEn } from "./messages.copy.en";
+import { healthEn } from "./messages.health.en";
 import { navEn } from "./messages.nav.en";
 import { shortcutsEn } from "./messages.shortcuts.en";
 import type { MessageKey } from "./messages";
@@ -261,6 +262,7 @@ export const en: Record<MessageKey, string> = {
   "settings.originNote":
     "Google sign-in only works on the origin authorized by the project owner.",
   ...copyEn,
+  ...healthEn,
   ...sessionEn,
   ...navEn,
   ...agendaEn,

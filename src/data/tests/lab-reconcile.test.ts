@@ -158,12 +158,12 @@ describe("mutações detectáveis pela conciliação (#164)", () => {
     [
       "saldo do participante",
       (t) => cell(t, "participants", "balanceCents", plus(0.01)),
-      /unavailable|balances/,
+      /unavailable|incomplete|balances/,
     ],
     [
       "parte do rateio",
       (t) => cell(t, "splits", "shareCents", plus(0.01)),
-      /unavailable|split|shares/,
+      /unavailable|incomplete|split|shares/,
     ],
     [
       "total do evento",
@@ -188,7 +188,7 @@ describe("mutações detectáveis pela conciliação (#164)", () => {
     [
       "dívida removida",
       (t) => t["Dívidas"].splice(2, 1),
-      /open|person|unavailable/,
+      /open|person|unavailable|incomplete/,
     ],
     [
       "saldo desconhecido virou zero",
