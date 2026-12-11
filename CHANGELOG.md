@@ -2,6 +2,19 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [Versionamento Semântico](https://semver.org/lang/pt-BR/). / Format based on Keep a Changelog and Semantic Versioning.
 
+## [2.7.0] — 2026-12-11
+
+### Adicionado / Added
+
+- **Central de Pessoas (#92, 5 SP):** lista pesquisável, detalhe por seções, cobertura indeterminada nunca zero e retorno por escopo de sessão/privacidade (corrige o finding F1: nome da busca não persiste ao ocultar a identificação). / Searchable People hub with sectioned detail, undetermined coverage never zero, and scope-stamped return (fixes F1).
+- **Histórico individual copiável (#129, 3 SP) e resumo bilateral copiável (#149, 3 SP):** acordos, planos substituídos, progresso comprovado e líquido só com os dois lados provados; infraestrutura de cópia compartilhada em `shared/copy`. / Copyable individual history and bilateral summary; net only when both sides are proven; shared copy infrastructure.
+- **Eventos e viagens (#91, 5 SP):** lista, quatro abas, Todos/Meus, rateio, filtros e vínculos com Pessoas, Receber e Pagar. / Events and trips: list, four tabs, All/Mine, split, filters and links.
+- **Central de Configurações (#93, 3 SP):** seis abas com preferências compartilhadas. / Settings hub with six tabs and shared preferences.
+
+### Validação e limites / Validation and limits
+
+- Aceite técnico sintético (fixtures; E2E Chromium sintético). Não é homologação real: sem dados reais, sem Google real, sem alteração de OAuth/escrita. / Synthetic technical acceptance only; not real homologation.
+
 ## [2.6.0] — 2026-12-11
 
 ### Adicionado / Added
