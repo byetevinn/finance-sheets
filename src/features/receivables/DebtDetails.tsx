@@ -53,6 +53,14 @@ export function DebtDetails({ row }: { row: DebtRow }) {
           </div>
         ))}
       </dl>
+      {row.uncertain && (
+        <p
+          role="note"
+          className="text-sm font-semibold text-[var(--color-warning)]"
+        >
+          {t("agenda.uncertain.coverage")}
+        </p>
+      )}
       {row.diverges && (
         <p
           role="alert"

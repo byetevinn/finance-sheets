@@ -1,5 +1,6 @@
 import {
   indicatorsKnown,
+  isUncertain,
   moduleCoverage,
   requireModule,
 } from "../../../domain/availability";
@@ -21,7 +22,7 @@ import type {
   SnapshotView,
 } from "../../../shared/lib/snapshot-view";
 
-export type PayableBucket = "late" | "undated" | "open" | "paid";
+export type PayableBucket = "late" | "undated" | "open" | "paid" | "unknown";
 
 export interface PayableFilters {
   creditorId: string;
@@ -44,6 +45,8 @@ export interface PayableRow {
   expectedBalanceCents: number | null;
   diverges: boolean;
   overpaidCents: number;
+  /** Valores calculados dependem de registro isolado: não confiáveis. */
+  uncertain: boolean;
 }
 
 export const NO_PAYABLE_FILTERS: PayableFilters = {
@@ -78,8 +81,10 @@ export function buildPayables(
         : payable.originalCents + payable.adjustmentCents - payable.paidCents;
     const bal = payable.balanceCents;
     // Unknown balance (null) is never classified as paid; it stays open/unknown.
-    const bucket: PayableBucket =
-      bal !== null && bal <= 0
+    const uncertain = isUncertain(s, "payables", payable.id);
+    const bucket: PayableBucket = uncertain
+      ? "unknown"
+      : bal !== null && bal <= 0
         ? "paid"
         : isLate(kind, payable.dueDate, today)
           ? "late"
@@ -96,6 +101,7 @@ export function buildPayables(
       expectedBalanceCents: expected,
       diverges: expected !== null && bal !== null && expected !== bal,
       overpaidCents: bal !== null && bal < 0 ? -bal : 0,
+      uncertain,
     };
   });
   const monthsOf = (r: PayableRow) => [

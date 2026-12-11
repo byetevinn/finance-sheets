@@ -49,3 +49,11 @@ Candidata; ver `CHANGELOG.md`. Esta seção prevalece sobre a matriz de módulo/
 - **Sessão (#167).** `Refresher` aceita leitura parcial coerente (registros isolados) e rejeita regressão de aba (mantém o último snapshot inteiro, desatualizado, com diagnóstico sanitizado da tentativa em `SessionState.attempt`). `lastSyncedAt` é o da leitura apresentada; `lastFullSyncAt` só avança em leitura integral. Autorização é revalidada ao resolver; logout, troca, expiração, 401/403 descartam dados e tentativa. Nada é persistido.
 - **Central (#166).** `HealthCenter` em Configurações (`features/settings/health/`): saúde geral, atualidade, áreas, problemas (aba, campo, local A1, impacto, ação) e tentativa rejeitada à parte; usa o controle de atualização existente e não escreve na planilha.
 - **Limites não comprovados.** Sem Google real, sem sessão OAuth real, sem homologação com planilha do proprietário; paridade e laboratório foram verificados só com dados sintéticos.
+
+## Registros dependentes de registros isolados (F03)
+
+Quando um registro é isolado, os registros que dependem dele por vínculo de contrato (pagamentos/recebimentos → pagável/dívida, acordos → dívida/grupo, parcelas → dívida, rateios etc., restritos ao mapa efetivo de `indicatorClosure`) têm seus campos calculados ("(auto)") anulados no snapshot e seus IDs registrados em `availability.uncertain`. Quando o vínculo não pode ser provado, o fallback conservador é marcar todos os registros da aba (`"all"`). Consequências: saldo/estado/selo mostram "indeterminado" (pagáveis ganham o balde `unknown`, que não é "pago" nem "atrasado"), subtotais e totais ficam desconhecidos, a cópia de resumo é bloqueada e a agenda marca a data como "plano indeterminado (cobertura)". Registros independentes permanecem intactos e as fórmulas da planilha não são recalculadas. Corrigida a célula e relida a planilha, `uncertain` desaparece.
+
+## Log de erros capturados (F04)
+
+`src/app/caught-error.ts` substitui o registro padrão do React (`onCaughtError`/`onUncaughtError`/`onRecoverableError`) por uma linha com apenas o tipo do erro. A exceção não é mascarada: o Error Boundary continua exibindo o fallback e a nova tentativa.

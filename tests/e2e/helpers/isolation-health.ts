@@ -1,6 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 import { canonicalSheetsResponse } from "./synthetic-sheets";
 import { sheetSchemas } from "../../../src/data/sheets/schema";
+import { assertPrivacyOnAffectedSurfaces } from "./isolation-privacy";
 import { contractFor } from "../../../src/data/sheets/contract";
 
 const SHEETS = "https://sheets.googleapis.com/**";
@@ -50,6 +51,8 @@ const answer =
  * Error Boundary com falha injetada no navegador. `pageerror` é observado pela fixture.
  */
 export async function assertIsolationAndHealth(page: Page): Promise<void> {
+  const logs: string[] = [];
+  page.on("console", (m) => logs.push(m.text()));
   await page.route(SHEETS, answer(isolatedPayload));
   await page.getByRole("button", { name: "Atualizar dados" }).click();
 
@@ -90,6 +93,10 @@ export async function assertIsolationAndHealth(page: Page): Promise<void> {
   expect(await page.locator("main").innerText()).not.toContain(
     "texto-invalido",
   );
+
+  await assertPrivacyOnAffectedSurfaces(page); // #166 modos de privacidade
+  await page.goto("/#/settings");
+  await page.locator("summary", { hasText: "Saúde da integração" }).click();
 
   // Mobile first: a central cabe em 320 px (sem rolagem horizontal), em tema claro e escuro.
   for (const dark of [false, true]) {
@@ -149,6 +156,9 @@ export async function assertIsolationAndHealth(page: Page): Promise<void> {
     const w = window as unknown as { __nf: PropertyDescriptor };
     Object.defineProperty(Intl.NumberFormat.prototype, "format", w.__nf);
   });
+  expect(logs.join("\n"), "F04: console sem a mensagem do erro").not.toContain(
+    "falha injetada",
+  );
   while (await retry.count()) await retry.first().click();
   await expect(page.getByText("Esta área não pôde ser exibida")).toHaveCount(0);
 }

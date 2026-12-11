@@ -38,12 +38,18 @@ import { PayableRows } from "./PayableRows";
 
 const BUCKETS: {
   id: PayableBucket;
-  key: "status.overdue" | "status.undated" | "status.pending" | "status.paid";
+  key:
+    | "status.overdue"
+    | "status.undated"
+    | "status.pending"
+    | "status.paid"
+    | "status.unknown";
 }[] = [
   { id: "late", key: "status.overdue" },
   { id: "undated", key: "status.undated" },
   { id: "open", key: "status.pending" },
   { id: "paid", key: "status.paid" },
+  { id: "unknown", key: "status.unknown" },
 ];
 
 const field =

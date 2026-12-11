@@ -32,6 +32,7 @@ export const en: Record<MessageKey, string> = {
   "state.errorTitle": "Could not load data",
   "state.errorBody": "Check your connection and try again.",
   "state.retry": "Try again",
+  "status.unknown": "Undetermined",
   "status.paid": "Paid",
   "status.pending": "Pending",
   "status.overdue": "Overdue",

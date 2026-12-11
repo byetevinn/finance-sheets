@@ -10,6 +10,10 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 - **Recuperação granular e consistência das atualizações (#167, 3 SP):** leitura parcial coerente substitui a anterior com sinalização; regressão de aba é rejeitada mantendo o último snapshot inteiro desatualizado e o diagnóstico sanitizado da tentativa separado; horário integral não renova em leitura parcial; autorização revalidada ao resolver. / Coherent partial reads replace the previous one with flags; sheet regressions are rejected keeping the last whole snapshot stale, with a separate sanitized diagnostic.
 - **Central de diagnóstico e saúde (#166, 3 SP):** em Configurações (sem item na navegação), com saúde geral, atualidade, áreas, problemas com localização A1, impacto e ação, e aviso contextual com link; somente leitura. / Health center in Settings with overall health, freshness, areas and located problems; read-only.
 
+### Corrigido / Fixed
+
+- **Correção consolidada da auditoria do PR #172 (F01–F04):** registro preenchido sem ID é isolado e localizado (nunca ignorado); totais diários e mensais da agenda e a marca de parcial respeitam a dependência transitiva entre indicadores; valores calculados, estados, selos, filtros e subtotais de registros que dependem de registros isolados passam a "indeterminado" (sem recalcular fórmulas); o console deixa de registrar mensagem e pilha de erros capturados pelo React. / Filled rows without ID are isolated and located; agenda totals follow transitive indicator dependency; calculated values of records depending on isolated records become undetermined; React caught-error console output is sanitized.
+
 ### Validação e limites / Validation and limits
 
 - Aceite técnico sintético (fixtures e laboratório N0/N1; E2E Chromium sintético). Não é homologação real: sem dados reais, sem Google real, sem alteração de OAuth/escrita. Versão candidata: não publicada. / Synthetic technical acceptance only; not real homologation; candidate, not published.

@@ -15,12 +15,14 @@ const BUCKET_KEY: Record<PayableBucket, MessageKey> = {
   undated: "status.undated",
   open: "status.pending",
   paid: "status.paid",
+  unknown: "status.unknown",
 };
 const BADGE = {
   late: "overdue",
   undated: "undated",
   open: "pending",
   paid: "paid",
+  unknown: "undated",
 } as const;
 
 export function PayableRows({

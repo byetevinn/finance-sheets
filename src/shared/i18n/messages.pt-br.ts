@@ -30,6 +30,7 @@ export const ptBR = {
   "state.errorTitle": "Não foi possível carregar",
   "state.errorBody": "Verifique a conexão e tente novamente.",
   "state.retry": "Tentar novamente",
+  "status.unknown": "Indeterminado",
   "status.paid": "Pago",
   "status.pending": "Pendente",
   "status.overdue": "Em atraso",

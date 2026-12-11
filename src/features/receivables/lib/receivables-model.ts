@@ -1,4 +1,5 @@
 import {
+  isUncertain,
   indicatorsKnown,
   moduleCoverage,
   requireModule,
@@ -50,6 +51,8 @@ export interface DebtRow {
   expectedBalanceCents: number | null;
   diverges: boolean;
   overpaidCents: number;
+  /** Valores calculados dependem de registro isolado: não confiáveis. */
+  uncertain: boolean;
 }
 
 export interface ReceivablesModel {
@@ -136,6 +139,7 @@ export function buildReceivables(
         debt.balanceCents !== null && debt.balanceCents < 0
           ? -debt.balanceCents
           : 0,
+      uncertain: isUncertain(s, "debts", debt.id),
     };
   });
 

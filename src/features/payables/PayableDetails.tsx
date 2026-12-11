@@ -27,6 +27,14 @@ export function PayableDetails({ row }: { row: PayableRow }) {
           </>
         )}
       </p>
+      {row.uncertain && (
+        <p
+          role="note"
+          className="m-0 font-semibold text-[var(--color-warning)]"
+        >
+          {t("agenda.uncertain.coverage")}
+        </p>
+      )}
       <dl className="detail-grid text-sm">
         {(
           [
