@@ -69,10 +69,10 @@
     "domain": "data",
     "parent": 103,
     "blockedBy": [161, 163, 164],
-    "status": "Backlog",
+    "status": "Done",
     "counted": true,
-    "state": "OPEN",
-    "stateReason": null
+    "state": "CLOSED",
+    "stateReason": "COMPLETED"
   },
   {
     "number": 166,
@@ -84,10 +84,10 @@
     "domain": "frontend",
     "parent": 103,
     "blockedBy": [165],
-    "status": "Backlog",
+    "status": "Done",
     "counted": true,
-    "state": "OPEN",
-    "stateReason": null
+    "state": "CLOSED",
+    "stateReason": "COMPLETED"
   },
   {
     "number": 167,
@@ -99,9 +99,9 @@
     "domain": "data",
     "parent": 103,
     "blockedBy": [60, 165],
-    "status": "Backlog",
+    "status": "Done",
     "counted": true,
-    "state": "OPEN",
-    "stateReason": null
+    "state": "CLOSED",
+    "stateReason": "COMPLETED"
   }
 ]
