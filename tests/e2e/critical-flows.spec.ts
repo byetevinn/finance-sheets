@@ -20,6 +20,7 @@ import { routeSyntheticGoogle } from "./helpers/google-routes";
 import { inAccountMenu } from "./helpers/account-menu";
 import {
   exercisePeople,
+  exercisePeopleTransitions,
   exercisePeopleMobile,
   expectPeoplePrivacy,
   goHome,
@@ -68,6 +69,7 @@ test.describe("critical synthetic flows", () => {
     }
     // #92: Central de Pessoas (abrir, buscar, abas, vínculo, retorno, Escape).
     await exercisePeople(page);
+    await exercisePeopleTransitions(page);
     await goHome(page);
     // Settings has no navigation item: it opens from the account menu.
     await (await inAccountMenu(page))("Configurações").click();

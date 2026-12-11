@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { SearchButton } from "../features/search/SearchButton";
 import { SearchDialog } from "../features/search/SearchDialog";
 import { clearPeopleReturn } from "../features/people/people-return";
+import { usePeopleHandoffGuard } from "../features/people/use-people-scope";
 import { setSearchIntent } from "../features/search/search-intent";
 import type { SearchEntry } from "../features/search/search-index";
 import { useProjectedSnapshot } from "../shared/session/use-projected-snapshot";
@@ -43,6 +44,7 @@ export function AppLayout() {
     if (!canSearch) setSearchOpen(false);
   }, [canSearch]);
   const openSearch = useCallback(() => setSearchOpen(true), []);
+  usePeopleHandoffGuard();
   const values = usePrivacy();
   const personal = usePersonalPrivacy();
   // One dispatcher for every global shortcut of the registry; search only exists with data.

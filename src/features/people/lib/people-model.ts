@@ -1,4 +1,8 @@
-import { moduleAvailable } from "../../../domain/availability";
+import {
+  indicatorCoverage,
+  moduleAvailable,
+  type SheetKey,
+} from "../../../domain/availability";
 import { sumKnown } from "../../../shared/lib/snapshot-view";
 import type {
   PersonView,
@@ -52,10 +56,12 @@ export interface PeopleModel {
 
 const side = (
   available: boolean,
+  indeterminate: boolean,
   balances: readonly (number | null)[],
 ): Side => {
   if (!available) return { state: "unavailable", cents: null, count: 0 };
-  const cents = sumKnown(balances);
+  // Excluded records (or sources feeding the calculated balances) make any sum incomplete.
+  const cents = indeterminate ? null : sumKnown(balances);
   return {
     state: cents === null ? "unknown" : "known",
     cents,
@@ -72,6 +78,10 @@ const side = (
 export function buildPeople(s: SnapshotView, today: string): PeopleModel {
   const receivablesAvailable = moduleAvailable(s, "receivables");
   const payablesAvailable = moduleAvailable(s, "payables");
+  const indeterminate = (key: SheetKey) =>
+    indicatorCoverage(s, key) !== "available";
+  const debtsIndeterminate = indeterminate("debts");
+  const payablesIndeterminate = indeterminate("payables");
   const debtsBy = new Map<string, DebtRow[]>();
   const payablesBy = new Map<string, PayableRow[]>();
   if (receivablesAvailable)
@@ -101,10 +111,12 @@ export function buildPeople(s: SnapshotView, today: string): PeopleModel {
     const payables = payablesBy.get(person.id) ?? [];
     const receivable = side(
       receivablesAvailable,
+      debtsIndeterminate,
       debts.map((d) => d.debt.balanceCents),
     );
     const payable = side(
       payablesAvailable,
+      payablesIndeterminate,
       payables.map((p) => p.payable.balanceCents),
     );
     const netCents =

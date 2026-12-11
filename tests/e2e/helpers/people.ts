@@ -75,6 +75,41 @@ export async function exercisePeople(page: Page) {
   await page.keyboard.press("Escape");
 }
 
+/**
+ * #92 (F1): transições de privacidade nunca preservam busca, pessoa aberta nem retorno de outro
+ * modo: nome digitado some do campo ao ocultar a identificação e o Back não restaura contexto antigo.
+ */
+export async function exercisePeopleTransitions(page: Page) {
+  await nav(page, "Pessoas").click();
+  const list = page.getByRole("list", { name: "Lista de pessoas" });
+  const search = page.getByRole("searchbox", { name: "Buscar nesta lista" });
+  const tabs = page.getByRole("tablist", { name: "Seções da pessoa" });
+  await search.fill("Ana Exemplo");
+  await expect(list.getByRole("listitem")).toHaveCount(1);
+  await page.keyboard.press("Alt+Shift+P"); // oculta identificação
+  await expect(search).toHaveValue("");
+  await expect(page.locator("main")).not.toContainText("Ana Exemplo");
+  expect(await page.locator("main").innerHTML()).not.toContain("Ana Exemplo");
+  await page.keyboard.press("Alt+Shift+P"); // volta a mostrar: nada é restaurado
+  await expect(search).toHaveValue("");
+  await expect(tabs).toHaveCount(0);
+
+  // Retorno por Back em modo diferente não restaura pessoa nem busca.
+  await search.fill("Ana");
+  await list.getByRole("button", { name: /Ana Exemplo/ }).click();
+  await page.getByRole("button", { name: "Mostrar vínculos" }).click();
+  await page.getByRole("button", { name: "Abrir em Recebíveis" }).click();
+  await expect(page).toHaveURL(/#\/receivables$/);
+  await page.keyboard.press("Alt+Shift+P");
+  await page.goBack();
+  await expect(page).toHaveURL(/#\/people$/);
+  await expect(tabs).toHaveCount(0);
+  await expect(search).toHaveValue("");
+  expect(await page.locator("main").innerHTML()).not.toContain("Ana Exemplo");
+  await page.keyboard.press("Alt+Shift+P");
+  await nav(page, "Início").click();
+}
+
 /** Com a privacidade atual aplicada, percorre a primeira pessoa e devolve o texto visível de `main`. */
 export async function peoplePrivacyText(page: Page) {
   await page.goto("/#/people");
