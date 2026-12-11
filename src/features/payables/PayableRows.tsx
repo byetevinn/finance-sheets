@@ -31,6 +31,7 @@ export function PayableRows({
   onSelect,
   collapsed,
   onToggleGroup,
+  partial = false,
 }: {
   rows: PayableRow[];
   groupBy: PayableGroupBy;
@@ -39,6 +40,8 @@ export function PayableRows({
   onSelect: (id: string) => void;
   collapsed: ReadonlySet<string>;
   onToggleGroup: (key: string) => void;
+  /** Cobertura incompleta: totais por grupo ficam desconhecidos. */
+  partial?: boolean;
 }) {
   const t = useT();
   const locale = useLocale();
@@ -65,7 +68,9 @@ export function PayableRows({
               title={title(g.key, g.label)}
               count={g.rows.length}
               balance={money(
-                sumKnown(g.rows.map((r) => r.payable.balanceCents)),
+                partial
+                  ? null
+                  : sumKnown(g.rows.map((r) => r.payable.balanceCents)),
               )}
               collapsed={collapsed.has(g.key)}
               onToggle={() => onToggleGroup(g.key)}

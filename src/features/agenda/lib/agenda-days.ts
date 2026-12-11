@@ -69,7 +69,11 @@ export interface DaySummary {
   total: number;
 }
 
-export function summarizeDay(items: readonly AgendaItem[]): DaySummary {
+/** `partial`: cobertura incompleta, então os valores do dia ficam desconhecidos (só contagens). */
+export function summarizeDay(
+  items: readonly AgendaItem[],
+  partial = false,
+): DaySummary {
   const open = (k: AgendaKind) =>
     items.filter((x) => x.kind === k && !x.settled && !x.uncertain);
   const r = open("receivable");
@@ -77,9 +81,12 @@ export function summarizeDay(items: readonly AgendaItem[]): DaySummary {
   return {
     receivable: {
       count: r.length,
-      cents: sumKnown(r.map((x) => x.amountCents)),
+      cents: partial ? null : sumKnown(r.map((x) => x.amountCents)),
     },
-    payable: { count: p.length, cents: sumKnown(p.map((x) => x.amountCents)) },
+    payable: {
+      count: p.length,
+      cents: partial ? null : sumKnown(p.map((x) => x.amountCents)),
+    },
     realized: items.filter((x) => x.kind === "receipt" || x.kind === "payment")
       .length,
     settled: items.filter(

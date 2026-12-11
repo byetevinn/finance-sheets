@@ -266,6 +266,7 @@ export function PayablesView({
               onSelect={setSelectedId}
               collapsed={groups.collapsed}
               onToggleGroup={groups.toggle}
+              partial={model.partial}
             />
           </div>
           {selected && (

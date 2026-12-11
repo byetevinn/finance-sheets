@@ -35,6 +35,7 @@ export function AgendaCalendar({
   focusDay,
   onFocusDay,
   onSelect,
+  partial = false,
 }: {
   month: string;
   items: readonly AgendaItem[];
@@ -44,6 +45,8 @@ export function AgendaCalendar({
   focusDay: string;
   onFocusDay: (day: string) => void;
   onSelect: (day: string) => void;
+  /** Cobertura incompleta: totais por dia ficam desconhecidos. */
+  partial?: boolean;
 }) {
   const t = useT();
   const locale = useLocale();
@@ -106,7 +109,7 @@ export function AgendaCalendar({
                   />
                 );
               const list = byDay.get(day) ?? [];
-              const sum = summarizeDay(list);
+              const sum = summarizeDay(list, partial);
               const isToday = day === today;
               const isSel = day === selected;
 

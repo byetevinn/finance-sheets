@@ -7,6 +7,7 @@ import {
 } from "../../domain/availability";
 import { buildDashboard } from "../../features/dashboard/lib/dashboard-model";
 import { buildAgenda } from "../../features/agenda/lib/agenda-model";
+import { summarizeDay } from "../../features/agenda/lib/agenda-days";
 import { buildAttention } from "../../features/dashboard/lib/attention";
 import { buildReceivables } from "../../features/receivables/lib/receivables-model";
 import { buildPayables } from "../../features/payables/lib/payables-model";
@@ -243,6 +244,13 @@ describe("isolamento por registro, campo e indicador (#165)", () => {
     expect(agenda.partial).toBe(true);
     expect(agenda.totals.paidCents).toBeNull();
     expect(agenda.items.length).toBeGreaterThan(0);
+    // Subtotal por dia também não pode ser uma soma parcial apresentada como completa.
+    const day = agenda.items.find((i) => i.kind === "receivable" && !i.settled);
+    if (day) {
+      expect(summarizeDay([day], false).receivable.cents).not.toBeNull();
+      expect(summarizeDay([day], true).receivable.cents).toBeNull();
+      expect(summarizeDay([day], true).receivable.count).toBe(1);
+    }
   });
 
   it("recuperação: corrigir a célula e ler de novo restaura a cobertura", () => {
