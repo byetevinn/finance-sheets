@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { moduleCoverage } from "../../../domain/availability";
 import { useT } from "../../../shared/i18n/locale-context";
 import type { SnapshotView } from "../../../shared/lib/snapshot-view";
@@ -43,19 +43,18 @@ export function CopyDialogBody({
   );
 }
 
-/** Action + modal. Uses a native <dialog>: focus trap, Escape and focus return come from the browser. */
-export function CopySummaryAction({
-  snapshot,
-  personId,
-  today = localToday(),
-  stale = false,
+/** Trigger + native <dialog> (focus trap, Escape and focus return come from the browser). */
+export function CopyDialogShell({
+  actionLabel,
+  title,
+  children,
 }: {
-  snapshot: SnapshotView;
-  personId: string;
-  today?: string;
-  stale?: boolean;
+  actionLabel: string;
+  title: string;
+  children: (close: () => void) => ReactNode;
 }) {
   const t = useT();
+  const titleId = useId();
   const [open, setOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -68,11 +67,11 @@ export function CopySummaryAction({
     <>
       <Button variant="secondary" onClick={() => setOpen(true)}>
         <Copy size={16} aria-hidden="true" />
-        {t("copy.action")}
+        {actionLabel}
       </Button>
       <dialog
         ref={dialog}
-        aria-labelledby="copy-title"
+        aria-labelledby={titleId}
         onClose={() => setOpen(false)}
         onClick={(e) => e.target === dialog.current && setOpen(false)}
         className="m-auto max-h-[92dvh] w-[min(100%-1rem,36rem)] overflow-auto rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg)] p-0 text-[var(--color-fg)] backdrop:bg-black/50"
@@ -80,8 +79,8 @@ export function CopySummaryAction({
         {open && (
           <div className="grid gap-4 p-4">
             <div className="flex items-center justify-between gap-2">
-              <h2 id="copy-title" className="m-0 text-lg font-semibold">
-                {t("copy.title")}
+              <h2 id={titleId} className="m-0 text-lg font-semibold">
+                {title}
               </h2>
               <Button
                 variant="ghost"
@@ -92,16 +91,38 @@ export function CopySummaryAction({
                 <X size={18} aria-hidden="true" />
               </Button>
             </div>
-            <CopyDialogBody
-              snapshot={snapshot}
-              personId={personId}
-              today={today}
-              stale={stale}
-              onClose={() => setOpen(false)}
-            />
+            {children(() => setOpen(false))}
           </div>
         )}
       </dialog>
     </>
+  );
+}
+
+/** Debt-summary action: the dialog shell around the shared copy body. */
+export function CopySummaryAction({
+  snapshot,
+  personId,
+  today = localToday(),
+  stale = false,
+}: {
+  snapshot: SnapshotView;
+  personId: string;
+  today?: string;
+  stale?: boolean;
+}) {
+  const t = useT();
+  return (
+    <CopyDialogShell actionLabel={t("copy.action")} title={t("copy.title")}>
+      {(close) => (
+        <CopyDialogBody
+          snapshot={snapshot}
+          personId={personId}
+          today={today}
+          stale={stale}
+          onClose={close}
+        />
+      )}
+    </CopyDialogShell>
   );
 }

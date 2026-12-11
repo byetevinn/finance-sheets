@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocale, useT } from "../../../shared/i18n/locale-context";
 import type { MessageKey } from "../../../shared/i18n/messages";
 import type { SnapshotView } from "../../../shared/lib/snapshot-view";
@@ -6,12 +6,11 @@ import {
   usePersonalPrivacy,
   usePrivacy,
 } from "../../../shared/privacy/privacy-context";
-import { Button } from "../../../shared/ui/Button";
-import { Copy } from "../../../shared/ui/icons";
 import { Choice } from "./CopyChoice";
 import { CopyCustomize, MonthSelect } from "./CopyCustomize";
 import { CopyPreview } from "./CopyPreview";
-import { copyText, type CopyResult } from "./copy-clipboard";
+import { CopyFooter, CopyStatus } from "./CopyActionBar";
+import { useCopyFlow } from "./use-copy-flow";
 import {
   PRESETS,
   PRESET_ORDER,
@@ -34,11 +33,6 @@ const PRESET_KEY: Record<PresetId, MessageKey> = {
   specific: "copy.preset.specific",
   custom: "copy.preset.custom",
 };
-/** Cheap non-cryptographic digest: ties the success message to the exact text without keeping it. */
-const checksum = (s: string) =>
-  [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, s.length);
-const CLOSE_DELAY_MS = 700;
-
 const browserStore = () => {
   try {
     return typeof window === "undefined" ? null : window.localStorage;
@@ -76,13 +70,6 @@ export function CopySummaryContent({
     saved ?? PRESETS.custom.options,
   );
   const [remember, setRemember] = useState(saved !== null);
-  const [closeAfter, setCloseAfter] = useState(false);
-  const [done, setDone] = useState<{ key: string; result: CopyResult } | null>(
-    null,
-  );
-  const area = useRef<HTMLTextAreaElement>(null);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
   useEffect(() => {
     if (remember) saveCustomOptions(browserStore(), custom);
     else clearCustomOptions(browserStore());
@@ -128,23 +115,13 @@ export function CopySummaryContent({
     summary && showText
       ? generateCopyText(summary, locale, options, plans, today)
       : "";
-  const key = `${personId}|${preset}|${kind}|${month}|${JSON.stringify(options)}|${others}|${checksum(text)}`;
-  // Hiding values discards any earlier success state, so it cannot reappear on re-show.
-  if (blocked && done) setDone(null);
-  const status = !blocked && done?.key === key ? done.result : null;
-
-  async function copy() {
-    if (!summary?.copyable) return;
-    const result = await copyText(text);
-    setDone({ key, result });
-    // Select for manual copy only if the preview still shows exactly the text that was attempted.
-    if (result !== "copied" && area.current?.value === text) {
-      area.current.focus();
-      area.current.select();
-    }
-    if (result === "copied" && closeAfter && onClose)
-      timer.current = setTimeout(onClose, CLOSE_DELAY_MS);
-  }
+  const flow = useCopyFlow({
+    text,
+    copyable: Boolean(summary?.copyable),
+    blocked,
+    scope: `${personId}|${preset}|${kind}|${month}|${JSON.stringify(options)}|${others}`,
+    onClose,
+  });
 
   const stateNote = (() => {
     switch (summary?.kind) {
@@ -242,43 +219,14 @@ export function CopySummaryContent({
               text={text}
               format={options.format}
               copyable={Boolean(summary?.copyable)}
-              area={area}
+              area={flow.area}
             />
           )}
         </div>
       )}
-      <div
-        aria-live="polite"
-        role="status"
-        className="text-sm font-medium text-[var(--color-income)]"
-      >
-        {status === "copied" && t("copy.copied")}
-      </div>
-      {(status === "denied" || status === "unavailable") && (
-        <p
-          role="alert"
-          className="text-sm font-medium text-[var(--color-expense)]"
-        >
-          {t(status === "denied" ? "copy.failed" : "copy.unavailable")}
-        </p>
-      )}
+      <CopyStatus status={flow.status} />
       {summary?.copyable && !blocked && (
-        <div className="sticky bottom-0 -mx-4 -mb-4 grid gap-1 border-t border-[var(--color-border-subtle)] bg-[var(--color-bg)] px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-          {onClose && (
-            <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={closeAfter}
-                onChange={(e) => setCloseAfter(e.target.checked)}
-              />
-              {t("copy.closeAfter")}
-            </label>
-          )}
-          <Button onClick={copy} className="w-full">
-            <Copy size={16} aria-hidden="true" />
-            {t("copy.copy")}
-          </Button>
-        </div>
+        <CopyFooter flow={flow} onClose={onClose} />
       )}
     </div>
   );
