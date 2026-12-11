@@ -18,6 +18,7 @@ import {
 import { routeSyntheticGoogle } from "./helpers/google-routes";
 import { inAccountMenu } from "./helpers/account-menu";
 import { assertSessionContinuity } from "./helpers/session-continuity";
+import { assertIsolationAndHealth } from "./helpers/isolation-health";
 
 test.describe("critical synthetic flows", () => {
   test("1. desktop demo navigation, hash routes, refresh, reconciliation, and i18n/theme toggles", async ({
@@ -332,6 +333,9 @@ test.describe("critical synthetic flows", () => {
       .click();
     await expect(page.locator("main")).toContainText("R$ 75,00");
     await expect(page.getByText(/não conseguiu abrir o pop-up/)).toHaveCount(0);
+
+    // v2.6.0 (#165–#167): isolamento por registro, central de saúde, recuperação e boundary.
+    await assertIsolationAndHealth(page);
   });
 
   test("4. mobile viewport touch/keyboard, active SW offline reload of shell without private data or cached Google APIs", async ({
