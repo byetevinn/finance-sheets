@@ -22,6 +22,7 @@ export const categories: Record<string, [string, string]> = {
   duplicate_field: ["campo duplicado", "duplicate field"],
   ambiguous_table: ["tabela ambígua", "ambiguous table"],
   formula_error: ["erro de fórmula", "formula error"],
+  missing_id: ["identificador ausente", "missing identifier"],
   duplicate_id: ["identificador duplicado", "duplicate identifier"],
   invalid_row: ["linha inválida", "invalid row"],
   dependency_unavailable: [

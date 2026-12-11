@@ -10,7 +10,7 @@ export type ReadIssue = {
   /** Coluna física 1-based após resolução de cabeçalhos; `null` quando não comprovável. */
   column: number | null;
   field: string | null;
-  category: "formula_error" | "invalid_row" | "duplicate_id";
+  category: "formula_error" | "invalid_row" | "duplicate_id" | "missing_id";
   /** `field`: só o campo descritivo foi isolado; `record`: o registro foi excluído. */
   scope: "record" | "field";
 };
@@ -29,6 +29,25 @@ export type TableRead = {
   /** IDs conhecidos excluídos (nunca expostos) e exclusões de identidade ilegível. */
   excludedIds: Set<string>;
   unknownExcluded: number;
+};
+
+const isBlank = (v: unknown) =>
+  v == null || (typeof v === "string" && v.trim() === "");
+/**
+ * Evidência de registro preenchido: coluna de entrada ("(auto)" são fórmulas) cujo campo é valor
+ * financeiro, data, vínculo, enumeração ou texto descritivo. Números e textos livres sem esse
+ * papel (ex.: câmbio, moeda) podem ser padrões pré-preenchidos e não bastam como evidência.
+ */
+const isInputColumn = (schema: SheetSchema, c: number) => {
+  if (/\(auto\)/i.test(schema.headers[c] ?? "")) return false;
+  const spec = contractFor(schema.key).fields.find((f) => f.column === c);
+  return (
+    !!spec &&
+    (["cents", "date", "timestamp", "month"].includes(spec.type) ||
+      !!spec.ref ||
+      !!spec.vocabulary ||
+      isDescriptive(schema.key, spec))
+  );
 };
 
 const FORMULA_ERROR = /^#(REF!|DIV\/0!|VALUE!|N\/A|NAME\?|NUM!|ERROR!)/;
@@ -98,7 +117,22 @@ export function readTable(
     }
     const row = projectRow(resolved, inputRow);
     canonicalRows.push(row);
-    if (row[0] === "" || row[0] == null) return;
+    if (isBlank(row[0])) {
+      // Sem ID: linha vazia ou só de fórmulas pré-preenchidas ("(auto)") não é registro; qualquer
+      // campo de entrada preenchido é um registro sem identidade e nunca pode sumir dos totais.
+      if (!row.some((v, c) => c > 0 && isInputColumn(schema, c) && !isBlank(v)))
+        return;
+      if (strict) throw new Error("invalid_row");
+      issues.push({
+        row: rowNo,
+        column: physical(byColumn.get(0)),
+        field: "id",
+        category: "missing_id",
+        scope: "record",
+      });
+      unknownExcluded++;
+      return;
+    }
     let fatal = false;
     row.forEach((value, column) => {
       if (typeof value !== "string" || !FORMULA_ERROR.test(value)) return;

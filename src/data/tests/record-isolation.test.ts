@@ -14,6 +14,7 @@ import { buildPayables } from "../../features/payables/lib/payables-model";
 import { collectOpenItems } from "../../features/receivables/copy/open-items";
 import { anonymizeSnapshot } from "../../shared/privacy/anonymize-snapshot";
 import { redactSnapshotAmounts } from "../../shared/privacy/redact-amounts";
+import { readTable } from "../sheets/read-table";
 import { assembleSnapshot } from "../sheets/assemble-snapshot";
 import { contractFor, referenceLinks } from "../sheets/contract";
 import { descriptiveFields } from "../sheets/descriptive-fields";
@@ -149,6 +150,62 @@ describe("isolamento por registro, campo e indicador (#165)", () => {
       { row: 4, column: 1 },
     ]);
     expect(affectedSheets(s.availability)).toEqual(["debts"]);
+  });
+
+  it("registro preenchido sem ID não some: isola, localiza e deixa o total desconhecido (F01)", () => {
+    for (const blank of ["", "   ", null, undefined]) {
+      const tables = minimal(100);
+      tables["Dívidas"][3][0] = blank;
+      const s = assemble(tables);
+      expect(s.debts.map((d) => d.balanceCents)).toEqual([50000, 30000]);
+      expect(s.availability?.incomplete).toEqual(["debts"]);
+      expect(s.availability?.excluded).toEqual({ debts: 1 });
+      expect(s.availability!.diagnostics[0]).toMatchObject({
+        category: "missing_id",
+        field: "id",
+        scope: "record",
+        locations: [{ row: 4, column: 1 }],
+      });
+      const total = buildDashboard(s).totals.receivableCents;
+      expect(total).toBeNull(); // nunca 800 (80000) nem zero
+    }
+  });
+
+  it("linha vazia ou só de fórmulas pré-preenchidas continua não sendo registro", () => {
+    const tables = minimal(100);
+    const width = tables["Dívidas"][0].length;
+    const formulas = Array<unknown>(width).fill("");
+    (tables["Dívidas"][0] as string[]).forEach((h, i) => {
+      if (/\(auto\)/.test(h) && i !== 3) formulas[i] = 0;
+    });
+    tables["Dívidas"].push(formulas, Array<unknown>(width).fill(""), []);
+    const s = assemble(tables);
+    expect(s.availability).toEqual({ unavailable: [], diagnostics: [] });
+    expect(s.debts).toHaveLength(3);
+  });
+
+  it("sem ID: coluna física reordenada, dependentes em cascata e modo estrito lança", () => {
+    const tables = minimal(100);
+    for (const row of tables["Dívidas"]) [row[0], row[1]] = [row[1], row[0]];
+    tables["Dívidas"][3][1] = ""; // ID (agora na coluna física 2) ausente
+    const d = assemble(tables).availability!.diagnostics[0];
+    expect(d.locations).toEqual([{ row: 4, column: 2 }]);
+    const lab = fresh();
+    const debt = lab["Dívidas"][1][0];
+    set(lab, "debts", "id", "");
+    const s = assemble(lab);
+    expect(s.debts.some((x) => x.id === debt)).toBe(false);
+    expect(s.availability!.incomplete).toEqual(
+      expect.arrayContaining(["debts", "installments"]),
+    );
+    expect(() =>
+      readTable(
+        sheetSchemas.find((x) => x.key === "debts")!,
+        minimal(100)["Dívidas"].map((r, i) =>
+          i === 3 ? ["", ...r.slice(1)] : r,
+        ),
+      ),
+    ).toThrow("invalid_row");
   });
 
   it("ID repetido entre linha válida e linha inválida: nenhuma vence", () => {
