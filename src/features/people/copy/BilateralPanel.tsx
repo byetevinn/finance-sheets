@@ -7,11 +7,14 @@ import { Choice, Toggle } from "../../../shared/copy/CopyChoice";
 import { CopyFooter, CopyStatus } from "../../../shared/copy/CopyActionBar";
 import { MonthSelect } from "../../../shared/copy/MonthSelect";
 import { CopyPreview } from "../../../shared/copy/CopyPreview";
-import { summaryMonths } from "../../receivables/copy/debt-summary-model";
 import type { SummaryFormat } from "../../../shared/copy/copy-format";
 import type { SummaryPeriod } from "../../receivables/copy/debt-summary-types";
 import { useCopyFlow } from "../../../shared/copy/use-copy-flow";
-import { buildBilateralSummary, type BilateralSide } from "./bilateral-summary";
+import {
+  bilateralMonths,
+  buildBilateralSummary,
+  type BilateralSide,
+} from "./bilateral-summary";
 import { composeBilateral, type BilateralDetail } from "./bilateral-text";
 
 const PERIODS: { id: SummaryPeriod["kind"]; key: MessageKey }[] = [
@@ -65,7 +68,7 @@ export function BilateralPanel({
   const [detail, setDetail] = useState<BilateralDetail>("detailed");
   const [format, setFormat] = useState<SummaryFormat>("whatsapp");
   const months = useMemo(
-    () => summaryMonths(snapshot, personId, today),
+    () => bilateralMonths(snapshot, personId, today),
     [snapshot, personId, today],
   );
   const summary = useMemo(

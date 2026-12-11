@@ -6,7 +6,9 @@ import {
 import type { SnapshotView } from "../../../shared/lib/snapshot-view";
 import {
   buildDebtSummary,
+  itemMonths,
   summarizeItems,
+  summaryMonths,
 } from "../../receivables/copy/debt-summary-model";
 import type {
   DebtSummary,
@@ -60,6 +62,44 @@ function side(status: SideStatus, summary: DebtSummary | null): BilateralSide {
   };
 }
 
+/** Per-direction source status, from the same dependencies each side's builder requires. */
+export function sideStatuses(s: SnapshotView): {
+  receive: SideStatus;
+  pay: SideStatus;
+} {
+  const of = (
+    module: "copy" | "payables",
+    indicator: "debts" | "payables",
+  ): SideStatus =>
+    !moduleAvailable(s, module)
+      ? "unavailable"
+      : moduleCoverage(s, module) !== "available" ||
+          indicatorCoverage(s, indicator) !== "available"
+        ? "incomplete"
+        : "ok";
+  return { receive: of("copy", "debts"), pay: of("payables", "payables") };
+}
+
+/**
+ * Months for the specific-month picker: the current one plus every proven dated month of each
+ * side whose source is complete. A side that is not proven is never queried (its builders would
+ * throw), so the dialog still renders in its degraded state.
+ */
+export function bilateralMonths(
+  s: SnapshotView,
+  personId: string,
+  today: string,
+): string[] {
+  const { receive, pay } = sideStatuses(s);
+  const set = new Set([today.slice(0, 7)]);
+  if (receive === "ok")
+    for (const m of summaryMonths(s, personId, today)) set.add(m);
+  if (pay === "ok")
+    for (const m of itemMonths(collectOpenPayables(s, personId, today).items))
+      set.add(m);
+  return [...set].sort();
+}
+
 /**
  * Bilateral open-obligation summary of one person, by canonical ID, over one period cut applied
  * identically to receivables and payables. Informational groups, provisional event amounts,
@@ -78,18 +118,7 @@ export function buildBilateralSummary(
     personId,
     personName: s.people.find((p) => p.id === personId)?.name ?? null,
   };
-  const recStatus: SideStatus = !moduleAvailable(s, "copy")
-    ? "unavailable"
-    : moduleCoverage(s, "copy") !== "available" ||
-        indicatorCoverage(s, "debts") !== "available"
-      ? "incomplete"
-      : "ok";
-  const payStatus: SideStatus = !moduleAvailable(s, "payables")
-    ? "unavailable"
-    : moduleCoverage(s, "payables") !== "available" ||
-        indicatorCoverage(s, "payables") !== "available"
-      ? "incomplete"
-      : "ok";
+  const { receive: recStatus, pay: payStatus } = sideStatuses(s);
   const receive = side(
     recStatus,
     recStatus !== "ok"

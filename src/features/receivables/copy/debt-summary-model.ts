@@ -179,16 +179,26 @@ export function summarizeItems(
   };
 }
 
+/** Dated months of proven open slices (no month for undated or flexible ones), unsorted. */
+export function itemMonths(items: readonly SummaryItem[]): string[] {
+  const out: string[] = [];
+  for (const i of items) {
+    const m = monthOf(i.dueDate);
+    if (m && i.dueKind !== "none" && i.dueKind !== "flexible") out.push(m);
+  }
+  return out;
+}
+
 /** Months offered in the specific-month picker: current month plus every dated open slice. */
 export function summaryMonths(
   s: SnapshotView,
   personId: string,
   today: string,
 ): string[] {
-  const set = new Set([today.slice(0, 7)]);
-  for (const i of collectOpenItems(s, personId, today).items) {
-    const m = monthOf(i.dueDate);
-    if (m && i.dueKind !== "none" && i.dueKind !== "flexible") set.add(m);
-  }
-  return [...set].sort();
+  return [
+    ...new Set([
+      today.slice(0, 7),
+      ...itemMonths(collectOpenItems(s, personId, today).items),
+    ]),
+  ].sort();
 }

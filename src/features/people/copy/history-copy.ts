@@ -89,9 +89,14 @@ const place = (date: Iso, ref: string | null) => {
   };
 };
 
+/**
+ * Each side needs every module its own builder requires (receivables also needs the history
+ * sheet, which "copy" does not), so a missing source degrades that side instead of throwing.
+ */
 const sideOk = (s: SnapshotView, rec: boolean) =>
   rec
     ? moduleAvailable(s, "copy") &&
+      moduleAvailable(s, "receivables") &&
       moduleCoverage(s, "copy") === "available" &&
       indicatorCoverage(s, "debts") === "available"
     : moduleAvailable(s, "payables") &&
@@ -170,6 +175,11 @@ export function buildHistoryCopy(
       }
       if (d.receivedCents !== null && sum !== null && sum !== d.receivedCents)
         warnings.add("divergent");
+      // original + adjustments - received must equal the registered balance (never recomputed).
+      if (r.diverges) warnings.add("divergent");
+      const proven = planOf(s, d.id);
+      if (proven && proven.paid === proven.total && (d.balanceCents ?? 0) > 0)
+        warnings.add("divergent");
       if (d.balanceCents === null || d.receivedCents === null)
         warnings.add("unknown");
       const plans = new Set(
@@ -195,7 +205,7 @@ export function buildHistoryCopy(
           installmentCount: a.installmentCount,
         })),
         supersededVersions: plans.size,
-        plan: planOf(s, d.id),
+        plan: proven,
         records: r.history.map((h) => ({
           id: h.id,
           date: h.effectiveDate,
@@ -230,6 +240,7 @@ export function buildHistoryCopy(
       }
       if (p.paidCents !== null && sum !== null && sum !== p.paidCents)
         warnings.add("divergent");
+      if (r.diverges) warnings.add("divergent");
       if (p.balanceCents === null || p.paidCents === null)
         warnings.add("unknown");
       obligations.push({
@@ -256,9 +267,14 @@ export function buildHistoryCopy(
           b.date ?? b.referenceMonth ?? "9999",
         ) || a.key.localeCompare(b.key),
     );
-  const inPeriod = new Set(movements.map((m) => m.obligationId));
+  // Receivable and payable IDs live in different tables and may coincide: key by direction + ID.
+  const inPeriod = new Set(
+    movements.map((m) => `${m.direction}:${m.obligationId}`),
+  );
   const listed = obligations
-    .filter((o) => period.kind === "all" || inPeriod.has(o.id))
+    .filter(
+      (o) => period.kind === "all" || inPeriod.has(`${o.direction}:${o.id}`),
+    )
     .sort(
       (a, b) =>
         (a.description ?? "").localeCompare(b.description ?? "") ||

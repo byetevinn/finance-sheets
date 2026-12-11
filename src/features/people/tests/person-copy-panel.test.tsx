@@ -124,4 +124,23 @@ describe("cópia da pessoa (SSR; interação no E2E)", () => {
     expect(h).toContain("Net balance (informational)");
     expect(h).toContain("2026-12-15");
   });
+
+  it.each([["debts"], ["installments"], ["payments"]] as const)(
+    "fonte %s indisponível: diálogo renderiza degradado, sem cópia definitiva",
+    (key) => {
+      const snap = shareSnapshot({
+        availability: { unavailable: [key], diagnostics: [] },
+      });
+      const h = html(body(snap));
+      expect(h).toContain("Total a receber");
+      expect(h).not.toContain("Copiar texto");
+    },
+  );
+
+  it("history indisponível: o resumo bilateral independe do histórico e o diálogo não quebra", () => {
+    const snap = shareSnapshot({
+      availability: { unavailable: ["history"], diagnostics: [] },
+    });
+    expect(html(body(snap))).toContain("Total a receber");
+  });
 });
