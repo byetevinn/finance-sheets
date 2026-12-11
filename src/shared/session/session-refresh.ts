@@ -1,5 +1,7 @@
 import { forbiddenStatus } from "./forbidden";
+import type { SnapshotAvailability } from "../../domain/availability";
 import type { AuthPort, SessionState, SourcePort } from "./ports";
+import { acceptedSync, lostSheets, sanitizeAvailability } from "./sync-attempt";
 import {
   nextBackoff,
   shouldAutoRefresh,
@@ -14,6 +16,8 @@ export interface RefreshHost {
   source(auth: AuthPort): SourcePort | null;
   publish(next: SessionState): void;
   failFrom(error: unknown): void;
+  /** Re-evaluates the live authorization (expired/revoked) and drops data if it lapsed. */
+  authLapsed(): void;
   deps: SessionDeps;
 }
 
@@ -57,34 +61,60 @@ export class Refresher {
     )
       return Promise.resolve();
     if (!online) {
-      h.publish({ ...s, syncStatus: "error", syncError: "offline" });
+      h.publish({
+        ...s,
+        syncStatus: "error",
+        syncError: "offline",
+        attempt: { at: now, outcome: "offline", rejected: null },
+      });
       return Promise.resolve();
     }
     this.lastAttemptAt = now;
     const epoch = h.epoch();
-    const stale = () => epoch !== h.epoch() || h.auth() !== auth;
+    // Late responses are dropped when the session changed OR authorization is no longer current.
+    const superseded = () =>
+      epoch !== h.epoch() || h.auth() !== auth || h.state().phase !== "ready";
+    // Authorization checked again on resolution: a lapsed one drops data, never keeps them.
+    const stale = () => {
+      if (superseded()) return true;
+      if (auth.getState().status === "authorized") return false;
+      h.authLapsed();
+      return true;
+    };
     h.publish({ ...s, syncStatus: "syncing", syncError: null });
+    const fail = (
+      outcome: "rejected" | "failed",
+      rejected: SnapshotAvailability | null = null,
+    ) => {
+      this.backoffUntil = h.deps.now() + nextBackoff(++this.failures);
+      h.publish({
+        ...h.state(),
+        syncStatus: "error",
+        syncError: outcome === "rejected" ? "rejected" : "unknown",
+        attempt: { at: h.deps.now(), outcome, rejected },
+      });
+    };
     const run: Promise<void> = source
       .getSnapshot()
       .then(
         (snapshot) => {
           if (stale()) return;
-          if (snapshot.availability?.unavailable.length && h.state().snapshot) {
-            this.backoffUntil = h.deps.now() + nextBackoff(++this.failures);
-            h.publish({
-              ...h.state(),
-              syncStatus: "error",
-              syncError: "unknown",
-            });
-            return;
-          }
+          const current = h.state().snapshot;
+          // A read that would make a sheet unavailable that was available is not coherent with
+          // what is shown: keep the whole last authorized snapshot (labelled stale) and the
+          // sanitized diagnostic of the rejected attempt. Record-level isolation is accepted.
+          if (current && lostSheets(snapshot, current) > 0)
+            return fail(
+              "rejected",
+              sanitizeAvailability(snapshot.availability),
+            );
           this.failures = 0;
           this.backoffUntil = 0;
           h.publish({
             ...h.state(),
             snapshot,
             error: null,
-            lastSyncedAt: h.deps.now(),
+            ...acceptedSync(snapshot, h.deps.now(), h.state().lastFullSyncAt),
             syncStatus: "idle",
             syncError: null,
           });
@@ -92,12 +122,7 @@ export class Refresher {
         (error) => {
           if (stale()) return;
           if (forbiddenStatus(error)) return h.failFrom(error);
-          this.backoffUntil = h.deps.now() + nextBackoff(++this.failures);
-          h.publish({
-            ...h.state(),
-            syncStatus: "error",
-            syncError: "unknown",
-          });
+          fail("failed");
         },
       )
       .finally(() => {

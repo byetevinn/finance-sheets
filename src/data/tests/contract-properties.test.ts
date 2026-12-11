@@ -6,6 +6,7 @@ import { generateLab, mulberry32, type LabTables } from "../lab/lab-seeds";
 import { assembleSnapshot } from "../sheets/assemble-snapshot";
 import { entityContracts } from "../sheets/contract";
 import { sheetSchemas } from "../sheets/schema";
+import { affectedSheets } from "../../domain/availability";
 
 /**
  * Propriedades e mutações determinísticas (#164): seeds fixas e reproduzíveis, pontos de entrada
@@ -56,9 +57,10 @@ describe("propriedades do adaptador (#164)", () => {
         const { tables } = generateLab(scenario, { seed });
         const base = assemble(tables);
         const moved = assemble(scramble(tables, seed));
-        expect(moved.availability?.unavailable, `${scenario}/${seed}`).toEqual(
-          [],
-        );
+        expect(
+          affectedSheets(moved.availability),
+          `${scenario}/${seed}`,
+        ).toEqual([]);
         expect(dataOf(moved)).toEqual(dataOf(base));
       }
   });
@@ -85,11 +87,13 @@ describe("propriedades do adaptador (#164)", () => {
         const snap = assemble(cut);
         const label = `${entity.key}.${spec.property}`;
         if (spec.optional)
-          expect(snap.availability?.unavailable, label).not.toContain(
+          expect(affectedSheets(snap.availability), label).not.toContain(
             entity.key,
           );
         else {
-          expect(snap.availability?.unavailable, label).toContain(entity.key);
+          expect(affectedSheets(snap.availability), label).toContain(
+            entity.key,
+          );
           expect(
             snap.availability?.diagnostics.find((d) => d.sheet === entity.name)
               ?.category,
@@ -107,7 +111,9 @@ describe("propriedades do adaptador (#164)", () => {
       const cut = structuredClone(tables);
       cut[entity.name][2][0] = cut[entity.name][1][0];
       const snap = assemble(cut);
-      expect(snap.availability?.unavailable, entity.key).toContain(entity.key);
+      expect(affectedSheets(snap.availability), entity.key).toContain(
+        entity.key,
+      );
       expect(
         snap.availability?.diagnostics.map((d) => d.category),
         entity.key,
@@ -131,7 +137,7 @@ describe("mutações, privacidade e recuperação (#164)", () => {
     for (const fault of labFaults) {
       const { tables } = generateInconsistent(fault.id, 9);
       expect(() => snapshotFromTables(tables), fault.id).toThrow();
-      expect(assemble(tables).availability?.unavailable, fault.id).toContain(
+      expect(affectedSheets(assemble(tables).availability), fault.id).toContain(
         fault.entity,
       );
     }
@@ -140,25 +146,39 @@ describe("mutações, privacidade e recuperação (#164)", () => {
     for (const fault of labFaults) {
       const { tables } = generateInconsistent(fault.id, 9);
       for (const diagnostic of assemble(tables).availability?.diagnostics ?? [])
-        expect(Object.keys(diagnostic).sort()).toEqual([
-          "action",
-          "category",
-          "field",
-          "severity",
-          "sheet",
-        ]);
+        // Allowlist: só metadados estruturais; localização é numérica, nunca valor ou ID.
+        expect(
+          Object.keys(diagnostic).filter(
+            (k) =>
+              ![
+                "action",
+                "category",
+                "field",
+                "severity",
+                "sheet",
+                "scope",
+                "key",
+                "count",
+                "locations",
+              ].includes(k),
+          ),
+        ).toEqual([]);
     }
   });
   it("entidades independentes mantêm seus registros e a correção restaura a disponibilidade", () => {
     const fault = labFaults.find((f) => f.id === "dangling_receipt_debt")!;
     const { tables, oracle } = generateInconsistent(fault.id, 3);
     const broken = assemble(tables);
-    expect(broken.receipts).toEqual([]);
+    // Só o recebimento defeituoso é isolado; os demais registros continuam válidos.
+    expect(broken.receipts).toHaveLength(
+      generateLab("complete", { seed: 3 }).tables["Recebimentos"].length - 2,
+    );
+    expect(broken.availability?.incomplete).toContain("receipts");
     expect(
       broken.payables.reduce((s, p) => s + (p.originalCents ?? 0), 0),
     ).toBe(oracle.open.payableCents + oracle.payments.totalCents);
     const healed = assemble(generateLab("complete", { seed: 3 }).tables);
-    expect(healed.availability?.unavailable).toEqual([]);
+    expect(affectedSheets(healed.availability)).toEqual([]);
     expect(healed.receipts.length).toBeGreaterThan(0);
   });
 });

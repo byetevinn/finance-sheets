@@ -8,6 +8,7 @@ import { validateSnapshot } from "../sheets/validation";
 import { moduleAvailable } from "../../domain/availability";
 import { buildPayables } from "../../features/payables/lib/payables-model";
 import { buildReceivables } from "../../features/receivables/lib/receivables-model";
+import { affectedSheets } from "../../domain/availability";
 
 const MARCH_1 = 45352; // 2024-03-01 (serial UNFORMATTED_VALUE)
 const JANUARY_1 = 45292; // 2024-01-01
@@ -57,7 +58,7 @@ describe("vocabulário de base do mês por entidade (#159) — caminho parcial",
       payables,
       payments: [payment("Competência da conta")],
     });
-    expect(s.availability?.unavailable).toEqual([]);
+    expect(affectedSheets(s.availability)).toEqual([]);
     expect(s.availability?.diagnostics).toEqual([]);
     expect(moduleAvailable(s, "payables")).toBe(true);
     expect(s.payments[0]).toMatchObject({
@@ -76,7 +77,7 @@ describe("vocabulário de base do mês por entidade (#159) — caminho parcial",
         payables,
         payments: [payment(basis, MARCH_1)],
       });
-      expect(s.availability?.unavailable).toEqual([]);
+      expect(affectedSheets(s.availability)).toEqual([]);
     },
   );
 
@@ -109,13 +110,13 @@ describe("vocabulário de base do mês por entidade (#159) — caminho parcial",
       debts,
       receipts: [receipt("Competência da parcela")],
     });
-    expect(ok.availability?.unavailable).toEqual([]);
+    expect(affectedSheets(ok.availability)).toEqual([]);
     const bad = build({
       people,
       debts,
       receipts: [receipt("Competência da conta")],
     });
-    expect(bad.availability?.unavailable).toContain("receipts");
+    expect(affectedSheets(bad.availability)).toContain("receipts");
   });
 
   it("rejeita 'Competência da parcela' em Pagamentos e valores desconhecidos, bloqueando só o pertinente", () => {
@@ -127,8 +128,8 @@ describe("vocabulário de base do mês por entidade (#159) — caminho parcial",
         payments: [payment(basis)],
         receipts: [receipt("Data real")],
       });
-      expect(s.availability?.unavailable).toContain("payments");
-      expect(s.availability?.unavailable).not.toContain("receipts");
+      expect(affectedSheets(s.availability)).toContain("payments");
+      expect(affectedSheets(s.availability)).not.toContain("receipts");
       expect(moduleAvailable(s, "receivables")).toBe(true);
       expect(buildReceivables(s).rows).toHaveLength(1);
     }
@@ -142,7 +143,7 @@ describe("vocabulário de base do mês por entidade (#159) — caminho parcial",
       payments: [payment("Competência da conta")],
       receipts: [receipt("Competência da parcela")],
     });
-    expect(s.availability?.unavailable).toEqual([]);
+    expect(affectedSheets(s.availability)).toEqual([]);
     expect(s.receipts[0].amountCents).toBe(200);
     expect(s.payments[0].amountCents).toBe(3000);
   });

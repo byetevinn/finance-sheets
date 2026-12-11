@@ -54,6 +54,8 @@ export const agendaEn = {
   "agenda.uncertain": "Undetermined plans",
   "agenda.uncertainNote":
     "Unrecognized plan state or installments that disagree with the balance: listed but outside the totals; no amount or date was invented.",
+  "agenda.uncertain.coverage":
+    "Calculated values depend on records isolated for invalid data",
   "agenda.uncertainBadge": "Undetermined plan",
   "agenda.uncertain.unknownState": "Unrecognized plan state",
   "agenda.uncertain.divergent":

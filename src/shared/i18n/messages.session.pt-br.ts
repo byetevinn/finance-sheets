@@ -57,6 +57,8 @@ export const sessionPtBR = {
     "Não foi possível atualizar. Os dados exibidos são da última atualização bem-sucedida:",
   "sync.offline":
     "Sem conexão. Os dados exibidos podem estar desatualizados; última atualização:",
+  "sync.rejected":
+    "A última atualização trouxe falhas de leitura e foi descartada. Os dados exibidos são da última atualização válida e podem estar desatualizados.",
   "sync.retry": "Tentar novamente",
   "version.label": "Versão",
   "version.candidate": "candidata",

@@ -1,5 +1,10 @@
 import { sumKnown, type SnapshotView } from "../../../shared/lib/snapshot-view";
-import { moduleAvailable } from "../../../domain/availability";
+import {
+  indicatorsKnown,
+  moduleAvailable,
+  moduleCoverage,
+  type SheetKey,
+} from "../../../domain/availability";
 import { addDays } from "../../agenda/lib/agenda-dates";
 import { cutItems } from "../../agenda/lib/agenda-cut";
 import type { AgendaItem } from "../../agenda/lib/agenda-model";
@@ -27,6 +32,8 @@ export interface AttentionItem {
   cents?: number | null;
   /** Entries in the same cut whose plan cannot be proven: listed and flagged, not in `count`. */
   uncertainCount?: number;
+  /** Cobertura incompleta: a contagem é um mínimo (só registros validados) e o valor é desconhecido. */
+  partial?: boolean;
   /** Where the drill-down lands, with the filter that reproduces exactly this population. */
   target: SearchTarget;
 }
@@ -62,9 +69,15 @@ export function buildAttention(
   personId: string | null = null,
 ): AttentionItem[] {
   const out: AttentionItem[] = [];
-  const pick = <T>(xs: T[], cents: (x: T) => number | null) => ({
+  const pick = <T>(
+    xs: T[],
+    cents: (x: T) => number | null,
+    module: Parameters<typeof moduleCoverage>[1],
+    source: SheetKey,
+  ) => ({
     count: xs.length,
-    cents: sumKnown(xs.map(cents)),
+    cents: indicatorsKnown(s, source) ? sumKnown(xs.map(cents)) : null,
+    ...(moduleCoverage(s, module) === "partial" ? { partial: true } : {}),
   });
   const who = personId ?? undefined;
   // A module whose source tables are unavailable contributes nothing: no misleading zero or link.
@@ -76,13 +89,13 @@ export function buildAttention(
       {
         kind: "overdueReceivables",
         unit: "debts",
-        ...pick(overdue, (d) => d.overdueCents),
+        ...pick(overdue, (d) => d.overdueCents, "receivables", "debts"),
         target: { section: "receivables", bucket: "overdue", personId: who },
       },
       {
         kind: "undatedReceivables",
         unit: "debts",
-        ...pick(undated, (d) => d.undatedCents),
+        ...pick(undated, (d) => d.undatedCents, "receivables", "debts"),
         target: { section: "receivables", bucket: "undated", personId: who },
       },
     );
@@ -97,13 +110,13 @@ export function buildAttention(
       {
         kind: "overduePayables",
         unit: "payables",
-        ...pick(late, (r) => r.payable.balanceCents),
+        ...pick(late, (r) => r.payable.balanceCents, "payables", "payables"),
         target: { section: "payables", bucket: "late", creditorId: who },
       },
       {
         kind: "undatedPayables",
         unit: "payables",
-        ...pick(undated, (r) => r.payable.balanceCents),
+        ...pick(undated, (r) => r.payable.balanceCents, "payables", "payables"),
         target: { section: "payables", bucket: "undated", creditorId: who },
       },
     );
@@ -117,6 +130,7 @@ export function buildAttention(
       // Plans that cannot be proven are not counted as normal obligations: reported apart.
       count: all.filter((i) => !i.uncertain).length,
       uncertainCount: all.filter((i) => i.uncertain).length,
+      ...(moduleCoverage(s, "agenda") === "partial" ? { partial: true } : {}),
       target: { section: "agenda", personId: who, window },
     });
   }
@@ -125,6 +139,7 @@ export function buildAttention(
       kind: "pendingSettlements",
       unit: "events",
       count: settlementEvents(s, personId).length,
+      ...(moduleCoverage(s, "events") === "partial" ? { partial: true } : {}),
       target: {
         section: "events",
         personId: who,

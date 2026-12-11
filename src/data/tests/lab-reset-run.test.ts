@@ -88,7 +88,7 @@ describe("execução do reset na sandbox vinculada (#162/F2/F3)", () => {
     const fault = generateInconsistent("formula_error");
     const b = box();
     await executeReset(await grant(buildResetPlan(structure, fault.tables)), b);
-    expect(b.readTable("Dívidas")[1][4]).toBe("#REF!");
+    expect(b.readTable("Dívidas")[1][7]).toBe("#REF!");
     expect(b.destroyedFormulas).toBe(0);
   });
   it("falha intermediária é identificada, preserva fórmulas e a reexecução recupera o estado final", async () => {

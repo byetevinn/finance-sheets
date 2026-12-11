@@ -72,7 +72,7 @@ export const labFaults: readonly LabFault[] = [
     id: "formula_error",
     entity: "debts",
     category: "formula_error",
-    apply: (t) => cell(t, "debts", "description", "#REF!"),
+    apply: (t) => cell(t, "debts", "originalCents", "#REF!"),
   },
   {
     id: "participant_balance",

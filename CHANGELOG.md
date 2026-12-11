@@ -2,6 +2,25 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [Versionamento Semântico](https://semver.org/lang/pt-BR/). / Format based on Keep a Changelog and Semantic Versioning.
 
+## [2.6.0] — 2026-12-11
+
+### Adicionado / Added
+
+- **Isolamento granular e resiliência visual (#165, 5 SP):** defeitos em registro, campo, fórmula, ID duplicado ou vínculo isolam só o que é afetado; abas ficam "incompletas" e agregados dependentes ficam desconhecidos (nunca zero nem soma parcial); IDs duplicados excluem todas as ocorrências; diagnósticos com linha/coluna físicas comprovadas; cópia bloqueada com cobertura parcial; Error Boundaries por área. / Granular isolation by record, field, formula, duplicate ID and relationship; incomplete sheets make dependent aggregates unknown; physical row/column locations; unsafe copy blocked; per-area Error Boundaries.
+- **Recuperação granular e consistência das atualizações (#167, 3 SP):** leitura parcial coerente substitui a anterior com sinalização; regressão de aba é rejeitada mantendo o último snapshot inteiro desatualizado e o diagnóstico sanitizado da tentativa separado; horário integral não renova em leitura parcial; autorização revalidada ao resolver. / Coherent partial reads replace the previous one with flags; sheet regressions are rejected keeping the last whole snapshot stale, with a separate sanitized diagnostic.
+- **Central de diagnóstico e saúde (#166, 3 SP):** em Configurações (sem item na navegação), com saúde geral, atualidade, áreas, problemas com localização A1, impacto e ação, e aviso contextual com link; somente leitura. / Health center in Settings with overall health, freshness, areas and located problems; read-only.
+
+### Corrigido / Fixed
+
+- **Correção consolidada da auditoria do PR #172 (F01–F04):** registro preenchido sem ID é isolado e localizado (nunca ignorado); totais diários e mensais da agenda e a marca de parcial respeitam a dependência transitiva entre indicadores; valores calculados, estados, selos, filtros e subtotais de registros que dependem de registros isolados passam a "indeterminado" (sem recalcular fórmulas); o console deixa de registrar mensagem e pilha de erros capturados pelo React. / Filled rows without ID are isolated and located; agenda totals follow transitive indicator dependency; calculated values of records depending on isolated records become undetermined; React caught-error console output is sanitized.
+
+- **F03-R1:** a Agenda mantém obrigações com cobertura incerta visíveis e indeterminadas, sem alerta de atraso ou quitação indevidos; recuperação sintética verificada. / Uncertain obligations remain visible and undetermined, without false overdue or settled states; synthetic recovery verified.
+
+### Validação e limites / Validation and limits
+
+- Aceite técnico sintético (fixtures e laboratório N0/N1; E2E Chromium sintético). Não é homologação real: sem dados reais, sem Google real, sem alteração de OAuth/escrita. Publicação autorizada pelo proprietário e condicionada aos gates de lançamento. / Synthetic technical acceptance only; not real homologation; owner-authorized release subject to release gates.
+- Limites: valores de registros válidos vêm da planilha (não recalculados); o mapa de fontes de indicadores é conservador (`docs/data/resiliencia-modulos.md`); Error Boundary em DOM real verificado por injeção no navegador, sem dados reais.
+
 ## [2.5.0] — 2026-12-10
 
 ### Adicionado / Added

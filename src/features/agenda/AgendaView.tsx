@@ -184,6 +184,7 @@ export function AgendaView({
                     focusDay={focusDay}
                     onFocusDay={onFocusDay}
                     onSelect={setDay}
+                    known={agenda.known}
                   />
                   <AgendaLegend />
                 </div>

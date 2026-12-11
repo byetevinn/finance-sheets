@@ -1,5 +1,5 @@
 import type { SheetKey } from "../../domain/availability";
-import { contractFor, type FieldType } from "./contract";
+import { contractFor, type FieldSpec, type FieldType } from "./contract";
 import { cents, date, month, number, text, timestamp } from "./convert";
 
 type Parser = (value: unknown) => string | number | null;
@@ -13,16 +13,26 @@ const parsers: Record<Exclude<FieldType, "raw">, Parser> = {
   month,
 };
 
+/**
+ * `onFieldError` decide o destino de um campo que não converte (retorna o valor substituto);
+ * sem ele o erro propaga (caminho estrito da fixture). O ID continua sempre estrito.
+ */
 export function mapRow(
   key: SheetKey,
   row: unknown[],
+  onFieldError?: (spec: FieldSpec) => string | number | null,
 ): Record<string, string | number | null> {
   const id = text(row[0]);
   if (!id) throw new Error("Invalid ID");
   const record: Record<string, string | number | null> = { id };
   for (const spec of contractFor(key).fields) {
     if (spec.type === "raw" || spec.property === "id") continue;
-    record[spec.property] = parsers[spec.type](row[spec.column]);
+    try {
+      record[spec.property] = parsers[spec.type](row[spec.column]);
+    } catch (error) {
+      if (!onFieldError) throw error;
+      record[spec.property] = onFieldError(spec);
+    }
   }
   return record;
 }

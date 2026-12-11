@@ -1,3 +1,4 @@
+import type { SnapshotAvailability } from "../../domain/availability";
 import type { SnapshotView } from "../lib/snapshot-view";
 
 /** Mirrors createGoogleAuth in docs/contrato-mvp.md (src/auth/google-auth.ts, owned by engineering). */
@@ -72,6 +73,19 @@ export type SessionPhase =
   | "signed-out"
   | "error";
 
+/** Resultado da última tentativa de atualização, separado do dado apresentado (#167). */
+export type SyncOutcome = "ok" | "partial" | "rejected" | "failed" | "offline";
+export interface SyncAttempt {
+  /** Instante da tentativa (epoch ms); nunca renova o horário da última leitura válida. */
+  at: number;
+  outcome: SyncOutcome;
+  /**
+   * Somente `rejected`: diagnóstico estrutural sanitizado da leitura descartada (sem dados,
+   * valores ou IDs). Fica só em memória e nunca é tratado como dado apresentado.
+   */
+  rejected: SnapshotAvailability | null;
+}
+
 export type RecoveryState = "idle" | "trying" | "failed";
 export type SyncStatus = "idle" | "syncing" | "error";
 
@@ -83,6 +97,10 @@ export interface SessionState {
   error: string | null;
   /** Last successful private load/refresh (epoch ms). Null when never synced or data was dropped. */
   lastSyncedAt: number | null;
+  /** Última leitura integral (sem abas indisponíveis nem registros isolados); não renova em parcial. */
+  lastFullSyncAt: number | null;
+  /** Última tentativa de atualização (qualquer resultado); null sem tentativa na sessão. */
+  attempt: SyncAttempt | null;
   syncStatus: SyncStatus;
   syncError: string | null;
   recovery: RecoveryState;

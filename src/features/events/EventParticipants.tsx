@@ -74,7 +74,11 @@ export function EventParticipants({ detail }: { detail: EventDetail }) {
       />
       <p className="text-sm text-[var(--color-muted)]">
         {t("ev.balanceSum")}: {money(detail.balanceSumCents)}{" "}
-        {detail.reconciles ? "✓" : `— ${t("ev.notZero")}`}
+        {detail.reconciles
+          ? "✓"
+          : detail.partial && detail.balanceSumCents === null
+            ? ""
+            : `— ${t("ev.notZero")}`}
       </p>
     </section>
   );

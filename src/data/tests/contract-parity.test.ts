@@ -5,6 +5,7 @@ import { entityContracts, referenceLinks } from "../sheets/contract";
 import { snapshotFromTables } from "../fixture-data-source";
 import { sheetSchemas } from "../sheets/schema";
 import { monthBasisVocabulary } from "../sheets/vocabulary";
+import { affectedSheets } from "../../domain/availability";
 
 type Tables = Record<string, unknown[][]>;
 const fixture = (): Tables =>
@@ -54,7 +55,7 @@ function verdict(mutate: (tables: Tables) => void) {
   const result = partial(tables);
   return {
     full,
-    unavailable: result.availability?.unavailable ?? [],
+    unavailable: affectedSheets(result.availability),
     categories: (result.availability?.diagnostics ?? []).map(
       (item) => item.category,
     ),
@@ -246,16 +247,16 @@ describe("regressão F1: fixture e produção compartilham a leitura", () => {
       "Invalid reference: receipts group",
     );
     const result = partial(tables);
-    expect(result.availability?.unavailable).toContain("receipts");
+    expect(affectedSheets(result.availability)).toContain("receipts");
     expect(result.availability?.diagnostics[0].category).toBe(
       "invalid_reference",
     );
   });
-  it("mantém a política: fixture lança, produção isola somente a aba", () => {
+  it("mantém a política: fixture lança, produção exclui só as ocorrências duplicadas", () => {
     const tables = fixture();
     tables["Pessoas"][1][0] = tables["Pessoas"][2][0];
     expect(() => snapshotFromTables(tables)).toThrow("duplicate_id");
-    expect(partial(tables).availability?.unavailable).toContain("people");
+    expect(affectedSheets(partial(tables).availability)).toContain("people");
   });
 });
 
@@ -273,7 +274,7 @@ describe("entradas ambíguas e conversores", () => {
       const tables = fixture();
       row(tables, key)[column] = value;
       const result = partial(tables);
-      expect(result.availability?.unavailable).toContain(key);
+      expect(affectedSheets(result.availability)).toContain(key);
       expect(result[key as "debts"]).toEqual([]);
     });
   it("preserva data ausente e competência como valores explícitos, sem inventar", () => {
@@ -282,7 +283,7 @@ describe("entradas ambíguas e conversores", () => {
     debt[6] = "";
     row(tables, "receipts")[11] = "";
     const result = partial(tables);
-    expect(result.availability?.unavailable).toEqual([]);
+    expect(affectedSheets(result.availability)).toEqual([]);
     expect(result.debts[0].originDate).toBeNull();
     expect(result.receipts[0].referenceMonth).toBeNull();
   });

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { moduleCoverage } from "../../../domain/availability";
 import { useT } from "../../../shared/i18n/locale-context";
 import type { SnapshotView } from "../../../shared/lib/snapshot-view";
 import { Button } from "../../../shared/ui/Button";
@@ -26,9 +27,11 @@ export function CopyDialogBody({
   onClose?: () => void;
 }) {
   const t = useT();
-  return stale ? (
+  // Cobertura parcial nunca alimenta uma cobrança: o resumo omitiria registros isolados.
+  const incomplete = moduleCoverage(snapshot, "copy") !== "available";
+  return stale || incomplete ? (
     <p role="alert" className="m-0 text-sm text-[var(--color-warning)]">
-      {t("copy.stale")}
+      {t(stale ? "copy.stale" : "cover.copyBlocked")}
     </p>
   ) : (
     <CopySummaryContent

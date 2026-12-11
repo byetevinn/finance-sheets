@@ -1,4 +1,10 @@
-import { requireModule } from "../../../domain/availability";
+import {
+  indicatorsKnown,
+  isUncertain,
+  moduleCoverage,
+  requireModule,
+  type SheetKey,
+} from "../../../domain/availability";
 import {
   dueKind,
   isLate,
@@ -8,12 +14,13 @@ import {
 import { sumKnown } from "../../../shared/lib/snapshot-view";
 import type { Iso, SnapshotView } from "../../../shared/lib/snapshot-view";
 import { planStateOf } from "../../../domain/plan-state";
+import type { KnownKinds } from "./agenda-days";
 import { uncertainInstallments, type PlanUncertainty } from "./agenda-plans";
 
 export type AgendaKind =
   "receivable" | "receipt" | "payable" | "payment" | "event";
 export type AgendaStatus =
-  "paid" | "pending" | "overdue" | "undated" | "provisional";
+  "paid" | "pending" | "overdue" | "undated" | "provisional" | "unknown";
 /** Type filter: receipts follow receivables, payments follow payables. */
 export type AgendaType = "" | "receive" | "pay" | "event";
 export type AgendaGroupBy = "date" | "person" | "status";
@@ -61,6 +68,10 @@ export interface Agenda {
   items: AgendaItem[];
   /** Obligations without a date; independent of the month. */
   undated: AgendaItem[];
+  /** Cobertura incompleta: itens validados apenas; totais desconhecidos. */
+  partial: boolean;
+  /** Cobertura transitiva por natureza (receber/pagar), usada em totais e subtotais diários. */
+  known: KnownKinds;
   totals: AgendaTotals;
 }
 
@@ -92,7 +103,10 @@ export function buildAgenda(
     if (planStateOf(i) === "inactive") continue;
     const kind = dueKind(i.dueDate, i.datePrecision);
     const debt = s.debts.find((d) => d.id === i.debtId);
-    const settled = i.balanceCents === 0;
+    const doubt = doubtful.get(i.id) ?? null;
+    // Incerteza de cobertura: o estado financeiro é indeterminado (data e natureza seguem provadas).
+    const indeterminate = doubt === "coverage";
+    const settled = !indeterminate && i.balanceCents === 0;
     all.push({
       id: `i:${i.id}`,
       kind: "receivable",
@@ -102,23 +116,27 @@ export function buildAgenda(
       personName: nameOf(i.personId),
       title: debt?.description ?? null,
       amountCents: settled ? i.expectedCents : i.balanceCents,
-      status: settled
-        ? "paid"
-        : !i.dueDate
-          ? "undated"
-          : isLate(kind, i.dueDate, today)
-            ? "overdue"
-            : "pending",
+      status: indeterminate
+        ? "unknown"
+        : settled
+          ? "paid"
+          : !i.dueDate
+            ? "undated"
+            : isLate(kind, i.dueDate, today)
+              ? "overdue"
+              : "pending",
       settled,
       installmentNumber: i.number,
       expectedCents: i.expectedCents,
       receivedCents: i.receivedCents,
-      uncertain: doubtful.get(i.id) ?? null,
+      uncertain: doubt,
     });
   }
   for (const p of s.payables) {
     const kind = dueKind(p.dueDate, p.datePrecision);
-    const settled = p.balanceCents !== null && p.balanceCents <= 0;
+    const indeterminate = isUncertain(s, "payables", p.id);
+    const settled =
+      !indeterminate && p.balanceCents !== null && p.balanceCents <= 0;
     all.push({
       id: `a:${p.id}`,
       kind: "payable",
@@ -128,18 +146,20 @@ export function buildAgenda(
       personName: nameOf(p.creditorId),
       title: p.description,
       amountCents: settled ? p.originalCents : p.balanceCents,
-      status: settled
-        ? "paid"
-        : !p.dueDate
-          ? "undated"
-          : isLate(kind, p.dueDate, today)
-            ? "overdue"
-            : "pending",
+      status: indeterminate
+        ? "unknown"
+        : settled
+          ? "paid"
+          : !p.dueDate
+            ? "undated"
+            : isLate(kind, p.dueDate, today)
+              ? "overdue"
+              : "pending",
       settled,
       installmentNumber: p.installmentNumber,
       expectedCents: p.originalCents,
       receivedCents: p.paidCents,
-      uncertain: null,
+      uncertain: indeterminate ? "coverage" : null,
     });
   }
   for (const r of s.receipts) {
@@ -220,23 +240,44 @@ export function buildAgenda(
         (a.date ?? "").localeCompare(b.date ?? "") || a.id.localeCompare(b.id),
     );
   const undated = visible.filter(
-    (x) => !x.date && x.status === "undated" && !x.settled,
+    (x) =>
+      !x.date &&
+      (x.status === "undated" || x.status === "unknown") &&
+      !x.settled,
   );
   const listed = [...items, ...undated];
   const unsettled = (k: AgendaKind) =>
     listed.filter((x) => x.kind === k && !x.settled && !x.uncertain);
+  // Fonte incompleta: totais ficam desconhecidos; a lista traz só registros validados.
+  const sumOf = (keys: SheetKey[], values: (number | null)[]) =>
+    indicatorsKnown(s, ...keys) ? sumKnown(values) : null;
+  const known: KnownKinds = {
+    receivable: indicatorsKnown(s, "installments"),
+    payable: indicatorsKnown(s, "payables"),
+  };
   return {
     items,
     undated,
+    partial:
+      moduleCoverage(s, "agenda") !== "available" ||
+      !known.receivable ||
+      !known.payable,
+    known,
     totals: {
-      receivableCents: sumKnown(
+      receivableCents: sumOf(
+        ["installments"],
         unsettled("receivable").map((x) => x.amountCents),
       ),
-      payableCents: sumKnown(unsettled("payable").map((x) => x.amountCents)),
-      receivedCents: sumKnown(
+      payableCents: sumOf(
+        ["payables"],
+        unsettled("payable").map((x) => x.amountCents),
+      ),
+      receivedCents: sumOf(
+        ["receipts", "installments"],
         items.filter((x) => x.kind === "receipt").map((x) => x.amountCents),
       ),
-      paidCents: sumKnown(
+      paidCents: sumOf(
+        ["payments"],
         items.filter((x) => x.kind === "payment").map((x) => x.amountCents),
       ),
       uncertainCount: listed.filter((x) => x.uncertain && !x.settled).length,
