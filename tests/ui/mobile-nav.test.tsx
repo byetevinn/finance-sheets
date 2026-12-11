@@ -26,7 +26,7 @@ describe("navegação e header enxuto (#88)", () => {
   it("barra inferior fixa só com os 4 módulos financeiros, respeitando safe-area", () => {
     const html = shell("pt-BR");
     const nav = html.slice(html.lastIndexOf("<nav aria-label"));
-    for (const label of ["Início", "Receber", "Pagar", "Eventos"])
+    for (const label of ["Início", "Receber", "Pagar", "Pessoas", "Eventos"])
       expect(nav).toContain(label);
     expect(nav).not.toContain("Configurações");
     expect(nav).not.toContain("Mais");

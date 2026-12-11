@@ -7,6 +7,7 @@ import type {
   SummaryItem,
   SummaryKind,
   SummaryPeriod,
+  SummaryWarning,
 } from "./debt-summary-types";
 import { collectOpenItems } from "./open-items";
 
@@ -58,10 +59,33 @@ export function buildDebtSummary(
   today: string,
   includeOthersOption = false,
 ): DebtSummary {
+  const { items, warnings } = collectOpenItems(s, personId, today);
+  return summarizeItems(
+    { items, warnings },
+    {
+      personId,
+      personName: s.people.find((p) => p.id === personId)?.name ?? null,
+    },
+    period,
+    today,
+    includeOthersOption,
+  );
+}
+
+/**
+ * Places already-proven open slices into the period sections. Direction-agnostic: the bilateral
+ * summary feeds payables through the same placement so both directions share one cut.
+ */
+export function summarizeItems(
+  { items, warnings }: { items: SummaryItem[]; warnings: SummaryWarning[] },
+  who: { personId: string; personName: string | null },
+  period: SummaryPeriod,
+  today: string,
+  includeOthersOption = false,
+): DebtSummary {
   const { start, end } = periodBounds(period, today);
   const current = today.slice(0, 7);
   const includeOthers = period.kind === "all" ? true : includeOthersOption;
-  const { items, warnings } = collectOpenItems(s, personId, today);
   const inPeriod = (m: string) => m >= start && (end === null || m <= end);
   const estimated: SummaryItem[] = [];
   const others: OtherPending = {
@@ -133,8 +157,8 @@ export function buildDebtSummary(
           ? "emptyPeriod"
           : "empty";
   return {
-    personId,
-    personName: s.people.find((p) => p.id === personId)?.name ?? null,
+    personId: who.personId,
+    personName: who.personName,
     period,
     start,
     end,
@@ -155,16 +179,26 @@ export function buildDebtSummary(
   };
 }
 
+/** Dated months of proven open slices (no month for undated or flexible ones), unsorted. */
+export function itemMonths(items: readonly SummaryItem[]): string[] {
+  const out: string[] = [];
+  for (const i of items) {
+    const m = monthOf(i.dueDate);
+    if (m && i.dueKind !== "none" && i.dueKind !== "flexible") out.push(m);
+  }
+  return out;
+}
+
 /** Months offered in the specific-month picker: current month plus every dated open slice. */
 export function summaryMonths(
   s: SnapshotView,
   personId: string,
   today: string,
 ): string[] {
-  const set = new Set([today.slice(0, 7)]);
-  for (const i of collectOpenItems(s, personId, today).items) {
-    const m = monthOf(i.dueDate);
-    if (m && i.dueKind !== "none" && i.dueKind !== "flexible") set.add(m);
-  }
-  return [...set].sort();
+  return [
+    ...new Set([
+      today.slice(0, 7),
+      ...itemMonths(collectOpenItems(s, personId, today).items),
+    ]),
+  ].sort();
 }

@@ -5,7 +5,13 @@ export type SheetKey = Exclude<
   "diagnostics" | "availability"
 >;
 export type ModuleKey =
-  "dashboard" | "receivables" | "payables" | "events" | "copy" | "agenda";
+  | "dashboard"
+  | "receivables"
+  | "payables"
+  | "events"
+  | "copy"
+  | "agenda"
+  | "people";
 /** Granularidade do diagnóstico (#165): aba inteira, registro, campo isolado ou relação. */
 export type DiagnosticScope = "sheet" | "record" | "field" | "relation";
 /** Posição física comprovada (1-based, após resolução/reordenação de cabeçalhos); nunca valores/IDs. */
@@ -159,6 +165,8 @@ export const moduleDependencies: Record<ModuleKey, readonly SheetKey[]> = {
     "events",
     "participants",
   ],
+  /** The Central only needs the person registry; each financial side degrades on its own. */
+  people: ["people"],
   copy: [
     "people",
     "debts",

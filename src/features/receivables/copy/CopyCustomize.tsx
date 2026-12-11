@@ -1,14 +1,14 @@
 import { useT } from "../../../shared/i18n/locale-context";
 import type { MessageKey } from "../../../shared/i18n/messages";
 import { Button } from "../../../shared/ui/Button";
-import { SelectField } from "../../../shared/ui/SelectField";
-import { Choice, Toggle } from "./CopyChoice";
+import { Choice, Toggle } from "../../../shared/copy/CopyChoice";
+import { MonthSelect } from "../../../shared/copy/MonthSelect";
 import {
   type CopyDetail,
   type CopyGroup,
   type CopyOptions,
 } from "./copy-options";
-import { formatMonthTitle, type SummaryFormat } from "./debt-summary-format";
+import { type SummaryFormat } from "../../../shared/copy/copy-format";
 import type { SummaryPeriod } from "./debt-summary-types";
 import type { Locale } from "../../../shared/i18n/messages";
 
@@ -18,33 +18,6 @@ const PERIODS: { id: SummaryPeriod["kind"]; key: MessageKey }[] = [
   { id: "next", key: "copy.period.next" },
   { id: "all", key: "copy.period.all" },
 ];
-
-/** Month picker shared by the "specific month" preset and the custom panel. */
-export function MonthSelect({
-  month,
-  months,
-  locale,
-  onChange,
-}: {
-  month: string;
-  months: string[];
-  locale: Locale;
-  onChange: (m: string) => void;
-}) {
-  const t = useT();
-  return (
-    <SelectField
-      label={t("copy.month")}
-      value={month}
-      onChange={onChange}
-      className="w-full"
-      options={[...new Set([...months, month])].sort().map((m) => ({
-        value: m,
-        label: formatMonthTitle(m, locale),
-      }))}
-    />
-  );
-}
 
 export interface CopyCustomizeProps {
   locale: Locale;

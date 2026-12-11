@@ -17,6 +17,10 @@ export interface SearchTarget {
   window?: { from: string; to: string };
   /** Dashboard drill-down (events): lifecycle status of the events to list (validated by the page). */
   status?: string;
+  /** People hub: section to reopen (validated by the page). */
+  tab?: string;
+  /** People hub: dialog to open on arrival (validated by the page). */
+  dialog?: "bilateral";
 }
 
 export interface SearchEntry {

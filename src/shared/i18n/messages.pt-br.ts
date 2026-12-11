@@ -4,7 +4,11 @@ import { agendaPtBr } from "./messages.agenda.pt-br";
 import { chartPtBr } from "./messages.chart.pt-br";
 import { sessionPtBR } from "./messages.session.pt-br";
 import { copyPtBr } from "./messages.copy.pt-br";
+import { peoplePtBr } from "./messages.people.pt-br";
 import { healthPtBr } from "./messages.health.pt-br";
+import { pcopyPtBr } from "./messages.pcopy.pt-br";
+import { eventsPtBr } from "./messages.events.pt-br";
+import { settingsPtBr } from "./messages.settings.pt-br";
 import { navPtBr } from "./messages.nav.pt-br";
 import { shortcutsPtBr } from "./messages.shortcuts.pt-br";
 export const ptBR = {
@@ -267,5 +271,9 @@ export const ptBR = {
   ...dashboardPtBr,
   ...chartPtBr,
   ...shortcutsPtBr,
+  ...peoplePtBr,
   ...healthPtBr,
+  ...pcopyPtBr,
+  ...eventsPtBr,
+  ...settingsPtBr,
 } as const;

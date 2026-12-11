@@ -1,9 +1,18 @@
 import { useLocale, useT } from "../../shared/i18n/locale-context";
 import { CurrencyText } from "../../shared/ui/CurrencyText";
 import { ResponsiveTable } from "../../shared/ui/ResponsiveTable";
+import { Button } from "../../shared/ui/Button";
+import type { SearchTarget } from "../search/search-index";
 import type { EventDetail } from "./lib/event-model";
 
-export function EventParticipants({ detail }: { detail: EventDetail }) {
+export function EventParticipants({
+  detail,
+  onLink,
+}: {
+  detail: EventDetail;
+  /** Opens the person in the People hub (ID in memory only); absent = no link. */
+  onLink?: (target: SearchTarget) => void;
+}) {
   const t = useT();
   const locale = useLocale();
   const money = (c: number | null, tone: "auto" | "neutral" = "neutral") => (
@@ -70,6 +79,27 @@ export function EventParticipants({ detail }: { detail: EventDetail }) {
               </span>
             ),
           },
+          ...(onLink
+            ? [
+                {
+                  key: "l",
+                  header: t("evx.openPeople"),
+                  render: (r: (typeof detail.participants)[number]) => {
+                    const id = r.participant.personId;
+                    return id && detail.names.has(id) ? (
+                      <Button
+                        variant="secondary"
+                        onClick={() =>
+                          onLink({ section: "people", personId: id })
+                        }
+                      >
+                        {t("evx.openPeople")}
+                      </Button>
+                    ) : null;
+                  },
+                },
+              ]
+            : []),
         ]}
       />
       <p className="text-sm text-[var(--color-muted)]">

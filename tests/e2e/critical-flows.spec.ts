@@ -15,8 +15,22 @@ import {
   exercisePeriodMenu,
   exercisePeriodMenuMobile,
 } from "./helpers/popovers";
+import { exerciseShortcuts } from "./helpers/shortcuts";
 import { routeSyntheticGoogle } from "./helpers/google-routes";
 import { inAccountMenu } from "./helpers/account-menu";
+import {
+  exercisePeople,
+  exercisePeopleTransitions,
+  exercisePeopleMobile,
+  expectPeoplePrivacy,
+  goHome,
+} from "./helpers/people";
+import { exerciseEvents } from "./helpers/events";
+import { exerciseSettingsTabs } from "./helpers/settings";
+import {
+  exerciseBilateralShortcut,
+  exercisePersonCopy,
+} from "./helpers/person-copy";
 import { assertSessionContinuity } from "./helpers/session-continuity";
 import { assertIsolationAndHealth } from "./helpers/isolation-health";
 
@@ -49,6 +63,7 @@ test.describe("critical synthetic flows", () => {
     for (const [label, hash] of [
       ["Recebíveis", "#/receivables"],
       ["A pagar", "#/payables"],
+      ["Pessoas", "#/people"],
       ["Eventos", "#/events"],
       ["Início", "#/"],
     ] as const) {
@@ -58,44 +73,20 @@ test.describe("critical synthetic flows", () => {
         .click();
       await expect(page).toHaveURL(new RegExp(`${hash}$`));
     }
+    // #92: Central de Pessoas (abrir, buscar, abas, vínculo, retorno, Escape).
+    await exercisePeople(page);
+    await exercisePeopleTransitions(page);
+    await exercisePersonCopy(page);
+    await exerciseBilateralShortcut(page);
+    await exerciseEvents(page);
+    await goHome(page);
     // Settings has no navigation item: it opens from the account menu.
     await (await inAccountMenu(page))("Configurações").click();
     await expect(page).toHaveURL(/#\/settings$/);
+    await exerciseSettingsTabs(page);
     await page.getByRole("button", { name: "Atalhos de teclado" }).click();
     await expect(page).toHaveURL(/#\/shortcuts$/);
-    const shortcutSearch = page.getByRole("searchbox", {
-      name: "Buscar atalhos",
-    });
-    await shortcutSearch.fill("⌘K");
-    await expect(page.getByText("Abrir busca global")).toBeVisible();
-    await shortcutSearch.fill("privacidade");
-    await expect(page.getByText("Ocultar ou mostrar valores")).toBeVisible();
-    await shortcutSearch.fill("");
-    const category = page.getByRole("combobox", { name: "Categoria" });
-    await category.click();
-    await page.getByRole("option", { name: "Privacidade" }).click();
-    await expect(page.getByText("Ocultar ou mostrar valores")).toBeVisible();
-    await expect(page.getByText("Abrir busca global")).toHaveCount(0);
-    await category.click();
-    await page.getByRole("option", { name: "Todas as categorias" }).click();
-    await shortcutSearch.focus();
-    await page.keyboard.press("Control+k");
-    const searchDialog = page.getByRole("dialog");
-    await expect(searchDialog).toBeVisible();
-    await searchDialog.getByRole("combobox").dispatchEvent("keydown", {
-      key: "Escape",
-      isComposing: true,
-      bubbles: true,
-    });
-    await expect(searchDialog).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(searchDialog).toHaveCount(0);
-    await expect(shortcutSearch).toBeFocused();
-    await shortcutSearch.fill("não existe");
-    await expect(
-      page.getByText("Nenhum atalho encontrado para esta busca."),
-    ).toBeVisible();
-    await page.getByRole("button", { name: "Voltar" }).click();
+    await exerciseShortcuts(page);
     await expect(page).toHaveURL(/#\/settings$/);
     await page
       .getByRole("navigation")
@@ -189,6 +180,7 @@ test.describe("critical synthetic flows", () => {
       await page.goto(hash);
       expect(await page.locator("main").innerText()).not.toMatch(AMOUNT_RE);
     }
+    await expectPeoplePrivacy(page, { values: true, personal: false });
     await page.goto("/#/");
     await expect(page.locator("main")).toContainText(PERSON_SENTINEL_RE);
     await expect(
@@ -206,12 +198,14 @@ test.describe("critical synthetic flows", () => {
       expect(html).not.toMatch(PERSON_SENTINEL_RE);
       expect(html).not.toMatch(DESC_SENTINEL_RE);
     }
+    await expectPeoplePrivacy(page, { values: false, personal: true });
     await page.goto("/#/");
     await expect(page.locator("main")).toContainText("Pessoa 01");
     await expect(page.locator("main")).toContainText(AMOUNT_RE);
 
     // Mode 4: hide both values and personal details
     await (await inAccountMenu(page))(/Ocultar valores/, "switch").click();
+    await expectPeoplePrivacy(page, { values: true, personal: true });
     const hiddenAllHtml = await page.locator("main").innerHTML();
     expect(hiddenAllHtml).not.toMatch(AMOUNT_RE);
     expect(hiddenAllHtml).not.toMatch(PERSON_SENTINEL_RE);
@@ -377,6 +371,8 @@ test.describe("critical synthetic flows", () => {
     ).toBeVisible();
 
     await exercisePeriodMenuMobile(page);
+    // #92: Central de Pessoas em 390px (folha modal) e sem overflow em 320px.
+    await exercisePeopleMobile(page);
 
     // Check mobile layout without horizontal overflow across 390px and 320px, bottom nav + Mais menu, month selector, and dark theme
     await expect(page.getByRole("navigation")).toBeVisible();

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildEventDetail } from "../../src/features/events/lib/event-model";
 import { anonymizeSnapshot } from "../../src/shared/privacy/anonymize-snapshot";
 import { redactAmounts } from "../../src/shared/privacy/redact-amounts";
-import { renderPage } from "../helpers/session-page";
+import { renderEventSections, renderPage } from "../helpers/session-page";
 import { demoSnapshot } from "../../src/shared/session/demo-snapshot";
 
 // Valores sentinela sintéticos: nenhum dado real.
@@ -57,7 +57,9 @@ const text = (h: string) => h.replace(/<!-- -->/g, "");
 describe("privacidade: campos livres (sentinelas)", () => {
   it("identificação oculta: categoria livre, ID desconhecido, referência, tipo e modalidade não aparecem", async () => {
     for (const values of [false, true]) {
-      const events = text(await page("/events", values, true));
+      const events = text(
+        await renderEventSections(snapshot, EV, values, true),
+      );
       for (const leak of [S.cat, S.unknown, "REF-LIVRE", S.kind])
         expect(events).not.toContain(leak);
       expect(events).toContain("Categoria não padronizada");
@@ -70,7 +72,7 @@ describe("privacidade: campos livres (sentinelas)", () => {
   });
 
   it("identificação visível e valores visíveis: texto original preservado (sem regressão)", async () => {
-    const events = text(await page("/events", false, false));
+    const events = text(await renderEventSections(snapshot, EV, false, false));
     expect(events).toContain(S.cat);
     expect(events).toContain(S.unknown);
     expect(events).toContain(`obrigação vinculada: ${S.ref}`);
@@ -78,7 +80,7 @@ describe("privacidade: campos livres (sentinelas)", () => {
   });
 
   it("só valores ocultos: referência e montantes embutidos somem; nomes comuns permanecem", async () => {
-    const events = text(await page("/events", true, false));
+    const events = text(await renderEventSections(snapshot, EV, true, false));
     expect(events).not.toContain("55,55");
     expect(events).not.toContain("77,70");
     expect(events).toContain("Obrigação vinculada");
@@ -95,7 +97,7 @@ describe("privacidade: campos livres (sentinelas)", () => {
   });
 
   it("só identificação oculta com valores visíveis: montantes permanecem", async () => {
-    const events = text(await page("/events", false, true));
+    const events = text(await renderEventSections(snapshot, EV, false, true));
     expect(events).toMatch(/R\$\s*\d/);
   });
 

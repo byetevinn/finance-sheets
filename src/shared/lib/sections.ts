@@ -4,6 +4,7 @@ export const SECTION_PATHS: Record<Section, string> = {
   dashboard: "/",
   receivables: "/receivables",
   payables: "/payables",
+  people: "/people",
   agenda: "/agenda",
   events: "/events",
   settings: "/settings",

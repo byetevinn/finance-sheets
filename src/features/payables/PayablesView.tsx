@@ -14,6 +14,7 @@ import { FilterSelect } from "../../shared/ui/FilterSelect";
 import { SectionHeader } from "../../shared/ui/SectionHeader";
 import { SelectField } from "../../shared/ui/SelectField";
 import { useChangeAnimation } from "../../shared/ui/motion";
+import { BilateralShortcut } from "../search/BilateralShortcut";
 import {
   peekSearchIntent,
   useClearSearchIntent,
@@ -234,6 +235,11 @@ export function PayablesView({
         onDensity={setDensity}
         onClear={clear}
       />
+      {filters.creditorId && (
+        <div>
+          <BilateralShortcut personId={filters.creditorId} />
+        </div>
+      )}
       <PayableMetrics totals={model.totals} />
       {filtered && (
         <p role="status" className="text-sm text-[var(--color-muted)]">
@@ -280,7 +286,7 @@ export function PayablesView({
               title={selected.payable.description ?? "—"}
               onClose={() => setSelectedId(null)}
             >
-              <PayableDetails row={selected} />
+              <PayableDetails row={selected} snapshot={snapshot} />
             </DetailPanel>
           )}
         </div>

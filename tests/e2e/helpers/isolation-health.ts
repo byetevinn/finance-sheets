@@ -78,8 +78,34 @@ export async function assertIsolationAndHealth(page: Page): Promise<void> {
   await expect(main).toContainText("Conta fictícia");
   await expect(main).toContainText("R$ 20,00");
 
+  // Pessoas (#129/#149): diálogo degradado abre sem erro, preserva lado a pagar e bloqueia cópia.
+  await page.goto("/#/people");
+  await page
+    .getByRole("list", { name: "Lista de pessoas" })
+    .getByRole("button", { name: /Pessoa fictícia 2/ })
+    .click();
+  await page.getByRole("button", { name: "Copiar para compartilhar" }).click();
+  const dialog = page.getByRole("dialog", {
+    name: "Compartilhar com esta pessoa",
+  });
+  await expect(dialog).toBeVisible();
+  await dialog.getByText("Todos em aberto", { exact: true }).click();
+  await expect(dialog).toContainText("R$ 20,00");
+  await expect(dialog).toContainText("Saldo líquido indeterminado");
+  await expect(
+    dialog.getByRole("button", { name: "Copiar texto" }),
+  ).toHaveCount(0);
+  await dialog.getByText("Histórico financeiro", { exact: true }).click();
+  await expect(dialog).toContainText("Cópia bloqueada");
+  await expect(
+    dialog.getByRole("button", { name: "Copiar texto" }),
+  ).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+
   // Central de saúde em Configurações: parcial, local A1, impacto e ação.
   await page.goto("/#/settings");
+  await page.getByRole("tab", { name: "Integração e dados" }).click();
   await page.locator("summary", { hasText: "Saúde da integração" }).click();
   await expect(
     page.getByText("Parcial", { exact: true }).first(),
@@ -96,6 +122,7 @@ export async function assertIsolationAndHealth(page: Page): Promise<void> {
 
   await assertPrivacyOnAffectedSurfaces(page); // #166 modos de privacidade
   await page.goto("/#/settings");
+  await page.getByRole("tab", { name: "Integração e dados" }).click();
   await page.locator("summary", { hasText: "Saúde da integração" }).click();
 
   // Mobile first: a central cabe em 320 px (sem rolagem horizontal), em tema claro e escuro.
@@ -119,7 +146,10 @@ export async function assertIsolationAndHealth(page: Page): Promise<void> {
 
   // Correção na planilha + atualização pela própria central restaura o estado.
   await page.route(SHEETS, answer(canonicalSheetsResponse));
-  await page.getByRole("button", { name: "Atualizar agora" }).click();
+  await page
+    .locator("#health")
+    .getByRole("button", { name: "Atualizar agora" })
+    .click();
   await expect(page.getByText("Nenhum problema encontrado")).toBeVisible();
   await expect(
     page.getByText("Saudável", { exact: true }).first(),

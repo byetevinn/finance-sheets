@@ -16,6 +16,8 @@ export const navEn = {
   "search.kind.payable": "Bill to pay",
   "search.kind.event": "Event",
   "search.in": "in",
+  "nav.people": "People",
+  "nav.peopleShort": "People",
   "nav.collapse": "Collapse menu",
   "nav.expand": "Expand menu",
   "filter.clear": "Clear filters",

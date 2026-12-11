@@ -31,6 +31,15 @@ export interface ExpenseRow {
   splitTotalCents: number | null;
   splitMismatch: boolean;
   ownerShareCents: number | null;
+  /** Split composition per person, only as registered (never inferred from weights or the owner). */
+  split: SplitRow[];
+}
+
+export interface SplitRow {
+  personId: string | null;
+  name: string | null;
+  mode: string | null;
+  shareCents: number | null;
 }
 
 export interface CategoryRow {
@@ -51,9 +60,22 @@ export interface EventDetail {
     advancedCents: number | null;
   }[];
   costCents: number | null;
+  /** The owner's own share, as the participants table registers it (null when unknown/absent). */
+  ownerShareCents: number | null;
+  /** All sources feeding sums are valid: false makes every total/conciliation unknown. */
+  complete: boolean;
   balanceSumCents: number | null;
   /** Participantes/despesas/rateios incompletos: somas, conciliação e sugestões ficam indisponíveis. */
   partial: boolean;
+  /** Registered participants of the event (whole event, whatever the Todos/Meus cut). */
+  participantTotal: number;
+  /** Participants sheet complete: the count is the event's total, not just the valid rows. */
+  participantsProven: boolean;
+  /** Settlements sheet complete: the formalized count is the event's total. */
+  settlementsProven: boolean;
+  /** Suggestions computed from proven balances (a closed event has none, and that is known). */
+  suggestionsKnown: boolean;
+  scope: EventScope;
   /** True only when every balance is known and they sum to exactly zero. */
   reconciles: boolean;
   /** Provisional (domain rule): computed from remaining balances, never persisted or treated as a debt. */
@@ -64,6 +86,17 @@ export interface EventDetail {
 }
 
 const CLOSED = new Set(["settled", "cancelled"]);
+
+/** Total cost of one event (sum of its expenses): unknown when any amount or source is unknown. */
+export function eventCostCents(
+  s: SnapshotView,
+  eventId: string,
+): number | null {
+  if (!indicatorsKnown(s, "participants", "expenses", "splits")) return null;
+  return sumKnown(
+    s.expenses.filter((x) => x.eventId === eventId).map((x) => x.amountCents),
+  );
+}
 
 export function eventsOf(s: SnapshotView): EventView[] {
   requireModule(s, "events");
@@ -147,6 +180,12 @@ export function buildEventDetail(
       ownerShareCents: owner
         ? (mine.find((x) => x.personId === owner)?.shareCents ?? null)
         : null,
+      split: mine.map((x) => ({
+        personId: x.personId,
+        name: (x.personId && names.get(x.personId)) || null,
+        mode: x.mode,
+        shareCents: x.shareCents,
+      })),
     };
   });
 
@@ -211,7 +250,16 @@ export function buildEventDetail(
       name: names.get(personId) ?? null,
       advancedCents: sum(xs.map((x) => x.amountCents)),
     })),
-    costCents: sum(expensesAll.map((x) => x.amountCents)),
+    costCents: eventCostCents(s, eventId),
+    ownerShareCents:
+      allParticipants.find((p) => owner !== null && p.personId === owner)
+        ?.shareCents ?? null,
+    participantTotal: allParticipants.length,
+    participantsProven: !s.availability?.incomplete?.includes("participants"),
+    settlementsProven: !s.availability?.incomplete?.includes("settlements"),
+    suggestionsKnown: !open || (complete && indicatorsKnown(s, "settlements")),
+    scope,
+    complete,
     balanceSumCents,
     partial: moduleCoverage(s, "events") !== "available",
     reconciles,

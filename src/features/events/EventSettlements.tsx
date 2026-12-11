@@ -5,9 +5,22 @@ import {
 } from "../../shared/privacy/privacy-context";
 import { CurrencyText } from "../../shared/ui/CurrencyText";
 import { StatusBadge } from "../../shared/ui/StatusBadge";
+import { Button } from "../../shared/ui/Button";
+import type { SettlementView } from "../../shared/lib/snapshot-view";
+import type { SearchTarget } from "../search/search-index";
 import type { EventDetail } from "./lib/event-model";
+import type { ObligationLink } from "./lib/event-links";
 
-export function EventSettlements({ detail }: { detail: EventDetail }) {
+export function EventSettlements({
+  detail,
+  linkOf,
+  onLink,
+}: {
+  detail: EventDetail;
+  /** Obligation of a recorded settlement, proven by canonical IDs (or null). */
+  linkOf?: (x: SettlementView) => ObligationLink | null;
+  onLink?: (target: SearchTarget) => void;
+}) {
   const t = useT();
   const locale = useLocale();
   const money = (c: number | null) => (
@@ -38,7 +51,13 @@ export function EventSettlements({ detail }: { detail: EventDetail }) {
           {t("ev.suggestionsNote")}
         </p>
         {detail.suggestions.length === 0 ? (
-          <p className="m-0 text-sm">{t("ev.noSuggestions")}</p>
+          <p className="m-0 text-sm">
+            {t(
+              detail.suggestionsKnown
+                ? "ev.noSuggestions"
+                : "evx.suggestionsUnknown",
+            )}
+          </p>
         ) : (
           <ul className="m-0 grid list-none gap-2 p-0 text-sm">
             {detail.suggestions.map((s) => (
@@ -55,29 +74,64 @@ export function EventSettlements({ detail }: { detail: EventDetail }) {
           {t("ev.formalized")}
         </h3>
         {detail.formalized.length === 0 ? (
-          <p className="m-0 text-sm">{t("ev.noFormalized")}</p>
+          <p className="m-0 text-sm">
+            {t(
+              detail.settlementsProven
+                ? "ev.noFormalized"
+                : "evx.formalizedPartial",
+            )}
+          </p>
         ) : (
           <ul className="m-0 grid list-none gap-2 p-0 text-sm">
-            {detail.formalized.map((x) => (
-              <li
-                key={x.id}
-                className="rounded-lg border border-[var(--color-border-subtle)] p-3"
-              >
-                {name(x.debtorId)} → {name(x.creditorId)}:{" "}
-                <strong>{money(x.amountCents)}</strong> · {t("pay.paid")}:{" "}
-                {money(x.paidCents)} · {t("rec.balance")}:{" "}
-                {money(x.balanceCents)}
-                {x.obligationId && (
-                  <>
-                    {" "}
-                    ·{" "}
-                    {hideRef
-                      ? t("ev.linkedHidden")
-                      : `${t("ev.linked")}: ${x.obligationId}`}
-                  </>
-                )}
-              </li>
-            ))}
+            {detail.formalized.map((x) => {
+              const link = linkOf?.(x) ?? null;
+              return (
+                <li
+                  key={x.id}
+                  className="rounded-lg border border-[var(--color-border-subtle)] p-3"
+                >
+                  {name(x.debtorId)} → {name(x.creditorId)}:{" "}
+                  <strong>{money(x.amountCents)}</strong> · {t("pay.paid")}:{" "}
+                  {money(x.paidCents)} · {t("rec.balance")}:{" "}
+                  {money(x.balanceCents)}
+                  {x.obligationId && (
+                    <>
+                      {" "}
+                      ·{" "}
+                      {hideRef
+                        ? t("ev.linkedHidden")
+                        : `${t("ev.linked")}: ${x.obligationId}`}
+                    </>
+                  )}
+                  {link && onLink && (
+                    <div className="mt-2">
+                      <Button
+                        variant="secondary"
+                        onClick={() =>
+                          onLink(
+                            link.to === "receivables"
+                              ? {
+                                  section: "receivables",
+                                  personId: link.personId,
+                                }
+                              : {
+                                  section: "payables",
+                                  creditorId: link.creditorId,
+                                },
+                          )
+                        }
+                      >
+                        {t(
+                          link.to === "receivables"
+                            ? "evx.openReceivables"
+                            : "evx.openPayables",
+                        )}
+                      </Button>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>

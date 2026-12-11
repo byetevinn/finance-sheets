@@ -1,8 +1,6 @@
 import type { Locale, MessageKey } from "../../../shared/i18n/messages";
 import { translate } from "../../../shared/i18n/messages";
 import { formatCents } from "../../../shared/ui/CurrencyText";
-import { formatMonth } from "../../../shared/lib/month";
-import { formatDate } from "../../../shared/lib/format-locale";
 import { monthOf } from "../../../shared/lib/due-kind";
 import type {
   DebtSummary,
@@ -10,17 +8,13 @@ import type {
   SummaryItem,
 } from "./debt-summary-types";
 
-export type SummaryFormat = "plain" | "whatsapp";
+import {
+  formatMonthTitle,
+  formatNumericDate,
+  type SummaryFormat,
+} from "../../../shared/copy/copy-format";
 
-/** PT-BR DD/MM/YYYY, EN YYYY-MM-DD. */
-export const formatNumericDate = (iso: string, locale: Locale): string =>
-  formatDate(iso, locale, iso);
-
-const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-
-export function formatMonthTitle(month: string, locale: Locale): string {
-  return capitalize(formatMonth(month, locale));
-}
+export { formatMonthTitle, formatNumericDate, type SummaryFormat };
 
 /** One line of text: no line breaks and, for WhatsApp, no stray bold/italic markers. */
 function clean(text: string, whatsapp: boolean): string {

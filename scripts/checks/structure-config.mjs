@@ -62,10 +62,17 @@ export const LAYER_RULES = {
  * (runtime ou type). Não são barrels; são os módulos que de fato formam a fronteira.
  */
 export const PUBLIC_ENTRIES = {
-  search: ["search-intent.ts", "search-index.ts"],
-  receivables: ["copy/CopySummaryDialog.tsx", "lib/receivables-model.ts"],
+  search: ["search-intent.ts", "search-index.ts", "BilateralShortcut.tsx"],
+  receivables: [
+    "copy/CopySummaryDialog.tsx",
+    "copy/debt-summary-model.ts",
+    "copy/debt-summary-types.ts",
+    "copy/due-classification.ts",
+    "copy/plan-progress.ts",
+    "lib/receivables-model.ts",
+  ],
   payables: ["lib/payables-model.ts"],
-  events: ["lib/event-model.ts"],
+  events: ["lib/event-model.ts", "EventOriginLink.tsx"],
   agenda: [
     "AgendaRow.tsx",
     "lib/agenda-model.ts",
