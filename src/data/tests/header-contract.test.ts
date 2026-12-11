@@ -203,13 +203,15 @@ describe("logical Sheets headers", () => {
     );
     expect(() => resolveHeaders(people, [])).toThrow("missing_header");
   });
-  it("validates the reordered group reference and never returns a partial snapshot", async () => {
+  it("validates the reordered group reference and isolates only the invalid receipt with its physical location", async () => {
     const tables = fixture();
     const receipts = tables["Recebimentos"];
     move(receipts, 9, 0);
     receipts[1][0] = "GRP-inexistente";
+    // Localização física após reordenar: a coluna real (1) e a linha (2), sem valores.
     expect((await snapshot(tables)).availability).toMatchObject({
-      unavailable: ["receipts"],
+      unavailable: [],
+      incomplete: ["receipts"],
       diagnostics: [
         {
           sheet: "Recebimentos",
@@ -217,6 +219,8 @@ describe("logical Sheets headers", () => {
           category: "invalid_reference",
           severity: "error",
           action: "check_sheet",
+          scope: "relation",
+          locations: [{ row: 2, column: 1 }],
         },
       ],
     });

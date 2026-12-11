@@ -1,4 +1,4 @@
-import { requireModule } from "./availability";
+import { indicatorsKnown, requireModule } from "./availability";
 import type { FinancialSnapshot } from "./financial-snapshot";
 
 export interface MonthlyTotals {
@@ -46,7 +46,15 @@ export function monthlyTotals(snapshot: FinancialSnapshot): MonthlyTotals[] {
     const totals = get(date.slice(0, 7));
     totals.receivedCents = add(totals.receivedCents, receipt.amountCents);
   }
+  // Fontes incompletas: os valores do mês ficam desconhecidos (a lista de meses é só o que foi validado).
+  const plan = indicatorsKnown(snapshot, "installments");
+  const received = indicatorsKnown(snapshot, "receipts", "installments");
   return [...months]
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([month, totals]) => ({ month, ...totals }));
+    .map(([month, totals]) => ({
+      month,
+      forecastCents: plan ? totals.forecastCents : null,
+      openCents: plan ? totals.openCents : null,
+      receivedCents: received ? totals.receivedCents : null,
+    }));
 }

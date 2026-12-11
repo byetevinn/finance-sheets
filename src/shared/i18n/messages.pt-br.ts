@@ -5,6 +5,7 @@ import { chartPtBr } from "./messages.chart.pt-br";
 import { sessionPtBR } from "./messages.session.pt-br";
 import { copyPtBr } from "./messages.copy.pt-br";
 import { peoplePtBr } from "./messages.people.pt-br";
+import { healthPtBr } from "./messages.health.pt-br";
 import { navPtBr } from "./messages.nav.pt-br";
 import { shortcutsPtBr } from "./messages.shortcuts.pt-br";
 export const ptBR = {
@@ -30,6 +31,7 @@ export const ptBR = {
   "state.errorTitle": "Não foi possível carregar",
   "state.errorBody": "Verifique a conexão e tente novamente.",
   "state.retry": "Tentar novamente",
+  "status.unknown": "Indeterminado",
   "status.paid": "Pago",
   "status.pending": "Pendente",
   "status.overdue": "Em atraso",
@@ -267,4 +269,5 @@ export const ptBR = {
   ...chartPtBr,
   ...shortcutsPtBr,
   ...peoplePtBr,
+  ...healthPtBr,
 } as const;

@@ -1,4 +1,4 @@
-import { requireModule } from "./availability";
+import { indicatorsKnown, requireModule } from "./availability";
 import type { FinancialSnapshot, MoneyCents } from "./financial-snapshot";
 
 /** Missing balances remain unknown instead of being treated as zero. */
@@ -19,10 +19,13 @@ export function openTotals(snapshot: FinancialSnapshot): {
     if (!Number.isSafeInteger(total)) throw new Error("Invalid monetary total");
     return total;
   }
-  const receivableCents = sum(snapshot.debts.map((debt) => debt.balanceCents));
-  const payableCents = sum(
-    snapshot.payables.map((payable) => payable.balanceCents),
-  );
+  // Aba incompleta: o total fica desconhecido, nunca a soma parcial dos registros válidos.
+  const receivableCents = indicatorsKnown(snapshot, "debts")
+    ? sum(snapshot.debts.map((debt) => debt.balanceCents))
+    : null;
+  const payableCents = indicatorsKnown(snapshot, "payables")
+    ? sum(snapshot.payables.map((payable) => payable.balanceCents))
+    : null;
   const difference =
     receivableCents === null || payableCents === null
       ? null

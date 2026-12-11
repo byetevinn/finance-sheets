@@ -1,0 +1,4 @@
+# Falso positivo único e sintético: marcador de texto privado fictício usado para provar que as
+# falhas do reset não vazam mensagens (F9). Não é credencial; o identificador foi renomeado no
+# commit seguinte. Fingerprint do commit já publicado (sem reescrita de histórico).
+c285f65f6a93289150536a77890c2f7ff1b17468:src/data/tests/lab-reset-failure.test.ts:generic-api-key:16

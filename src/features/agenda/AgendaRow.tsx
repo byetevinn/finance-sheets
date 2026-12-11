@@ -43,6 +43,7 @@ export const STATUS_KEY: Record<AgendaItem["status"], MessageKey> = {
   overdue: "status.overdue",
   undated: "status.undated",
   provisional: "status.provisional",
+  unknown: "status.unknown",
 };
 
 /** One entry; details on demand (disclosure button), status always text + icon. */

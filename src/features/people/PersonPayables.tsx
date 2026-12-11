@@ -8,12 +8,16 @@ import type { PersonRow } from "./lib/people-model";
 
 const BADGE: Record<
   PayableBucket,
-  { status: "overdue" | "undated" | "pending" | "paid"; key: MessageKey }
+  {
+    status: "overdue" | "undated" | "pending" | "paid" | "unknown";
+    key: MessageKey;
+  }
 > = {
   late: { status: "overdue", key: "status.overdue" },
   undated: { status: "undated", key: "status.undated" },
   open: { status: "pending", key: "status.pending" },
   paid: { status: "paid", key: "status.paid" },
+  unknown: { status: "unknown", key: "status.unknown" },
 };
 
 /** Payables owed to this person (creditor) with the Payables model's balances and due dates. */

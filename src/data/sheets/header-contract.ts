@@ -1,7 +1,6 @@
-import { mappings } from "./mapping";
-import { sheetSchemas } from "./schema";
+import { contractFor, type EntityContract } from "./contract";
 
-export type SheetSchema = (typeof sheetSchemas)[number];
+export type SheetSchema = Pick<EntityContract, "key" | "name" | "headers">;
 export type SchemaCategory =
   | "missing_header"
   | "missing_field"
@@ -22,37 +21,6 @@ export class SchemaError extends Error {
   }
 }
 
-// Fields whose absence cannot hide a financial value, a relationship, or its interpretation.
-const optional: Record<string, readonly string[]> = {
-  people: ["name", "nickname", "notes"],
-  debts: ["description", "category", "originDate"],
-  debtGroups: ["name", "kind"],
-  agreements: ["notes"],
-  installments: [],
-  receipts: ["method"],
-  payables: ["description"],
-  payments: ["method"],
-  events: [
-    "name",
-    "kind",
-    "origin",
-    "destination",
-    "startDate",
-    "endDate",
-    "itinerary",
-    "notes",
-  ],
-  participants: ["name"],
-  expenses: ["description", "date", "method"],
-  splits: [],
-  settlements: [],
-  history: ["recordedAt", "effectiveDate", "kind", "before", "after", "notes"],
-};
-
-// The reference schema labels the same installment ID as optional in Recebimentos.
-const aliases: Record<string, Record<string, readonly string[]>> = {
-  receipts: { installmentId: ["ID parcela"] },
-};
 const auxiliary = [
   "ID pessoa",
   "Pessoa",
@@ -64,6 +32,10 @@ const auxiliary = [
   "ID unidade",
 ];
 const versionPrefix = "Finance Sheets schema v";
+
+function entityContract(schema: SheetSchema) {
+  return contractFor(schema.key).fields;
+}
 
 export type ResolvedHeaders = {
   sheet: string;
@@ -122,25 +94,15 @@ export function resolveHeaders(
     )
       fail(schema.name, null, "ambiguous_table");
   }
-  const usedFields = new Map<number, string>([[0, "id"]]);
-  for (const [field, position] of mappings[schema.key])
-    usedFields.set(position, field);
-  if (schema.key === "debts") usedFields.set(1, "sharedExpenseId");
-  if (schema.key === "history") {
-    usedFields.set(5, "previousVersion");
-    usedFields.set(6, "newVersion");
-    usedFields.set(9, "balanceBefore");
-    usedFields.set(10, "balanceAfter");
-    usedFields.set(11, "principalAdjustment");
-  }
-  if (schema.key === "installments") usedFields.set(16, "groupId");
-  if (schema.key === "receipts") usedFields.set(9, "groupId");
+  const specs = new Map(
+    entityContract(schema).map((spec) => [spec.column, spec] as const),
+  );
   const indexes = schema.headers.map((label, position) => {
-    const field = usedFields.get(position);
-    const candidates = [
-      label,
-      ...(field ? (aliases[schema.key]?.[field] ?? []) : []),
-    ].map((s) => s.normalize("NFC").trim());
+    const spec = specs.get(position);
+    const field = spec?.property;
+    const candidates = [label, ...(spec?.aliases ?? [])].map((s) =>
+      s.normalize("NFC").trim(),
+    );
     const matches: number[] = [];
     headers.forEach((value, index) => {
       if (!excluded.has(index) && candidates.includes(value))
@@ -148,8 +110,8 @@ export function resolveHeaders(
     });
     if (matches.length > 1)
       fail(schema.name, field ?? label, "duplicate_field");
-    if (!matches.length && field && !optional[schema.key]?.includes(field))
-      fail(schema.name, field, "missing_field");
+    if (!matches.length && spec && !spec.optional)
+      fail(schema.name, spec.property, "missing_field");
     return matches[0] ?? null;
   });
   return { sheet: schema.name, key: schema.key, version: 1, indexes };

@@ -1,3 +1,4 @@
+import type { KnownKinds } from "./lib/agenda-days";
 import { useEffect, useRef, type KeyboardEvent } from "react";
 import { useLocale, useT } from "../../shared/i18n/locale-context";
 import { formatDate } from "../../shared/lib/format-locale";
@@ -35,6 +36,7 @@ export function AgendaCalendar({
   focusDay,
   onFocusDay,
   onSelect,
+  known,
 }: {
   month: string;
   items: readonly AgendaItem[];
@@ -44,6 +46,8 @@ export function AgendaCalendar({
   focusDay: string;
   onFocusDay: (day: string) => void;
   onSelect: (day: string) => void;
+  /** Cobertura incompleta: totais por dia ficam desconhecidos. */
+  known?: KnownKinds;
 }) {
   const t = useT();
   const locale = useLocale();
@@ -106,7 +110,7 @@ export function AgendaCalendar({
                   />
                 );
               const list = byDay.get(day) ?? [];
-              const sum = summarizeDay(list);
+              const sum = summarizeDay(list, known);
               const isToday = day === today;
               const isSel = day === selected;
 

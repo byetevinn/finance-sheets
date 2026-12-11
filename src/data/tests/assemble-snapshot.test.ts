@@ -4,7 +4,7 @@ import {
   type SheetReadResult,
 } from "../sheets/assemble-snapshot";
 import { sheetSchemas } from "../sheets/schema";
-import { moduleAvailable } from "../../domain/availability";
+import { affectedSheets, moduleAvailable } from "../../domain/availability";
 import { buildDashboard } from "../../features/dashboard/lib/dashboard-model";
 import { buildReceivables } from "../../features/receivables/lib/receivables-model";
 import { buildDebtSummary } from "../../features/receivables/copy/debt-summary-model";
@@ -108,13 +108,18 @@ describe("montagem parcial", () => {
     if (debts.ok) debts.rows.push(["debito-ficticio", "", "pessoa-ficticia"]);
     fail(items, "people");
     const result = assembleSnapshot(items);
-    expect(result.availability?.diagnostics).toContainEqual({
-      sheet: "Dívidas",
-      field: "personId",
-      category: "dependency_unavailable",
-      severity: "error",
-      action: "check_sheet",
-    });
+    expect(result.availability?.diagnostics).toContainEqual(
+      expect.objectContaining({
+        sheet: "Dívidas",
+        field: "personId",
+        category: "dependency_unavailable",
+        severity: "error",
+        scope: "relation",
+        locations: [{ row: 2, column: 3 }],
+      }),
+    );
+    expect(result.debts).toEqual([]);
+    expect(result.availability?.incomplete).toContain("debts");
     expect(JSON.stringify(result.availability)).not.toContain(
       "pessoa-ficticia",
     );
@@ -136,7 +141,7 @@ describe("montagem parcial", () => {
       const item = items.find((x) => x.key === "history")!;
       if (item.ok) item.rows.push(...badRows);
       const snapshot = assembleSnapshot(items);
-      expect(snapshot.availability?.unavailable).toContain("history");
+      expect(affectedSheets(snapshot.availability)).toContain("history");
       expect(JSON.stringify(snapshot.availability)).not.toContain("privado");
     }
   });
@@ -145,13 +150,14 @@ describe("montagem parcial", () => {
     const debt = broken.find((x) => x.key === "debts")!;
     if (debt.ok) debt.rows.push(["id-ficticio", "", "pessoa-ausente"]);
     const snapshot = assembleSnapshot(broken);
-    expect(snapshot.availability?.diagnostics).toContainEqual({
-      sheet: "Dívidas",
-      field: "personId",
-      category: "invalid_reference",
-      severity: "error",
-      action: "check_sheet",
-    });
+    expect(snapshot.availability?.diagnostics).toContainEqual(
+      expect.objectContaining({
+        sheet: "Dívidas",
+        field: "personId",
+        category: "invalid_reference",
+        scope: "relation",
+      }),
+    );
     expect(moduleAvailable(snapshot, "payables")).toBe(true);
     const future = inputs();
     const people = future.find((x) => x.key === "people")!;

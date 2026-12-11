@@ -47,7 +47,11 @@ export function fakeGisScript(token = "synthetic-token", expiresIn = 3600) {
 }
 
 export function canonicalSheetsResponse(url: string) {
-  const sheets = template.sheets as Record<string, unknown[][]>;
+  // Cópia profunda: chamadores (ex.: corrupção intencional de cabeçalho) nunca alteram o modelo.
+  const sheets = structuredClone(template.sheets) as Record<
+    string,
+    unknown[][]
+  >;
   const request = new URL(url);
   if (!request.pathname.endsWith("/values:batchGet"))
     return {

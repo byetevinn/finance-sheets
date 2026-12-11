@@ -1,4 +1,8 @@
-import { requireModule } from "../../../domain/availability";
+import {
+  indicatorsKnown,
+  moduleCoverage,
+  requireModule,
+} from "../../../domain/availability";
 import {
   suggestSettlements,
   type SuggestedSettlement,
@@ -48,6 +52,8 @@ export interface EventDetail {
   }[];
   costCents: number | null;
   balanceSumCents: number | null;
+  /** Participantes/despesas/rateios incompletos: somas, conciliação e sugestões ficam indisponíveis. */
+  partial: boolean;
   /** True only when every balance is known and they sum to exactly zero. */
   reconciles: boolean;
   /** Provisional (domain rule): computed from remaining balances, never persisted or treated as a debt. */
@@ -119,12 +125,16 @@ export function buildEventDetail(
         exp !== participant.balanceCents,
     };
   });
-  const balanceSumCents = sumKnown(allParticipants.map((p) => p.balanceCents));
+  // Fonte incompleta: sem soma parcial, sem "não confere" fabricado e sem sugestão de acerto.
+  const complete = indicatorsKnown(s, "participants", "expenses", "splits");
+  const sum = (values: (number | null)[]) =>
+    complete ? sumKnown(values) : null;
+  const balanceSumCents = sum(allParticipants.map((p) => p.balanceCents));
   const reconciles = balanceSumCents === 0;
 
   const expenseRows = expensesAll.map<ExpenseRow>((expense) => {
     const mine = splits.filter((x) => x.expenseId === expense.id);
-    const splitTotalCents = sumKnown(mine.map((x) => x.shareCents));
+    const splitTotalCents = sum(mine.map((x) => x.shareCents));
     return {
       expense,
       payerName: (expense.payerId && names.get(expense.payerId)) || null,
@@ -146,7 +156,7 @@ export function buildEventDetail(
   const categories = [...byCategory.entries()]
     .map<CategoryRow>(([category, xs]) => ({
       category,
-      totalCents: sumKnown(xs.map((x) => x.amountCents)), // refunds are negative and reduce the total
+      totalCents: sum(xs.map((x) => x.amountCents)), // refunds are negative and reduce the total
       count: xs.length,
     }))
     .sort((a, b) => (b.totalCents ?? 0) - (a.totalCents ?? 0));
@@ -164,6 +174,8 @@ export function buildEventDetail(
   }));
   const canSuggest =
     open &&
+    complete &&
+    indicatorsKnown(s, "settlements") &&
     reconciles &&
     ids.every(
       (p): p is { id: string; balanceCents: number } =>
@@ -197,10 +209,11 @@ export function buildEventDetail(
     payers: [...byPayer.entries()].map(([personId, xs]) => ({
       personId,
       name: names.get(personId) ?? null,
-      advancedCents: sumKnown(xs.map((x) => x.amountCents)),
+      advancedCents: sum(xs.map((x) => x.amountCents)),
     })),
-    costCents: sumKnown(expensesAll.map((x) => x.amountCents)),
+    costCents: sum(expensesAll.map((x) => x.amountCents)),
     balanceSumCents,
+    partial: moduleCoverage(s, "events") !== "available",
     reconciles,
     suggestions: mineOnly
       ? suggestionsAll.filter((x) => involves(x.debtorId, x.creditorId))

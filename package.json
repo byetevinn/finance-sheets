@@ -1,6 +1,6 @@
 {
   "name": "finance-sheets",
-  "version": "2.4.3",
+  "version": "2.6.0",
   "private": true,
   "license": "PolyForm-Noncommercial-1.0.0",
   "type": "module",
@@ -18,6 +18,8 @@
     "test": "vitest run",
     "test:e2e": "VITE_GOOGLE_CLIENT_ID=123456789012-00000000000000000000000000000000.apps.googleusercontent.com VITE_SPREADSHEET_ID=SYNTHETIC_finance_sheet_fixture_000000000001 vite build && playwright test",
     "ci": "pnpm format:check && pnpm check:structure && pnpm lint && pnpm typecheck && pnpm test && pnpm roadmap:validate && pnpm build",
+    "lab": "node scripts/lab/cli.mjs",
+    "lab:run": "node scripts/lab/cli.mjs run",
     "check:naming": "node scripts/checks/cli.mjs naming",
     "check:limits": "node scripts/checks/cli.mjs limits",
     "check:imports": "node scripts/checks/cli.mjs imports",

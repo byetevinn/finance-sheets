@@ -7,6 +7,7 @@ import { localToday } from "../receivables/copy/CopySummaryDialog";
 import type { SearchTarget } from "../search/search-index";
 import { AttentionCenter } from "./AttentionCenter";
 import { BalancesSection } from "./BalancesSection";
+import { ErrorBoundary } from "../../shared/ui/ErrorBoundary";
 import { DiagnosticsPanel } from "./DiagnosticsPanel";
 import { PeopleSection, ProvisionalSection } from "./DashboardSections";
 import { EvolutionSection } from "./EvolutionSection";
@@ -95,36 +96,54 @@ export function DashboardView({
 
       <DiagnosticsPanel diagnostics={snapshot.diagnostics} />
 
-      <BalancesSection totals={totals} personId={personId} onDrill={onDrill} />
+      <ErrorBoundary resetKey={snapshot}>
+        <BalancesSection
+          totals={totals}
+          personId={personId}
+          onDrill={onDrill}
+        />
+      </ErrorBoundary>
 
-      <AttentionCenter items={attention} onDrill={onDrill} />
+      <ErrorBoundary resetKey={snapshot}>
+        <AttentionCenter items={attention} onDrill={onDrill} />
+      </ErrorBoundary>
 
-      <MonthResult month={month} totals={totals} />
+      <ErrorBoundary resetKey={snapshot}>
+        <MonthResult month={month} totals={totals} />
+      </ErrorBoundary>
 
       {months.length > 0 && (
-        <EvolutionSection
-          months={months}
-          selectedMonth={month?.month ?? null}
-          onSelectMonth={setChosenMonth}
-          today={currentMonth}
-        />
+        <ErrorBoundary resetKey={snapshot}>
+          <EvolutionSection
+            months={months}
+            selectedMonth={month?.month ?? null}
+            onSelectMonth={setChosenMonth}
+            today={currentMonth}
+          />
+        </ErrorBoundary>
       )}
 
       {agendaOk && (
-        <UpcomingSection
-          items={upcoming}
-          agendaTarget={{
-            section: "agenda",
-            personId: personId || undefined,
-            window: upcomingWindow(date),
-          }}
-          onDrill={onDrill}
-        />
+        <ErrorBoundary resetKey={snapshot}>
+          <UpcomingSection
+            items={upcoming}
+            agendaTarget={{
+              section: "agenda",
+              personId: personId || undefined,
+              window: upcomingWindow(date),
+            }}
+            onDrill={onDrill}
+          />
+        </ErrorBoundary>
       )}
 
-      <PeopleSection people={people} onDrill={onDrill} />
+      <ErrorBoundary resetKey={snapshot}>
+        <PeopleSection people={people} onDrill={onDrill} />
+      </ErrorBoundary>
 
-      <ProvisionalSection provisional={provisional} onDrill={onDrill} />
+      <ErrorBoundary resetKey={snapshot}>
+        <ProvisionalSection provisional={provisional} onDrill={onDrill} />
+      </ErrorBoundary>
     </div>
   );
 }

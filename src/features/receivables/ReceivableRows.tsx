@@ -1,6 +1,7 @@
 import { useLocale, useT } from "../../shared/i18n/locale-context";
 import type { MessageKey } from "../../shared/i18n/messages";
 import type { SnapshotView } from "../../shared/lib/snapshot-view";
+import { indicatorsKnown } from "../../domain/availability";
 import { sumKnown } from "../../shared/lib/snapshot-view";
 import { GroupHeader } from "../../shared/lists/GroupHeader";
 import type { Density } from "../../shared/lists/list-model";
@@ -88,7 +89,11 @@ export function ReceivableRows({
             <GroupHeader
               title={title(g.key, g.label)}
               count={g.rows.length}
-              balance={money(sumKnown(g.rows.map((r) => r.debt.balanceCents)))}
+              balance={money(
+                indicatorsKnown(snapshot, "debts")
+                  ? sumKnown(g.rows.map((r) => r.debt.balanceCents))
+                  : null,
+              )}
               collapsed={collapsed.has(g.key)}
               onToggle={() => onToggleGroup(g.key)}
               action={

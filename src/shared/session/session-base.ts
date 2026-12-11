@@ -117,6 +117,8 @@ export abstract class SessionBase {
     const saved = rememberOf(this.pref);
     return {
       lastSyncedAt: null,
+      lastFullSyncAt: null,
+      attempt: null,
       syncStatus: "idle",
       syncError: null,
       ...next,

@@ -1,199 +1,38 @@
+import type { SheetKey } from "../../domain/availability";
+import { contractFor, type FieldSpec, type FieldType } from "./contract";
 import { cents, date, month, number, text, timestamp } from "./convert";
 
 type Parser = (value: unknown) => string | number | null;
-type Field = readonly [string, number, Parser];
-const s = text,
-  n = number,
-  c = cents,
-  d = date,
-  t = timestamp;
-export const mappings: Record<string, readonly Field[]> = {
-  people: [
-    ["name", 1, s],
-    ["nickname", 2, s],
-    ["notes", 3, s],
-  ],
-  debts: [
-    ["personId", 2, s],
-    ["description", 4, s],
-    ["category", 5, s],
-    ["originDate", 6, d],
-    ["originalCents", 7, c],
-    ["adjustmentCents", 8, c],
-    ["receivedCents", 9, c],
-    ["balanceCents", 10, c],
-    ["scheduledCents", 11, c],
-    ["undatedCents", 12, c],
-    ["overdueCents", 13, c],
-    ["status", 14, s],
-    ["groupId", 20, s],
-    ["eventSettlementId", 21, s],
-  ],
-  debtGroups: [
-    ["activeAgreementId", 13, s],
-    ["personId", 1, s],
-    ["name", 2, s],
-    ["kind", 3, s],
-    ["originalCents", 5, c],
-    ["receivedCents", 6, c],
-    ["balanceCents", 7, c],
-    ["overdueCents", 8, c],
-    ["undatedCents", 9, c],
-    ["scheduledCents", 10, c],
-  ],
-  agreements: [
-    ["obligationId", 1, s],
-    ["version", 2, n],
-    ["modality", 3, s],
-    ["status", 4, s],
-    ["startDate", 6, d],
-    ["datePrecision", 7, s],
-    ["monthlyMinimumCents", 8, c],
-    ["installmentCount", 9, n],
-    ["agreedDay", 10, n],
-    ["notes", 11, s],
-    ["endDate", 12, d],
-    ["scope", 13, s],
-  ],
-  installments: [
-    ["debtId", 1, s],
-    ["personId", 2, s],
-    ["version", 3, n],
-    ["number", 4, n],
-    ["dueDate", 5, d],
-    ["expectedCents", 6, c],
-    ["planState", 7, s],
-    ["receivedCents", 8, c],
-    ["balanceCents", 9, c],
-    ["status", 10, s],
-    ["forecastKind", 13, s],
-    ["datePrecision", 15, s],
-    ["agreementId", 17, s],
-    ["historicalExpectedCents", 18, c],
-  ],
-  receipts: [
-    ["debtId", 1, s],
-    ["installmentId", 2, s],
-    ["personId", 3, s],
-    ["date", 4, d],
-    ["amountCents", 5, c],
-    ["method", 6, s],
-    ["referenceMonth", 11, month],
-    ["monthBasis", 12, s],
-  ],
-  payables: [
-    ["creditorId", 1, s],
-    ["description", 3, s],
-    ["eventId", 4, s],
-    ["settlementId", 5, s],
-    ["dueDate", 7, d],
-    ["originalCents", 8, c],
-    ["adjustmentCents", 9, c],
-    ["paidCents", 10, c],
-    ["balanceCents", 11, c],
-    ["status", 12, s],
-    ["datePrecision", 13, s],
-    ["installmentNumber", 16, n],
-  ],
-  payments: [
-    ["payableId", 1, s],
-    ["personId", 2, s],
-    ["settlementId", 3, s],
-    ["date", 4, d],
-    ["amountCents", 5, c],
-    ["method", 6, s],
-    ["referenceMonth", 9, month],
-    ["monthBasis", 10, s],
-  ],
-  events: [
-    ["name", 1, s],
-    ["kind", 2, s],
-    ["status", 3, s],
-    ["origin", 4, s],
-    ["destination", 5, s],
-    ["startDate", 6, d],
-    ["endDate", 7, d],
-    ["itinerary", 8, s],
-    ["ownerId", 11, s],
-    ["notes", 13, s],
-    ["totalCents", 14, c],
-    ["ownerBalanceCents", 16, c],
-    ["provisionalReceivableCents", 18, c],
-    ["provisionalPayableCents", 19, c],
-  ],
-  participants: [
-    ["eventId", 1, s],
-    ["personId", 2, s],
-    ["name", 3, s],
-    ["weight", 4, n],
-    ["advancedCents", 5, c],
-    ["shareCents", 6, c],
-    ["transferredCents", 7, c],
-    ["receivedCents", 8, c],
-    ["balanceCents", 9, c],
-  ],
-  expenses: [
-    ["eventId", 1, s],
-    ["description", 2, s],
-    ["category", 3, s],
-    ["date", 4, d],
-    ["payerId", 5, s],
-    ["currency", 6, s],
-    ["originalAmount", 7, n],
-    ["exchangeRate", 8, n],
-    ["amountCents", 9, c],
-    ["method", 10, s],
-    ["installmentCount", 11, n],
-    ["firstDueDate", 12, d],
-    ["lastDueDate", 13, d],
-    ["purchaseId", 14, s],
-    ["kind", 15, s],
-    ["reversalId", 16, s],
-    ["installmentCents", 21, c],
-  ],
-  splits: [
-    ["expenseId", 1, s],
-    ["personId", 2, s],
-    ["mode", 3, s],
-    ["weightOrValue", 4, n],
-    ["eventId", 5, s],
-    ["shareCents", 6, c],
-  ],
-  settlements: [
-    ["eventId", 1, s],
-    ["debtorId", 2, s],
-    ["creditorId", 3, s],
-    ["amountCents", 4, c],
-    ["kind", 5, s],
-    ["status", 6, s],
-    ["date", 7, d],
-    ["obligationId", 8, s],
-    ["paidCents", 9, c],
-    ["balanceCents", 10, c],
-    ["parentId", 15, s],
-    ["dueDate", 16, d],
-  ],
-  history: [
-    ["groupId", 15, s],
-    ["recordedAt", 1, t],
-    ["effectiveDate", 2, d],
-    ["debtId", 3, s],
-    ["kind", 4, s],
-    ["before", 7, s],
-    ["after", 8, s],
-    ["notes", 12, s],
-    ["relatedId", 14, s],
-  ],
+/** Conversores por tipo de campo do contrato; `raw` nunca é copiado ao registro. */
+const parsers: Record<Exclude<FieldType, "raw">, Parser> = {
+  text,
+  number,
+  cents,
+  date,
+  timestamp,
+  month,
 };
 
+/**
+ * `onFieldError` decide o destino de um campo que não converte (retorna o valor substituto);
+ * sem ele o erro propaga (caminho estrito da fixture). O ID continua sempre estrito.
+ */
 export function mapRow(
-  key: string,
+  key: SheetKey,
   row: unknown[],
+  onFieldError?: (spec: FieldSpec) => string | number | null,
 ): Record<string, string | number | null> {
   const id = text(row[0]);
   if (!id) throw new Error("Invalid ID");
   const record: Record<string, string | number | null> = { id };
-  for (const [property, index, parse] of mappings[key])
-    record[property] = parse(row[index]);
+  for (const spec of contractFor(key).fields) {
+    if (spec.type === "raw" || spec.property === "id") continue;
+    try {
+      record[spec.property] = parsers[spec.type](row[spec.column]);
+    } catch (error) {
+      if (!onFieldError) throw error;
+      record[spec.property] = onFieldError(spec);
+    }
+  }
   return record;
 }

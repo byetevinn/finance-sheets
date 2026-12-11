@@ -41,12 +41,24 @@
     },
     {
       "version": "2.5.0",
+      "objective": "Fundação de dados e laboratório de testes",
+      "milestone": 18,
+      "issues": [161, 162, 163, 164]
+    },
+    {
+      "version": "2.6.0",
+      "objective": "Resiliência operacional",
+      "milestone": 19,
+      "issues": [165, 166, 167]
+    },
+    {
+      "version": "2.7.0",
       "objective": "Expansão da experiência",
       "milestone": 7,
       "issues": [91, 92, 93, 129, 149]
     },
     {
-      "version": "2.6.0",
+      "version": "2.8.0",
       "objective": "Integrações e relatórios",
       "milestone": 8,
       "issues": [98, 14, 18, 99]
@@ -130,11 +142,30 @@
       "scope": 205,
       "done": 121,
       "note": "Observação GitHub; aceite formal e escopo aprovado."
+    },
+    {
+      "date": "2026-12-09",
+      "scope": 232,
+      "done": 121,
+      "note": "Escopo aprovado: robustez e laboratório +27 SP; nenhum novo aceite."
+    },
+    {
+      "date": "2026-12-10",
+      "scope": 232,
+      "done": 137,
+      "note": "Observação GitHub; aceite formal e escopo aprovado."
+    },
+    {
+      "date": "2026-12-11",
+      "scope": 232,
+      "done": 148,
+      "note": "Observação GitHub; aceite formal e escopo aprovado."
     }
   ],
   "schemaVersion": "1.0.0",
   "itemFiles": [
     "roadmap-items-v2-core.json",
+    "roadmap-items-v2-robustness.json",
     "roadmap-items-v2-experience.json",
     "roadmap-items-v3.json",
     "roadmap-items-maintenance.json",
@@ -160,6 +191,11 @@
       "date": "2026-12-09",
       "reason": "Resumo bilateral #149 aprovado pelo proprietário; +3 SP na v2.5.0; acabamento v2.4.0 mantém 18 SP.",
       "delta": 3
+    },
+    {
+      "date": "2026-12-09",
+      "reason": "Robustez e laboratório aprovados pelo proprietário: #161–#167, +27 SP em v2.5.0/v2.6.0; antigas v2.5.0/v2.6.0 passam a v2.7.0/v2.8.0. Escopo anterior e histórico preservados.",
+      "delta": 27
     }
   ],
   "maintenance": [
@@ -195,17 +231,10 @@
       "issues": [155]
     },
     {
-      "version": "2.5.0",
-      "objective": "Atualização automática do ambiente dev e indicador de versão, incorporada à v2.5.0",
-      "milestone": 7,
-      "incorporated": true,
-      "issues": [157]
-    },
-    {
       "version": "2.4.3",
-      "objective": "Compatibilidade de competência mensal de Pagamentos e prevenção de divergências de vocabulário",
+      "objective": "Compatibilidade de competência mensal de Pagamentos e prevenção de divergências de vocabulário; inclui manutenção HMR #157 previamente integrada",
       "milestone": 17,
-      "issues": [159]
+      "issues": [159, 157]
     }
   ]
 }

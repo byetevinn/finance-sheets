@@ -2,6 +2,7 @@ import type {
   InstallmentView,
   SnapshotView,
 } from "../../../shared/lib/snapshot-view";
+import { isUncertain } from "../../../domain/availability";
 import { planStateOf } from "../../../domain/plan-state";
 
 /**
@@ -10,13 +11,17 @@ import { planStateOf } from "../../../domain/plan-state";
  * rows or a plan that does not explain the debt balance. Uncertain rows are still listed (never
  * silently dropped) but stay out of every total.
  */
-export type PlanUncertainty = "unknownState" | "divergent";
+export type PlanUncertainty = "unknownState" | "divergent" | "coverage";
 
 /** installment id → reason, only for uncertain rows. Inactive (superseded/cancelled) rows are not here. */
 export function uncertainInstallments(
   s: SnapshotView,
 ): Map<string, PlanUncertainty> {
   const out = new Map<string, PlanUncertainty>();
+  // Valores calculados dependem de registro isolado: o plano não é provável (#165/F03).
+  const coverage = new Set(
+    s.installments.filter((i) => isUncertain(s, "installments", i.id)),
+  );
   const byDebt = new Map<string | null, InstallmentView[]>();
   for (const i of s.installments) {
     if (planStateOf(i) === "inactive") continue;
@@ -55,5 +60,6 @@ export function uncertainInstallments(
       }
     }
   }
+  for (const i of coverage) out.set(i.id, "coverage");
   return out;
 }
