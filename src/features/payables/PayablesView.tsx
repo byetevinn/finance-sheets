@@ -280,7 +280,7 @@ export function PayablesView({
               title={selected.payable.description ?? "—"}
               onClose={() => setSelectedId(null)}
             >
-              <PayableDetails row={selected} />
+              <PayableDetails row={selected} snapshot={snapshot} />
             </DetailPanel>
           )}
         </div>

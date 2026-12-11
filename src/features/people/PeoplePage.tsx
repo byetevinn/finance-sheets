@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { SECTION_PATHS } from "../../shared/lib/sections";
+import { useViewScope } from "../../shared/session/use-view-scope";
 import { useSession } from "../../shared/session/session-context";
 import { SessionGate } from "../../shared/session/SessionGate";
 import { addDays } from "../agenda/lib/agenda-dates";
@@ -8,7 +9,6 @@ import { setSearchIntent } from "../search/search-intent";
 import type { SearchTarget } from "../search/search-index";
 import { setPeopleReturn } from "./people-return";
 import { PeopleView } from "./PeopleView";
-import { usePeopleScope } from "./use-people-scope";
 
 /** In-memory hand-off to the source screens (same mechanism as search): ids never reach the URL. */
 function targetOf(
@@ -39,7 +39,7 @@ export function PeoplePage() {
   // A failed refresh keeps the previous snapshot in memory; copying it could bill stale balances.
   const stale = useSession().syncStatus === "error";
   // Query, opened person and sort never survive a change of session or privacy mode.
-  const scope = usePeopleScope();
+  const scope = useViewScope();
   return (
     <SessionGate module="people">
       {(snapshot) => (

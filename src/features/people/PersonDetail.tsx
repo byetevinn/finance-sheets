@@ -1,4 +1,5 @@
 import { useT } from "../../shared/i18n/locale-context";
+import { SectionTabs } from "../../shared/ui/SectionTabs";
 import type { SnapshotView } from "../../shared/lib/snapshot-view";
 import type { PersonRow } from "./lib/people-model";
 import { PersonCopyAction } from "./copy/PersonCopyAction";
@@ -6,7 +7,6 @@ import { PersonHistory } from "./PersonHistory";
 import { PersonPayables } from "./PersonPayables";
 import { PersonReceivables } from "./PersonReceivables";
 import { PersonSummary, type PersonLink } from "./PersonSummary";
-import { PersonTabs } from "./PersonTabs";
 
 export type PersonTab = "summary" | "receivables" | "payables" | "history";
 export const PERSON_TABS: readonly PersonTab[] = [
@@ -54,7 +54,8 @@ export function PersonDetail({
           stale={stale}
         />
       </div>
-      <PersonTabs
+      <SectionTabs
+        label={t("people.tabs")}
         tabs={PERSON_TABS.map((id) => ({ id, label: t(`people.tab.${id}`) }))}
         active={tab}
         onChange={onTab}
@@ -72,7 +73,7 @@ export function PersonDetail({
         )}
         {tab === "payables" && <PersonPayables row={row} />}
         {tab === "history" && <PersonHistory snapshot={snapshot} row={row} />}
-      </PersonTabs>
+      </SectionTabs>
     </div>
   );
 }

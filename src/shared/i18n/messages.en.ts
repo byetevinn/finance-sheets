@@ -7,6 +7,7 @@ import { copyEn } from "./messages.copy.en";
 import { peopleEn } from "./messages.people.en";
 import { healthEn } from "./messages.health.en";
 import { pcopyEn } from "./messages.pcopy.en";
+import { eventsEn } from "./messages.events.en";
 import { navEn } from "./messages.nav.en";
 import { shortcutsEn } from "./messages.shortcuts.en";
 import type { MessageKey } from "./messages";
@@ -267,6 +268,7 @@ export const en: Record<MessageKey, string> = {
   ...copyEn,
   ...healthEn,
   ...pcopyEn,
+  ...eventsEn,
   ...sessionEn,
   ...navEn,
   ...agendaEn,

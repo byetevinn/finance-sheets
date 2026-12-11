@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mentionsMoney } from "../../src/shared/privacy/money-mention";
 import { demoSnapshot } from "../../src/shared/session/demo-snapshot";
-import { renderPage } from "../helpers/session-page";
+import { renderEventSections, renderPage } from "../helpers/session-page";
 
 // Spy: o gráfico não pode nem ser instanciado com valores ocultos.
 const chartCalls = vi.hoisted(() => [] as unknown[]);
@@ -72,19 +72,23 @@ describe("nomes com indicação monetária (valores ocultos)", () => {
     }
     const events = await renderPage(snapshot, "/events", true, false);
     expect(events).toMatch(/Evento 0[12]/);
-    expect(events).toContain("Ana Exemplo");
     const dash = await renderPage(snapshot, "/", true, false);
     expect(dash).toContain("Ana Exemplo");
-    // pseudônimo igual no seletor e no detalhe (mesma projeção)
+    // pseudônimo igual na lista e no detalhe (mesma projeção)
     const alias = /Evento 01/.exec(events)?.[0];
-    expect(
-      (events.match(new RegExp(alias ?? "Evento 01", "g")) ?? []).length,
-    ).toBeGreaterThanOrEqual(2);
+    expect(alias).toBeDefined();
+    const detail = await renderEventSections(
+      snapshot,
+      snapshot.events[0].id,
+      true,
+      false,
+    );
+    expect(detail).toContain(alias as string);
+    expect(detail).toContain("Ana Exemplo"); // nomes de pessoas seguem visíveis só com valores ocultos
   });
 
   it("valores visíveis: nomes originais intactos (sem regressão)", async () => {
     const events = await renderPage(snapshot, "/events", false, false);
-    // Select fechado mostra só o evento selecionado; os demais ficam na lista (testada no E2E).
     expect(events.includes(N.eventPt) || events.includes(N.eventEn)).toBe(true);
   });
 

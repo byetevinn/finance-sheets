@@ -3,7 +3,8 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { SearchButton } from "../features/search/SearchButton";
 import { SearchDialog } from "../features/search/SearchDialog";
 import { clearPeopleReturn } from "../features/people/people-return";
-import { usePeopleHandoffGuard } from "../features/people/use-people-scope";
+import { clearEventsReturn } from "../features/events/events-return";
+import { useHandoffGuard } from "./use-handoff-guard";
 import { setSearchIntent } from "../features/search/search-intent";
 import type { SearchEntry } from "../features/search/search-index";
 import { useProjectedSnapshot } from "../shared/session/use-projected-snapshot";
@@ -44,7 +45,7 @@ export function AppLayout() {
     if (!canSearch) setSearchOpen(false);
   }, [canSearch]);
   const openSearch = useCallback(() => setSearchOpen(true), []);
-  usePeopleHandoffGuard();
+  useHandoffGuard();
   const values = usePrivacy();
   const personal = usePersonalPrivacy();
   // One dispatcher for every global shortcut of the registry; search only exists with data.
@@ -55,6 +56,7 @@ export function AppLayout() {
   });
   const selectResult = (entry: SearchEntry) => {
     clearPeopleReturn();
+    clearEventsReturn();
     setSearchIntent(entry.target);
     setSearchOpen(false);
     setNonce((n) => n + 1);
@@ -68,6 +70,7 @@ export function AppLayout() {
         onNavigate={(section) => {
           // Explicit navigation drops the Back-button return point of the people hub.
           clearPeopleReturn();
+          clearEventsReturn();
           navigate(SECTION_PATHS[section]);
         }}
         theme={theme}

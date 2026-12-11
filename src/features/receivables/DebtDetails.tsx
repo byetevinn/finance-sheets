@@ -6,9 +6,17 @@ import { CurrencyText } from "../../shared/ui/CurrencyText";
 import { DueInfo, formatIsoDate } from "../../shared/ui/DueInfo";
 import { ResponsiveTable } from "../../shared/ui/ResponsiveTable";
 import { planStateOf } from "../../domain/plan-state";
+import type { SnapshotView } from "../../shared/lib/snapshot-view";
+import { EventOriginLink } from "../events/EventOriginLink";
 import type { DebtRow } from "./lib/receivables-model";
 
-export function DebtDetails({ row }: { row: DebtRow }) {
+export function DebtDetails({
+  row,
+  snapshot,
+}: {
+  row: DebtRow;
+  snapshot: SnapshotView;
+}) {
   const t = useT();
   const locale = useLocale();
   const { hidden } = usePrivacy();
@@ -53,6 +61,7 @@ export function DebtDetails({ row }: { row: DebtRow }) {
           </div>
         ))}
       </dl>
+      <EventOriginLink snapshot={snapshot} debtId={row.debt.id} />
       {row.uncertain && (
         <p
           role="note"

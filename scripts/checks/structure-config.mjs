@@ -72,7 +72,7 @@ export const PUBLIC_ENTRIES = {
     "lib/receivables-model.ts",
   ],
   payables: ["lib/payables-model.ts"],
-  events: ["lib/event-model.ts"],
+  events: ["lib/event-model.ts", "EventOriginLink.tsx"],
   agenda: [
     "AgendaRow.tsx",
     "lib/agenda-model.ts",

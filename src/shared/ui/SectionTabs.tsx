@@ -1,5 +1,4 @@
 import { useId, useRef, type KeyboardEvent, type ReactNode } from "react";
-import { useT } from "../../shared/i18n/locale-context";
 
 export interface TabDef<K extends string> {
   id: K;
@@ -10,18 +9,20 @@ export interface TabDef<K extends string> {
  * Accessible tabs (WAI-ARIA): roving tabindex, Arrow/Home/End keys, only the active panel is
  * rendered. Controlled by the parent so the chosen section survives navigation and returns.
  */
-export function PersonTabs<K extends string>({
+export function SectionTabs<K extends string>({
+  label,
   tabs,
   active,
   onChange,
   children,
 }: {
+  /** Accessible name of the tab list. */
+  label: string;
   tabs: TabDef<K>[];
   active: K;
   onChange: (id: K) => void;
   children: ReactNode;
 }) {
-  const t = useT();
   const base = useId();
   const list = useRef<HTMLDivElement>(null);
   const move = (e: KeyboardEvent) => {
@@ -46,7 +47,7 @@ export function PersonTabs<K extends string>({
       <div
         ref={list}
         role="tablist"
-        aria-label={t("people.tabs")}
+        aria-label={label}
         onKeyDown={move}
         className="flex gap-1 overflow-x-auto border-b border-[var(--color-border-subtle)]"
       >

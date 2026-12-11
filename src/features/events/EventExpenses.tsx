@@ -1,11 +1,20 @@
-import type { ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { usePersonalPrivacy } from "../../shared/privacy/privacy-context";
 import { useLocale, useT } from "../../shared/i18n/locale-context";
 import { CurrencyText } from "../../shared/ui/CurrencyText";
 import { formatIsoDate } from "../../shared/ui/DueInfo";
 import { ResponsiveTable } from "../../shared/ui/ResponsiveTable";
 import { CategoryIcon, categoryLabelKey } from "./CategoryIcon";
-import type { EventDetail, EventScope } from "./lib/event-model";
+import { ExpenseFilterBar } from "./ExpenseFilterBar";
+import type { EventDetail, EventScope, SplitRow } from "./lib/event-model";
+import {
+  NO_EXPENSE_FILTERS,
+  expenseOptions,
+  filterExpenses,
+  filteredTotal,
+  hasExpenseFilters,
+  type ExpenseFilters,
+} from "./lib/expense-filter";
 import {
   installmentDetail,
   type InstallmentDetail,
@@ -30,6 +39,62 @@ function InstallmentNote({
   );
 }
 
+function SplitComposition({
+  rows,
+  totalCents,
+  amountCents,
+  mismatch,
+  money,
+}: {
+  rows: SplitRow[];
+  totalCents: number | null;
+  amountCents: number | null;
+  mismatch: boolean;
+  money: (c: number | null) => ReactNode;
+}) {
+  const t = useT();
+  const { hidden: personalHidden } = usePersonalPrivacy();
+  return (
+    <details className="text-xs">
+      <summary className="cursor-pointer font-semibold text-[var(--color-primary)]">
+        {t("evx.split.show")}
+      </summary>
+      {rows.length === 0 ? (
+        <p className="m-0 mt-1 text-[var(--color-muted)]">
+          {t("evx.split.none")}
+        </p>
+      ) : (
+        <div className="mt-1 grid gap-1">
+          <p className="m-0 font-semibold">{t("evx.split.title")}</p>
+          <ul className="m-0 grid list-none gap-0.5 p-0">
+            {rows.map((r, i) => (
+              <li
+                key={`${r.personId}-${i}`}
+                className="flex justify-between gap-3"
+              >
+                <span>
+                  {r.name ?? t("ev.unknownPerson")}
+                  {r.mode && !personalHidden ? ` · ${r.mode}` : ""}
+                </span>
+                <strong className="tabular-nums">{money(r.shareCents)}</strong>
+              </li>
+            ))}
+          </ul>
+          <p className="m-0 flex justify-between gap-3 border-t border-[var(--color-border-subtle)] pt-0.5">
+            <span>{t("ev.share")}</span>
+            <strong className="tabular-nums">{money(totalCents)}</strong>
+          </p>
+          {mismatch && (
+            <p role="alert" className="m-0 text-[var(--color-warning)]">
+              {t("evx.split.mismatch")} ({money(amountCents)})
+            </p>
+          )}
+        </div>
+      )}
+    </details>
+  );
+}
+
 export function EventExpenses({
   detail,
   scope,
@@ -43,6 +108,12 @@ export function EventExpenses({
     <CurrencyText cents={c} locale={locale} />
   );
   const { hidden: personalHidden } = usePersonalPrivacy();
+  const [filters, setFilters] = useState<ExpenseFilters>(NO_EXPENSE_FILTERS);
+  const options = useMemo(() => expenseOptions(detail), [detail]);
+  const shown = useMemo(
+    () => filterExpenses(detail.expenses, filters),
+    [detail.expenses, filters],
+  );
   const label = (cat: string | null) => {
     const key = categoryLabelKey(cat);
     if (key) return t(key);
@@ -56,9 +127,25 @@ export function EventExpenses({
         <h3 id="ev-exp" className="font-semibold">
           {t("ev.expenses")}
         </h3>
+        <ExpenseFilterBar
+          options={options}
+          filters={filters}
+          onFilters={setFilters}
+          categoryLabel={label}
+        />
+        {hasExpenseFilters(filters) && (
+          <p role="status" className="m-0 text-sm text-[var(--color-muted)]">
+            {t("evx.showing")} {shown.length} {t("evx.of")}{" "}
+            {detail.expenses.length} · {t("evx.filteredTotal")}:{" "}
+            {money(filteredTotal(detail, shown))}
+          </p>
+        )}
+        {shown.length === 0 && (
+          <p className="m-0 text-sm">{t("evx.filter.empty")}</p>
+        )}
         <ResponsiveTable
           caption={t("ev.expenses")}
-          rows={detail.expenses}
+          rows={shown}
           rowKey={(r) => r.expense.id}
           columns={[
             {
@@ -82,6 +169,13 @@ export function EventExpenses({
                       r.expense.installmentCount,
                       r.expense.installmentCents,
                     )}
+                    money={money}
+                  />
+                  <SplitComposition
+                    rows={r.split}
+                    totalCents={r.splitTotalCents}
+                    amountCents={r.expense.amountCents}
+                    mismatch={r.splitMismatch}
                     money={money}
                   />
                 </span>

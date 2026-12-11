@@ -25,6 +25,7 @@ import {
   expectPeoplePrivacy,
   goHome,
 } from "./helpers/people";
+import { exerciseEvents } from "./helpers/events";
 import { exercisePersonCopy } from "./helpers/person-copy";
 import { assertSessionContinuity } from "./helpers/session-continuity";
 import { assertIsolationAndHealth } from "./helpers/isolation-health";
@@ -72,6 +73,7 @@ test.describe("critical synthetic flows", () => {
     await exercisePeople(page);
     await exercisePeopleTransitions(page);
     await exercisePersonCopy(page);
+    await exerciseEvents(page);
     await goHome(page);
     // Settings has no navigation item: it opens from the account menu.
     await (await inAccountMenu(page))("Configurações").click();

@@ -3,9 +3,17 @@ import { formatMonthLong } from "../../shared/lib/format-locale";
 import { CurrencyText } from "../../shared/ui/CurrencyText";
 import { DueInfo, formatIsoDate } from "../../shared/ui/DueInfo";
 import { ResponsiveTable } from "../../shared/ui/ResponsiveTable";
+import type { SnapshotView } from "../../shared/lib/snapshot-view";
+import { EventOriginLink } from "../events/EventOriginLink";
 import type { PayableRow } from "./lib/payables-model";
 
-export function PayableDetails({ row }: { row: PayableRow }) {
+export function PayableDetails({
+  row,
+  snapshot,
+}: {
+  row: PayableRow;
+  snapshot: SnapshotView;
+}) {
   const t = useT();
   const locale = useLocale();
   const money = (c: number | null) => (
@@ -35,6 +43,7 @@ export function PayableDetails({ row }: { row: PayableRow }) {
           {t("agenda.uncertain.coverage")}
         </p>
       )}
+      <EventOriginLink snapshot={snapshot} payableId={p.id} />
       <dl className="detail-grid text-sm">
         {(
           [

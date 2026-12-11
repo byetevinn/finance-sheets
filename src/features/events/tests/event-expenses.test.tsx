@@ -39,6 +39,7 @@ function row(
     splitTotalCents: null,
     splitMismatch: false,
     ownerShareCents,
+    split: [],
   };
 }
 

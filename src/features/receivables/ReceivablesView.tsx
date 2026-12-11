@@ -251,7 +251,7 @@ export function ReceivablesView({
               title={selected.debt.description ?? "—"}
               onClose={() => setSelectedId(null)}
             >
-              <DebtDetails row={selected} />
+              <DebtDetails row={selected} snapshot={snapshot} />
             </DetailPanel>
           )}
         </div>

@@ -31,6 +31,15 @@ export interface ExpenseRow {
   splitTotalCents: number | null;
   splitMismatch: boolean;
   ownerShareCents: number | null;
+  /** Split composition per person, only as registered (never inferred from weights or the owner). */
+  split: SplitRow[];
+}
+
+export interface SplitRow {
+  personId: string | null;
+  name: string | null;
+  mode: string | null;
+  shareCents: number | null;
 }
 
 export interface CategoryRow {
@@ -51,6 +60,10 @@ export interface EventDetail {
     advancedCents: number | null;
   }[];
   costCents: number | null;
+  /** The owner's own share, as the participants table registers it (null when unknown/absent). */
+  ownerShareCents: number | null;
+  /** All sources feeding sums are valid: false makes every total/conciliation unknown. */
+  complete: boolean;
   balanceSumCents: number | null;
   /** Participantes/despesas/rateios incompletos: somas, conciliação e sugestões ficam indisponíveis. */
   partial: boolean;
@@ -64,6 +77,17 @@ export interface EventDetail {
 }
 
 const CLOSED = new Set(["settled", "cancelled"]);
+
+/** Total cost of one event (sum of its expenses): unknown when any amount or source is unknown. */
+export function eventCostCents(
+  s: SnapshotView,
+  eventId: string,
+): number | null {
+  if (!indicatorsKnown(s, "participants", "expenses", "splits")) return null;
+  return sumKnown(
+    s.expenses.filter((x) => x.eventId === eventId).map((x) => x.amountCents),
+  );
+}
 
 export function eventsOf(s: SnapshotView): EventView[] {
   requireModule(s, "events");
@@ -147,6 +171,12 @@ export function buildEventDetail(
       ownerShareCents: owner
         ? (mine.find((x) => x.personId === owner)?.shareCents ?? null)
         : null,
+      split: mine.map((x) => ({
+        personId: x.personId,
+        name: (x.personId && names.get(x.personId)) || null,
+        mode: x.mode,
+        shareCents: x.shareCents,
+      })),
     };
   });
 
@@ -211,7 +241,11 @@ export function buildEventDetail(
       name: names.get(personId) ?? null,
       advancedCents: sum(xs.map((x) => x.amountCents)),
     })),
-    costCents: sum(expensesAll.map((x) => x.amountCents)),
+    costCents: eventCostCents(s, eventId),
+    ownerShareCents:
+      allParticipants.find((p) => owner !== null && p.personId === owner)
+        ?.shareCents ?? null,
+    complete,
     balanceSumCents,
     partial: moduleCoverage(s, "events") !== "available",
     reconciles,
