@@ -22,6 +22,7 @@ export async function assertPrivacyOnAffectedSurfaces(
   };
 
   await page.goto("/#/settings");
+  await page.getByRole("tab", { name: "Integração e dados" }).click();
   await page.locator("summary", { hasText: "Saúde da integração" }).click();
 
   // Modo 2: valores ocultos (a central não exibe valores monetários).

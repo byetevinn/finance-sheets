@@ -14,7 +14,7 @@ import { Privacy } from "./privacy";
 /** Renders a route through the real SessionGate with an in-memory synthetic snapshot. */
 export async function renderPage(
   snapshot: FinancialSnapshot,
-  path: string,
+  path: string | { pathname: string; state?: unknown },
   values: boolean,
   personal: boolean,
 ): Promise<string> {

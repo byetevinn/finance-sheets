@@ -26,6 +26,7 @@ import {
   goHome,
 } from "./helpers/people";
 import { exerciseEvents } from "./helpers/events";
+import { exerciseSettingsTabs } from "./helpers/settings";
 import { exercisePersonCopy } from "./helpers/person-copy";
 import { assertSessionContinuity } from "./helpers/session-continuity";
 import { assertIsolationAndHealth } from "./helpers/isolation-health";
@@ -78,6 +79,7 @@ test.describe("critical synthetic flows", () => {
     // Settings has no navigation item: it opens from the account menu.
     await (await inAccountMenu(page))("Configurações").click();
     await expect(page).toHaveURL(/#\/settings$/);
+    await exerciseSettingsTabs(page);
     await page.getByRole("button", { name: "Atalhos de teclado" }).click();
     await expect(page).toHaveURL(/#\/shortcuts$/);
     await exerciseShortcuts(page);

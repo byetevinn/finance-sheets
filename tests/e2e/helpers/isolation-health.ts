@@ -80,6 +80,7 @@ export async function assertIsolationAndHealth(page: Page): Promise<void> {
 
   // Central de saúde em Configurações: parcial, local A1, impacto e ação.
   await page.goto("/#/settings");
+  await page.getByRole("tab", { name: "Integração e dados" }).click();
   await page.locator("summary", { hasText: "Saúde da integração" }).click();
   await expect(
     page.getByText("Parcial", { exact: true }).first(),
@@ -96,6 +97,7 @@ export async function assertIsolationAndHealth(page: Page): Promise<void> {
 
   await assertPrivacyOnAffectedSurfaces(page); // #166 modos de privacidade
   await page.goto("/#/settings");
+  await page.getByRole("tab", { name: "Integração e dados" }).click();
   await page.locator("summary", { hasText: "Saúde da integração" }).click();
 
   // Mobile first: a central cabe em 320 px (sem rolagem horizontal), em tema claro e escuro.
