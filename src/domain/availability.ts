@@ -34,6 +34,12 @@ export interface SnapshotAvailability {
   incomplete?: SheetKey[];
   /** Registros excluídos por aba (inclui os de identidade desconhecida). */
   excluded?: Partial<Record<SheetKey, number>>;
+  /**
+   * Registros cujos valores calculados pela planilha (colunas "(auto)") não são confiáveis porque
+   * dependem de registro isolado: IDs comprovados, ou "all" quando a associação não é provável
+   * (fallback conservador). Esses valores já vêm desconhecidos (null) no snapshot.
+   */
+  uncertain?: Partial<Record<SheetKey, readonly string[] | "all">>;
   diagnostics: IntegrationDiagnostic[];
 }
 
@@ -212,4 +218,14 @@ export function modulesAffectedBy(key: SheetKey): {
       moduleDependencies[m].some((d) => indicatorClosure(d).includes(key)),
     ),
   };
+}
+
+/** Valores calculados do registro não são confiáveis (dependem de registro isolado). */
+export function isUncertain(
+  snapshot: FinancialSnapshot,
+  key: SheetKey,
+  id: string,
+): boolean {
+  const u = snapshot.availability?.uncertain?.[key];
+  return u === "all" || (!!u && u.includes(id));
 }

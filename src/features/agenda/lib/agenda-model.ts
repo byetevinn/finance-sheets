@@ -1,5 +1,6 @@
 import {
   indicatorsKnown,
+  isUncertain,
   moduleCoverage,
   requireModule,
   type SheetKey,
@@ -13,6 +14,7 @@ import {
 import { sumKnown } from "../../../shared/lib/snapshot-view";
 import type { Iso, SnapshotView } from "../../../shared/lib/snapshot-view";
 import { planStateOf } from "../../../domain/plan-state";
+import type { KnownKinds } from "./agenda-days";
 import { uncertainInstallments, type PlanUncertainty } from "./agenda-plans";
 
 export type AgendaKind =
@@ -68,6 +70,8 @@ export interface Agenda {
   undated: AgendaItem[];
   /** Cobertura incompleta: itens validados apenas; totais desconhecidos. */
   partial: boolean;
+  /** Cobertura transitiva por natureza (receber/pagar), usada em totais e subtotais diários. */
+  known: KnownKinds;
   totals: AgendaTotals;
 }
 
@@ -146,7 +150,7 @@ export function buildAgenda(
       installmentNumber: p.installmentNumber,
       expectedCents: p.originalCents,
       receivedCents: p.paidCents,
-      uncertain: null,
+      uncertain: isUncertain(s, "payables", p.id) ? "coverage" : null,
     });
   }
   for (const r of s.receipts) {
@@ -233,26 +237,34 @@ export function buildAgenda(
   const unsettled = (k: AgendaKind) =>
     listed.filter((x) => x.kind === k && !x.settled && !x.uncertain);
   // Fonte incompleta: totais ficam desconhecidos; a lista traz só registros validados.
-  const known = (keys: SheetKey[], values: (number | null)[]) =>
+  const sumOf = (keys: SheetKey[], values: (number | null)[]) =>
     indicatorsKnown(s, ...keys) ? sumKnown(values) : null;
+  const known: KnownKinds = {
+    receivable: indicatorsKnown(s, "installments"),
+    payable: indicatorsKnown(s, "payables"),
+  };
   return {
     items,
     undated,
-    partial: moduleCoverage(s, "agenda") !== "available",
+    partial:
+      moduleCoverage(s, "agenda") !== "available" ||
+      !known.receivable ||
+      !known.payable,
+    known,
     totals: {
-      receivableCents: known(
+      receivableCents: sumOf(
         ["installments"],
         unsettled("receivable").map((x) => x.amountCents),
       ),
-      payableCents: known(
+      payableCents: sumOf(
         ["payables"],
         unsettled("payable").map((x) => x.amountCents),
       ),
-      receivedCents: known(
+      receivedCents: sumOf(
         ["receipts", "installments"],
         items.filter((x) => x.kind === "receipt").map((x) => x.amountCents),
       ),
-      paidCents: known(
+      paidCents: sumOf(
         ["payments"],
         items.filter((x) => x.kind === "payment").map((x) => x.amountCents),
       ),

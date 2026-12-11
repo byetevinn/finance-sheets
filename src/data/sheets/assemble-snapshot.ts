@@ -12,6 +12,7 @@ import {
   validationTable,
   type ValidationTable,
 } from "./record-validation";
+import { applyTaint, computeTaint } from "./coverage-taint";
 import { diagnoseSpecialReferences } from "./special-validation";
 
 import type { SheetReadResult } from "./read-sheet-values";
@@ -102,6 +103,8 @@ export function assembleSnapshot(
         issues: [],
         excludedIds: new Set(),
         unknownExcluded: 0,
+        excludedRows: [],
+        unreadable: 0,
       }),
     );
   };
@@ -182,11 +185,14 @@ export function assembleSnapshot(
       incomplete.push(schema.key);
     }
   }
+  const taint = computeTaint(tables, reads);
+  applyTaint(result as never, taint);
   const snapshot = result as unknown as FinancialSnapshot;
   // Saudável mantém o formato anterior (sem chaves de cobertura vazias).
   snapshot.availability = {
     unavailable,
     ...(incomplete.length ? { incomplete, excluded } : {}),
+    ...(Object.keys(taint).length ? { uncertain: taint } : {}),
     diagnostics: diagnostics.list,
   };
   if (!unavailable.length && !incomplete.length)

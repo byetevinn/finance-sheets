@@ -29,6 +29,9 @@ export type TableRead = {
   /** IDs conhecidos excluídos (nunca expostos) e exclusões de identidade ilegível. */
   excludedIds: Set<string>;
   unknownExcluded: number;
+  /** Linhas canônicas dos registros excluídos (para derivar vínculos); `unreadable` = linhas sem forma de linha. */
+  excludedRows: unknown[][];
+  unreadable: number;
 };
 
 const isBlank = (v: unknown) =>
@@ -85,6 +88,8 @@ export function readTable(
   const issues: ReadIssue[] = [];
   const excludedIds = new Set<string>();
   let unknownExcluded = 0;
+  let unreadable = 0;
+  const excludedRows: unknown[][] = [];
   type Entry = {
     record: TableRead["records"][number];
     row: unknown[];
@@ -95,7 +100,8 @@ export function readTable(
   const canonicalRows: unknown[][] = [];
   const firstById = new Map<string, Entry>();
   const reported = new Set<Entry>();
-  const exclude = (id: unknown) => {
+  const exclude = (id: unknown, row?: unknown[]) => {
+    if (row) excludedRows.push(row);
     if (typeof id === "string" && id && !FORMULA_ERROR.test(id))
       excludedIds.add(id);
     else unknownExcluded++;
@@ -113,6 +119,7 @@ export function readTable(
         scope: "record",
       });
       unknownExcluded++;
+      unreadable++;
       return;
     }
     const row = projectRow(resolved, inputRow);
@@ -131,6 +138,7 @@ export function readTable(
         scope: "record",
       });
       unknownExcluded++;
+      excludedRows.push(row);
       return;
     }
     let fatal = false;
@@ -150,7 +158,7 @@ export function readTable(
       if (descriptive) row[column] = undefined;
       else fatal = true;
     });
-    if (fatal) return exclude(row[0]);
+    if (fatal) return exclude(row[0], row);
     let record: TableRead["records"][number];
     try {
       record = mapRow(
@@ -180,9 +188,9 @@ export function readTable(
         category: "invalid_row",
         scope: "record",
       });
-      return exclude(row[0]);
+      return exclude(row[0], row);
     }
-    if (fatal) return exclude(record.id);
+    if (fatal) return exclude(record.id, row);
     if (typeof record.id !== "string") throw new Error("invalid_row");
     const entry: Entry = { record, row, rowNo, dead: false };
     const first = firstById.get(record.id);
@@ -216,6 +224,7 @@ export function readTable(
         scope: "record",
       });
     }
+  for (const entry of entries) if (entry.dead) excludedRows.push(entry.row);
   const live = entries.filter((entry) => !entry.dead);
   issues.sort((a, b) => (a.row ?? 0) - (b.row ?? 0));
   return {
@@ -227,5 +236,7 @@ export function readTable(
     issues,
     excludedIds,
     unknownExcluded,
+    excludedRows,
+    unreadable,
   };
 }

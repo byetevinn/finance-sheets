@@ -69,10 +69,14 @@ export interface DaySummary {
   total: number;
 }
 
-/** `partial`: cobertura incompleta, então os valores do dia ficam desconhecidos (só contagens). */
+/** Por natureza: `false` = fonte incompleta (inclui dependência indireta), valor do dia desconhecido. */
+export interface KnownKinds {
+  receivable: boolean;
+  payable: boolean;
+}
 export function summarizeDay(
   items: readonly AgendaItem[],
-  partial = false,
+  known: KnownKinds = { receivable: true, payable: true },
 ): DaySummary {
   const open = (k: AgendaKind) =>
     items.filter((x) => x.kind === k && !x.settled && !x.uncertain);
@@ -81,11 +85,11 @@ export function summarizeDay(
   return {
     receivable: {
       count: r.length,
-      cents: partial ? null : sumKnown(r.map((x) => x.amountCents)),
+      cents: known.receivable ? sumKnown(r.map((x) => x.amountCents)) : null,
     },
     payable: {
       count: p.length,
-      cents: partial ? null : sumKnown(p.map((x) => x.amountCents)),
+      cents: known.payable ? sumKnown(p.map((x) => x.amountCents)) : null,
     },
     realized: items.filter((x) => x.kind === "receipt" || x.kind === "payment")
       .length,

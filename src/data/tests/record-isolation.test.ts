@@ -316,9 +316,15 @@ describe("isolamento por registro, campo e indicador (#165)", () => {
     // Subtotal por dia também não pode ser uma soma parcial apresentada como completa.
     const day = agenda.items.find((i) => i.kind === "receivable" && !i.settled);
     if (day) {
-      expect(summarizeDay([day], false).receivable.cents).not.toBeNull();
-      expect(summarizeDay([day], true).receivable.cents).toBeNull();
-      expect(summarizeDay([day], true).receivable.count).toBe(1);
+      expect(summarizeDay([day]).receivable.cents).not.toBeNull();
+      expect(
+        summarizeDay([day], { receivable: false, payable: true }).receivable
+          .cents,
+      ).toBeNull();
+      expect(
+        summarizeDay([day], { receivable: false, payable: true }).receivable
+          .count,
+      ).toBe(1);
     }
   });
 

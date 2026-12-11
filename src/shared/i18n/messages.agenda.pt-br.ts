@@ -54,6 +54,8 @@ export const agendaPtBr = {
   "agenda.uncertain": "Planos indeterminados",
   "agenda.uncertainNote":
     "Estado do plano não reconhecido ou parcelas divergentes do saldo: listados, mas fora dos totais; nenhum valor ou data foi inventado.",
+  "agenda.uncertain.coverage":
+    "Valores calculados dependem de registros isolados por dados inválidos",
   "agenda.uncertainBadge": "Plano indeterminado",
   "agenda.uncertain.unknownState": "Estado do plano não reconhecido",
   "agenda.uncertain.divergent":
