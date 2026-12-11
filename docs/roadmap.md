@@ -4,7 +4,7 @@ Gerado pela configuração versionada. [Governança](governance/roadmap-governan
 
 **v1.0.0 concluída em 08/12/2026:** 13/13 issues, 54/54 SP, [release MIT histórica](https://github.com/byetevinn/finance-sheets/releases/tag/v1.0.0).
 
-**Evolução:** 21/42 entregas, 83/178 SP. **Histórico total:** 137/232 SP (59,05%). Escopo e estimativas revisáveis; sem prazo artificial.
+**Evolução:** 24/42 entregas, 94/178 SP. **Histórico total:** 148/232 SP (63,79%). Escopo e estimativas revisáveis; sem prazo artificial.
 
 | Versão                                                             | Objetivo                                  | Entregas | SP aceitos / total |
 | ------------------------------------------------------------------ | ----------------------------------------- | -------: | -----------------: |
@@ -14,7 +14,7 @@ Gerado pela configuração versionada. [Governança](governance/roadmap-governan
 | [v2.3.0](https://github.com/byetevinn/finance-sheets/milestone/5)  | Identidade visual e navegação             |      6/6 |              24/24 |
 | [v2.4.0](https://github.com/byetevinn/finance-sheets/milestone/6)  | Experiência financeira principal          |      4/4 |              18/18 |
 | [v2.5.0](https://github.com/byetevinn/finance-sheets/milestone/18) | Fundação de dados e laboratório de testes |      4/4 |              16/16 |
-| [v2.6.0](https://github.com/byetevinn/finance-sheets/milestone/19) | Resiliência operacional                   |      0/3 |               0/11 |
+| [v2.6.0](https://github.com/byetevinn/finance-sheets/milestone/19) | Resiliência operacional                   |      3/3 |              11/11 |
 | [v2.7.0](https://github.com/byetevinn/finance-sheets/milestone/7)  | Expansão da experiência                   |      0/5 |               0/19 |
 | [v2.8.0](https://github.com/byetevinn/finance-sheets/milestone/8)  | Integrações e relatórios                  |      0/4 |               0/20 |
 | [v3.0.0](https://github.com/byetevinn/finance-sheets/milestone/9)  | Edição financeira segura                  |      0/3 |               0/15 |
@@ -41,9 +41,9 @@ Gerado pela configuração versionada. [Governança](governance/roadmap-governan
 | [#162](https://github.com/byetevinn/finance-sheets/issues/162) | Engenharia \| Sandbox estrutural e paridade com produção                | v2.5.0 |   5 | high       | Done      | #79, #81, #161                     |
 | [#163](https://github.com/byetevinn/finance-sheets/issues/163) | Engenharia \| Gerador de cenários e conciliação financeira              | v2.5.0 |   3 | high       | Done      | #162                               |
 | [#164](https://github.com/byetevinn/finance-sheets/issues/164) | Qualidade \| Testes de contrato, propriedades e paridade                | v2.5.0 |   3 | high       | Done      | #161                               |
-| [#165](https://github.com/byetevinn/finance-sheets/issues/165) | Dados \| Isolamento granular e resiliência visual                       | v2.6.0 |   5 | high       | Backlog   | #161, #163, #164                   |
-| [#166](https://github.com/byetevinn/finance-sheets/issues/166) | UX \| Central de diagnóstico e saúde da integração                      | v2.6.0 |   3 | high       | Backlog   | #165                               |
-| [#167](https://github.com/byetevinn/finance-sheets/issues/167) | Dados \| Recuperação granular e consistência das atualizações           | v2.6.0 |   3 | high       | Backlog   | #60, #165                          |
+| [#165](https://github.com/byetevinn/finance-sheets/issues/165) | Dados \| Isolamento granular e resiliência visual                       | v2.6.0 |   5 | high       | Done      | #161, #163, #164                   |
+| [#166](https://github.com/byetevinn/finance-sheets/issues/166) | UX \| Central de diagnóstico e saúde da integração                      | v2.6.0 |   3 | high       | Done      | #165                               |
+| [#167](https://github.com/byetevinn/finance-sheets/issues/167) | Dados \| Recuperação granular e consistência das atualizações           | v2.6.0 |   3 | high       | Done      | #60, #165                          |
 | [#62](https://github.com/byetevinn/finance-sheets/issues/62)   | FS-22 \| Evolução mensal e gráficos financeiros interativos             | v2.4.0 |   5 | high       | Done      | #61, #79, #80, #81, #94            |
 | [#63](https://github.com/byetevinn/finance-sheets/issues/63)   | FS-23 \| Agenda local, calendário e próximos recebimentos               | v2.4.0 |   3 | high       | Done      | #61, #79, #80, #81, #94            |
 | [#89](https://github.com/byetevinn/finance-sheets/issues/89)   | UX \| Dashboard executivo e exploração dos indicadores                  | v2.4.0 |   5 | high       | Done      | #61, #62, #63                      |
@@ -86,7 +86,7 @@ Gerado pela configuração versionada. [Governança](governance/roadmap-governan
 
 ## Manutenção (fora do denominador)
 
-Correções sem peso e sem alteração do histórico, em patches próprios ou incorporadas à versão funcional (137/232 SP). A entrega original permanece registrada; o aceite funcional é registrado após homologação do proprietário.
+Correções sem peso e sem alteração do histórico, em patches próprios ou incorporadas à versão funcional (148/232 SP). A entrega original permanece registrada; o aceite funcional é registrado após homologação do proprietário.
 
 | Versão                                                                          | Issue                                                          | Entrega                                                                                                | Status |
 | ------------------------------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------ |
