@@ -78,6 +78,31 @@ export async function assertIsolationAndHealth(page: Page): Promise<void> {
   await expect(main).toContainText("Conta fictícia");
   await expect(main).toContainText("R$ 20,00");
 
+  // Pessoas (#129/#149): diálogo degradado abre sem erro, preserva lado a pagar e bloqueia cópia.
+  await page.goto("/#/people");
+  await page
+    .getByRole("list", { name: "Lista de pessoas" })
+    .getByRole("button", { name: /Pessoa fictícia 2/ })
+    .click();
+  await page.getByRole("button", { name: "Copiar para compartilhar" }).click();
+  const dialog = page.getByRole("dialog", {
+    name: "Compartilhar com esta pessoa",
+  });
+  await expect(dialog).toBeVisible();
+  await dialog.getByText("Todos em aberto", { exact: true }).click();
+  await expect(dialog).toContainText("R$ 20,00");
+  await expect(dialog).toContainText("Saldo líquido indeterminado");
+  await expect(
+    dialog.getByRole("button", { name: "Copiar texto" }),
+  ).toHaveCount(0);
+  await dialog.getByText("Histórico financeiro", { exact: true }).click();
+  await expect(dialog).toContainText("Cópia bloqueada");
+  await expect(
+    dialog.getByRole("button", { name: "Copiar texto" }),
+  ).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+
   // Central de saúde em Configurações: parcial, local A1, impacto e ação.
   await page.goto("/#/settings");
   await page.getByRole("tab", { name: "Integração e dados" }).click();

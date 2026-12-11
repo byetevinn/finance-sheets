@@ -27,7 +27,10 @@ import {
 } from "./helpers/people";
 import { exerciseEvents } from "./helpers/events";
 import { exerciseSettingsTabs } from "./helpers/settings";
-import { exercisePersonCopy } from "./helpers/person-copy";
+import {
+  exerciseBilateralShortcut,
+  exercisePersonCopy,
+} from "./helpers/person-copy";
 import { assertSessionContinuity } from "./helpers/session-continuity";
 import { assertIsolationAndHealth } from "./helpers/isolation-health";
 
@@ -74,6 +77,7 @@ test.describe("critical synthetic flows", () => {
     await exercisePeople(page);
     await exercisePeopleTransitions(page);
     await exercisePersonCopy(page);
+    await exerciseBilateralShortcut(page);
     await exerciseEvents(page);
     await goHome(page);
     // Settings has no navigation item: it opens from the account menu.

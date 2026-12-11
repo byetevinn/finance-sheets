@@ -36,6 +36,10 @@ export const eventsEn = {
   "evx.catUnknown": "Proportion unavailable: some amounts are unknown.",
   "evx.settlementsRegistered": "Recorded settlements",
   "evx.settlementsSuggested": "Provisional suggestions (not recorded)",
+  "evx.suggestionsUnknown":
+    "Suggestions unavailable: data is incomplete or unreconciled.",
+  "evx.formalizedPartial":
+    "No valid settlements loaded; the settlements sheet is incomplete.",
   "evx.filter.category": "Category",
   "evx.filter.payer": "Payer",
   "evx.filter.participant": "Participant",

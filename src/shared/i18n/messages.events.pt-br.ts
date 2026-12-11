@@ -36,6 +36,10 @@ export const eventsPtBr = {
   "evx.catUnknown": "Proporção indisponível: há valores desconhecidos.",
   "evx.settlementsRegistered": "Acertos registrados",
   "evx.settlementsSuggested": "Sugestões provisórias (não registradas)",
+  "evx.suggestionsUnknown":
+    "Sugestões indisponíveis: há dados incompletos ou não conciliados.",
+  "evx.formalizedPartial":
+    "Nenhum acerto válido carregado; a aba de acertos está incompleta.",
   "evx.filter.category": "Categoria",
   "evx.filter.payer": "Pagador",
   "evx.filter.participant": "Participante",

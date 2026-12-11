@@ -44,6 +44,25 @@ describe("F01: saldo divergente bloqueia o histórico em ambos os sentidos", () 
       true,
     );
   });
+
+  it("resumo bilateral também bloqueia dívida sem parcelas cujo saldo diverge de original+ajustes−recebido", () => {
+    const s = shareSnapshot();
+    s.installments = s.installments.filter((i) => i.debtId !== "da");
+    s.debts = s.debts.map((d) =>
+      d.id === "da"
+        ? {
+            ...d,
+            balanceCents: 999_999,
+            overdueCents: 999_999,
+            undatedCents: 0,
+            scheduledCents: 0,
+          }
+        : d,
+    );
+    const b = buildBilateralSummary(s, "pa", { kind: "all" }, TODAY, false);
+    expect(b.receive.status).toBe("incomplete");
+    expect(b.copyable).toBe(false);
+  });
 });
 
 describe("F02: fonte indisponível degrada sem lançar", () => {

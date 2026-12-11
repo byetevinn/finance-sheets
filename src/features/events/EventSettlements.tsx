@@ -51,7 +51,13 @@ export function EventSettlements({
           {t("ev.suggestionsNote")}
         </p>
         {detail.suggestions.length === 0 ? (
-          <p className="m-0 text-sm">{t("ev.noSuggestions")}</p>
+          <p className="m-0 text-sm">
+            {t(
+              detail.suggestionsKnown
+                ? "ev.noSuggestions"
+                : "evx.suggestionsUnknown",
+            )}
+          </p>
         ) : (
           <ul className="m-0 grid list-none gap-2 p-0 text-sm">
             {detail.suggestions.map((s) => (
@@ -68,7 +74,13 @@ export function EventSettlements({
           {t("ev.formalized")}
         </h3>
         {detail.formalized.length === 0 ? (
-          <p className="m-0 text-sm">{t("ev.noFormalized")}</p>
+          <p className="m-0 text-sm">
+            {t(
+              detail.settlementsProven
+                ? "ev.noFormalized"
+                : "evx.formalizedPartial",
+            )}
+          </p>
         ) : (
           <ul className="m-0 grid list-none gap-2 p-0 text-sm">
             {detail.formalized.map((x) => {

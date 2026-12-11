@@ -127,5 +127,10 @@ describe("Resumo, participantes, despesas e acertos (seções)", () => {
       <EventSummary detail={buildEventDetail(part, "ev1")!} />,
     );
     expect(sum).toContain("parcial: só registros válidos");
+    const set = render(
+      <EventSettlements detail={buildEventDetail(part, "ev1")!} />,
+    );
+    expect(set).toContain("Sugestões indisponíveis");
+    expect(set).not.toContain("Nenhum acerto sugerido");
   });
 });

@@ -42,6 +42,20 @@ export function collectOpenItems(
       warn("divergent");
       continue;
     }
+    const {
+      originalCents: orig,
+      adjustmentCents: adj,
+      receivedCents: rec,
+    } = debt;
+    if (
+      orig !== null &&
+      adj !== null &&
+      rec !== null &&
+      orig + adj - rec !== balance
+    ) {
+      warn("divergent");
+      continue;
+    }
     if (balance === 0) {
       // Paid debt: a still-open installment of a non-superseded plan contradicts it.
       if (
