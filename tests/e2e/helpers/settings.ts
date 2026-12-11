@@ -32,9 +32,5 @@ export async function exerciseSettingsTabs(page: Page) {
     "true",
   );
 
-  await tabs.getByRole("tab", { name: "Integração e dados" }).click();
-  await expect(
-    page.locator("summary", { hasText: "Saúde da integração" }),
-  ).toBeVisible();
   await tabs.getByRole("tab", { name: "Privacidade" }).click();
 }

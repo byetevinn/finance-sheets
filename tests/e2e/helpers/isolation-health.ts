@@ -121,7 +121,10 @@ export async function assertIsolationAndHealth(page: Page): Promise<void> {
 
   // Correção na planilha + atualização pela própria central restaura o estado.
   await page.route(SHEETS, answer(canonicalSheetsResponse));
-  await page.getByRole("button", { name: "Atualizar agora" }).click();
+  await page
+    .locator("#health")
+    .getByRole("button", { name: "Atualizar agora" })
+    .click();
   await expect(page.getByText("Nenhum problema encontrado")).toBeVisible();
   await expect(
     page.getByText("Saudável", { exact: true }).first(),
