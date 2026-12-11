@@ -43,10 +43,17 @@ export function SessionGate({
           <SessionNotice />
           <SyncNotice />
           {view && !moduleAvailable(view, module) ? (
-            <IntegrationDiagnostics availability={view.availability} blocked />
+            <IntegrationDiagnostics
+              availability={view.availability}
+              blocked
+              detailsLink
+            />
           ) : view ? (
             <>
-              <IntegrationDiagnostics availability={view.availability} />
+              <IntegrationDiagnostics
+                availability={view.availability}
+                detailsLink
+              />
               <ErrorBoundary resetKey={view}>{children(view)}</ErrorBoundary>
             </>
           ) : null}

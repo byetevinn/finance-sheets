@@ -35,6 +35,8 @@ class Diagnostics {
       category,
       severity: "error",
       action: "check_sheet",
+      scope: "sheet",
+      key,
     });
   }
   record(

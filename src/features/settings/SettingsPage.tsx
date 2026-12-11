@@ -1,4 +1,3 @@
-import { IntegrationDiagnostics } from "../../shared/ui/IntegrationDiagnostics";
 import { useT } from "../../shared/i18n/locale-context";
 import {
   useSession,
@@ -11,6 +10,7 @@ import { useNavigate } from "react-router-dom";
 import { SECTION_PATHS } from "../../shared/lib/sections";
 import { ChevronRight, Keyboard } from "../../shared/ui/icons";
 import { SectionHeader } from "../../shared/ui/SectionHeader";
+import { HealthCenter } from "./health/HealthCenter";
 import { InstallGuide } from "./InstallGuide";
 import { ManualConfig } from "./ManualConfig";
 
@@ -77,7 +77,7 @@ export function SettingsPage() {
           <ManualConfig />
         </>
       )}
-      <IntegrationDiagnostics availability={session.snapshot?.availability} />
+      <HealthCenter />
       <InstallGuide />
       <section aria-labelledby="about-title" className="grid gap-1">
         <h3 id="about-title" className="font-semibold">

@@ -137,6 +137,8 @@ describe("bounded Sheets transport", () => {
       category: "grid_limit_exceeded",
       severity: "error",
       action: "check_sheet",
+      scope: "sheet",
+      key: "debts",
     });
     expect(moduleAvailable(snapshot, "dashboard")).toBe(false);
     expect(moduleAvailable(snapshot, "receivables")).toBe(false);

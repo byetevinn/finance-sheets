@@ -2,6 +2,7 @@ import type {
   IntegrationDiagnostic,
   SnapshotAvailability,
 } from "../../domain/availability";
+import { Link } from "react-router-dom";
 import { useLocale } from "../i18n/locale-context";
 import { locationRef } from "../lib/diagnostic-format";
 
@@ -62,9 +63,12 @@ export function diagnosticSummary(d: IntegrationDiagnostic, pt: boolean) {
 export function IntegrationDiagnostics({
   availability,
   blocked = false,
+  detailsLink = false,
 }: {
   availability?: SnapshotAvailability;
   blocked?: boolean;
+  /** Aviso contextual: aponta para a central em Configurações (sem duplicá-la). */
+  detailsLink?: boolean;
 }) {
   const locale = useLocale();
   if (!availability?.diagnostics.length) return null;
@@ -89,25 +93,43 @@ export function IntegrationDiagnostics({
           : "Check the structure and references of the listed sheets, then refresh the data."}
       </p>
       <ul>
-        {availability.diagnostics.map((d, index) => {
-          const where = diagnosticSummary(d, pt);
-          return (
-            <li key={`${d.sheet}-${index}`}>
-              {d.sheet}
-              {d.field ? ` · ${d.field}` : ""} —{" "}
-              {d.severity === "warning"
-                ? pt
-                  ? "aviso"
-                  : "warning"
-                : pt
-                  ? "erro"
-                  : "error"}
-              : {categoryLabel(d.category, pt)}
-              {where ? ` (${where})` : ""}
-            </li>
-          );
-        })}
+        {availability.diagnostics
+          .slice(0, detailsLink ? 5 : undefined)
+          .map((d, index) => {
+            const where = diagnosticSummary(d, pt);
+            return (
+              <li key={`${d.sheet}-${index}`}>
+                {d.sheet}
+                {d.field ? ` · ${d.field}` : ""} —{" "}
+                {d.severity === "warning"
+                  ? pt
+                    ? "aviso"
+                    : "warning"
+                  : pt
+                    ? "erro"
+                    : "error"}
+                : {categoryLabel(d.category, pt)}
+                {where ? ` (${where})` : ""}
+              </li>
+            );
+          })}
       </ul>
+      {detailsLink && availability.diagnostics.length > 5 && (
+        <p className="m-0">
+          {pt
+            ? `e outros ${availability.diagnostics.length - 5} problemas`
+            : `and ${availability.diagnostics.length - 5} more problems`}
+        </p>
+      )}
+      {detailsLink && (
+        <Link
+          to="/settings"
+          state={{ focus: "health" }}
+          className="inline-flex min-h-11 items-center font-semibold underline"
+        >
+          {pt ? "Ver saúde da integração" : "View integration health"}
+        </Link>
+      )}
     </section>
   );
 }

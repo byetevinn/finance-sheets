@@ -209,3 +209,18 @@ export function requireModule(
   if (!moduleAvailable(snapshot, module))
     throw new Error("Module data unavailable");
 }
+
+export const moduleKeys = Object.keys(moduleDependencies) as ModuleKey[];
+
+/** Telas afetadas por uma aba: listas (dependência direta) e totais (inclui fontes de cálculo). */
+export function modulesAffectedBy(key: SheetKey): {
+  lists: ModuleKey[];
+  totals: ModuleKey[];
+} {
+  return {
+    lists: moduleKeys.filter((m) => moduleDependencies[m].includes(key)),
+    totals: moduleKeys.filter((m) =>
+      moduleDependencies[m].some((d) => indicatorClosure(d).includes(key)),
+    ),
+  };
+}
