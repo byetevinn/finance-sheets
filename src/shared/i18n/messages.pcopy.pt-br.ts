@@ -61,6 +61,7 @@ export const pcopyPtBr = {
   "pcopy.h.version": "versão",
   "pcopy.h.since": "desde",
   "pcopy.h.superseded": "Planos anteriores substituídos",
+  "pcopy.h.plan": "Progresso do plano atual",
   "pcopy.h.record": "Registro",
   "pcopy.h.empty": "Nada para este período.",
   "pcopy.h.blockedTitle": "Cópia bloqueada: histórico não comprovado",

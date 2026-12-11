@@ -68,6 +68,7 @@ export const PUBLIC_ENTRIES = {
     "copy/debt-summary-model.ts",
     "copy/debt-summary-types.ts",
     "copy/due-classification.ts",
+    "copy/plan-progress.ts",
     "lib/receivables-model.ts",
   ],
   payables: ["lib/payables-model.ts"],

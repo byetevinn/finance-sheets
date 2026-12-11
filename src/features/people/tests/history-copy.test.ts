@@ -131,3 +131,53 @@ describe("texto do histórico: saldo atual separado, datas distintas", () => {
     );
   });
 });
+
+describe("histórico completo: acordos, versões e progresso comprovados", () => {
+  it("lista acordo (versão/modalidade), plano substituído e progresso só quando provado", () => {
+    const s = shareSnapshot();
+    s.agreements = [
+      {
+        id: "ag1",
+        obligationId: "da",
+        version: 2,
+        modality: "Parcelado",
+        status: "ativo",
+        startDate: "2026-09-01",
+        datePrecision: "exact",
+        monthlyMinimumCents: null,
+        installmentCount: 2,
+        agreedDay: null,
+        notes: null,
+        endDate: null,
+        scope: "Dívida",
+      },
+    ];
+    s.installments = [
+      ...s.installments,
+      {
+        ...s.installments[0],
+        id: "iold",
+        version: 0,
+        planState: "substituido",
+        balanceCents: 0,
+        receivedCents: 0,
+        expectedCents: 0,
+      },
+    ];
+    const h = buildHistoryCopy(s, "pa", all, TODAY);
+    const da = h.obligations.find((o) => o.id === "da");
+    expect(da?.agreements).toHaveLength(1);
+    expect(da?.supersededVersions).toBe(1);
+    expect(da?.plan).toEqual({ total: 2, paid: 0, partial: 1 });
+    const text = composeHistory(h, "pt-BR", "plain", "complete", TODAY);
+    expect(text).toContain("Acordo versão 2 (Parcelado), desde 01/09/2026");
+    expect(text).toContain("Planos anteriores substituídos: 1");
+    expect(text).toContain(
+      "Progresso do plano atual: 0/2 parcelas pagas, 1 parcial",
+    );
+    // detalhado não traz acordos
+    expect(
+      composeHistory(h, "pt-BR", "plain", "detailed", TODAY),
+    ).not.toContain("Acordo versão");
+  });
+});

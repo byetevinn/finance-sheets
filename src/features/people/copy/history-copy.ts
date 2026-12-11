@@ -7,6 +7,7 @@ import { planStateOf } from "../../../domain/plan-state";
 import { monthOf } from "../../../shared/lib/due-kind";
 import type { Iso, SnapshotView } from "../../../shared/lib/snapshot-view";
 import { buildPayables } from "../../payables/lib/payables-model";
+import { planProgress } from "../../receivables/copy/plan-progress";
 import { buildReceivables } from "../../receivables/lib/receivables-model";
 
 /** Inclusive competence-month window, or the whole history. */
@@ -51,6 +52,8 @@ export interface HistoryObligation {
   agreements: AgreementNote[];
   /** Plan versions replaced by a newer one (superseded), counted from the plan rows. */
   supersededVersions: number;
+  /** Proven progress of the active plan (counts from each installment); null when not provable. */
+  plan: { total: number; paid: number; partial: number } | null;
   records: { id: string; date: Iso; kind: string | null }[];
 }
 
@@ -72,6 +75,11 @@ export interface HistoryCopy {
   warnings: HistoryWarning[];
   copyable: boolean;
 }
+
+const planOf = (s: SnapshotView, debtId: string) => {
+  const p = planProgress(s, debtId);
+  return p ? { total: p.total, paid: p.paid, partial: p.partial } : null;
+};
 
 const place = (date: Iso, ref: string | null) => {
   const month = monthOf(date) ?? ref;
@@ -187,6 +195,7 @@ export function buildHistoryCopy(
           installmentCount: a.installmentCount,
         })),
         supersededVersions: plans.size,
+        plan: planOf(s, d.id),
         records: r.history.map((h) => ({
           id: h.id,
           date: h.effectiveDate,
@@ -234,6 +243,7 @@ export function buildHistoryCopy(
         settled: p.balanceCents === 0,
         agreements: [],
         supersededVersions: 0,
+        plan: null,
         records: [],
       });
     }

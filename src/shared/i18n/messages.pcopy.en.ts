@@ -61,6 +61,7 @@ export const pcopyEn = {
   "pcopy.h.version": "version",
   "pcopy.h.since": "since",
   "pcopy.h.superseded": "Superseded earlier plans",
+  "pcopy.h.plan": "Current plan progress",
   "pcopy.h.record": "Record",
   "pcopy.h.empty": "Nothing for this period.",
   "pcopy.h.blockedTitle": "Copy blocked: history not proven",

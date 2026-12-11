@@ -75,6 +75,9 @@ export function composeHistory(
           (a) =>
             `  ${bullet} ${t("pcopy.h.agreement")}${a.version !== null ? ` ${t("pcopy.h.version")} ${a.version}` : ""}${a.modality ? ` (${clean(a.modality)})` : ""}${a.startDate ? `, ${t("pcopy.h.since")} ${formatNumericDate(a.startDate, locale)}` : ""}${a.installmentCount !== null ? `, ${a.installmentCount} ${t("copy.out.installments")}` : ""}${a.status ? ` — ${clean(a.status)}` : ""}`,
         ),
+        o.plan
+          ? `  ${bullet} ${t("pcopy.h.plan")}: ${o.plan.paid}/${o.plan.total} ${t("copy.out.paidInst")}${o.plan.partial > 0 ? `, ${o.plan.partial} ${t("copy.out.partialInst")}` : ""}`
+          : null,
         o.supersededVersions > 0
           ? `  ${bullet} ${t("pcopy.h.superseded")}: ${o.supersededVersions}`
           : null,
