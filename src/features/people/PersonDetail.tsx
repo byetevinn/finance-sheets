@@ -1,6 +1,7 @@
 import { useT } from "../../shared/i18n/locale-context";
 import type { SnapshotView } from "../../shared/lib/snapshot-view";
 import type { PersonRow } from "./lib/people-model";
+import { PersonCopyAction } from "./copy/PersonCopyAction";
 import { PersonHistory } from "./PersonHistory";
 import { PersonPayables } from "./PersonPayables";
 import { PersonReceivables } from "./PersonReceivables";
@@ -45,6 +46,14 @@ export function PersonDetail({
           {row.duplicateName && t("people.duplicateName")}
         </p>
       )}
+      <div>
+        <PersonCopyAction
+          snapshot={snapshot}
+          personId={row.person.id}
+          today={today}
+          stale={stale}
+        />
+      </div>
       <PersonTabs
         tabs={PERSON_TABS.map((id) => ({ id, label: t(`people.tab.${id}`) }))}
         active={tab}

@@ -1,6 +1,6 @@
-import { useT } from "../../../shared/i18n/locale-context";
-import { Button } from "../../../shared/ui/Button";
-import { Copy } from "../../../shared/ui/icons";
+import { useT } from "../i18n/locale-context";
+import { Button } from "../ui/Button";
+import { Copy } from "../ui/icons";
 import type { CopyFlow } from "./use-copy-flow";
 
 /** Result messages (live region + failure alert). */

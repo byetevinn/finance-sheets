@@ -63,7 +63,13 @@ export const LAYER_RULES = {
  */
 export const PUBLIC_ENTRIES = {
   search: ["search-intent.ts", "search-index.ts"],
-  receivables: ["copy/CopySummaryDialog.tsx", "lib/receivables-model.ts"],
+  receivables: [
+    "copy/CopySummaryDialog.tsx",
+    "copy/debt-summary-model.ts",
+    "copy/debt-summary-types.ts",
+    "copy/due-classification.ts",
+    "lib/receivables-model.ts",
+  ],
   payables: ["lib/payables-model.ts"],
   events: ["lib/event-model.ts"],
   agenda: [

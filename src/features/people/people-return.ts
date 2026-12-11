@@ -7,6 +7,8 @@ export interface PeopleReturn {
   personId: string;
   tab: string;
   query: string;
+  /** Session/privacy scope the point was recorded in (flags only, no personal text). */
+  scope: string;
 }
 
 let pending: PeopleReturn | null = null;
@@ -14,7 +16,9 @@ let pending: PeopleReturn | null = null;
 export const setPeopleReturn = (value: PeopleReturn): void => {
   pending = value;
 };
-export const peekPeopleReturn = (): PeopleReturn | null => pending;
+/** Only a return recorded in the same session and privacy scope is ever restored. */
+export const peekPeopleReturn = (scope: string): PeopleReturn | null =>
+  pending && pending.scope === scope ? pending : null;
 export const clearPeopleReturn = (): void => {
   pending = null;
 };

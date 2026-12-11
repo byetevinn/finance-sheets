@@ -1,5 +1,5 @@
 /** Radio group rendered as selectable chips (check on the selected one); shared by the copy panels. */
-import { Check } from "../../../shared/ui/icons";
+import { Check } from "../ui/icons";
 
 export const OPTION =
   "fs-hover flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)] px-3 text-sm has-[:checked]:border-[var(--color-primary)] has-[:checked]:bg-[var(--color-primary-soft)] has-[:checked]:text-[var(--color-primary)] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60";

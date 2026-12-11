@@ -7,6 +7,7 @@ import type {
   SummaryItem,
   SummaryKind,
   SummaryPeriod,
+  SummaryWarning,
 } from "./debt-summary-types";
 import { collectOpenItems } from "./open-items";
 
@@ -58,10 +59,33 @@ export function buildDebtSummary(
   today: string,
   includeOthersOption = false,
 ): DebtSummary {
+  const { items, warnings } = collectOpenItems(s, personId, today);
+  return summarizeItems(
+    { items, warnings },
+    {
+      personId,
+      personName: s.people.find((p) => p.id === personId)?.name ?? null,
+    },
+    period,
+    today,
+    includeOthersOption,
+  );
+}
+
+/**
+ * Places already-proven open slices into the period sections. Direction-agnostic: the bilateral
+ * summary feeds payables through the same placement so both directions share one cut.
+ */
+export function summarizeItems(
+  { items, warnings }: { items: SummaryItem[]; warnings: SummaryWarning[] },
+  who: { personId: string; personName: string | null },
+  period: SummaryPeriod,
+  today: string,
+  includeOthersOption = false,
+): DebtSummary {
   const { start, end } = periodBounds(period, today);
   const current = today.slice(0, 7);
   const includeOthers = period.kind === "all" ? true : includeOthersOption;
-  const { items, warnings } = collectOpenItems(s, personId, today);
   const inPeriod = (m: string) => m >= start && (end === null || m <= end);
   const estimated: SummaryItem[] = [];
   const others: OtherPending = {
@@ -133,8 +157,8 @@ export function buildDebtSummary(
           ? "emptyPeriod"
           : "empty";
   return {
-    personId,
-    personName: s.people.find((p) => p.id === personId)?.name ?? null,
+    personId: who.personId,
+    personName: who.personName,
     period,
     start,
     end,

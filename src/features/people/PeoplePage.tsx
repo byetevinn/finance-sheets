@@ -45,6 +45,7 @@ export function PeoplePage() {
       {(snapshot) => (
         <PeopleView
           key={scope}
+          scope={scope}
           snapshot={snapshot}
           stale={stale}
           onLeave={(link, from) => {
@@ -53,7 +54,7 @@ export function PeoplePage() {
               from.personId,
               link.to === "events" ? link.eventId : undefined,
             );
-            setPeopleReturn(from);
+            setPeopleReturn({ ...from, scope });
             setSearchIntent(target);
             navigate(SECTION_PATHS[target.section]);
           }}

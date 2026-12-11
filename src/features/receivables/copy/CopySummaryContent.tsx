@@ -6,11 +6,12 @@ import {
   usePersonalPrivacy,
   usePrivacy,
 } from "../../../shared/privacy/privacy-context";
-import { Choice } from "./CopyChoice";
-import { CopyCustomize, MonthSelect } from "./CopyCustomize";
-import { CopyPreview } from "./CopyPreview";
-import { CopyFooter, CopyStatus } from "./CopyActionBar";
-import { useCopyFlow } from "./use-copy-flow";
+import { Choice } from "../../../shared/copy/CopyChoice";
+import { CopyCustomize } from "./CopyCustomize";
+import { MonthSelect } from "../../../shared/copy/MonthSelect";
+import { CopyPreview } from "../../../shared/copy/CopyPreview";
+import { CopyFooter, CopyStatus } from "../../../shared/copy/CopyActionBar";
+import { useCopyFlow } from "../../../shared/copy/use-copy-flow";
 import {
   PRESETS,
   PRESET_ORDER,

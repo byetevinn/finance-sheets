@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { copyText } from "../copy/copy-clipboard";
+import { copyText } from "../../../shared/copy/copy-clipboard";
 import { buildDebtSummary } from "../copy/debt-summary-model";
 import {
   formatDebtSummary,

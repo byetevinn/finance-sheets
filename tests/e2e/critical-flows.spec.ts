@@ -25,6 +25,7 @@ import {
   expectPeoplePrivacy,
   goHome,
 } from "./helpers/people";
+import { exercisePersonCopy } from "./helpers/person-copy";
 import { assertSessionContinuity } from "./helpers/session-continuity";
 import { assertIsolationAndHealth } from "./helpers/isolation-health";
 
@@ -70,6 +71,7 @@ test.describe("critical synthetic flows", () => {
     // #92: Central de Pessoas (abrir, buscar, abas, vínculo, retorno, Escape).
     await exercisePeople(page);
     await exercisePeopleTransitions(page);
+    await exercisePersonCopy(page);
     await goHome(page);
     // Settings has no navigation item: it opens from the account menu.
     await (await inAccountMenu(page))("Configurações").click();

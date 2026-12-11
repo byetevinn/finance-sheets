@@ -1,6 +1,6 @@
 import { Fragment, useState, type RefObject } from "react";
-import { useT } from "../../../shared/i18n/locale-context";
-import type { SummaryFormat } from "./debt-summary-format";
+import { useT } from "../i18n/locale-context";
+import type { SummaryFormat } from "./copy-format";
 
 /** WhatsApp renders *text* as bold: the formatted preview shows it that way, without asterisks. */
 function whatsappLine(line: string) {

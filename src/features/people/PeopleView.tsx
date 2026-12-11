@@ -42,12 +42,15 @@ export function PeopleView({
   stale = false,
   today = localToday(),
   initialSelectedId = null,
+  scope = "",
   onLeave,
 }: {
   snapshot: SnapshotView;
   stale?: boolean;
   today?: string;
   initialSelectedId?: string | null;
+  /** Session + privacy scope: a Back return recorded in another one is ignored. */
+  scope?: string;
   /** Leaves to a source record screen; the parent navigates and records the return point. */
   onLeave: (link: PersonLink, from: PersonReturn) => void;
 }) {
@@ -56,7 +59,7 @@ export function PeopleView({
   const { hidden } = usePrivacy();
   const start = useMemo(() => {
     const intent = peekSearchIntent("people");
-    const back = peekPeopleReturn();
+    const back = peekPeopleReturn(scope);
     return {
       id: initialSelectedId ?? intent?.personId ?? back?.personId ?? null,
       tab: isPersonTab(intent?.tab)
