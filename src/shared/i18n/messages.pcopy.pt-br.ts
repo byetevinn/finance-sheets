@@ -1,5 +1,6 @@
 /** Cópia compartilhável da pessoa (#129 histórico, #149 resumo bilateral). */
 export const pcopyPtBr = {
+  "pcopy.bilateralShortcut": "Resumo bilateral desta pessoa",
   "pcopy.action": "Copiar para compartilhar",
   "pcopy.title": "Compartilhar com esta pessoa",
   "pcopy.kind": "O que copiar",

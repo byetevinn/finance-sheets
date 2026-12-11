@@ -26,6 +26,7 @@ export function PersonDetail({
   onTab,
   today,
   stale,
+  openCopy = false,
   onNavigate,
 }: {
   snapshot: SnapshotView;
@@ -34,6 +35,8 @@ export function PersonDetail({
   onTab: (tab: PersonTab) => void;
   today: string;
   stale: boolean;
+  /** Opens the share dialog on arrival (hand-off from Receivables/Payables). */
+  openCopy?: boolean;
   onNavigate: (link: PersonLink) => void;
 }) {
   const t = useT();
@@ -52,6 +55,7 @@ export function PersonDetail({
           personId={row.person.id}
           today={today}
           stale={stale}
+          initialOpen={openCopy}
         />
       </div>
       <SectionTabs

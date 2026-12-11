@@ -68,6 +68,7 @@ export function PeopleView({
           ? back.tab
           : ("summary" as PersonTab),
       query: back?.query ?? "",
+      dialog: intent?.dialog === "bilateral" && !initialSelectedId,
     };
     // One-shot read at mount.
   }, []);
@@ -197,6 +198,7 @@ export function PeopleView({
               onTab={setTab}
               today={today}
               stale={stale}
+              openCopy={start.dialog && selected.person.id === start.id}
               onNavigate={(link) =>
                 onLeave(link, { personId: selected.person.id, tab, query })
               }

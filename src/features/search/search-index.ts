@@ -19,6 +19,8 @@ export interface SearchTarget {
   status?: string;
   /** People hub: section to reopen (validated by the page). */
   tab?: string;
+  /** People hub: dialog to open on arrival (validated by the page). */
+  dialog?: "bilateral";
 }
 
 export interface SearchEntry {

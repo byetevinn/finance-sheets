@@ -83,11 +83,13 @@ export function PersonCopyAction({
   personId,
   today,
   stale,
+  initialOpen = false,
 }: {
   snapshot: SnapshotView;
   personId: string;
   today: string;
   stale: boolean;
+  initialOpen?: boolean;
 }) {
   const t = useT();
   if (
@@ -96,7 +98,11 @@ export function PersonCopyAction({
   )
     return null;
   return (
-    <CopyDialogShell actionLabel={t("pcopy.action")} title={t("pcopy.title")}>
+    <CopyDialogShell
+      initialOpen={initialOpen}
+      actionLabel={t("pcopy.action")}
+      title={t("pcopy.title")}
+    >
       {(close) => (
         <PersonCopyBody
           snapshot={snapshot}

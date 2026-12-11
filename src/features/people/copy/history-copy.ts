@@ -7,95 +7,21 @@ import { planStateOf } from "../../../domain/plan-state";
 import { monthOf } from "../../../shared/lib/due-kind";
 import type { Iso, SnapshotView } from "../../../shared/lib/snapshot-view";
 import { buildPayables } from "../../payables/lib/payables-model";
+import { debtEvents, groupEvents } from "./history-events";
 import { planProgress } from "../../receivables/copy/plan-progress";
 import { buildReceivables } from "../../receivables/lib/receivables-model";
 
-/** Inclusive competence-month window, or the whole history. */
-export type HistoryPeriod =
-  { kind: "all" } | { kind: "range"; from: string; to: string };
-export type HistoryDirection = "received" | "paid";
-/** How a movement is placed in time: never invented. */
-export type Basis = "date" | "competence" | "none";
-
-export interface HistoryMovement {
-  key: string;
-  direction: HistoryDirection;
-  obligationId: string;
-  description: string | null;
-  date: Iso;
-  /** yyyy-mm competence informed by the sheet; the only placement when there is no real date. */
-  referenceMonth: string | null;
-  basis: Basis;
-  amountCents: number;
-}
-
-export interface AgreementNote {
-  id: string;
-  version: number | null;
-  modality: string | null;
-  status: string | null;
-  startDate: Iso;
-  installmentCount: number | null;
-}
-
-export interface HistoryObligation {
-  id: string;
-  direction: HistoryDirection;
-  description: string | null;
-  originalCents: number | null;
-  adjustmentCents: number | null;
-  /** Total received/paid so far (current position, not the period). */
-  settledCents: number | null;
-  /** Current balance: a position at `today`, never part of the period history. */
-  balanceCents: number | null;
-  settled: boolean;
-  agreements: AgreementNote[];
-  /** Plan versions replaced by a newer one (superseded), counted from the plan rows. */
-  supersededVersions: number;
-  /** Proven progress of the active plan (counts from each installment); null when not provable. */
-  plan: { total: number; paid: number; partial: number } | null;
-  records: { id: string; date: Iso; kind: string | null }[];
-}
-
-/**
- * Agreement or history record of the person's own obligations or groups, placed by its effective
- * date only (never by competence, never inferred). Listed once by record ID; carries no amount,
- * so it can never be added to a total.
- */
-export interface HistoryEvent {
-  key: string;
-  kind: "agreement" | "record";
-  date: Iso;
-  /** Obligation description, group name, or null. */
-  title: string | null;
-  scope: "obligation" | "group";
-  version: number | null;
-  modality: string | null;
-  status: string | null;
-  installmentCount: number | null;
-  recordKind: string | null;
-}
-
-export type HistoryWarning = "side" | "unknown" | "divergent" | "records";
-
-export interface HistoryCopy {
-  personId: string;
-  personName: string | null;
-  period: HistoryPeriod;
-  obligations: HistoryObligation[];
-  /** In the period (all of them for the whole history), oldest first. */
-  movements: HistoryMovement[];
-  /** Agreements/records in the period by effective date (all of them for the whole history). */
-  events: HistoryEvent[];
-  /** Movements and events with no usable date: counted, never placed in a range. */
-  undatedOutside: number;
-  /** Sum of the period movements per direction; null while anything is unproven. */
-  receivedCents: number | null;
-  paidCents: number | null;
-  settledCount: number;
-  warnings: HistoryWarning[];
-  copyable: boolean;
-}
+export type * from "./history-types";
+import type {
+  Basis,
+  HistoryCopy,
+  HistoryDirection,
+  HistoryEvent,
+  HistoryMovement,
+  HistoryObligation,
+  HistoryPeriod,
+  HistoryWarning,
+} from "./history-types";
 
 const planOf = (s: SnapshotView, debtId: string) => {
   const p = planProgress(s, debtId);
@@ -167,14 +93,6 @@ export function buildHistoryCopy(
   const obligations: HistoryObligation[] = [];
   const all: HistoryMovement[] = [];
   const facts = new Map<string, HistoryEvent>();
-  const blankEvent = {
-    scope: "obligation" as const,
-    version: null,
-    modality: null,
-    status: null,
-    installmentCount: null,
-    recordKind: null,
-  };
   const inRange = (m: string | null) =>
     period.kind === "all" || (m !== null && m >= period.from && m <= period.to);
 
@@ -212,27 +130,7 @@ export function buildHistoryCopy(
         warnings.add("divergent");
       if (d.balanceCents === null || d.receivedCents === null)
         warnings.add("unknown");
-      for (const a of r.agreements)
-        facts.set(`a:${a.id}`, {
-          ...blankEvent,
-          key: `a:${a.id}`,
-          kind: "agreement",
-          date: a.startDate,
-          title: d.description,
-          version: a.version,
-          modality: a.modality,
-          status: a.status,
-          installmentCount: a.installmentCount,
-        });
-      for (const h of r.history)
-        facts.set(`h:${h.id}`, {
-          ...blankEvent,
-          key: `h:${h.id}`,
-          kind: "record",
-          date: h.effectiveDate,
-          title: d.description,
-          recordKind: h.kind,
-        });
+      for (const e of debtEvents(r)) facts.set(e.key, e);
       const plans = new Set(
         r.installments
           .filter((i) => planStateOf(i) === "inactive")
@@ -310,36 +208,7 @@ export function buildHistoryCopy(
       });
     }
 
-  if (recOk) {
-    const groups = new Map(
-      s.debtGroups.filter((g) => g.personId === personId).map((g) => [g.id, g]),
-    );
-    for (const a of s.agreements)
-      if (a.scope === "Grupo" && a.obligationId && groups.has(a.obligationId))
-        facts.set(`a:${a.id}`, {
-          ...blankEvent,
-          key: `a:${a.id}`,
-          kind: "agreement",
-          date: a.startDate,
-          title: groups.get(a.obligationId)?.name ?? null,
-          scope: "group",
-          version: a.version,
-          modality: a.modality,
-          status: a.status,
-          installmentCount: a.installmentCount,
-        });
-    for (const h of s.history)
-      if (h.groupId && groups.has(h.groupId))
-        facts.set(`h:${h.id}`, {
-          ...blankEvent,
-          key: `h:${h.id}`,
-          kind: "record",
-          date: h.effectiveDate,
-          title: groups.get(h.groupId)?.name ?? null,
-          scope: "group",
-          recordKind: h.kind,
-        });
-  }
+  if (recOk) for (const e of groupEvents(s, personId)) facts.set(e.key, e);
   const events = [...facts.values()]
     .filter((e) => period.kind === "all" || inRange(monthOf(e.date)))
     .sort(

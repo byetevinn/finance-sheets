@@ -7,15 +7,18 @@ import { Copy, X } from "../ui/icons";
 export function CopyDialogShell({
   actionLabel,
   title,
+  initialOpen = false,
   children,
 }: {
   actionLabel: string;
   title: string;
+  /** Opens on mount (one-shot hand-off from another screen). */
+  initialOpen?: boolean;
   children: (close: () => void) => ReactNode;
 }) {
   const t = useT();
   const titleId = useId();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(initialOpen);
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const el = dialog.current;

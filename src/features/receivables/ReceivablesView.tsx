@@ -13,6 +13,7 @@ import {
 import { ListToolbar, type Chip } from "../../shared/lists/ListToolbar";
 import { SectionHeader } from "../../shared/ui/SectionHeader";
 import { useChangeAnimation } from "../../shared/ui/motion";
+import { BilateralShortcut } from "../search/BilateralShortcut";
 import {
   peekSearchIntent,
   useClearSearchIntent,
@@ -194,12 +195,13 @@ export function ReceivablesView({
       />
 
       {filters.personId && (
-        <div>
+        <div className="flex flex-wrap gap-2">
           <CopySummaryAction
             snapshot={snapshot}
             personId={filters.personId}
             stale={stale}
           />
+          <BilateralShortcut personId={filters.personId} />
         </div>
       )}
 
